@@ -8,7 +8,7 @@ import {
 import { useContext } from "preact/hooks";
 import type { StageInfo } from "../online/stage";
 
-export const OnlineHud = createContext<StageInfo | null>(null);
+export const OnlineHud = createContext<(StageInfo & { finished?: boolean }) | null>(null);
 
 export type HudProps = HTMLAttributes<HTMLParagraphElement> & {
   class?: string;
@@ -17,8 +17,23 @@ export type HudProps = HTMLAttributes<HTMLParagraphElement> & {
 
 const classes = (...names: (string | undefined)[]): string => names.filter(Boolean).join(" ");
 
+function redundant(text: string, stage: (StageInfo & { finished?: boolean }) | null) {
+  if (stage?.finished && /^(You win|.+ wins|Draw|A draw)[!.]?$/.test(text)) return true;
+  return (
+    !!stage?.turn &&
+    /^(Your (turn|move|shot)|.+'s (turn|shot)|.+ is (throwing|aiming|rolling))$/.test(text)
+  );
+}
+
+export function useHudText(text: string) {
+  const stage = useContext(OnlineHud);
+  return redundant(text, stage) ? "" : text;
+}
+
 /** How to act, along the player's own screen edge (the far side from the score bar). */
 export function GameHint({ class: extra, children, ...rest }: HudProps) {
+  const stage = useContext(OnlineHud);
+  if (typeof children === "string" && redundant(children, stage)) return null;
   return (
     <p {...rest} class={classes("duo-hud duo-hud--hint", extra)}>
       {children}
@@ -52,6 +67,7 @@ function withoutTurn(child: ComponentChildren): ComponentChildren {
 /** Whose turn it is or what just happened, at the top of the half, next to the score bar. */
 export function TurnPrompt({ class: extra, children, ...rest }: HudProps) {
   const stage = useContext(OnlineHud);
+  if (typeof children === "string" && redundant(children, stage)) return null;
   if (stage?.turn) children = withoutTurn(children);
   if (stage && children === null) return null;
   return (

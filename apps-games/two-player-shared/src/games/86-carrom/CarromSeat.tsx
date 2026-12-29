@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { useHudText } from "../../layout/Hud";
 import { sideName } from "../../shell/seats";
 import { Band, Board, Counter, Piece, QueenBadge, Slider, Striker } from "./Art";
 import {
@@ -194,11 +195,10 @@ export function CarromSeat({
       }
     }
   }, [view]);
-
   const rival = seat === "p1" ? "p2" : "p1";
   const rivalLabel = sideName(mode, rival);
   const myName = sideName(mode, seat);
-  const status = statusText(view, playing, isBot, rivalLabel, hint, myName);
+  const status = useHudText(statusText(view, playing, isBot, rivalLabel, hint, myName));
   const striker = view.striker;
   const dim = aiming && !view.yourTurn;
   const total = view.stage === "slide" ? SLIDE_TICKS : AIM_TICKS;

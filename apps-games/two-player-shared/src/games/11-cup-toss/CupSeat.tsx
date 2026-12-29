@@ -82,6 +82,9 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
 
   const [trail, setTrail] = useState<readonly Point[]>([]);
   const [hintAt, setHintAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (props.online && phase !== "playing") setHintAt(null);
+  }, [props.online, phase]);
   const latest = useRef({ live, size, tick: view.tick, layout });
   latest.current = { live, size, tick: view.tick, layout };
 

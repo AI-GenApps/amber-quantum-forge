@@ -3,7 +3,9 @@ import type { PerSeat, Seat } from "../../match/seats";
 export type SoldierType = "grunt" | "runner" | "heavy";
 
 /** Held finger: down starts a charge, up fires it. */
-export type CastleAction = { readonly type: "charge"; readonly on: boolean };
+export type CastleAction =
+  | { readonly type: "cancel" }
+  | { readonly type: "charge"; readonly on: boolean };
 
 /** One entry of the seeded spawn schedule, the same for both lanes. */
 export interface Spawn {

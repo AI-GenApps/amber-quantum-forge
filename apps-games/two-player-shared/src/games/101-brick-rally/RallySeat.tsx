@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import { type CourtFrame, frameFor, nearestToEnd, SEAT_COLOUR, toCourtX, toPixel } from "./field";
 import { Ball, BrickShape, Court, Paddle } from "./RallyArt";
 import "./rally.css";
@@ -123,7 +123,7 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.points.own}, ${sideName(mode, rival)} ${view.points.rival}, first to ${view.target}`}
+        aria-label={`Court seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.points.own}, ${sideName(mode, rival)} ${view.points.rival}, first to ${view.target}`}
       >
         <rect
           class="rally__outside"

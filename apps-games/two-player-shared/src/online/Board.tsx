@@ -53,7 +53,9 @@ export function Board({
     >
       {state && size && bound && (
         <SeatZone seat="p1" frozen={frozen} disabled={state.phase !== "playing"}>
-          <OnlineHud.Provider value={stageInfo(match.slug, state.view)}>
+          <OnlineHud.Provider
+            value={{ ...stageInfo(match.slug, state.view), finished: state.phase === "match-end" }}
+          >
             <div class="duo-face duo-face--online">
               <Seat
                 online

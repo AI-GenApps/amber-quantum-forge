@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, TurnPrompt } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import { Beam, ClockDisc, Coin, Cop, Plant, Robber, Room } from "./art";
 import "./copAndRobber.css";
 import {
@@ -100,7 +100,7 @@ export function ChaseSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Night room seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} as ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
+        aria-label={`Night room seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} as ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
       >
         <Room frame={frame} />
         {view.plants.map((plant, i) => (

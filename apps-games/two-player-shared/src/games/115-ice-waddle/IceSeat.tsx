@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { opponentName, sideName } from "../../shell/seats";
+import { boardViewer, opponentName, sideName } from "../../shell/seats";
 import { Bird, Fish, Flurry, Hole, Rink } from "./IceArt";
 import {
   fishColour,
@@ -132,7 +132,7 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Rink seen by ${seat === "p1" ? "Red" : "Blue"}: you have ${view.count.own} of ${view.target} fish, ${opponentName(mode, seat)} ${view.count.rival}`}
+        aria-label={`Rink seen by ${boardViewer(seat, props.online)}: you have ${view.count.own} of ${view.target} fish, ${opponentName(mode, seat)} ${view.count.rival}`}
       >
         <Rink id={rinkId(seat)} />
         <Hole x={view.hole.x} y={view.hole.y} r={view.hole.r} />

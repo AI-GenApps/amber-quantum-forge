@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { useHudText } from "../../layout/Hud";
 import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Band, Disc, Pitch, PitchDefs } from "./Art";
 import "./flick.css";
@@ -127,7 +128,7 @@ export function FlickSeat(props: Props) {
   const aiming = view.phase === "aim" && !view.over;
   const held = view.pull ? view.me[view.pull.disc] : undefined;
   const clock = aiming && view.myTurn && playing ? view.aimLeft / AIM_TICKS : 0;
-  const status = statusText(view, playing, isBot, hint, mode);
+  const status = useHudText(statusText(view, playing, isBot, hint, mode));
   const margin = `${Math.max(0, frame.margin - 6)}px`;
   const motion = !reducedMotion;
 

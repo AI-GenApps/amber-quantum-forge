@@ -11,7 +11,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/seats";
+import { useHudText } from "../../layout/Hud";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Ball } from "./BallArt";
 import { frameFor, RAIL, rivalOf, SEAT_COLOUR, toPixel } from "./field";
 import { Hud } from "./Hud";
@@ -63,6 +64,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
   useSeatSink(sink);
   usePoolFeel(props);
 
+  const status = useHudText(statusOf(view, mode, isBot));
   const cue = view.balls.find((b) => b.id === CUE_ID && !b.potted);
   const live = view.yourTurn && (view.stage === "aim" || view.stage === "place");
   const aim = view.aim;
@@ -91,7 +93,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pool table seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.left[seat]} balls left`}
+        aria-label={`Pool table seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.left[seat]} balls left`}
       >
         <TableArt seat={seat} />
         {aim && cue ? (
@@ -158,9 +160,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
         class="duo-hud duo-hud--hint duo-hud--keep pool__status"
         data-testid={`pool-status-${seat}`}
       >
-        {isBot && phase === "playing" && !view.yourTurn
-          ? "Bot plays here"
-          : statusOf(view, mode, isBot)}
+        {isBot && phase === "playing" && !view.yourTurn ? "Bot plays here" : status}
       </p>
     </div>
   );

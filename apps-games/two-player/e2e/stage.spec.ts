@@ -39,6 +39,12 @@ for (const [width, height] of [
           await expect(page.getByText("Your base", { exact: true })).toBeVisible();
         if (
           [
+            "pool-8",
+            "tank-duel",
+            "cop-and-robber",
+            "brick-rally",
+            "pinball-duel",
+            "ice-waddle",
             "spinner-bowl",
             "rag-kick",
             "mini-soccer",
@@ -78,6 +84,15 @@ for (const [width, height] of [
       expect(await page.locator(selector).boundingBox()).toEqual(box);
     }
     await expect(page.locator(".duo-face--online")).toHaveCSS("transform", "none");
+    await page.evaluate(() => window.drawStage("cannon-duel", 2, true));
+    await expect(page.locator(".cd-stop")).toBeDisabled();
+    await expect(page.locator(".cd-stop__hint")).toHaveCount(0);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.evaluate(() => window.drawStage("castle-smash", 1));
+    const stage = await page.locator(".cs__stage").boundingBox();
+    const hint = await page.getByTestId("castle-label-p1").boundingBox();
+    if (!stage || !hint) throw Error("Missing Castle Smash stage or hint");
+    expect(stage.y + stage.height).toBeLessThanOrEqual(hint.y);
     expect(errors).toEqual([]);
   });
 }

@@ -54,6 +54,7 @@ export function CannonSeat({
   phase,
   size,
   reducedMotion,
+  online,
 }: SeatProps<CannonView, CannonAction>) {
   const playing = phase === "playing";
   const live = playing && view.yourTurn && !isBot;
@@ -152,7 +153,7 @@ export function CannonSeat({
         onClick={stop}
       >
         <span class="cd-stop__word">{isBot ? "Bot" : "Stop"}</span>
-        <span class="cd-stop__hint">{hint}</span>
+        {!online || live ? <span class="cd-stop__hint">{hint}</span> : null}
       </button>
     </div>
   );

@@ -4,7 +4,7 @@ import { createRng } from "@web-games/kit";
 import { CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
 import { expect, it } from "vitest";
-import { GameScore, OnlineHud, TurnPrompt } from "../../two-player-shared/src/layout/Hud";
+import { GameHint, GameScore, OnlineHud, TurnPrompt } from "../../two-player-shared/src/layout/Hud";
 import { stageInfo } from "../../two-player-shared/src/online/stage";
 
 it("matches the actor in both seat views for the full room catalog", async () => {
@@ -76,4 +76,64 @@ it("keeps check, forced boards, counters and instructions while removing bar dup
     el,
   );
   expect(el.textContent).toBe("Time12s");
+});
+
+it.each([
+  "River is aiming",
+  "River is throwing",
+  "River's shot",
+  "Sun is rolling",
+  "Your shot",
+  "Your turn",
+])("hides %s only when the room bar identifies the turn", (text) => {
+  const el = document.createElement("div");
+  const prompts = (
+    <>
+      <GameHint>{text}</GameHint>
+      <TurnPrompt>{text}</TurnPrompt>
+      <GameHint>Ball in flight</GameHint>
+    </>
+  );
+  render(prompts, el);
+  expect(el.textContent).toContain(text);
+  render(
+    <OnlineHud.Provider value={{ turn: null, scores: null }}>{prompts}</OnlineHud.Provider>,
+    el,
+  );
+  expect(el.textContent).toContain(text);
+  render(
+    <OnlineHud.Provider value={{ turn: "p1", scores: null }}>{prompts}</OnlineHud.Provider>,
+    el,
+  );
+  expect(el.textContent).toBe("Ball in flight");
+  render(null, el);
+});
+
+it.each([
+  "You win!",
+  "Robin wins",
+  "Draw",
+  "A draw",
+])("keeps %s until the result sheet takes over", (text) => {
+  const el = document.createElement("div");
+  const prompts = (
+    <>
+      <GameHint>{text}</GameHint>
+      <TurnPrompt>{text}</TurnPrompt>
+      <GameHint>Direct hit!</GameHint>
+    </>
+  );
+  render(
+    <OnlineHud.Provider value={{ turn: null, scores: null }}>{prompts}</OnlineHud.Provider>,
+    el,
+  );
+  expect(el.textContent).toContain(text);
+  render(
+    <OnlineHud.Provider value={{ turn: null, scores: null, finished: true }}>
+      {prompts}
+    </OnlineHud.Provider>,
+    el,
+  );
+  expect(el.textContent).toBe("Direct hit!");
+  render(null, el);
 });

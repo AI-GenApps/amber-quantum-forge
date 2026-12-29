@@ -7,6 +7,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { useHudText } from "../../layout/Hud";
 import { opponentName, sideName, sidePossessive } from "../../shell/seats";
 import {
   boxOf,
@@ -127,7 +128,7 @@ export function BowlSeat({
   const ownLabel = sideName(mode, seat);
   const mineRolling = view.turnSeat === seat;
   const aiming = view.stage === "aim";
-  const status = statusText(view, playing, isBot, tooSlow, mode);
+  const status = useHudText(statusText(view, playing, isBot, tooSlow, mode));
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
   const ball = mineRolling && view.stage === "roll" ? view.ball : null;
   const rivalBall = !mineRolling && view.stage === "roll" ? view.ball : null;

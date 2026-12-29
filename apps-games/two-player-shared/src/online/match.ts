@@ -73,6 +73,7 @@ export class Match {
   private previous = 0;
   private carry = 0;
   private raf = 0;
+  private suspended = false;
   constructor(
     readonly slug: Game,
     readonly seat: Seat,
@@ -104,6 +105,7 @@ export class Match {
     releaseHeld(this.slug, this.runner, "p2");
   }
   suspend() {
+    this.suspended = true;
     this.stop();
     this.taps.clear();
     this.clearControls();
@@ -123,6 +125,7 @@ export class Match {
     this.runner?.rematch();
   }
   start() {
+    this.suspended = false;
     if (this.game.core.kind === "realtime" && !this.runner)
       this.raf = requestAnimationFrame(this.drawGuest);
     if (!this.runner) return;
@@ -167,7 +170,7 @@ export class Match {
     const { match, tick } = runner.state();
     const { phase, round, countdown, scores, winner } = match;
     const parsed = validateView(this.slug, runner.view(seat), views);
-    if (!parsed.success) throw new Error("Invalid seat view for " + this.slug);
+    if (!parsed.success) throw new Error(`Invalid seat view for ${this.slug}`);
     return {
       phase,
       round,
@@ -226,6 +229,7 @@ export class Match {
     return true;
   }
   submit = (value: unknown) => {
+    if (this.suspended) return false;
     const parsed = action.safeParse(value);
     if (
       !parsed.success ||
@@ -259,7 +263,7 @@ export class Match {
     return true;
   }
   receive(msg: Frame, motion: boolean) {
-    if (msg.generation !== this.generation) return;
+    if (this.suspended || msg.generation !== this.generation) return;
     if (msg.type === "ack" && !this.runner && msg.seq === this.pending) this.pending = 0;
     if (msg.type === "input" && this.runner && msg.seq > this.incoming) {
       const move = isMotionAction(msg.action);

@@ -60,17 +60,18 @@ const fire = (cannon: Cannon, power: number): Cannon => ({
 });
 
 export const isLegal = (state: CastleState, seat: Seat, action: CastleAction): boolean => {
-  if (state.winner !== null || action?.type !== "charge" || typeof action.on !== "boolean") {
-    return false;
-  }
-  if (!SEATS.includes(seat)) return false;
-  return state.cannons[seat].held !== action.on;
+  if (state.winner !== null || !SEATS.includes(seat)) return false;
+  const held = state.cannons[seat].held;
+  if (action?.type === "cancel") return held;
+  return action?.type === "charge" && typeof action.on === "boolean" && held !== action.on;
 };
 
 /** Finger down starts a charge (queued during the reload); finger up fires, or cancels a queued charge. */
 export const apply = (state: CastleState, seat: Seat, action: CastleAction): CastleState => {
   if (!isLegal(state, seat, action)) throw new Error("castle smash: that input is not legal now");
   const cannon = state.cannons[seat];
+  if (action.type === "cancel")
+    return setCannon(state, seat, { ...cannon, held: false, charge: 0 });
   const marked = { ...state, seq: state.seq + 1, lastSeq: { ...state.lastSeq, [seat]: state.seq } };
   if (action.on) return setCannon(marked, seat, { ...cannon, held: true, charge: 0 });
   if (cannon.reload > 0) return setCannon(marked, seat, { ...cannon, held: false, charge: 0 });

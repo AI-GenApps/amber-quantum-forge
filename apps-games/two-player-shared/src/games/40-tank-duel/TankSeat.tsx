@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import {
   frameFor,
   ghostAt,
@@ -107,7 +107,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Tank arena seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.own.hp} hit points, ${sideName(mode, rival)} ${view.rival.hp}`}
+        aria-label={`Tank arena seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.own.hp} hit points, ${sideName(mode, rival)} ${view.rival.hp}`}
       >
         <rect
           class="tank-seat__outside"

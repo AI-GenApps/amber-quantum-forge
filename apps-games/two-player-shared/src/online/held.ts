@@ -33,9 +33,6 @@ export function releaseHeld(game: Game, runner: Controls, seat: Seat) {
     case "cheese-dash":
       runner.submit(seat, { type: "press", down: false });
       break;
-    case "castle-smash":
-      runner.submit(seat, { type: "charge", on: false });
-      break;
     case "car-clash":
       runner.submit(seat, { type: "drive", seat, on: false });
       break;
@@ -44,11 +41,14 @@ export function releaseHeld(game: Game, runner: Controls, seat: Seat) {
     case "ice-waddle":
       runner.submit(seat, { type: "release", seat });
       break;
+    case "castle-smash":
     case "bullseye-bow":
     case "dart-board":
     case "snow-fight":
     case "flick-soccer":
     case "putt-shot":
+    case "mini-golf":
+    case "power-kick-golf":
     case "carrom":
     case "pool-8":
     case "sling-puck":

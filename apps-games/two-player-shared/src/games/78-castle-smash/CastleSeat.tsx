@@ -68,7 +68,8 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
   // A finger still down when the round ends has nothing to release.
   if (!playing) finger.current = null;
 
-  const frame = fitStage({ width: size.width, height: size.height - HINT_BAND });
+  const stageHeight = Math.max(0, size.height - HINT_BAND - (props.online ? 36 : 0));
+  const frame = fitStage({ width: size.width, height: stageHeight });
   useCastleFeel({ view, feel, seat, quiet: isBot, frame });
 
   const state = castleState(view);
@@ -90,7 +91,7 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
       <svg
         class="cs__stage"
         width={size.width}
-        height={Math.max(0, size.height - HINT_BAND)}
+        height={stageHeight}
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
