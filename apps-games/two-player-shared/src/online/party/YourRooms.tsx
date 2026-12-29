@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { useServices } from "../../shell/services";
-import { displayName } from "./lobby/data";
+import { palette } from "../Options";
+import { displayName, lobbySeats } from "./lobby/data";
 import { forgetRoom, type RoomKey, rooms } from "./remembered";
 import { type Entry, lookup, pageSize } from "./roomList";
 import "./yourRooms.css";
@@ -52,8 +53,8 @@ export function YourRooms() {
           .filter((e) => e.key.joining === undefined)
           .slice(0, count)
           .map(({ key, data, status, unfinished, turn, openAs }) => {
-            const others = data?.players.filter((p) => p.id !== key.member) ?? [];
-            const name = others.map(displayName).join(", ") || "New room";
+            const others = data ? lobbySeats(data).players.filter((p) => p.id !== key.member) : [];
+            const name = data?.settings?.name || others.map(displayName).join(", ") || "New room";
             const me = data?.players.find((p) => p.id === key.member);
             const pair = data?.headToHead;
             const first = pair?.playerIds[0] === key.member ? 0 : 1;
@@ -78,10 +79,15 @@ export function YourRooms() {
                   >
                     <span
                       class="phone-avatar"
-                      style={{ background: "var(--duo-blue)" }}
+                      style={{
+                        background: data.settings.color
+                          ? palette[data.settings.color]
+                          : "var(--duo-blue)",
+                      }}
                       aria-hidden="true"
                     >
-                      {others[0]?.profile.avatar ?? "★"}
+                      {data.settings.avatar ??
+                        (data.settings.color ? "★" : (others[0]?.profile.avatar ?? "★"))}
                     </span>
                     <span class="your-room-name">
                       <bdi title={name}>{name}</bdi>

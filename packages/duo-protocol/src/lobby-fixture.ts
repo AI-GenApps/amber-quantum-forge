@@ -18,6 +18,7 @@ const third = {
 } as const;
 const empty: LobbyData = {
   type: "standings",
+  settings: { eligible: [b], seats: { [a]: 1, [b]: 2 } },
   sequence: 1,
   ownerId: a,
   hostId: a,
@@ -50,12 +51,14 @@ const pair: LobbyData = {
 };
 const group: LobbyData = {
   ...pair,
+  settings: { eligible: [b, c], seats: { [a]: 1, [b]: 2, [c]: 3 } },
   sequence: 3,
   headToHead: null,
   players: [...pair.players, third],
 };
 const replacement: LobbyData = {
   ...pair,
+  settings: { eligible: [c], seats: { [a]: 1, [c]: 2 } },
   sequence: 5,
   players: [first, { ...third, seat: 2 }],
   headToHead: { playerIds: [a, c], wins: [0, 0], draws: 0 },

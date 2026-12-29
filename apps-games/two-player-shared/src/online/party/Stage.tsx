@@ -18,7 +18,6 @@ import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
 import { Requests } from "./Requests";
 import { RoomNotice } from "./roomNotices";
-import { SavedActions } from "./SavedActions";
 import { useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
@@ -132,14 +131,11 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       Choose another game
     </button>
   );
-  const exit =
-    s.savedRoom && !s.error ? (
-      <SavedActions session={s} back={leave} />
-    ) : (
-      <button class="duo-button exit-room" type="button" onClick={leave}>
-        {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
-      </button>
-    );
+  const exit = (
+    <button class="duo-button exit-room" type="button" onClick={leave}>
+      {s.error ? "Back" : s.savedRoom ? "Back to games" : s.host ? "Close room" : "Leave room"}
+    </button>
+  );
   const request = s.savedRoom?.change;
   const prompt = s.host && request && !request.declined && !result && !ended;
   const vote = (
@@ -244,6 +240,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       {(menu || prompt) && (
         <Suspense fallback={null}>
           <GameMenu
+            leave={leave}
             key={r.generation}
             session={s}
             title={game?.name ?? "Room"}

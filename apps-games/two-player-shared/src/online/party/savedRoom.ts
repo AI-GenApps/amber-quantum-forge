@@ -180,7 +180,12 @@ export class SavedRoom {
   get current() {
     return this.roster?.sequence === this.data?.sequence ? this.data : undefined;
   }
+  settingsReply?: (event: SavedEvent) => void;
+  update(value: unknown) {
+    this.send(value);
+  }
   receive(e: SavedEvent) {
+    this.settingsReply?.(e);
     if (e.type === "roomTools") this.tools = e;
     if (
       (e.type === "gameScores" || e.type === "readLimited") &&
@@ -191,7 +196,11 @@ export class SavedRoom {
       receive(e);
     }
     if (e.type === "retryFinish") this.outbox.defer(e.matchId);
-    if (e.type === "standings") this.data = e;
+    if (e.type === "standings") {
+      if (this.key && this.data?.sequence !== e.sequence)
+        invalidate(this.key.room, this.key.member);
+      this.data = e;
+    }
     if (e.type === "receipt") {
       if (this.receipts.get(e.matchId) !== e.status) {
         this.historyVersion++;

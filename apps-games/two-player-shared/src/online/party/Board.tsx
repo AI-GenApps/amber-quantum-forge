@@ -2,9 +2,9 @@ import { colors, players } from "@repo/duo-protocol/party";
 import { jumpAt, squareCell } from "@web-games/two-player-core/games/67-snakes-ladders";
 import type { Session } from "./session";
 
-const name = (seat: number) => players[seat - 1];
 export function Race({ session: s }: { session: Session }) {
   const b = s.board;
+  const cards = s.savedRoom?.current?.players;
   if (!b) return <p>Getting the board…</p>;
   return (
     <div class="race">
@@ -31,7 +31,8 @@ export function Race({ session: s }: { session: Session }) {
                   (seat, k) =>
                     b.positions[k] === square && (
                       <b key={seat} style={{ color: colors[seat - 1] }}>
-                        {name(seat)?.slice(0, 1)}
+                        {cards?.find((p) => p.seat === seat)?.profile.avatar ??
+                          players[seat - 1]?.[0]}
                       </b>
                     ),
                 )}

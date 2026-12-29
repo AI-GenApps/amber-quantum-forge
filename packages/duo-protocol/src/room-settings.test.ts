@@ -1,0 +1,37 @@
+import { expect, it } from "vitest";
+import { roomName, savedCommand } from "./saved-party";
+
+it("normalises spaces, permits plain text and counts visible graphemes", () => {
+  expect(roomName.parse("    Friday   friends  ")).toBe("Friday friends");
+  expect(roomName.parse("  ")).toBe("");
+  expect(roomName.parse("<b>hello</b>")).toBe("<b>hello</b>");
+  for (const cluster of ["👩🏽‍🚀", "e\u0301", "🇮🇳"]) {
+    expect(roomName.parse(cluster.repeat(24))).toBe(cluster.repeat(24));
+    expect(roomName.safeParse(cluster.repeat(25)).success).toBe(false);
+  }
+});
+it("rejects malformed or invisible names and unknown style fields on the wire", () => {
+  const edit = (patch: unknown) =>
+    savedCommand.safeParse({
+      type: "editRoom",
+      authorityEpoch: 1,
+      requestId: "a".repeat(64),
+      patch,
+    }).success;
+  for (const name of [
+    "\u0000",
+    "\t",
+    "\r",
+    "\u0085",
+    "\u200f",
+    "\u202e",
+    "\u2066",
+    "\u2029",
+    "\ud800",
+    "\u200b",
+  ])
+    expect(edit({ name })).toBe(false);
+  for (const patch of [{ avatar: "x" }, { color: "red" }, { ownerId: "x" }, { name: 2 }])
+    expect(edit(patch)).toBe(false);
+  expect(edit({ color: "mint" })).toBe(true);
+});

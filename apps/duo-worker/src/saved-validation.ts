@@ -1,6 +1,7 @@
 import { profile } from "@repo/duo-protocol";
 import { isPairGame, isTable } from "@repo/duo-protocol/games";
 import { choice, grace, manifest } from "@repo/duo-protocol/party";
+import { roomStyle } from "@repo/duo-protocol/saved-party";
 import { validRound } from "./saved-round";
 import type { Saved } from "./saved-state";
 
@@ -20,6 +21,7 @@ function people(s: Saved) {
     return false;
   const all = [...members, ...pending];
   if (
+    !unique(members.map((m) => m.displaySeat)) ||
     !unique(all.map((m) => m.id)) ||
     !unique(all.map((m) => m.hash)) ||
     !unique(all.map((m) => m.connection)) ||
@@ -36,6 +38,11 @@ function people(s: Saved) {
   if (members[0]?.seat !== 1 || members[0].id !== s.hostId) return false;
   for (const [i, m] of members.entries()) {
     if (
+      !positive(m.displaySeat) ||
+      m.displaySeat > 5 ||
+      (m.customProfile !== undefined && !profile.safeParse(m.customProfile).success) ||
+      (m.edits !== undefined &&
+        (!Array.isArray(m.edits) || m.edits.length > 16 || !m.edits.every(id))) ||
       !positive(m.seat) ||
       m.seat > 5 ||
       m.seat <= (members[i - 1]?.seat ?? 0) ||
@@ -164,6 +171,7 @@ export function supported(s: Saved) {
     return (
       s?.schema === 2 &&
       s.codec === 1 &&
+      (!s.style || roomStyle.safeParse(s.style).success) &&
       count(s.createdAt) &&
       positive(s.nextOrdinal) &&
       positive(s.sequence) &&

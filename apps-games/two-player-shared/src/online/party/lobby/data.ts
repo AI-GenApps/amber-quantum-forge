@@ -7,6 +7,7 @@ import {
 
 export type RoomPlayer = ServerLobby["players"][number];
 export type LobbyData = Pick<ServerLobby, "players" | "headToHead" | "lastGame"> & {
+  settings?: ServerLobby["settings"];
   lastPlayedAt?: number | null;
   recent: Pick<ServerLobby["recent"][number], "game" | "winnerId" | "source">[];
 };
@@ -45,12 +46,19 @@ export function peerLobby(roster: Pick<Roster, "members">, summary: Summary): Lo
     recent,
   };
 }
+export function lobbySeats<T extends LobbyData>(data: T): T {
+  const seats = data.settings?.seats;
+  return seats
+    ? { ...data, players: data.players.map((p) => ({ ...p, seat: seats[p.id] ?? p.seat })) }
+    : data;
+}
 export function displayName(player: RoomPlayer) {
   return player.profile.name === "Player"
     ? (players[player.seat - 1]?.slice(2) ?? "Player")
     : player.profile.name;
 }
 export function roomTitle(data: LobbyData, you: string) {
+  if (data.settings?.name) return data.settings.name;
   const others = data.players.filter((p) => p.id !== you).map(displayName);
   if (!others.length) return "New room";
   return "You & " + others.join(", ");

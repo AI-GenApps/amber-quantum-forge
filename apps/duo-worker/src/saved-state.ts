@@ -6,6 +6,9 @@ import { member, reset, rosterFor, type State } from "./party-state";
 
 export const day = 86400000;
 type Member = State["members"][number] & {
+  displaySeat: number;
+  customProfile?: Profile;
+  edits?: string[];
   joinedAt: number;
   awaitingRoster?: boolean;
   establishAt?: number;
@@ -33,6 +36,7 @@ export type Active = {
   votes: Record<string, number>;
 };
 export interface Saved extends State {
+  style?: import("@repo/duo-protocol/saved-party").RoomStyle;
   schema: 2;
   codec: 1;
   createdAt: number;
@@ -65,6 +69,7 @@ export function participant(
 ): Member {
   return {
     ...member(hash, seat, id),
+    displaySeat: seat,
     joinedAt: now,
     profile,
     online: !!connection,
@@ -138,10 +143,10 @@ export function admit(s: Saved, m: Member, connection: string, profile: Profile,
   m.online = true;
   m.onlineSince = now;
   m.connection = connection;
-  m.profile = profile;
+  m.profile = m.customProfile ?? profile;
   m.awaySince = m.waitUntil = null;
   m.epoch++;
-  if (m.id === s.hostId) for (const guest of s.members.slice(1)) guest.epoch++;
+  if (m.id === s.hostId) for (const guest of s.members) if (guest !== m) guest.epoch++;
 }
 export function successor(s: Saved, leaving = s.ownerId) {
   if (leaving !== s.ownerId) return;

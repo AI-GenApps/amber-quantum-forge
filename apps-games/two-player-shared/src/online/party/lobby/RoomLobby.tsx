@@ -3,16 +3,18 @@ import { type Choice, choice, manifest, type Roster } from "@repo/duo-protocol/p
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useServices } from "../../../shell/services";
 import { compatible } from "../../capabilities";
+import { palette } from "../../Options";
 import { RetryConnection } from "../Controls";
 import { InvitePanel } from "../InvitePanel";
 import { Requests } from "../Requests";
 import { RoomNotice, roomDate } from "../roomNotices";
 import type { Session } from "../session";
-import { displayName, peerLobby, roomStatus, roomTitle } from "./data";
+import { displayName, lobbySeats, peerLobby, roomStatus, roomTitle } from "./data";
 import { Picker } from "./Picker";
 import { Actions, RoomSheet } from "./RoomSheet";
 import { SavedHistory } from "./SavedHistory";
 import { History, ScoreCard } from "./ScoreCard";
+import { Settings } from "./Settings";
 import "./lobby.css";
 
 const common = [...pairGames, manifest.game, ...tables];
@@ -24,7 +26,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
     location.pathname === "/multiplayer/standings" ? "history" : null,
   );
   const [selected, select] = useState(preferred);
-  const saved = s.savedRoom?.current;
+  const saved = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const data = saved ?? peerLobby(r, s.group.summary);
   const count = data.players.length;
   const solo = count === 1;
@@ -81,7 +83,27 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
           ‹
         </button>
         <h1 title={title} data-long={title.length > 20}>
-          <bdi>{title}</bdi>
+          {saved ? (
+            <button
+              type="button"
+              class="room-title"
+              aria-haspopup="dialog"
+              onClick={() => show("actions")}
+            >
+              {(saved.settings.avatar || saved.settings.color) && (
+                <span
+                  class="phone-avatar"
+                  aria-hidden="true"
+                  style={{ background: palette[saved.settings.color ?? "sky"] }}
+                >
+                  {saved.settings.avatar ?? "★"}
+                </span>
+              )}{" "}
+              <bdi>{title}</bdi>
+            </button>
+          ) : (
+            <bdi>{title}</bdi>
+          )}
         </h1>
         <button
           type="button"
@@ -204,7 +226,9 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             panel === "history"
               ? "Game history"
               : panel === "actions"
-                ? "Room menu"
+                ? saved
+                  ? "Room settings"
+                  : "Room menu"
                 : panel === "invite"
                   ? "Invite another player"
                   : "Choose your first game"
@@ -219,7 +243,11 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               <History data={data} you={r.you} />
             )
           ) : panel === "actions" ? (
-            <Actions data={data} session={s} close={close} leave={leave} />
+            saved ? (
+              <Settings session={s} leave={leave} close={close} />
+            ) : (
+              <Actions data={data} session={s} close={close} leave={leave} />
+            )
           ) : panel === "invite" ? (
             invite
           ) : (

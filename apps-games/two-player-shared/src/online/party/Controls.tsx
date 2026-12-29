@@ -62,6 +62,8 @@ export function Waiting({
   keep,
   close,
 }: Props & { absent: { id: string; seat: number }; keep: () => void; close: () => void }) {
+  const profile = s.savedRoom?.current?.players.find((p) => p.id === absent.id)?.profile;
+  const label = profile ? profile.avatar + " " + profile.name : players[absent.seat - 1];
   return (
     <>
       <button type="button" class="duo-button" onClick={keep}>
@@ -75,7 +77,7 @@ export function Waiting({
             if (
               confirm(
                 s.savedRoom
-                  ? departure(s.savedRoom, players[absent.seat - 1] ?? "this player")
+                  ? departure(s.savedRoom, label ?? "this player")
                   : "Remove this player and end the match?",
               )
             ) {
@@ -84,7 +86,7 @@ export function Waiting({
             }
           }}
         >
-          Remove {players[absent.seat - 1]}
+          Remove {label}
         </button>
       )}
     </>

@@ -1,5 +1,6 @@
 import { isTable } from "@repo/duo-protocol/games";
 import type { Roster, SavedRoster } from "@repo/duo-protocol/party";
+import { notify } from "../../shell/notifications";
 import { Network } from "./network";
 import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
@@ -30,6 +31,7 @@ export abstract class RoomSocket extends Network {
       (ws, msg) => {
         if (ws !== this.ws || this.stopped) return;
         if (
+          msg.type === "settingsResult" ||
           msg.type === "roomTools" ||
           msg.type === "readLimited" ||
           msg.type === "gameScores" ||
@@ -55,7 +57,11 @@ export abstract class RoomSocket extends Network {
           this.code = msg.code;
           this.waiting = msg.waiting;
         }
-        if (msg.type === "invite") this.share(msg.invite);
+        if (msg.type === "invite") {
+          this.share(msg.invite);
+          if (this.savedRoom)
+            notify({ id: "duo-rotate", text: "New invitation code ready", tone: "success" });
+        }
         if (msg.type === "roster") {
           if ("sequence" in msg) {
             roster = msg;
@@ -83,6 +89,8 @@ export abstract class RoomSocket extends Network {
           this.checkRequest();
         if (this.savedRoom && code === 4001)
           return this.fail("This room has expired or been deleted.");
+        if (this.savedRoom && this.code && code === 4003)
+          return this.fail("Request declined or invitation replaced. Ask for a new link.");
         if (this.savedRoom && code === 4003)
           return this.fail("This room is unavailable here. It may be open on another screen.");
         if (code === 4001) return this.fail("Host left. Start a new room.");

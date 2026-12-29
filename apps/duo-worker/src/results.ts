@@ -1,4 +1,5 @@
-import type { Choice } from "@repo/duo-protocol/party";
+import { profile as playerProfile } from "@repo/duo-protocol";
+import { type Choice, players as defaults } from "@repo/duo-protocol/party";
 import type {
   LobbyData,
   Receipt,
@@ -133,7 +134,15 @@ export class Results {
   }
   standings(s: Saved): LobbyData {
     const key = pair(ids(s));
-    const players = s.members.map(({ id, seat, profile }) => {
+    const players = s.members.map(({ id, seat, profile, displaySeat }) => {
+      const identity = defaults[displaySeat - 1];
+      if (profile.name === "Player" && identity) {
+        profile = {
+          ...profile,
+          name: identity.slice(2),
+          avatar: playerProfile.shape.avatar.parse(identity[0]),
+        };
+      }
       const totals = this.sql
         .exec<Totals>(
           "SELECT wins,losses,draws,streak FROM totals WHERE scope=? AND id=? AND game='*'",
@@ -146,6 +155,13 @@ export class Results {
     const [a, b] = players;
     return {
       type: "standings",
+      settings: {
+        ...s.style,
+        eligible: s.members
+          .filter((m) => !m.awaitingRoster && !m.temporary && m.id !== s.ownerId)
+          .map((m) => m.id),
+        seats: Object.fromEntries(s.members.map((m) => [m.id, m.displaySeat])),
+      },
       sequence: s.sequence,
       ownerId: s.ownerId,
       hostId: s.hostId,

@@ -1,6 +1,14 @@
 import { departure } from "./roomNotices";
 import type { Session } from "./session";
-export function SavedActions({ session: s, back }: { session: Session; back: () => void }) {
+export function SavedActions({
+  session: s,
+  back,
+  disabled,
+}: {
+  session: Session;
+  back: () => void;
+  disabled: boolean;
+}) {
   const exit = async (deleting: boolean) => {
     if (!deleting) await s.savedRoom?.prepareLeave();
 
@@ -24,18 +32,13 @@ export function SavedActions({ session: s, back }: { session: Session; back: () 
       </button>
       {!s.error && (
         <>
-          <button
-            class="duo-button"
-            disabled={!s.signalled}
-            type="button"
-            onClick={() => exit(false)}
-          >
+          <button class="duo-button" disabled={disabled} type="button" onClick={() => exit(false)}>
             Leave room
           </button>
           {s.host && (
             <button
-              class="duo-button"
-              disabled={!s.signalled}
+              class="duo-button delete-room"
+              disabled={disabled}
               type="button"
               onClick={() => exit(true)}
             >

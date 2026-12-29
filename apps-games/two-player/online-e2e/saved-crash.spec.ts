@@ -163,6 +163,7 @@ test("a guest with only tab storage can play but cannot inherit on reconnect", a
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
   await expect(guest.locator("[data-live=true]")).toBeVisible();
   await button(host, "Game menu").click();
+  await button(host, "Room settings").click();
   const dialog = host.waitForEvent("dialog");
   const click = button(host, "Leave room").click({ timeout: 5000 });
   const prompt = await dialog;

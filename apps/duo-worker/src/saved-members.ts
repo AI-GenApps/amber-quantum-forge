@@ -69,9 +69,12 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
   if (!p) return false;
   if (c.type === "approve") {
     const seat = [2, 3, 4, 5].find((i) => !s.members.some((t) => t.seat === i));
-    if (!seat || waiting(s) || s.members.length >= s.limit || p.until <= now) return false;
+    const displaySeat = [1, 2, 3, 4, 5].find((i) => !s.members.some((t) => t.displaySeat === i));
+    if (!seat || !displaySeat || waiting(s) || s.members.length >= s.limit || p.until <= now)
+      return false;
     s.members.push({
       ...participant(p.hash, seat, p.profile, now, p.connection, p.id),
+      displaySeat,
       awaitingRoster: true,
       temporary: !!p.temporary,
     });
@@ -80,5 +83,20 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
     if (s.members.length === s.limit) s.pending = [];
   }
   s.pending = s.pending.filter((t) => t.id !== c.id);
+  return true;
+}
+
+export function editSettings(
+  s: Saved,
+  m: Saved["members"][number],
+  c: Extract<SavedCommand, { type: "editRoom" | "editMember" }>,
+) {
+  if (m.edits?.includes(c.requestId)) return false;
+  if (c.type === "editMember") m.profile = m.customProfile = c.profile;
+  else {
+    if (m.id !== s.ownerId || c.authorityEpoch !== s.authorityEpoch) return false;
+    s.style = { ...s.style, ...c.patch };
+  }
+  m.edits = [c.requestId, ...(m.edits ?? []).slice(0, 15)];
   return true;
 }

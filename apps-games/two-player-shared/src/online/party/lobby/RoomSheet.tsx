@@ -2,8 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { roomPath } from "../../../shell/browser";
 import { notify } from "../../../shell/notifications";
-import { departure } from "../roomNotices";
-import { SavedActions } from "../SavedActions";
+
 import { useMenuBack, useModal } from "../Sheet";
 import type { Session } from "../session";
 import { displayName, type LobbyData } from "./data";
@@ -13,11 +12,13 @@ export function RoomSheet({
   close,
   children,
   history = false,
+  dismiss = "Done",
 }: {
   title: string;
   close: () => void;
   children: ComponentChildren;
   history?: boolean;
+  dismiss?: string;
 }) {
   const ref = useModal();
   useMenuBack(close);
@@ -43,7 +44,7 @@ export function RoomSheet({
         <div class="room-heading">
           <h2>{title}</h2>
           <button class="duo-button" type="button" onClick={close}>
-            Done
+            {dismiss}
           </button>
         </div>
         {children}
@@ -76,14 +77,7 @@ export function Actions({
                 class="duo-button"
                 data-remove={p.seat}
                 onClick={() => {
-                  if (
-                    !confirm(
-                      s.savedRoom
-                        ? departure(s.savedRoom, displayName(p))
-                        : "Remove " + displayName(p) + " and lock the invitation?",
-                    )
-                  )
-                    return;
+                  if (!confirm("Remove " + displayName(p) + " and lock the invitation?")) return;
                   s.act("remove", p.id);
                   close();
                 }}
@@ -106,13 +100,10 @@ export function Actions({
           )}
         </>
       )}
-      {s.savedRoom ? (
-        <SavedActions session={s} back={leave} />
-      ) : (
-        <button type="button" class="duo-button" onClick={leave}>
-          {s.error ? "Back to games" : s.host ? "Close room" : "Leave room"}
-        </button>
-      )}
+
+      <button type="button" class="duo-button" onClick={leave}>
+        {s.error ? "Back to games" : s.host ? "Close room" : "Leave room"}
+      </button>
     </>
   );
 }

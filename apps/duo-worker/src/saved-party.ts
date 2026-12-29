@@ -4,11 +4,11 @@ import { digest, type Env, fail, json, random } from "./http";
 
 import { partyKind } from "./party-storage";
 import { Results } from "./results";
-import { accept, charge, hostReady, info, publish, send } from "./saved-delivery";
+import { accept, charge, hostReady, info, publish, relay, send } from "./saved-delivery";
 import { exitCommand } from "./saved-exit";
 import { gameCommand } from "./saved-game";
 import { admission, issueIce, queue, recover, retryAlarm, trustedClock } from "./saved-maintenance";
-import { authenticate, manage } from "./saved-members";
+import { authenticate, editSettings, manage } from "./saved-members";
 import { invitation } from "./saved-sql";
 import type { Saved } from "./saved-state";
 import { createState, projection, pruneSaved, schedule, supported } from "./saved-state";
@@ -238,27 +238,25 @@ export class SavedParty {
           });
           return;
         }
+        if (
+          c.type === "prepareExit" ||
+          c.type === "makeHost" ||
+          c.type === "leaveRoom" ||
+          c.type === "deleteRoom"
+        ) {
+          return exitCommand(s, m, c, now, (e) => after(() => send(ws, e)));
+        }
+        if (c.type === "editRoom" || c.type === "editMember") {
+          const ok = editSettings(s, m, c);
+          after(() => send(ws, { type: "settingsResult", requestId: c.requestId, ok }));
+          return ok ? "write" : undefined;
+        }
         if (c.type === "profile") {
+          delete m.customProfile;
           m.profile = c.profile;
           return "write";
         }
-        if (c.type === "signal") {
-          const target = s.members.find((t) => t.id === c.peer && t.online);
-          if (
-            !target ||
-            host === (target.seat === 1) ||
-            host !== (c.kind === "offer") ||
-            c.epoch !== (host ? target : m).epoch
-          )
-            return;
-          const peer = this.ctx
-            .getWebSockets()
-            .find((t) => info(t).connection === target.connection);
-          if (peer) after(() => send(peer, { ...c, peer: m.id }));
-          return;
-        }
-        if (c.type === "prepareExit" || c.type === "leaveRoom" || c.type === "deleteRoom")
-          return exitCommand(s, m, c, now, (e) => after(() => send(ws, e)));
+        if (c.type === "signal") return relay(this.ctx, s, m, c, after);
         if (c.type === "finish" || c.type === "noReport") {
           const r = this.db.report(s, m.id, c, now, arrival);
           if (!r) {

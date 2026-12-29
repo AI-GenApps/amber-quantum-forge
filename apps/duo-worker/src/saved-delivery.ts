@@ -37,7 +37,7 @@ export function send(ws: WebSocket, data: SavedEvent) {
   if (ws.readyState === 1) deliver(() => ws.send(JSON.stringify(data)));
 }
 export function hostReady(s: Saved, sockets: WebSocket[]) {
-  const host = s.members[0];
+  const host = s.members.find((m) => m.id === s.hostId);
   return (
     !!host?.online &&
     sockets.some(
@@ -107,4 +107,23 @@ export function accept(ctx: DurableObjectState) {
     count: 0,
   });
   return pair;
+}
+export function relay(
+  ctx: DurableObjectState,
+  s: Saved,
+  m: Saved["members"][number],
+  c: Extract<SavedEvent, { type: "signal" }>,
+  after: (fn: () => void) => void,
+): undefined {
+  const host = m.id === s.hostId;
+  const target = s.members.find((t) => t.id === c.peer && t.online);
+  if (
+    !target ||
+    host === (target.id === s.hostId) ||
+    host !== (c.kind === "offer") ||
+    c.epoch !== (host ? target : m).epoch
+  )
+    return;
+  const peer = ctx.getWebSockets().find((t) => info(t).connection === target.connection);
+  if (peer) after(() => send(peer, { ...c, peer: m.id }));
 }

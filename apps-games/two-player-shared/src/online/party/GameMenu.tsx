@@ -1,5 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { RoomSheet } from "./lobby/RoomSheet";
+import { Settings } from "./lobby/Settings";
+import "./lobby/lobby.css";
 import { displayName } from "./lobby/data";
 import { Sheet, useMenuBack } from "./Sheet";
 import type { Session } from "./session";
@@ -7,16 +10,19 @@ import type { Session } from "./session";
 export function GameMenu({
   session: s,
   title,
+  leave,
   back,
   active,
   children,
 }: {
   session: Session;
   title: string;
+  leave: () => void;
   back: () => void;
   active: boolean;
   children: ComponentChildren;
 }) {
+  const [settings, open] = useState(false);
   const [confirm, set] = useState(false);
   const [sending, send] = useState(false);
   const [failed, fail] = useState(false);
@@ -53,7 +59,13 @@ export function GameMenu({
     } else if (confirming) set(false);
     else back();
   };
-  useMenuBack(close);
+  useMenuBack(() => (settings ? open(false) : close()));
+  if (settings && !confirming)
+    return (
+      <RoomSheet title="Room settings" close={() => open(false)}>
+        <Settings session={s} close={() => open(false)} leave={leave} />
+      </RoomSheet>
+    );
   const disabled = !s.signalled || sending;
   return (
     <Sheet
@@ -107,6 +119,14 @@ export function GameMenu({
         <p role="status">Reconnect to change games.</p>
       ) : (
         failed && <p role="alert">No response. Please try again.</p>
+      )}
+      {!confirming && room && (
+        <>
+          {room.current?.settings.name && <bdi>{room.current.settings.name}</bdi>}
+          <button type="button" class="duo-button" onClick={() => open(true)}>
+            Room settings
+          </button>
+        </>
       )}
       {!confirming && children}
     </Sheet>

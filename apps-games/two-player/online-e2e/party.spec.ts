@@ -141,6 +141,7 @@ for (const size of [5, 2, 3, 4]) {
       host.once("dialog", (dialog) => dialog.accept());
       await button(host, "Game menu").click();
       const saved = test.info().project.name === "party-4";
+      if (saved) await button(host, "Room settings").click();
       await button(host, saved ? "Delete room" : "Close room").click();
       for (const p of pages.slice(1)) {
         await expect(p.getByRole("alert")).toContainText(

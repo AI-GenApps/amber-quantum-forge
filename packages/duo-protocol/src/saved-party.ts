@@ -1,3 +1,7 @@
+import { roomStyle } from "./room-settings";
+
+export { type RoomStyle, roomName, roomStyle } from "./room-settings";
+
 import { z } from "zod";
 import { pairGames } from "./games";
 import {
@@ -78,6 +82,7 @@ const identity = { sequence: count, hostId: id, ownerId: id };
 export const lobbyData = z
   .strictObject({
     type: z.literal("standings"),
+    settings: roomStyle.extend({ eligible: z.array(id).max(5), seats: z.record(id, seat) }),
     ...identity,
     lastPlayedAt: count.nullable(),
     expiresAt: count,
@@ -131,6 +136,13 @@ export const savedRoster = roster.safeExtend({
 export type SavedRoster = z.infer<typeof savedRoster>;
 export const savedCommand = z.discriminatedUnion("type", [
   signal,
+  z.strictObject({
+    type: z.literal("editRoom"),
+    patch: roomStyle,
+    requestId,
+    authorityEpoch: count,
+  }),
+  z.strictObject({ type: z.literal("editMember"), profile, requestId }),
   move.extend({ matchId: id }),
   history,
   z.strictObject({ type: z.literal("gameScores"), requestId, scope: history.shape.scope }),
@@ -152,13 +164,14 @@ export const savedCommand = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("abandon"), matchId: id, ...rev }),
   z.strictObject({
     type: z.literal("prepareExit"),
-    action: z.enum(["leaveRoom", "deleteRoom"]),
+    action: z.enum(["leaveRoom", "deleteRoom", "makeHost"]),
+    sequence: count.optional(),
     revision: count,
     successorId: id.nullable(),
     requestId,
   }),
   z.strictObject({
-    type: z.enum(["leaveRoom", "deleteRoom"]),
+    type: z.enum(["leaveRoom", "deleteRoom", "makeHost"]),
     revision: count,
     requestId,
     permit: id,
@@ -168,6 +181,7 @@ export type SavedCommand = z.infer<typeof savedCommand>;
 export const savedEvent = z.union([
   savedRoster,
   lobbyData,
+  z.strictObject({ type: z.literal("settingsResult"), requestId, ok: z.boolean() }),
   signal,
   historyPage,
   z.strictObject({ type: z.literal("readLimited"), requestId, retryMs: count.max(65000) }),

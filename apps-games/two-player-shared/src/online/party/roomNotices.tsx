@@ -1,4 +1,4 @@
-import { displayName } from "./lobby/data";
+import { displayName, lobbySeats } from "./lobby/data";
 import type { SavedRoom } from "./savedRoom";
 export function RoomNotice({ room }: { room: SavedRoom | undefined }) {
   if (!room) return null;
@@ -26,7 +26,7 @@ export function RoomNotice({ room }: { room: SavedRoom | undefined }) {
   return null;
 }
 export function departure(room: SavedRoom, remove?: string) {
-  const data = room.current;
+  const data = room.current && lobbySeats(room.current);
   const roster = room.roster;
   const next = data?.players.find((p) => p.id === roster?.successorId);
   const transfer =

@@ -1,0 +1,16 @@
+.room-settings,.room-settings fieldset{display:grid;min-width:0;gap:12px;overflow-wrap:anywhere;text-align:left;margin:0;padding:0;border:0}
+.room-settings fieldset{grid-template-columns:minmax(0,1fr)}
+.room-settings h3{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--wg-color-border);font-size:1rem}
+.room-settings [role=status]:empty{display:none}
+.setting-line,.setting-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.setting-line>bdi{flex:1;min-width:50px;font-weight:bold}
+.room-settings .duo-button{min-height:44px;white-space:normal;overflow-wrap:anywhere;padding-inline:12px}
+.room-settings summary{cursor:pointer;line-height:44px;font-weight:bold}
+.room-settings input{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:8px;font:inherit;border:2px solid var(--wg-color-border);border-radius:var(--radius,14px);background:var(--wg-color-surface);color:var(--wg-color-text);padding:8px}
+.setting-options{justify-content:space-between;gap:4px;padding:4px}
+.setting-options button{background:var(--wg-color-surface);color:var(--wg-color-text);min-height:44px;min-width:44px;border-radius:50%;border:1px solid var(--wg-color-border);font-size:22px;cursor:pointer}
+.setting-options button[style]{color:#191629}
+.setting-options button[aria-pressed=true]{outline:3px solid var(--wg-color-text);outline-offset:2px}
+.room-settings .party-invite{box-sizing:border-box;min-width:0}
+.room-settings .party-invite img{width:min(100%,180px)}
+.room-settings .delete-room{margin-top:20px;border-color:var(--duo-red)}
