@@ -1,5 +1,3 @@
-.home__header:has(.phone-mode){flex-wrap:wrap}
-.home__header:has(.phone-mode) .home__title{flex:1 0 100%}
 .phone-mode,.phone-row button:not(.duo-link),.phone-option{font:inherit;font-weight:700;background:var(--duo-ink-raised);color:var(--duo-paper);border:1px solid var(--wg-color-border);border-radius:24px;padding:0 12px;min-height:44px;cursor:pointer}
 .phone-mode{color:var(--duo-butter);margin-left:auto;white-space:nowrap}
 .phone-sheet{margin:auto auto 0;width:min(100%,480px);max-width:100%;max-height:90dvh;box-sizing:border-box;background:var(--duo-ink);color:var(--duo-paper);border:1px solid var(--wg-color-border);border-radius:26px 26px 0 0;padding:16px 20px calc(22px + var(--duo-inset-bottom));overflow:auto;overscroll-behavior:contain}

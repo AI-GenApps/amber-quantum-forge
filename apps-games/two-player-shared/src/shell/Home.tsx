@@ -13,6 +13,7 @@ import { compatible } from "../online/capabilities";
 import { enabled } from "../online/flags";
 import type { Lobby } from "../online/lobby";
 import { Mode } from "../online/Mode";
+import { GameSearch } from "./GameSearch";
 import { GameGrid, Thumbnail } from "./GameTiles";
 import { dailyPick } from "./picks";
 import { effectiveReducedMotion, useServices } from "./services";
@@ -42,14 +43,6 @@ export interface HomeProps {
   leave?: () => void;
   children?: ComponentChildren;
 }
-
-/** Lower case with spaces and punctuation dropped, so "tictac" finds "Tic Tac Toe". */
-const searchKey = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-export const searchGames = (games: readonly GameEntry[], query: string): readonly GameEntry[] => {
-  const key = searchKey(query);
-  return key === "" ? games : games.filter((game) => searchKey(game.name).includes(key));
-};
 
 function ScorePill() {
   const services = useServices();
@@ -145,7 +138,6 @@ export function Home({ games, room, leave, children }: HomeProps) {
   const services = useServices();
   const Showcase = services.Showcase;
   const [filter, setFilter] = useState<CatalogFilter>(services.lobby.filter);
-  const [query, setQuery] = useState(services.lobby.query);
   /** Counts "See all" taps, so each one scrolls to the grid after the filter has applied. */
   const [seeAll, setSeeAll] = useState(0);
   const header = useRef<HTMLElement>(null);
@@ -169,12 +161,11 @@ export function Home({ games, room, leave, children }: HomeProps) {
       room.change();
     }
   };
-  const visible = searchGames(filterCatalog(list, filter), query);
+  const visible = filterCatalog(list, filter);
   const pick = room ? null : dailyPick(list, new Date());
 
   services.lobby.filter = filter;
-  services.lobby.query = query;
-  useEffect(() => services.updatePlace?.(), [filter, query, services]);
+  useEffect(() => services.updatePlace?.(), [filter, services]);
 
   useLayoutEffect(() => {
     const screen = header.current?.closest<HTMLElement>(".wg-screen");
@@ -203,9 +194,15 @@ export function Home({ games, room, leave, children }: HomeProps) {
         <h1 class="home__title" data-testid="brand">
           {GAME_TITLE}
         </h1>
+        <GameSearch
+          games={room ? services.games.filter(available) : list}
+          choose={room ? choose : undefined}
+        />
+      </header>
+      <div class="home-actions">
         {!room && <ScorePill />}
         {room && leave ? <Mode room={room} leave={leave} /> : <Mode />}
-      </header>
+      </div>
       {children}
       {room && (
         <div class="phone-tools">
@@ -241,7 +238,6 @@ export function Home({ games, room, leave, children }: HomeProps) {
               games={inRow}
               onSeeAll={() => {
                 setFilter(id);
-                setQuery("");
                 setSeeAll((count) => count + 1);
               }}
             />
@@ -251,17 +247,6 @@ export function Home({ games, room, leave, children }: HomeProps) {
         <h2 class="row__title">
           {room ? (room.host ? "Choose a game" : "Suggest a game") : "All games"}
         </h2>
-        <input
-          type="search"
-          class="home__search"
-          data-testid="catalog-search"
-          aria-label="Search games by name"
-          placeholder="Search games"
-          autocomplete="off"
-          enterkeyhint="search"
-          value={query}
-          onInput={(event) => setQuery(event.currentTarget.value)}
-        />
         <Tabs
           label="Game types"
           tabs={TABS}
@@ -272,9 +257,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
         >
           {visible.length === 0 ? (
             <p class="home__empty" data-testid="catalog-empty" role="status">
-              {query.trim() === ""
-                ? "No games here yet. They arrive in batches."
-                : `No games match "${query.trim()}".`}
+              No games here yet. They arrive in batches.
             </p>
           ) : (
             <GameGrid

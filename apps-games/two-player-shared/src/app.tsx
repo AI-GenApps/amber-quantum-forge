@@ -80,7 +80,7 @@ export function App({ services }: { services: AppServices }) {
   const [owner] = useState(() => new RoomOwner());
   useEffect(() => () => owner.close(), [owner]);
   const back = useCallback(() => {
-    const request = document.querySelector("dialog.request-sheet[open]");
+    const request = document.querySelector("dialog.game-search[open],dialog.request-sheet[open]");
     if (request) request.dispatchEvent(new Event("cancel", { cancelable: true }));
     else if (owner.back) owner.back();
     else return services.router.handleBack();

@@ -43,7 +43,8 @@ test("cards, history and private search state", async ({ page }) => {
   await page.goForward();
   await expect(page.getByText("Got it")).toBeVisible();
   await page.goto("/games/unknown");
-  await expect(page.getByTestId("catalog-search")).toBeVisible();
+  await page.getByRole("button", { name: "Search games" }).click();
+  await expect(page.getByTestId("catalog-search")).toBeFocused();
   await page.getByTestId("catalog-search").fill("chess");
   await expect(page).toHaveURL(/\/search$/);
   await page.reload();

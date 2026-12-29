@@ -2,7 +2,7 @@
 [data-duo-theme] :is(.home__title,.settings__title,.row__title,.pick__name,.catalog__name,.row__name,.appearance h2,.duo-button){font-family:var(--wg-font-display);font-weight:400}
 [data-duo-theme] .home__header{flex-wrap:wrap}
 [data-duo-theme] .home__title{font-size:clamp(22px,6vw,36px);line-height:1.15}
-[data-duo-theme] :is(.pick,.settings__list,.duo-button:not(.duo-button--quiet),.catalog__thumb,.score-pill,.home__search,.segmented__option,.duo-banner:not(.duo-banner--clear),.duo-banner__button,.duo-exit) {box-sizing:border-box;border:2px solid var(--wg-color-border);border-radius:var(--radius);box-shadow:var(--depth)}
+[data-duo-theme] :is(.pick,.settings__list,.duo-button:not(.duo-button--quiet),.catalog__thumb,.score-pill,.search-field,.segmented__option,.duo-banner:not(.duo-banner--clear),.duo-banner__button,.duo-exit) {box-sizing:border-box;border:2px solid var(--wg-color-border);border-radius:var(--radius);box-shadow:var(--depth)}
 [data-duo-theme] :is(.catalog__open,.row__tile) {padding:4px 5px 6px}
 [data-duo-theme] .row__title{font-size:1.24rem}
 [data-duo-theme] .row__name{font-size:1rem}

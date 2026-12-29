@@ -33,6 +33,9 @@ export interface AppServices {
   arenaCover?: (slug: string) => string | undefined;
   cover?: (slug: string) => string | undefined;
   router: Router<Routes>;
+  restoreSearchFocus?: boolean;
+  beginSearch?: () => void;
+  search?: (open: boolean) => void;
   guard?: () => void;
   activePath?: () => string;
   updatePlace?: () => void;

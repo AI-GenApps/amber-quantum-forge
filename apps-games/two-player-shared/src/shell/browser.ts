@@ -6,10 +6,10 @@ import type { AppServices, LobbyPlace } from "./services";
 
 type Entry = ScreenEntry<Routes>;
 const root = "/multiplayer";
-export function pathFor(screen: Entry, place: LobbyPlace) {
+export function pathFor(screen: Entry, place: LobbyPlace, search = !!place.query) {
   switch (screen.name) {
     case "home":
-      return place.query
+      return search
         ? "/search"
         : place.filter !== "all"
           ? "/category/" + place.filter.toLowerCase()
@@ -70,7 +70,7 @@ export function startBrowser(s: AppServices) {
   const router = s.router;
   let moving = false;
   let index = Number.isSafeInteger(history.state?.index) ? history.state.index : 0;
-  const url = () => pathFor(router.current, s.lobby);
+  const url = () => pathFor(router.current, s.lobby, false);
   const state = () => ({ duo: 1, index });
   function route() {
     const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -132,14 +132,27 @@ export function startBrowser(s: AppServices) {
       });
     }
   }
+  const search = location.pathname === "/search" && router.current.name === "home";
   if (router.current.name === "home") route();
-  history.replaceState(state(), "", url());
+  let searching = search && !!history.state?.search;
+  if (!searching) history.replaceState(state(), "", url());
+  s.beginSearch = () => {
+    searching = true;
+    history.pushState(
+      { ...state(), search: true },
+      "",
+      router.current.name === "home" ? "/search" : location.href,
+    );
+  };
+  if (search && !searching) s.beginSearch();
   router.subscribe((screen, action) => {
     if (moving) return;
     if (screen.name === "home") savePlace(s.lobby);
     if (action === "push") {
       index++;
-      history.pushState(state(), "", url());
+      if (searching) history.replaceState(state(), "", url());
+      else history.pushState(state(), "", url());
+      searching = false;
     } else if (action === "pop" && index > 0) {
       index--;
       history.back();
@@ -147,6 +160,12 @@ export function startBrowser(s: AppServices) {
   });
   window.addEventListener("popstate", () => {
     const target = history.state?.index ?? 0;
+    if (target === index && (searching || history.state?.search)) {
+      searching = !!history.state?.search;
+      s.search?.(searching);
+      if (s.activePath) roomPath(s.activePath().slice(root.length));
+      return;
+    }
     if (target === index && location.pathname === url()) return;
     if (document.querySelector("details[data-standings][open]")) {
       document.querySelector("details[data-standings]")?.removeAttribute("open");
@@ -171,6 +190,7 @@ export function startBrowser(s: AppServices) {
   s.updatePlace = () => {
     if (router.current.name !== "home") return;
     savePlace(s.lobby);
-    if (url() !== location.pathname) history.replaceState(state(), "", url());
+    if (!history.state?.search && url() !== location.pathname)
+      history.replaceState(state(), "", url());
   };
 }

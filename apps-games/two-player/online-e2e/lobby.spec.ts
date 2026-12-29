@@ -18,7 +18,7 @@ test("the host and guest can review a result, suggest a replay and play again", 
   await expect(guest.getByRole("heading", { name: "Suggest a game" })).toBeVisible();
   const order = await host.locator(".room-lobby").ariaSnapshot();
   expect(order).toMatch(
-    /button "Back"[\s\S]*heading "You & Star"[\s\S]*button "Room menu"[\s\S]*region "Room scores"[\s\S]*button "Play Midnight Hold’em · 2 players"[\s\S]*heading "Pick a game"[\s\S]*searchbox "Search games"/,
+    /button "Back"[\s\S]*heading "You & Star"[\s\S]*button "Room menu"[\s\S]*region "Room scores"[\s\S]*button "Play Midnight Hold’em · 2 players"[\s\S]*heading "Pick a game"[\s\S]*button "Search games"/,
   );
   await button(host, "Play Midnight Hold’em · 2 players").click();
   for (const p of [host, guest]) await button(p, "Ready").click();

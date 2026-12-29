@@ -41,8 +41,9 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   await page.getByText("Favourites", { exact: true }).click();
   await expect(page.getByTestId("catalog").locator("li")).toHaveCount(1);
   await page.getByText("Favourites", { exact: true }).click();
-  await guest.getByLabel("Search games").fill("tictac");
-  await guest.locator('[data-game="tic-tac-toe"] button.catalog__open').click();
+  await guest.getByRole("button", { name: "Search games" }).click();
+  await guest.getByRole("searchbox").fill("tictac");
+  await guest.getByRole("button", { name: /^Tic Tac Toe ·/ }).click();
   await page.getByText("Play this").click();
   for (const p of [page, guest])
     await p.getByText("Ready", { exact: true }).click({ timeout: 15000 });

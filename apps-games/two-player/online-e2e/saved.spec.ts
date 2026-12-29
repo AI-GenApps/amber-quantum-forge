@@ -21,7 +21,6 @@ async function capture(p: Page, screen: string) {
     { width: 390, height: 844 },
   ]) {
     await p.setViewportSize(size);
-    if (screen === "picker") await tile(p, "poker").scrollIntoViewIfNeeded();
     await p.screenshot({
       path: `../../node_modules/.cache/lobby/saved/${theme}-${size.width}-${screen}.png`,
     });
@@ -99,10 +98,12 @@ test("a saved score and history survive closing both tabs, leaving and deleting"
   for (const p of [a, b]) {
     await capture(p, "lobby");
     if (process.env.SAVED_CAPTURES) {
-      await p.getByLabel("Search games").fill("hold");
-      await tile(p, "poker").scrollIntoViewIfNeeded();
-      await expect(tile(p, "poker")).toBeVisible();
+      await button(p, "Search games").click();
+      await p.getByRole("searchbox").fill("hold");
+      await expect(p.getByRole("button", { name: /^Midnight Hold’em ·/ })).toBeVisible();
       await capture(p, "picker");
+      await p.keyboard.press("Escape");
+      await expect(button(p, "Search games")).toBeFocused();
     }
     await button(p, "See history").click();
     await expect(p.locator(".room-history")).toContainText("Midnight Hold’em");

@@ -2,30 +2,34 @@ import { type Choice, choice } from "@repo/duo-protocol/party";
 import { memo } from "preact/compat";
 import { useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog, type GameEntry } from "../../../catalog";
+import { GameSearch } from "../../../shell/GameSearch";
 import { GameGrid } from "../../../shell/GameTiles";
-import { searchGames } from "../../../shell/Home";
 import { useServices } from "../../../shell/services";
 import { useStore } from "../../../shell/store";
 
 type Props = {
   games: readonly GameEntry[];
   count: number;
+  disabled: boolean;
   host: boolean;
   choose: (game: Choice) => void;
   suggestion: Choice | null;
 };
-export const Picker = memo(function Picker({ games, count, host, choose, suggestion }: Props) {
+export const Picker = memo(function Picker({
+  games,
+  count,
+  disabled,
+  host,
+  choose,
+  suggestion,
+}: Props) {
   const { favourites } = useServices();
   const saved = useStore(favourites);
   const [stars, setStars] = useState(false);
-  const [query, search] = useState("");
   const [filter, setFilter] = useState<CatalogFilter>("all");
-  const list = searchGames(
-    filterCatalog(
-      games.filter((g) => !stars || saved.slugs.includes(g.slug)),
-      filter,
-    ),
-    query,
+  const list = filterCatalog(
+    games.filter((g) => !stars || saved.slugs.includes(g.slug)),
+    filter,
   );
   const suggested = games.find((g) => g.slug === suggestion);
   return (
@@ -36,19 +40,17 @@ export const Picker = memo(function Picker({ games, count, host, choose, suggest
           {list.length === 1 ? "1 game" : list.length + " games"}
           {count > 1 ? " for " + count : ""}
         </small>
+        <GameSearch
+          disabled={disabled}
+          games={games}
+          choose={(slug) => choose(choice.parse(slug))}
+        />
       </div>
       {!host && (
         <div role="status">
           {suggested ? "Suggested · " + suggested.name : "Tap a game to suggest it to the host."}
         </div>
       )}
-      <input
-        type="search"
-        aria-label="Search games"
-        placeholder="Search games"
-        value={query}
-        onInput={(e) => search(e.currentTarget.value)}
-      />
       <div class="room-filters">
         <button
           type="button"

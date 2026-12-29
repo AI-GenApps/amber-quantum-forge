@@ -65,6 +65,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   }, [panel, canInvite, solo, count]);
   const picker = (
     <Picker
+      disabled={!!blocked}
       games={available}
       host={s.host}
       count={count}
