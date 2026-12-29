@@ -18,22 +18,29 @@
       "save_sync",
       "billing",
       "ads",
-      "sharing"
+      "sharing",
+      "camera"
     ],
     "implemented": [
       "billing",
       "ads",
-      "sharing"
+      "sharing",
+      "camera"
     ],
     "enabled": [
       "billing",
       "ads",
-      "sharing"
+      "sharing",
+      "camera"
     ]
   },
   "permissions": {
-    "specified": [],
-    "enabled": []
+    "specified": [
+      "camera"
+    ],
+    "enabled": [
+      "camera"
+    ]
   },
   "version": "0.1.0",
   "buildNumber": 10
