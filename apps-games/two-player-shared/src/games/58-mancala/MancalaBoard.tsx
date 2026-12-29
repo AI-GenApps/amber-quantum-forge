@@ -5,6 +5,7 @@ import { Stones } from "./Stones";
 import type { Frame } from "./sowing";
 
 export interface MancalaBoardProps {
+  online?: boolean;
   layout: MancalaLayout;
   /** The seat whose copy this is: its row is nearest, its store on the right. */
   seat: Seat;
@@ -17,7 +18,7 @@ export interface MancalaBoardProps {
 const rival = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
 /** The tray: one wooden slab, a teal dish per pit, a pill-shaped store at each end, written counts. */
-export function MancalaBoard({ layout, seat, frame, playable, testId }: MancalaBoardProps) {
+export function MancalaBoard({ layout, seat, frame, playable, testId, online }: MancalaBoardProps) {
   const { trayW, trayH, pitR, pitch, rowH } = layout;
   const ox = layout.left;
   const oy = layout.top;
@@ -35,7 +36,9 @@ export function MancalaBoard({ layout, seat, frame, playable, testId }: MancalaB
       viewBox={`0 0 ${trayW} ${trayH}`}
       style={{ left: `${ox}px`, top: `${oy}px` }}
       role="img"
-      aria-label={`Mancala tray, ${seat === "p1" ? "Red" : "Blue"} seat`}
+      aria-label={
+        online ? "Mancala tray seen by you" : `Mancala tray, ${seat === "p1" ? "Red" : "Blue"} seat`
+      }
     >
       <rect class="mancala-tray" x="1" y="1" width={trayW - 2} height={trayH - 2} rx="26" />
       <rect class="mancala-grain" x="9" y="9" width={trayW - 18} height={trayH - 18} rx="20" />

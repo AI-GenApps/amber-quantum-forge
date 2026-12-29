@@ -1,7 +1,5 @@
-import type { Action, Seat } from "@repo/duo-protocol";
-import type { MatchRunner } from "@web-games/two-player-core";
+import type { Action, Game } from "@repo/duo-protocol";
 import type { HockeyView, Point } from "@web-games/two-player-core/games/73-air-hockey";
-import type { CashView } from "@web-games/two-player-core/games/105-cash-grab";
 
 export class PaddleStream {
   private latest: Action | null = null;
@@ -34,10 +32,15 @@ export class PaddleStream {
 }
 
 export class GuestMotion {
-  private streams = new Map<number | undefined, PaddleStream>();
+  private streams = new Map<number | string | undefined, PaddleStream>();
 
-  update(action: Action, moving: boolean) {
-    const id = "id" in action && typeof action.id === "number" ? action.id : undefined;
+  update(game: Game, action: Action, moving: boolean) {
+    let id: number | string | undefined;
+    if ("id" in action && typeof action.id === "number") id = action.id;
+    if (game === "tank-duel" && "type" in action) {
+      const stick = "stick" in action ? action.stick : action.type;
+      if (stick === "move" || stick === "aim") id = stick;
+    }
     if (!moving) {
       this.streams.delete(id);
       return;
@@ -59,13 +62,6 @@ export class GuestMotion {
   }
 }
 
-export function releaseCashTouches(runner: MatchRunner<unknown, unknown, unknown>) {
-  for (const seat of ["p1", "p2"] as const) {
-    const view = runner.view(seat) as CashView;
-    for (const { id } of view.fingers) runner.submit(seat, { type: "up", id });
-  }
-}
-
 export function interpolate(a: HockeyView, b: HockeyView, elapsed: number): HockeyView {
   const ratio = Math.min(1, Math.max(0, elapsed / 50));
   if (b.tick <= a.tick || b.tick - a.tick > 9 || b.scorer || b.events.includes("reserve")) return b;
@@ -79,19 +75,4 @@ export function interpolate(a: HockeyView, b: HockeyView, elapsed: number): Hock
     own: { ...b.own, ...blend(a.own, b.own) },
     rival: blend(a.rival, b.rival),
   };
-}
-
-export function releaseHeld(runner: MatchRunner<unknown, unknown, unknown>, seat: Seat) {
-  const releases: unknown[] = [
-    { type: "release" },
-    { type: "release", seat },
-    { type: "release", stick: "move" },
-    { type: "release", stick: "aim" },
-    { type: "press", down: false },
-    { type: "charge", on: false },
-    { type: "throttle", on: false },
-    { type: "hold", throttle: false, brake: false },
-    { type: "drive", seat, on: false },
-  ];
-  for (const item of releases) runner.submit(seat, item);
 }

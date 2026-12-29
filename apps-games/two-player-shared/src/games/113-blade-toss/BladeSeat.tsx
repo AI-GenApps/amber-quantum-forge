@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import { Blade, Floor, Held, Target } from "./Art";
 import { frameFor, handFraction, toField, toPixel, viewBoxOf } from "./frame";
 import { statusText } from "./status";
@@ -138,7 +138,7 @@ export function BladeSeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Blade Toss field as seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.points[seat]} points, ${rivalLabel} ${view.points[rival]}`}
+        aria-label={`Blade Toss field as seen by ${boardViewer(seat, online)}: ${sideName(mode, seat)} ${view.points[seat]} points, ${rivalLabel} ${view.points[rival]}`}
       >
         <Floor />
         {view.rival.targets.map((at) => (

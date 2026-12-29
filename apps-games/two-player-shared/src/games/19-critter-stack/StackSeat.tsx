@@ -89,7 +89,7 @@ export function StackSeat(props: StackSeatProps) {
   const at = useMemo(() => (x: number, y: number) => toPixel(frame, x, y), [frame]);
   useStackFeel({ seat, view, feel }, at);
 
-  const waiting = playing && view.phase === "turn" && !mine;
+  const waiting = !props.online && playing && view.phase === "turn" && !mine;
   const scope = `${look.id}-${seat}`;
   const turnColour = SEAT_COLOUR[view.active];
   const label = turnLabel(props, mine);

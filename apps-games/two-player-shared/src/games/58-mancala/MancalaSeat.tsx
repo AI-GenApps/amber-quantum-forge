@@ -79,6 +79,7 @@ export function MancalaSeat(props: SeatProps<MancalaView, MancalaAction>) {
         <span class="mancala__say">{statusText(seat, view, phase, isBot, mode, busy)}</span>
       </TurnPrompt>
       <MancalaBoard
+        online={props.online === true}
         layout={layout}
         seat={seat}
         frame={shown}

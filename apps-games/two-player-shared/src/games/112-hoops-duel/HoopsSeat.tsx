@@ -7,7 +7,7 @@ import {
 import { useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import { Ball, Court, Player } from "./Art";
 import { useHoopsFeel } from "./feel";
 import {
@@ -78,7 +78,7 @@ export function HoopsSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.baskets[seat]} baskets, ${sideName(mode, rival)} ${view.baskets[rival]}, first to 5`}
+        aria-label={`Court seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.baskets[seat]} baskets, ${sideName(mode, rival)} ${view.baskets[rival]}, first to 5`}
       >
         <Court seat={seat} />
         <Player
@@ -114,7 +114,9 @@ export function HoopsSeat(props: Props) {
       ) : null}
       <div class="hd__side hd__side--left" style={{ width: margin }} aria-hidden="true">
         <div class="duo-hud duo-hud--inline hd__badge">
-          <span class="duo-hud__label">{sideName(mode, rival)} baskets</span>
+          <span class="duo-hud__label">
+            {props.online ? sidePossessive(mode, rival) : sideName(mode, rival)} baskets
+          </span>
           <Pips
             baskets={view.baskets[rival]}
             colour={SEAT_COLOUR[rival]}
@@ -122,7 +124,9 @@ export function HoopsSeat(props: Props) {
           />
         </div>
         <div class="duo-hud duo-hud--inline hd__badge">
-          <span class="duo-hud__label">{sideName(mode, seat)} baskets</span>
+          <span class="duo-hud__label">
+            {props.online ? sidePossessive(mode, seat) : sideName(mode, seat)} baskets
+          </span>
           <Pips
             baskets={view.baskets[seat]}
             colour={SEAT_COLOUR[seat]}

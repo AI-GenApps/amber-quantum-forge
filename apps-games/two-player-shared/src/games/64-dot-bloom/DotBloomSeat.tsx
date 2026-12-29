@@ -5,7 +5,7 @@ import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
 import { seatName, sideSays, turnText } from "../../shell/seats";
 import { Board } from "./Board";
-import { bloomLayout, cellCentre, SIZE } from "./geometry";
+import { bloomLayout, boardIndex, cellCentre, SIZE } from "./geometry";
 import { useBloomInput } from "./useBloomInput";
 import { useBloomReplay } from "./useBloomReplay";
 import "./dotBloom.css";
@@ -27,7 +27,8 @@ const statusText = (props: SeatProps<BloomView, BloomAction>, busy: boolean): st
 /** One seat of Dot Bloom: the whole board upright; tap your own cell to add a petal. */
 export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
   const { seat, view, phase, isBot, submit, feel, size, reducedMotion, mode } = props;
-  const layout = useMemo(() => bloomLayout(size), [size]);
+  const flipped = props.online === true && seat === "p2";
+  const layout = useMemo(() => bloomLayout(size, flipped), [size, flipped]);
   const replay = useBloomReplay(view, reducedMotion);
   const mine = view.turn === seat && view.winner === null;
   const enabled = mine && phase === "playing" && !isBot && !replay.busy;
@@ -106,22 +107,25 @@ export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
       {/* Touch goes through the seat zone; these buttons are the keyboard and screen reader route. */}
       <div class="bd__buttons">
         {enabled &&
-          [...own].map((cell) => (
-            <button
-              key={cell}
-              type="button"
-              class="bd__btn"
-              data-testid={`bd-btn-${seat}-${cell}`}
-              aria-label={`Add a petal, row ${Math.floor(cell / SIZE) + 1}, column ${(cell % SIZE) + 1}`}
-              style={{
-                left: `${layout.left + (cell % SIZE) * layout.cell}px`,
-                top: `${layout.boardTop + Math.floor(cell / SIZE) * layout.cell}px`,
-                width: `${layout.cell}px`,
-                height: `${layout.cell}px`,
-              }}
-              onClick={() => submit({ cell })}
-            />
-          ))}
+          [...own].map((cell) => {
+            const index = boardIndex(layout, cell);
+            return (
+              <button
+                key={cell}
+                type="button"
+                class="bd__btn"
+                data-testid={`bd-btn-${seat}-${cell}`}
+                aria-label={`Add a petal, row ${Math.floor(index / SIZE) + 1}, column ${(index % SIZE) + 1}`}
+                style={{
+                  left: `${layout.left + (index % SIZE) * layout.cell}px`,
+                  top: `${layout.boardTop + Math.floor(index / SIZE) * layout.cell}px`,
+                  width: `${layout.cell}px`,
+                  height: `${layout.cell}px`,
+                }}
+                onClick={() => submit({ cell })}
+              />
+            );
+          })}
       </div>
     </div>
   );

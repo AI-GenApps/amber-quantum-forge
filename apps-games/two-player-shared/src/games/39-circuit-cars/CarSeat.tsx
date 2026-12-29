@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { boardViewer, opponentName, sideName, sideSays } from "../../shell/seats";
 import { frameFor, placeWord, rivalOf, SEAT_COLOUR, STICK_RADIUS, toPixel } from "./field";
 import { Racer } from "./Racer";
 import { type CarSink, makeCarSink, type StickDraw } from "./stick";
@@ -92,7 +92,7 @@ export function CarSeat(props: SeatProps<RaceView, CarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label={`Circuit seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} on lap ${view.me.lap} of ${LAPS}, ${placeWord(view.place)}`}
+        aria-label={`Circuit seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} on lap ${view.me.lap} of ${LAPS}, ${placeWord(view.place)}`}
       >
         <TrackArt seat={seat} />
         <Racer

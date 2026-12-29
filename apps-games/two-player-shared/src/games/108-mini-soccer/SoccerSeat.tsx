@@ -3,7 +3,7 @@ import { PITCH_HEIGHT, PITCH_WIDTH } from "@web-games/two-player-core/games/108-
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Pitch, Player } from "./art";
 import "./soccer.css";
 import {
@@ -106,7 +106,7 @@ export function SoccerSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.goals.own} goals, ${sideName(mode, rival)} ${view.goals.rival}, ${clockText(view.timeLeft)} left`}
+        aria-label={`Pitch seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.goals.own} goals, ${sideName(mode, rival)} ${view.goals.rival}, ${clockText(view.timeLeft)} left`}
       >
         <Pitch frame={frame} />
         {view.paused ? (

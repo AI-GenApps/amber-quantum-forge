@@ -49,8 +49,7 @@ const barScore: Partial<Record<StageGame, string>> = {
   "crab-volley": "points",
 };
 
-function liveScores(slug: StageGame, view: Fields) {
-  const key = barScore[slug];
+function viewScores(key: string | undefined, view: Fields) {
   if (!key) return null;
   const pair = fields(view[key]);
   if (key === "pads") return scores(fields(pair.p1).points, fields(pair.p2).points);
@@ -73,6 +72,37 @@ export function stageInfo(slug: StageGame, value: unknown): StageInfo {
   );
   return {
     turn: actor ?? null,
-    scores: liveScores(slug, view),
+    scores: viewScores(barScore[slug], view),
   };
+}
+
+export function finalTally(value: unknown) {
+  const view = fields(value);
+  for (const key of [
+    "stores",
+    "counts",
+    "scores",
+    "score",
+    "totals",
+    "points",
+    "goals",
+    "baskets",
+    "hits",
+    "targets",
+    "count",
+    "across",
+    "down",
+    "remaining",
+    "cupsLeft",
+    "stars",
+  ]) {
+    const pair = viewScores(key, view);
+    if (!pair) continue;
+    const unit = key === "remaining" ? " remaining" : key === "cupsLeft" ? " cups left" : "";
+    return { pair, unit };
+  }
+  const own = fields(view.me).count;
+  const rival = fields(view.rival).count;
+  const pair = view.you === "p1" ? scores(own, rival) : scores(rival, own);
+  return pair ? { pair, unit: "" } : null;
 }

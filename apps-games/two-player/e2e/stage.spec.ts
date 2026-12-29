@@ -33,10 +33,22 @@ for (const [width, height] of [
           n,
         });
         expect.soft(visible, `${slug} p${n}`).toBe(true);
+        if (slug === "hoops-duel")
+          await expect(page.getByText("Your baskets", { exact: true })).toBeVisible();
         if (slug === "card-chase")
           await expect(page.getByText("Your base", { exact: true })).toBeVisible();
         if (
           [
+            "spinner-bowl",
+            "rag-kick",
+            "mini-soccer",
+            "hoops-duel",
+            "circuit-cars",
+            "bumper-arena",
+            "blade-toss",
+            "fish-dash",
+            "stampede",
+            "mancala",
             "cash-grab",
             "flick-soccer",
             "splat-race",
@@ -51,7 +63,7 @@ for (const [width, height] of [
           ].includes(slug)
         ) {
           await expect(page.locator(".online-board svg[aria-label]").first()).toHaveAccessibleName(
-            /seen by you|from your side|Your bike/,
+            /seen by you|from your side|Your bike|Your lane/,
           );
         }
       }

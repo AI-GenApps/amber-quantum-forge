@@ -4,7 +4,7 @@ import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Figure, HopRing, Stage, WindStreaks } from "./Art";
 import { useFlipFeel } from "./feel";
 import "./flip.css";
@@ -94,7 +94,7 @@ export function FlipSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Mat seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${scores[seat]} rounds, ${sideName(mode, rival)} ${scores[rival]}, ${view.wind.level} wind`}
+        aria-label={`Mat seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${scores[seat]} rounds, ${sideName(mode, rival)} ${scores[rival]}, ${view.wind.level} wind`}
       >
         <Stage frame={frame} mat={view.mat} />
         <WindStreaks wind={view.wind} tick={view.tick} drift={motion} />

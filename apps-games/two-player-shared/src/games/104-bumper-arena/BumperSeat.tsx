@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Cart, DeckArt, Water } from "./BumperArt";
 import { frameFor, headingOf, SEAT_COLOUR, STICK_RADIUS, squeezeNote, toPixel } from "./field";
 import { type BumperSink, makeBumperSink, type StickDraw } from "./stick";
@@ -97,7 +97,7 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bumper deck seen by ${seat === "p1" ? "Red" : "Blue"}${view.own.fallen ? `: ${sideName(mode, seat)} in the water` : view.rival.fallen ? `: ${sideName(mode, rival)} in the water` : ""}`}
+        aria-label={`Bumper deck seen by ${boardViewer(seat, props.online)}${view.own.fallen ? `: ${sideName(mode, seat)} in the water` : view.rival.fallen ? `: ${sideName(mode, rival)} in the water` : ""}`}
       >
         <Water seat={seat} />
         <DeckArt deck={view.deck} seat={seat} />

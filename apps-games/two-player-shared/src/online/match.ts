@@ -16,7 +16,8 @@ import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey"
 import type { GameModule } from "../catalog";
 import { makeGameRng, newMatchSeed } from "../loop";
 import { pendingChoice, privateInputs } from "./choices";
-import { GuestMotion, interpolate, PaddleStream, releaseCashTouches, releaseHeld } from "./motion";
+import { releaseHeld } from "./held";
+import { GuestMotion, interpolate, PaddleStream } from "./motion";
 import { TapQueue } from "./timing";
 
 type Input = Extract<Frame, { type: "input" }>;
@@ -93,16 +94,19 @@ export class Match {
       if (saved) {
         this.runner.restore(saved.checkpoint, createRngFromState);
         this.runner.resume();
+        this.clearControls();
       } else this.runner.begin();
     }
+  }
+  private clearControls() {
+    if (this.runner?.state().match.phase !== "playing") return;
+    releaseHeld(this.slug, this.runner, "p1");
+    releaseHeld(this.slug, this.runner, "p2");
   }
   suspend() {
     this.stop();
     this.taps.clear();
-    if (this.runner && this.game.core.kind === "realtime") {
-      releaseHeld(this.runner, "p1");
-      releaseHeld(this.runner, "p2");
-    }
+    this.clearControls();
     this.pending = 0;
     this.carry = 0;
   }
@@ -122,14 +126,14 @@ export class Match {
     if (this.game.core.kind === "realtime" && !this.runner)
       this.raf = requestAnimationFrame(this.drawGuest);
     if (!this.runner) return;
-    if (this.slug === "cash-grab") releaseCashTouches(this.runner);
     this.publish();
     this.previous = performance.now();
     this.raf = requestAnimationFrame(this.animate);
   }
   private animate = (now: number) => {
     if (!this.runner) return;
-    if (this.paddle.expired(now)) releaseHeld(this.runner, "p2");
+    if (this.paddle.expired(now) && this.slug !== "cash-grab")
+      releaseHeld(this.slug, this.runner, "p2");
     this.carry += Math.min(100, Math.max(0, now - this.previous));
     this.previous = now;
     while (this.carry >= 1000 / 60) {
@@ -233,7 +237,7 @@ export class Match {
       return false;
     if (!this.runner && this.game.core.kind === "realtime") {
       const moving = isMotionAction(parsed.data);
-      this.motion.update(parsed.data, moving);
+      this.motion.update(this.slug, parsed.data, moving);
       if (moving) return true;
     }
     return this.transmit(parsed.data);

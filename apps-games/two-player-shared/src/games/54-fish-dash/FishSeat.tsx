@@ -89,7 +89,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Lane seen by ${seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, ${opponentName(mode, seat)} ${metres(view.rival.distance)}`}
+        aria-label={`Lane seen by ${props.online ? "you" : seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, ${opponentName(mode, seat)} ${metres(view.rival.distance)}`}
       >
         <Water
           vw={frame.vw}

@@ -76,3 +76,5 @@
 .duo-face--online .aq__head { padding: 0 8px; }
 .duo-face--online .aq__say { padding: 2px 4px; font-size: 13px; }
 .duo-face--online .aq-q--used { padding-top: 20px; }
+.duo-face--online :is(.aq__badge, .aq-answer, .aq-confirm) { color: #f4f1fa; }
+.duo-face--online .aq-answer__left { color: #c8cbe4; }

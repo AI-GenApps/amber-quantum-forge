@@ -74,7 +74,7 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
         viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${seatName(seat)}'s lane: ${mine.cleared} hazards cleared, ${opponentName(props.mode, seat)} ${theirs.cleared}`}
+        aria-label={`${props.online ? "Your" : `${seatName(seat)}'s`} lane: ${mine.cleared} hazards cleared, ${opponentName(props.mode, seat)} ${theirs.cleared}`}
       >
         <Backdrop seat={seat} tick={view.tick} still={reducedMotion} />
         {view.hazards.map((hazard) =>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, TurnPrompt } from "../../layout";
+import { boardViewer } from "../../shell/seats";
 import {
   fallScale,
   fromCentre,
@@ -118,7 +119,7 @@ export function SpinnerSeat(props: SeatProps<SpinnerView, SpinnerAction>) {
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bowl seen by ${seat === "p1" ? "Red" : "Blue"}: your top is ${Math.max(0, Math.round(ownGap))} units from the rim`}
+        aria-label={`Bowl seen by ${boardViewer(seat, props.online)}: your top is ${Math.max(0, Math.round(ownGap))} units from the rim`}
       >
         <Pad
           y={padY(false)}

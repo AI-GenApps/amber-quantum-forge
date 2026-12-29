@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Arena, Clouds } from "./Arena";
 import { dirOf, frameFor, rivalOf, SEAT_COLOUR, SEAT_PALE, toPixel } from "./field";
 import { Player } from "./Player";
@@ -92,7 +92,7 @@ export function RagSeat(props: SeatProps<RagView, RagAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Rag Kick pitch seen by ${seat === "p1" ? "Red" : "Blue"}`}
+        aria-label={`Rag Kick pitch seen by ${boardViewer(seat, props.online)}`}
       >
         <rect class="rag-sky-fill" x="0" y="0" width={size.width} height={size.height} />
         <Clouds width={size.width} height={size.height} reduced={reducedMotion} />
