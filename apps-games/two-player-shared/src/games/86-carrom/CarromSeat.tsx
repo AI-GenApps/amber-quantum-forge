@@ -72,6 +72,7 @@ export function CarromSeat({
   online,
   reducedMotion,
 }: SeatProps<CarromView, CarromAction>) {
+  const limit = online ? 2 * STRIKE_CAP : STRIKE_CAP;
   const playing = phase === "playing";
   const aiming = view.stage === "slide" || view.stage === "aim";
   const live = playing && view.yourTurn && aiming && !isBot && view.striker !== null;
@@ -80,7 +81,6 @@ export function CarromSeat({
   latest.current = { live, size, feel, seat, isBot, mode, view };
   const [hint, setHint] = useState<string | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(
     () => () => {
       if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -291,7 +291,7 @@ export function CarromSeat({
             data-testid={`strikes-${seat}`}
             data-strikes={view.strikeNo}
           >
-            {Math.min(view.strikeNo + (view.stage === "over" ? 0 : 1), STRIKE_CAP)}/{STRIKE_CAP}
+            {Math.min(view.strikeNo + (view.stage === "over" ? 0 : 1), limit)}/{limit}
           </text>
         </svg>
       </div>

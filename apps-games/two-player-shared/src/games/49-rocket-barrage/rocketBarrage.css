@@ -35,3 +35,7 @@
 .rb-side .duo-hud { border-radius: 12px; padding: 4px 8px; text-align: left; }
 .rb-side .duo-hud--hint { margin-top: 6px; }
 .rb-seat[data-result="won"] .duo-hud--hint { color: var(--duo-butter, #ffd166); }
+.duo-face--online .rb-side { width: 140px; }
+.duo-face--online .rb-side--rows { width: 100%; padding: 0 10px; align-items: stretch; }
+.rb-side--rows > div { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+.rb-side--rows .duo-hud { max-width: 55%; margin: 0; }

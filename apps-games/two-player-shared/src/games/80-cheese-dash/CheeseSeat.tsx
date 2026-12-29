@@ -120,12 +120,14 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         data-testid={`cheese-rival-${seat}`}
         data-count={view.scores[rival]}
       />
-      <GameHint
-        class={`cd__pad cd__pad--${label.tone}${isBot ? " cd__pad--bot" : ""}`}
-        data-testid={`cheese-label-${seat}`}
-      >
-        {label.text}
-      </GameHint>
+      {(!props.online || phase !== "match-end") && (
+        <GameHint
+          class={`cd__pad cd__pad--${label.tone}${isBot ? " cd__pad--bot" : ""}`}
+          data-testid={`cheese-label-${seat}`}
+        >
+          {label.text}
+        </GameHint>
+      )}
     </div>
   );
 }

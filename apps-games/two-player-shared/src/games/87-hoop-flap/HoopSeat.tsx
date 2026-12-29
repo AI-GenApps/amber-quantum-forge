@@ -130,9 +130,11 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
         corner="right"
         data-testid={`hoop-rival-${seat}`}
       />
-      <GameHint class={`hf__label hf__label--${label.tone}`} data-testid={`hoop-label-${seat}`}>
-        {label.text}
-      </GameHint>
+      {(!props.online || phase !== "match-end") && (
+        <GameHint class={`hf__label hf__label--${label.tone}`} data-testid={`hoop-label-${seat}`}>
+          {label.text}
+        </GameHint>
+      )}
     </div>
   );
 }

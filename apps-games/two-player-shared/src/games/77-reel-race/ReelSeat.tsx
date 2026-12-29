@@ -196,9 +196,11 @@ export function ReelSeat(props: Props) {
         corner="right"
         data-testid={`reel-rival-${seat}`}
       />
-      <GameHint class={`rr__label rr__label--${label.tone}`} data-testid={`reel-label-${seat}`}>
-        {label.text}
-      </GameHint>
+      {(!props.online || phase !== "match-end") && (
+        <GameHint class={`rr__label rr__label--${label.tone}`} data-testid={`reel-label-${seat}`}>
+          {label.text}
+        </GameHint>
+      )}
     </div>
   );
 }

@@ -33,3 +33,6 @@
 @keyframes sb-tumble { 0% { transform: rotate(0) scale(0.7); } 60% { transform: rotate(540deg) scale(1.15); } 100% { transform: rotate(720deg) scale(1); } }
 .sb--still .sb-tile, .sb--still .sb-die--tumble { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .sb-tile, .sb-die--tumble { animation: none; transition: none; } }
+.duo-face--online .sb-mini { max-width: 100%; }
+.duo-face--online .sb-mini__tiles { width: 262px; min-width: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.duo-face--online .sb-mini__tile { width: 100%; max-width: 20px; }

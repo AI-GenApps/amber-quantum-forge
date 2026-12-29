@@ -48,7 +48,12 @@ interface Pop {
 /** One seat of Rocket Barrage: the field upright with this seat's launcher at the bottom; the whole half is the fire button. */
 export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
   const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
-  const layout = useMemo(() => fieldLayout(size), [size]);
+  const rows = props.online && size.width < size.height;
+  const layout = useMemo(() => {
+    if (!rows) return fieldLayout(size);
+    const field = fieldLayout({ width: size.width, height: size.height - 80 });
+    return { ...field, top: field.top + 40 };
+  }, [size, rows]);
   const rival = otherSeat(seat);
   const live = phase === "playing" && !isBot && view.winner === null;
 
@@ -249,7 +254,7 @@ export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
             />
           ))}
       </svg>
-      <div class="rb-side">
+      <div class={rows ? "rb-side rb-side--rows" : "rb-side"}>
         <div>
           <p class="duo-hud duo-hud--score duo-hud--inline">
             <span class="duo-hud__label">{opponentName(mode, seat)}</span>

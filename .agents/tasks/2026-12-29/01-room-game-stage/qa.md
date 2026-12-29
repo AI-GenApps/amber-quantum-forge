@@ -278,3 +278,19 @@ Poker players saw their own private hands and called or checked to showdown, the
 - The selected online, room, stage, seat-zone and 13 affected view suites passed 632 tests across 34 files with three workers. Under concurrent checks two sound expectations had timed out or missed events. The full selection passed unchanged on rerun. Castle Smash core passed 48 tests. Both stage fixture sizes and the cold Chess check passed. Chess used 101,196 compressed JS bytes of 102,400.
 - Biome passed on changed code and root Knip passed. The shared checkout had type errors in another agent’s in-progress savedRoom.ts. All three game workspace typechecks passed in an archive of 9d3e3be0 plus the listed batch files.
 - Remaining coverage includes the five-theme matrix, extended play and results/rematches for partial runs above. The two-seat reconnect checks here do not count as complete matches.
+
+## Batch 5 — remaining results, reconnect timing and themes
+
+All previously partial matches reached a result and started a rematch on both phones. Air Hockey and Cash Grab had later complete runs above. In the 52 additional games below, both 390×844 Pop phones agreed on the outcome and displayed the same score from each player's perspective. Winner-only sheets omitted the numeric score. These were real touches on a local production build. Draws verify the draw path only.
+- Sun (host, host score first) — brick-rally 5–1, bullseye-bow 54–50, carrom 4–2, cheese-dash 3–0, circuit-cars (winner only), crab-volley 5–0, crown-chase 2–1 in rounds, gobble-gators 50–38.
+- Sun (host, host score first) — knife-toss 9–0, mini-golf 1–0, shape-snap 2–0 in rounds, shield-fleet 10–8, sling-puck 2–1, track-racers 2–0 in rounds, wheelie 2–1 in rounds, wobble-stack 2–0 in rounds.
+- Star (guest, host score first) — beach-ball 0–3 in rounds, beetle-ball 1–3 in rounds, bow-rush 58–70, cab-dash 1–2 in rounds, car-clash 0–5, card-chase (winner only), critter-stack 1–2 in rounds, dart-board 1–0 remaining.
+- Star (guest, host score first) — fish-dash 0–2 in rounds, flip-wrestle 1–3 in rounds, hoop-flap 0–9, pinball-duel 1–5, pool-8 (winner only), power-kick-golf 5–6, rag-kick 1–3 in rounds, reel-race 18–24.
+- Star (guest, host score first) — rocket-barrage 4–10, spike-grid 1–3 in rounds, spinner-bowl 0–4 in rounds, splat-race 0–2 in rounds, sushi-snatch 2–15, table-tennis 5–7, timber-tap 2–3 in rounds.
+- Draw (level, host score first) — block-hop 1–1 in rounds, cannon-duel 0–0 in rounds, cop-and-robber 0–0, flick-soccer 0–0, flow-hoops 0–0, hoops-duel 0–0, ice-waddle 0–0, mini-soccer 0–0.
+- Draw (level, host score first) — putt-shot 28–28, snow-fight 0–0 in rounds, stampede 2–2 in rounds, star-catcher 1–1, tank-duel 0–0 in rounds.
+
+- Cracking Ice host and guest each went offline for 280 ms. Both screens stayed on the same live round through reconnection and countdown. Both seals moved on new drags before the starting tiles broke.
+- Chess Fool’s Mate and Rock Paper Scissors 3–0 each had host and guest outages for 1.3 seconds just before and immediately after final input. All eight finished on both boards and rematched. The Chess host caught up from a ply behind. No after-input case needed the final move repeated.
+- All five themes at 320×568 and 390×844 covered settings, appearance, join approval, lobby and opening play in palm-slap, court-hop, rock-paper-scissors, flow-hoops, air-hockey, shield-fleet, pair-flip, shut-the-box, chess, tic-tac-toe, rocket-barrage and block-hop. These were layout samples, not full games in each theme.
+- Fixed online rival clipping in Shut the Box, launcher overlap in Rocket Barrage, low-contrast feedback, false target claims after timed Reel Race, Cheese Dash and Hoop Flap results, and Carrom’s counter freezing at 30 of 60. Regression checks passed. The isolated production build loaded Chess in 101,194 compressed JS bytes.

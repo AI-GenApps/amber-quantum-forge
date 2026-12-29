@@ -36,3 +36,4 @@
 /* In the flow of a column layout instead of pinned: add this class. */
 .duo-hud.duo-hud--inline { position: static; transform: none; align-self: center; flex: 0 0 auto; }
 .duo-face--online { --duo-inset-left: 0px; --duo-inset-right: 0px; --duo-inset-top: 0px; --duo-inset-bottom: 0px; --duo-safe-edge: 0px; }
+.duo-face--online .duo-hud:is([class*="__caption--"], [class*="__label--"]) { color: var(--duo-paper); }
