@@ -3,6 +3,7 @@ import { type Choice, grace, manifest } from "@repo/duo-protocol/party";
 import { savedRoster } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
 import { member, reset, rosterFor, type State } from "./party-state";
+import type { Permit } from "./saved-exit";
 
 export const day = 86400000;
 type Member = State["members"][number] & {
@@ -14,7 +15,7 @@ type Member = State["members"][number] & {
   establishAt?: number;
   onlineSince?: number;
   temporary?: boolean;
-  exit?: import("./saved-exit").Permit;
+  exit?: Permit;
   profile: Profile;
   online: boolean;
   awaySince: number | null;
