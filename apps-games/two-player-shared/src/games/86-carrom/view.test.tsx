@@ -11,6 +11,7 @@ import {
   view as viewOf,
 } from "@web-games/two-player-core/games/86-carrom";
 import { render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import type { SeatProps } from "../../catalog";
@@ -525,11 +526,12 @@ describe("Carrom view: the seat view on its own", () => {
     const host = mount(base);
     const first = base.view.pieces.find((p) => p.own) as CarromView["pieces"][number];
     const potted = base.view.pieces.map((p) => (p.id === first.id ? { ...p, down: true } : p));
-    render(
-      <CarromSeat {...base} view={{ ...base.view, stage: "roll", turn: "p1", pieces: potted }} />,
-      host,
-    );
-    await settle();
+    await act(() => {
+      render(
+        <CarromSeat {...base} view={{ ...base.view, stage: "roll", turn: "p1", pieces: potted }} />,
+        host,
+      );
+    });
     expect(host.querySelector(`[data-testid='piece-${first.id}']`)).toBeNull();
     expect(played).toContain("score");
   });

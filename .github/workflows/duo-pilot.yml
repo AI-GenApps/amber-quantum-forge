@@ -79,10 +79,12 @@ jobs:
           bunx wrangler deploy --env staging --dry-run
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker|invitation text and placeholder'
+        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts|saved(-loss|-settings)?\.spec\.ts|@fresh-worker|invitation text and placeholder'
       - name: Verify reconnect and reload recovery with a fresh local Worker budget
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
+        run: |
+          bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
+          bun run e2e:pilot saved-loss.spec.ts saved-settings.spec.ts --grep-invert 'settings fit small screens'
       - &redact-room-errors
         name: Redact local room diagnostics
         if: failure()
@@ -107,7 +109,7 @@ jobs:
           bun run build:themes
           GAME=tic-tac-toe bun run themes:capture
           THEME_ROOMS=1 DUO_PARTY_TEST=1 bun run e2e:pilot group.spec.ts -g 'local themes pop and byte'
-          bun run e2e:pilot saved-delivery.spec.ts -g 'invitation text and placeholder'
+          bun run e2e:pilot saved-delivery.spec.ts saved-settings.spec.ts -g 'invitation text and placeholder|settings fit small screens'
       - name: Save verified staging site
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

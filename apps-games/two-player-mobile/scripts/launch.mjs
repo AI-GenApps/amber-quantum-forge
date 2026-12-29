@@ -28,7 +28,9 @@ try {
       if (!cold && url.origin === origin && url.pathname.endsWith("/summary")) {
         summaries++;
         if (summaries === 1) await delayed;
-        return route.fulfill({ json: { version: "party-999", adapter: 1, game: "snakes-ladders" } });
+        return route.fulfill({
+          json: { version: "party-999", adapter: 1, game: "snakes-ladders" },
+        });
       }
       if (url.origin !== local) {
         errors.push(url.origin);
