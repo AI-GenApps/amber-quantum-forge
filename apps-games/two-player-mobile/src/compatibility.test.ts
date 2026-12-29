@@ -58,7 +58,7 @@ test("updates preserve the invitation outside the associated path and never expo
     vi.fn(async () => Response.json({ minimumVersion: null })),
   );
   const check = await mobileRooms.check?.("party", invite);
-  await expect(check?.(Response.json({ version: "party-4" }))).rejects.toThrow(updateMessage);
+  await expect(check?.(Response.json({ version: "party-999" }))).rejects.toThrow(updateMessage);
   expect(show).toHaveBeenLastCalledWith("/#party=" + invite);
 });
 

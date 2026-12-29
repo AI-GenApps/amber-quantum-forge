@@ -254,7 +254,7 @@ for (const [slug, selector] of [
 }
 
 test("unreadable room responses show a friendly recovery message", async ({ page }) => {
-  await page.route("**/api/duo/v2/parties", (route) =>
+  await page.route("**/api/duo/v2/parties?offer=*", (route) =>
     route.fulfill({ json: { unexpected: "internal" } }),
   );
   await page.goto("/");
