@@ -13,26 +13,46 @@ export class Link {
   constructor(
     readonly peer: string,
     readonly epoch: number,
-    servers: RTCIceServer[],
+    private servers: Promise<RTCIceServer[]>,
     private signal: (s: Signal) => void,
     private update: () => void,
     private receive: (f: Frame) => void,
     private lost: () => void,
   ) {
-    const pc = new RTCPeerConnection({ iceServers: servers });
+    const pc = new RTCPeerConnection();
     this.pc = pc;
     this.channels = new Channels(pc, () => this.fail());
-    this.timer = window.setTimeout(() => this.fail(), 20000);
+    this.timer = window.setTimeout(() => {
+      if (!this.ready || !this.channels.ready) this.fail();
+    }, 20000);
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") this.fail();
     };
     pc.ondatachannel = (e) => this.attach(e.channel);
-    pc.onicecandidate = (e) => {
-      if (e.candidate || this.stopped) return;
+    let sent = false;
+    const publish = () => {
+      if (sent || this.stopped) return;
       const desc = pc.localDescription;
-      if (desc && (desc.type === "offer" || desc.type === "answer"))
+      if (!desc) return;
+      sent = true;
+      if (desc.type === "offer" || desc.type === "answer")
         this.signal({ type: "signal", peer, epoch, kind: desc.type, sdp: desc.sdp });
     };
+    let gathering = false;
+    pc.onicecandidate = (e) => {
+      if (!e.candidate) publish();
+      else if (e.candidate.type === "relay") window.setTimeout(publish, 500);
+      else if (!gathering) {
+        gathering = true;
+        window.setTimeout(publish, 5000);
+      }
+    };
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState === "complete") publish();
+    };
+  }
+  get closed() {
+    return this.stopped;
   }
   private fail() {
     if (this.stopped) return;
@@ -43,7 +63,6 @@ export class Link {
     if (this.channel || channel.label !== "party") return channel.close();
     this.channel = channel;
     channel.onopen = () => {
-      clearTimeout(this.timer);
       this.update();
     };
     channel.onclose = () => this.fail();
@@ -65,6 +84,11 @@ export class Link {
   }
   async negotiate(msg?: Signal) {
     try {
+      if (msg?.kind !== "answer") {
+        const iceServers = await this.servers;
+        if (this.stopped) return;
+        this.pc.setConfiguration({ ...this.pc.getConfiguration(), iceServers });
+      }
       if (!msg) this.attach(this.pc.createDataChannel("party"));
       else await this.pc.setRemoteDescription({ type: msg.kind, sdp: msg.sdp });
       if (msg?.kind !== "answer") await this.pc.setLocalDescription();

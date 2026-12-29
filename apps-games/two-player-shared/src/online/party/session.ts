@@ -1,3 +1,4 @@
+import { isTable } from "@repo/duo-protocol/games";
 import {
   type Choice,
   event,
@@ -13,9 +14,9 @@ import { observe } from "../metrics";
 import { inviteLink, publicOrigin } from "../origin";
 import { ice, provision, saved, storageKey } from "./access";
 import { Group } from "./group";
-import { Link } from "./link";
-import { Race } from "./race";
-export class Session extends Race {
+import { Network } from "./network";
+
+export class Session extends Network {
   readonly group = new Group(this);
   metrics: ReturnType<typeof observe>;
   waiting = false;
@@ -27,8 +28,8 @@ export class Session extends Race {
   private stopped = false;
   private secret = "";
   private room = "";
-  private ws?: WebSocket;
-  private servers?: Promise<RTCIceServer[]>;
+  protected ws?: WebSocket;
+
   private ack = "";
   private generation = 0;
   private reconnectUntil = 0;
@@ -101,26 +102,22 @@ export class Session extends Race {
     this.ws = ws;
     ws.onopen = () =>
       ws.send(JSON.stringify({ type: "auth", ...support, secret: this.secret, invite }));
-    let tail = Promise.resolve();
+
     ws.onmessage = (e) => {
+      if (ws !== this.ws || this.stopped) return;
       const msg = parse(event, e.data, 50000);
       if (!msg) return this.fail("The room changed. Try a new code.");
-      tail = tail
-        .then(async () => {
-          if (ws !== this.ws || this.stopped) return;
-          if (msg.type === "pending") {
-            this.code = msg.code;
-            this.waiting = msg.waiting;
-          }
-          if (msg.type === "invite") this.share(msg.invite);
-          if (msg.type === "roster") await this.sync(msg, ws);
-          if (msg.type === "signal") {
-            const link = this.links.get(msg.peer);
-            if (link?.epoch === msg.epoch) await link.negotiate(msg);
-          }
-          this.refresh();
-        })
-        .catch(() => this.fail("Couldn’t connect the phones. Start a new room."));
+      if (msg.type === "pending") {
+        this.code = msg.code;
+        this.waiting = msg.waiting;
+      }
+      if (msg.type === "invite") this.share(msg.invite);
+      if (msg.type === "roster") this.sync(msg, ws);
+      if (msg.type === "signal") {
+        const link = this.links.get(msg.peer);
+        if (link?.epoch === msg.epoch) void link.negotiate(msg);
+      }
+      this.refresh();
     };
     ws.onclose = (e) => {
       if (this.stopped || ws !== this.ws) return;
@@ -139,10 +136,15 @@ export class Session extends Race {
       window.setTimeout(() => this.connect(), 650);
     };
   }
-  private async sync(r: Roster, ws: WebSocket) {
-    if (r.members.length > 1) this.servers ??= ice(this.room, this.secret);
-    const servers = (await this.servers) ?? [];
-    if (this.stopped || ws !== this.ws) return;
+  get available() {
+    return (
+      !this.retrying && this.ws?.readyState === 1 && this.roster?.members.every((m) => m.online)
+    );
+  }
+  override get connected() {
+    return this.available && (isTable(this.roster?.selected) || super.connected);
+  }
+  private sync(r: Roster, ws: WebSocket) {
     if (!this.roster) this.metrics?.admitted(null);
     this.roster = r;
     if (this.shortcut && this.host) {
@@ -159,39 +161,7 @@ export class Session extends Race {
     } catch {
       this.canResume = false;
     }
-    const peers = r.members.filter(
-      (m) => m.online && m.id !== r.you && (this.host || m.seat === 1),
-    );
-    for (const [id, link] of this.links) {
-      if (!peers.some((p) => p.id === id && (this.host ? p : me).epoch === link.epoch)) {
-        link.close();
-        this.links.delete(id);
-      }
-    }
-    for (const p of peers) {
-      if (this.links.has(p.id)) continue;
-      const link = new Link(
-        p.id,
-        (this.host ? p : me).epoch,
-        servers,
-        (msg) => this.send(msg),
-        () => this.ready(),
-        (f) => this.receive(p.id, f),
-        () => {
-          if (this.host) {
-            this.group.pair?.listener.interrupted();
-            this.send({ type: "pause", ...this.stamp() });
-            this.refresh();
-          } else
-            window.setTimeout(() => {
-              if (this.ws === ws && !this.stopped && this.links.get(p.id) === link) this.ws.close();
-            }, 350);
-        },
-      );
-      this.links.set(p.id, link);
-      this.group.attach(p.id, link, () => this.ready());
-      if (this.host) void link.negotiate();
-    }
+    this.syncLinks(r, me, ws, () => ice(this.room, this.secret));
     if (r.phase === "lobby") this.board = undefined;
     if (r.generation !== this.generation) {
       this.generation = r.generation;
@@ -215,7 +185,7 @@ export class Session extends Race {
   private stamp() {
     return { revision: this.roster?.revision, generation: this.roster?.generation };
   }
-  private ready() {
+  protected ready() {
     const r = this.roster;
     if (!r) return;
     this.group.sync(r, this.links, this.room, this.secret);
@@ -230,7 +200,7 @@ export class Session extends Race {
     }
     this.refresh();
   }
-  private send(value: unknown) {
+  protected send(value: unknown) {
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(value));
   }
   move(action: unknown) {

@@ -1,27 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { pairGames, pilots } from "@repo/duo-protocol/games";
+import { button, create, enter, tile } from "./group-helpers";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires multi-phone rooms");
-const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
-const tile = (p: Page, slug: string) =>
-  p.locator('[data-game="' + slug + '"] button.catalog__open');
-async function enter(host: Page, guest: Page, link: string) {
-  guest.setDefaultTimeout(9000);
-  await guest.goto("/");
-  await guest.getByRole("button", { name: /One Phone/ }).click();
-  await guest.getByLabel("Paste invitation link").fill(link);
-  await button(guest, "Join room").click();
-  await button(guest, "Ask to join").click();
-  await button(host, "Approve").click({ timeout: 15000 });
-}
-async function create(host: Page) {
-  host.setDefaultTimeout(9000);
-  await host.goto("/");
-  await host.getByRole("button", { name: /One Phone/ }).click();
-  await button(host, "Create room · 2–5 players").click();
-  await button(host, "Create invite").click();
-  return host.getByLabel("Invitation link").inputValue();
-}
 test("suggest, switch, wait for a seat and remove a player without reusing the code", async ({
   page: host,
   browser,
@@ -271,3 +252,48 @@ if (process.env.THEME_ROOMS === "1") {
     }
   });
 }
+
+test("Chess starts while peer negotiation stalls", async ({ page: host, browser }) => {
+  const guest = await browser.newPage();
+  await host.addInitScript(() => {
+    RTCPeerConnection.prototype.setLocalDescription = () => new Promise<void>(() => undefined);
+  });
+  await enter(host, guest, await create(host));
+  await tile(host, "chess").click();
+  await startTable(host, guest);
+  await guest.close();
+});
+test("Chess plays and resumes when peer connections are unavailable", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  await host.addInitScript(() => {
+    Object.defineProperty(window, "RTCPeerConnection", { value: undefined });
+  });
+  await guest.route("**/parties/*/ice", (route) => route.fulfill({ status: 503 }));
+  await enter(host, guest, await create(host));
+  await tile(host, "chess").click();
+  await startTable(host, guest);
+  await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
+  await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");
+  await expect(guest.getByTestId("chs-p2")).toHaveAttribute("data-plies", "2");
+  await guest.reload();
+  await startTable(host, guest, "Resume");
+  await guest.getByTestId("chs-key-p2-e7").dispatchEvent("click");
+  await guest.getByTestId("chs-key-p2-e5").dispatchEvent("click");
+  await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-plies", "3");
+  await guest.close();
+});
+
+test("phones can play directly when relay credentials fail", async ({ page: host, browser }) => {
+  const guest = await browser.newPage();
+  for (const p of [host, guest])
+    await p.route("**/parties/*/ice", (route) => route.fulfill({ status: 503 }));
+  await enter(host, guest, await create(host));
+  await tile(host, "tic-tac-toe").click();
+  for (const p of [host, guest]) await button(p, "Ready").click();
+  await host.getByTestId("board-p1-tap-0-0").click();
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  await guest.close();
+});

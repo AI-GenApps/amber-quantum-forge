@@ -51,3 +51,11 @@ Production and staging use separate Party namespaces with the additive v2-party 
 - Use the selected theme's body and display fonts in the room creator, including profile and invitation inputs.
 - Offer Play with friends from all 14 server-managed game cards. Keep the requested game within reach after approval. Allow extra Poker players to join before the host chooses the game. Keep Quick pair and Snakes and Ladders on their existing paths.
 - Regression checks live in the pair and group browser suites. Run the five-theme room check with THEME_ROOMS=1 and DUO_PARTY_TEST=1 against the themes build. Physical checks are deferred to the [attached-iPhone task](../42-two-player-mobile/iphone-device-qa.md).
+
+## 17 · Room connection audit, 29 December 2026
+
+The room roster reports the server connection. Previously every game also waited for three WebRTC channels and room messages queued behind relay credentials and negotiation. A stalled offer reproduced the disabled Connecting button on Chess.
+
+- [x] Use the live room socket and online seats for readiness and start acknowledgements on all 14 server-managed games. Keep genuine room disconnects and the server's ready checks in force.
+- [x] Prepare peer connections independently. Try a direct connection if relay credentials fail. Keep a failed peer connection from pausing a server-managed game. Bound retries and suggest alternatives for games that require a peer connection.
+- [x] Verify stalled negotiation, missing WebRTC, failed credential requests, Chess moves before and after reload, all 89 peer game starts, and forced local TURN play. Automated Chromium tests cannot establish the exact failure on a specific phone. Physical network checks remain deferred.

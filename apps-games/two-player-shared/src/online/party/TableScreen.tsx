@@ -43,7 +43,9 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
   }, [games, t.game]);
   const seat = s.me?.seat;
   const name = (n: number) =>
-    s.group.summary.cards.find((c) => c.seat === n)?.profile.name + " · " + players[n - 1];
+    [s.group.summary.cards.find((c) => c.seat === n)?.profile.name, players[n - 1]]
+      .filter(Boolean)
+      .join(" · ");
   const v = t.view;
   const bet = "bet" in v ? v.bet : null;
   const chips = bet ? Math.min(bet.max, Math.max(bet.min, amount)) : 0;

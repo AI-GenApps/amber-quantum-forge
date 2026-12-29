@@ -1,6 +1,6 @@
 import { pairGames, tables } from "@repo/duo-protocol/games";
 import { choice, colors, manifest, players } from "@repo/duo-protocol/party";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog } from "../../catalog";
 import { roomPath } from "../../shell/browser";
 import { GameGrid } from "../../shell/GameTiles";
@@ -127,6 +127,19 @@ export function Scores({ session: s }: Props) {
     </details>
   );
 }
+export function PeerWait({ session: s }: Props) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 12000);
+    return () => clearTimeout(timer);
+  }, []);
+  const alternative = (s.roster?.members.length ?? 2) > 2 ? "Poker" : "Chess or Checkers";
+  return slow || s.peerUnavailable ? (
+    <p role="status">Having trouble connecting the phones. Try {alternative} in this room.</p>
+  ) : (
+    <StatusView inline label="Connecting…" detail="Getting both phones ready…" />
+  );
+}
 export function Pair({ session: s }: Props) {
   const l = s.group.pair;
   const back = () => s.act("reset");
@@ -156,11 +169,7 @@ export function Pair({ session: s }: Props) {
         </>
       ) : (
         <>
-          {l?.error ? (
-            <p role="alert">{l.error}</p>
-          ) : (
-            <StatusView label="Connecting…" detail="Setting up direct peer link…" />
-          )}
+          {l?.error ? <p role="alert">{l.error}</p> : <PeerWait session={s} />}
           <button class="duo-button" type="button" onClick={back}>
             Choose game
           </button>
@@ -188,7 +197,7 @@ export function Seats({ session: s }: Props) {
           {m.seat === 1 ? "· Host" : ""}
           {!m.online
             ? " · Rejoining " + Math.max(0, Math.ceil((m.until - Date.now()) / 1000)) + "s"
-            : playing
+            : playing && s.board
               ? " · " + (s.board?.positions[r.members.indexOf(m)] ?? 0)
               : m.ready
                 ? " ✓"

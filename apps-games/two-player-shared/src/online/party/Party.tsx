@@ -9,7 +9,7 @@ import { ConnectionNotice } from "../Connection";
 import { Owner } from "../Owner";
 import { saved } from "./access";
 import { Race } from "./Board";
-import { Catalog, Pair, Requests, Scores, Seats } from "./Controls";
+import { Catalog, Pair, PeerWait, Requests, Scores, Seats } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
 import { InvitePanel } from "./InvitePanel";
 import { Session } from "./session";
@@ -202,7 +202,9 @@ export function Party(props: Routes["party"]) {
               r.phase !== "starting" &&
               r.members.length > 1 && (
                 <>
-                  {!s.me?.ready ? (
+                  {!s.connected && !isTable(r.selected) ? (
+                    <PeerWait session={s} />
+                  ) : !s.me?.ready ? (
                     <button
                       type="button"
                       class="duo-button duo-button--primary"
@@ -210,7 +212,7 @@ export function Party(props: Routes["party"]) {
                       onClick={() => s.act("ready")}
                     >
                       {!s.connected
-                        ? "Connecting…"
+                        ? "Waiting for players…"
                         : r.phase === "result"
                           ? "Play again"
                           : r.phase === "paused"
