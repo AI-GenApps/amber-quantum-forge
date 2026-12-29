@@ -47,11 +47,12 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
     await expect(tile(p, "snakes-ladders")).toBeVisible();
   }
   host.once("dialog", (d) => d.accept());
-  await host.locator('[data-seat="3"] button').click();
+  await button(host, "Room menu").click();
+  await host.locator('[data-remove="3"]').click();
   await expect(late.getByRole("alert")).toBeVisible();
   await expect(host.getByText("104 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
-  await button(host, "Invite more players").click();
+  await button(host, "Invite another player").click();
   await button(host, "New code").click();
   await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
   await guest.close();

@@ -288,7 +288,7 @@ test("the board stays visible and safe through a reconnect timeout", {
   await expect(page.getByRole("button", { name: "Retry connection" })).toBeEnabled();
   await expect(page.locator(".online-board")).toBeVisible();
   await page.getByRole("button", { name: "Choose another game", exact: true }).click();
-  await page.getByRole("button", { name: "Invite more players", exact: true }).click();
+  await page.getByRole("button", { name: "Invite another player", exact: true }).click();
   await expect(page.getByLabel("Invitation link")).toBeVisible();
   await guest.close();
 });

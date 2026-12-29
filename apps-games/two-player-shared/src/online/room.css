@@ -24,3 +24,5 @@
 .phone-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .phone-tools [aria-pressed=true]{color:var(--duo-butter)}
 .phone-stack,.phone-sheet,.phone-profile{font-family:var(--wg-font-body)}
+.phone-avatar{display:inline-grid;place-items:center;vertical-align:middle;border:1px solid var(--wg-color-border);border-radius:50%;width:1.55em;height:1.55em;color:#191629}
+.phone-profile bdi{overflow-wrap:anywhere}

@@ -3,11 +3,11 @@ import { notify } from "../../shell/notifications";
 import { qrImage } from "../qr";
 import type { Session } from "./session";
 
-export function InvitePanel({ session: s }: { session: Session }) {
+export function InvitePanel({ session: s, lobby = false }: { session: Session; lobby?: boolean }) {
   const r = s.roster;
   const [copied, setCopied] = useState(false);
   const [qr, setQR] = useState("");
-  const link = r?.inviteUntil && s.host ? s.link : "";
+  const link = r && r.inviteUntil > Date.now() && s.host ? s.link : "";
   useEffect(() => {
     let live = true;
     setCopied(false);
@@ -27,6 +27,7 @@ export function InvitePanel({ session: s }: { session: Session }) {
   if (!r || !s.host || r.members.length >= r.limit) return null;
   return (
     <section class="party-invite" id="room-invite">
+      {lobby && <strong>{link ? "Scan to join" : "Invite a friend"}</strong>}
       <p>
         {link
           ? "Code expires in " + Math.max(0, Math.ceil((r.inviteUntil - Date.now()) / 1000)) + "s"
@@ -51,7 +52,7 @@ export function InvitePanel({ session: s }: { session: Session }) {
                   setCopied(true);
                   notify({ id: "duo-copy", text: "Invitation link copied", tone: "success" });
                 } catch {
-                  document.querySelector<HTMLInputElement>(".party input")?.select();
+                  document.querySelector<HTMLInputElement>(".party-invite input")?.select();
                 }
               }}
             >
@@ -64,28 +65,32 @@ export function InvitePanel({ session: s }: { session: Session }) {
                 onClick={() =>
                   void navigator
                     .share({ url: link })
-                    .catch(() => document.querySelector<HTMLInputElement>(".party input")?.select())
+                    .catch(() =>
+                      document.querySelector<HTMLInputElement>(".party-invite input")?.select(),
+                    )
                 }
               >
                 Share
               </button>
             )}
-            <button
-              type="button"
-              class="duo-button"
-              onClick={() => {
-                s.act("lock");
-                notify({ id: "duo-lock", text: "Invitation locked", tone: "info" });
-              }}
-            >
-              Lock invite
-            </button>
+            {!lobby && (
+              <button
+                type="button"
+                class="duo-button"
+                onClick={() => {
+                  s.act("lock");
+                  notify({ id: "duo-lock", text: "Invitation locked", tone: "info" });
+                }}
+              >
+                Lock invite
+              </button>
+            )}
           </div>
         </>
       )}
       <button
         type="button"
-        class="duo-button"
+        class={lobby && link ? "duo-link" : "duo-button"}
         onClick={() => {
           s.act("rotate");
           notify({ id: "duo-rotate", text: "New invitation code ready", tone: "success" });

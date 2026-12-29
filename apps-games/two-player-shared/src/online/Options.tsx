@@ -15,8 +15,11 @@ export const palette = {
 };
 export function Identity({ player }: { player: Profile }) {
   return (
-    <strong style={{ color: palette[player.color] }}>
-      {player.avatar} {player.name}
+    <strong>
+      <span class="phone-avatar" style={{ background: palette[player.color] }}>
+        {player.avatar}
+      </span>{" "}
+      <bdi>{player.name}</bdi>
     </strong>
   );
 }
@@ -60,11 +63,10 @@ export function Editor({ room }: { room: Lobby | undefined }) {
             type="button"
             key={color}
             aria-label={color}
-            style={{ color: palette[color] }}
             aria-pressed={value.color === color}
             onClick={() => edit({ color })}
           >
-            ●
+            <span class="phone-avatar" style={{ background: palette[color] }} />
           </button>
         ))}
       </div>

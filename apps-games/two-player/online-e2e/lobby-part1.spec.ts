@@ -81,7 +81,7 @@ test("check two numbers, defer, decline one and admit the next", async ({
   await expect(dialog).toHaveAccessibleName("Moon wants to join");
   await expect(dialog.getByText(two, { exact: true })).toBeVisible();
   await button(host, "Let them in").click();
-  await expect(second.locator(".party-seats")).toContainText("Moon");
+  await expect(second.locator(".room-card")).toContainText("Moon");
   await first.close();
   await second.close();
 });
@@ -128,6 +128,6 @@ test("an older worker can complete a request without a profile exchange", async 
   await expect(dialog.getByText(code, { exact: true })).toBeVisible();
   expect(sent).toEqual(["auth"]);
   await button(host, "Let them in").click();
-  await expect(guest.locator(".party-seats")).toContainText("River");
+  await expect(guest.locator(".room-card")).toContainText("River");
   await guest.close();
 });
