@@ -97,6 +97,21 @@ final class LudoClaimTimeoutCommand extends LudoCommand {
   LudoJson toWire() => {..._base(), 'match_id': matchId};
 }
 
+final class LudoReclaimSeatCommand extends LudoCommand {
+  const LudoReclaimSeatCommand({
+    required super.idempotencyKey,
+    required this.matchId,
+  });
+
+  final String matchId;
+
+  @override
+  String get type => 'reclaim_seat';
+
+  @override
+  LudoJson toWire() => {..._base(), 'match_id': matchId};
+}
+
 final class LudoSurrenderCommand extends LudoCommand {
   const LudoSurrenderCommand({
     required super.idempotencyKey,

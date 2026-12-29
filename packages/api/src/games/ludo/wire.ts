@@ -126,6 +126,7 @@ function matchStateWire(
     status: value.status,
     players: value.players.map((player) => playerToWire(player, value.matchId, revealsSubject)),
     your_seat: yourSeat,
+    ...(yourSeat !== null && value.reclaimableSeat === yourSeat ? { can_reclaim_seat: true } : {}),
     current_player_index: value.currentPlayerIndex,
     phase: value.phase,
     current_roll: value.currentRoll,
@@ -179,6 +180,7 @@ export function fromWireCommand(value: Record<string, unknown>): LudoCommand | n
       };
     case "join_match":
     case "roll_dice":
+    case "reclaim_seat":
     case "claim_timeout":
     case "surrender":
     case "rematch":

@@ -484,6 +484,7 @@ final class LudoOnlineMatchSession {
     required this.matchId,
     required this.gameToken,
     required this.localSeat,
+    this.initialCanReclaimSeat = false,
     required this.stateSource,
     this.gameTokenProvider,
   });
@@ -499,6 +500,7 @@ final class LudoOnlineMatchSession {
   /// This device's own seat index (`players[seat]` on either the wire or
   /// engine match state).
   final int localSeat;
+  final bool initialCanReclaimSeat;
 
   final LudoMatchStateSource stateSource;
 
@@ -524,6 +526,19 @@ final class LudoOnlineMatchSession {
     final token = await currentGameToken();
     return gateway.sendCommand(
       command: LudoRollDiceCommand(
+        idempotencyKey: idempotencyKey,
+        matchId: matchId,
+      ),
+      gameToken: token,
+    );
+  }
+
+  Future<LudoMatchStateResult> reclaimSeat({
+    required String idempotencyKey,
+  }) async {
+    final token = await currentGameToken();
+    return gateway.sendCommand(
+      command: LudoReclaimSeatCommand(
         idempotencyKey: idempotencyKey,
         matchId: matchId,
       ),

@@ -12,6 +12,10 @@
 
 Bot results never change Elo, leaderboards, win streaks or coin balances. XP is a known gap: the Flutter client claims XP after every online match ("XP everywhere", as it does offline against the computer) and cannot tell bot seats apart, and the `xp/claim` route does not check the match, so online wins against server bots still earn XP. Follow-up (owner decision pending): tie XP claims to a match id and have the server ignore claims for matches that had a bot seat. Telemetry about a bot action always records `subject_kind='bot'`: `bot_filled` and `afk_takeover` (the server now plays a seat), and the relay or cron advance of a bot's turn. Events about the match or its tickets (`ticket_*`, `matched`, `match_started`, `match_ended`, `turn_timeout`) record `subject_kind='human'` even when the match has bot seats: the subject is the human player, and `meta.botSeats` carries the number of bot seats so reports can split or exclude bot matches. A free-play win reward is a coin balance change, so it is not paid when a server bot sat at the table or when a bot (including an AFK takeover of a human seat) won.
 
+### Returning after a Ludo takeover
+
+In active free matchmaking, the original human can reclaim an unplaced seat with `reclaim_seat` or a legal roll or move. Reads and presence never reclaim. The seat keeps its persona. A subsequent human win qualifies for the usual daily-capped reward unless an original server bot sat at the table. A bot that already placed cannot convert its result into a human win. Surrenders and forfeits remain final.
+
 ## Persona
 
 - Deterministic from a seed (`matchId + seat`) so retries and replays produce the same persona.
@@ -28,6 +32,8 @@ Bot results never change Elo, leaderboards, win streaks or coin balances. XP is 
 - Bot seats never resign instantly and never stall the human.
 
 ## Wire and privacy
+
+- Only a seated owner's private Ludo HTTP state can include `can_reclaim_seat: true`. Shared frames omit it. The board keeps its last private answer across public frames and checks again after a local timeout.
 
 - Clients receive opaque per-match seat ids, never a co-player's Firebase UID and never a `bot:` prefix. `isBot`, `is_bot` and `bot_filled` never leave the server. A client's own uid on its own seat is the one temporary exception (see Decided, 1).
 - The relay's `presence` frame names only the recipient's own seat. The relay cannot tell bot seats from human ones, and a bot seat never has a socket, so broadcasting the connected seats would show which opponent is a bot. Opponent presence is out of scope until the API publishes it for every seat, bot seats included (interim decision of M5; the owner can overrule it before M6/M7 clients rely on presence).

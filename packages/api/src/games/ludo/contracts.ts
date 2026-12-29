@@ -49,6 +49,7 @@ export interface LudoMatchSummary {
 }
 
 export interface LudoMatchState {
+  reclaimableSeat?: number;
   matchId: string;
   environment: LudoEnvironment;
   mode: LudoMode;
@@ -96,6 +97,11 @@ interface LudoClaimTimeoutCommand extends LudoCommandBase {
   matchId: string;
 }
 
+interface LudoReclaimSeatCommand extends LudoCommandBase {
+  type: "reclaim_seat";
+  matchId: string;
+}
+
 interface LudoSurrenderCommand extends LudoCommandBase {
   type: "surrender";
   matchId: string;
@@ -111,6 +117,7 @@ export type LudoCommand =
   | LudoJoinMatchCommand
   | LudoRollDiceCommand
   | LudoMoveTokenCommand
+  | LudoReclaimSeatCommand
   | LudoClaimTimeoutCommand
   | LudoSurrenderCommand
   | LudoRematchCommand;

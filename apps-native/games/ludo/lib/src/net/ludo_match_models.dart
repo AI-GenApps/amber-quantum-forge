@@ -175,6 +175,7 @@ final class LudoMatchState {
     required this.deadlineAt,
     required this.updatedAt,
     this.yourSeat,
+    this.canReclaimSeat = false,
   });
 
   final String matchId;
@@ -194,6 +195,7 @@ final class LudoMatchState {
   /// the API (`your_seat`). `null` on a state fanned out to everyone (the
   /// Firestore mirror, the relay) and on a server that predates the field.
   final int? yourSeat;
+  final bool canReclaimSeat;
 
   static LudoMatchState fromWire(LudoJson value) {
     requireFields(value, {
@@ -233,6 +235,7 @@ final class LudoMatchState {
       deadlineAt: readOptionalText(value, 'deadline_at', 64),
       updatedAt: readText(value, 'updated_at', 64),
       yourSeat: readOptionalInteger(value, 'your_seat'),
+      canReclaimSeat: value['can_reclaim_seat'] == true,
     );
   }
 
@@ -250,5 +253,6 @@ final class LudoMatchState {
     'deadline_at': deadlineAt,
     'updated_at': updatedAt,
     if (yourSeat != null) 'your_seat': yourSeat,
+    if (canReclaimSeat) 'can_reclaim_seat': true,
   };
 }

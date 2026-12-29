@@ -690,6 +690,7 @@ final class LudoGateway {
       LudoRollDiceCommand(:final matchId) => matchId,
       LudoMoveTokenCommand(:final matchId) => matchId,
       LudoClaimTimeoutCommand(:final matchId) => matchId,
+      LudoReclaimSeatCommand(:final matchId) => matchId,
       LudoSurrenderCommand(:final matchId) => matchId,
       LudoRematchCommand(:final matchId) => matchId,
       LudoCreateMatchCommand() => throw ArgumentError(

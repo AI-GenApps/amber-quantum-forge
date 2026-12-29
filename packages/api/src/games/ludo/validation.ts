@@ -75,6 +75,7 @@ export function parseLudoCommand(value: unknown): LudoValidationResult<LudoComma
     }
     case "join_match":
     case "roll_dice":
+    case "reclaim_seat":
     case "claim_timeout":
     case "surrender":
     case "rematch": {

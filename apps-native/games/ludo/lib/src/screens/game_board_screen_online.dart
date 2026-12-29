@@ -6,7 +6,7 @@ part of 'game_board_screen.dart';
 // ignore_for_file: invalid_use_of_protected_member
 
 extension _OnlineBoardLogic on _GameBoardScreenState {
-  Future<void> _refetchOnlineStateOnResume() async {
+  Future<void> _refreshPrivateView() async {
     try {
       final view = await widget.onlineMatch!.stateSource.refresh();
       if (mounted) _applyOnlineView(view);
@@ -121,9 +121,25 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
             view.recentEvents.where((event) => event.sequence > watermark),
           );
 
+    if (view.matchState.yourSeat == null &&
+        view.recentEvents.any(
+          (event) =>
+              event is LudoTurnTimedOutEvent &&
+              event.seat == widget.onlineMatch!.localSeat &&
+              event.sequence > (watermark ?? -1),
+        )) {
+      unawaited(_refreshPrivateView());
+    }
     _noteEvents(replayEvents);
     _noteDepartures(view, watermark: watermark);
     setState(() {
+      final localSeat = widget.onlineMatch!.localSeat;
+      if (view.matchState.status != ludo_wire.LudoMatchStatus.active ||
+          view.matchState.winnerOrder.contains(localSeat)) {
+        _canReclaimSeat = false;
+      } else if (view.matchState.yourSeat == localSeat) {
+        _canReclaimSeat = view.matchState.canReclaimSeat;
+      }
       _state = engineState;
       _turnDeadline = _parseDeadline(view.matchState.deadlineAt);
       _commandOffline = false;
@@ -171,6 +187,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
   /// command until a newer state has actually been applied (so the stale
   /// pre-command state can never accept a second command).
   bool get _onlineInputBlocked =>
+      _canReclaimSeat ||
       _quitting ||
       _boardBusy ||
       _commandInFlight ||
@@ -191,6 +208,15 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     if (!_canMove) return false;
     final localColor = _state.players[widget.onlineMatch!.localSeat].color;
     return color == localColor && legalMoves(_state).contains(tokenId);
+  }
+
+  Future<void> _reclaimSeat() async {
+    if (!_canReclaimSeat || _commandInFlight || _quitting) return;
+    await _sendOnlineCommand(
+      kind: 'reclaim_seat',
+      tokenId: null,
+      send: (key) => widget.onlineMatch!.reclaimSeat(idempotencyKey: key),
+    );
   }
 
   Future<void> _rollDiceOnline() async {
@@ -248,16 +274,29 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     final attempt = _attemptFor(kind, tokenId);
     setState(() {});
     try {
-      await send(attempt.key);
+      final result = await send(attempt.key);
+      if (kind == 'reclaim_seat' && mounted && !result.idempotent) {
+        setState(() => _canReclaimSeat = false);
+      }
       _attempt = null;
       if (!mounted) return;
       // `sendCommand` returns only the new match state, not events, so
       // fetch the full view (state + events) to animate from. Until some
       // newer view is applied the stale pre-command state stays locked.
-      if ((_lastViewKey ?? '') == baseline) _awaitingBaseline = baseline;
+      if (kind != 'reclaim_seat' && (_lastViewKey ?? '') == baseline) {
+        _awaitingBaseline = baseline;
+      }
       await _resyncOnline();
     } on Object catch (error) {
-      await _handleOnlineCommandError(error);
+      if (kind == 'reclaim_seat' && mounted) {
+        if (error is LudoApiException && error.statusCode < 500) {
+          _attempt = null;
+        }
+        _showOnlineNotice("Couldn't take your seat back. Try again shortly.");
+        await _resyncOnline();
+      } else {
+        await _handleOnlineCommandError(error);
+      }
     } finally {
       _commandInFlight = false;
       if (mounted) setState(() {});

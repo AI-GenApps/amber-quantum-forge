@@ -237,6 +237,7 @@ Future<_Harness> _pumpBoard(
   DateTime Function()? now,
   int localSeat = 0,
   bool autoMove = false,
+  bool emitBaseline = true,
 }) async {
   final transport = _ScriptedTransport();
   final source = _FakeSource();
@@ -254,6 +255,7 @@ Future<_Harness> _pumpBoard(
     matchId: 'match-1',
     gameToken: 'token',
     localSeat: localSeat,
+    initialCanReclaimSeat: wire.LudoMatchState.fromWire(initial).canReclaimSeat,
     stateSource: source,
   );
   await tester.pumpWidget(
@@ -275,7 +277,7 @@ Future<_Harness> _pumpBoard(
   );
   await _pump(tester);
   // The first view is the baseline: snapped to, never replayed.
-  source.emit(_view(initial));
+  if (emitBaseline) source.emit(_view(initial));
   await _pump(tester);
   return _Harness(transport, source);
 }
@@ -374,6 +376,123 @@ bool _diceEnabled(WidgetTester tester) =>
 }
 
 void main() {
+  for (final size in [
+    const Size(320, 568),
+    const Size(640, 320),
+    const Size(390, 844),
+  ]) {
+    testWidgets('restarted owner deliberately returns at $size', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = size.width == 320
+          ? 2
+          : 1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final initial = _stateWire(current: 1, phase: 'awaiting_roll', second: 1)
+        ..['your_seat'] = 0
+        ..['can_reclaim_seat'] = true;
+      final h = await _pumpBoard(tester, initial: initial, emitBaseline: false);
+      expect(find.text('A bot is playing for you'), findsOneWidget);
+      expect(h.transport.commandCount, 0);
+      final normal = {
+        ...initial,
+        'updated_at': _ts(2),
+        'can_reclaim_seat': false,
+      };
+      h.source.refreshView = _view(normal);
+      h.transport.handler = (_) async => _commandOk(normal);
+      await tester.tap(find.text('Take my seat back'));
+      await _pump(tester);
+      expect(h.transport.requests.single.body['type'], 'reclaim_seat');
+      expect(find.text('Take my seat back'), findsNothing);
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets(
+    'a public frame cannot hide a takeover or let auto-move reclaim it',
+    (tester) async {
+      final initial =
+          _stateWire(current: 0, phase: 'awaiting_move', second: 1, roll: 1)
+            ..['your_seat'] = 0
+            ..['can_reclaim_seat'] = true;
+      final h = await _pumpBoard(tester, initial: initial, autoMove: true);
+      h.source.emit(
+        _view(
+          _stateWire(current: 0, phase: 'awaiting_move', second: 2, roll: 1),
+        ),
+      );
+      await _pump(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.transport.commandCount, 0);
+      h.transport.handler = (_) async => _apiError('ludo_invalid_command', 422);
+      h.source.refreshView = _view({...initial, 'updated_at': _ts(3)});
+      await tester.tap(find.text('Take my seat back'));
+      await _pump(tester);
+      expect(
+        find.textContaining("Couldn't take your seat back"),
+        findsOneWidget,
+      );
+      expect(find.text('Take my seat back'), findsOneWidget);
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a local timeout on the relay checks private state without sending a command',
+    (tester) async {
+      final h = await _pumpBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      final next = _stateWire(current: 1, phase: 'awaiting_roll', second: 2);
+      final events = [
+        _event('turn_timed_out', 0, {'seat': 0}),
+      ];
+      h.source.refreshView = _view({
+        ...next,
+        'your_seat': 0,
+        'can_reclaim_seat': true,
+      }, events: events);
+      h.source.emit(_view(next, events: events));
+      await _pump(tester);
+      expect(h.source.refreshCount, 1);
+      expect(h.transport.commandCount, 0);
+      expect(find.text('Take my seat back'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a shared frame hides the return button as soon as the owner places',
+    (tester) async {
+      final initial = _stateWire(current: 0, phase: 'awaiting_roll', second: 1)
+        ..['your_seat'] = 0
+        ..['can_reclaim_seat'] = true;
+      final h = await _pumpBoard(tester, initial: initial);
+      expect(find.text('Take my seat back'), findsOneWidget);
+      h.source.emit(
+        _view(
+          _stateWire(
+            current: 1,
+            phase: 'awaiting_roll',
+            second: 2,
+            winnerOrder: const [0],
+          ),
+        ),
+      );
+      await _pump(tester);
+      expect(find.text('Take my seat back'), findsNothing);
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      expect(h.source.refreshCount, 0);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   tearDown(() => ludoAutomationEnabledOverride = null);
 
   testWidgets('centre die: my roll starts at the pad, the remote seat\'s at '

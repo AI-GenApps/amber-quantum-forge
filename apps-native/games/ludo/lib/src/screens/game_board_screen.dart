@@ -42,7 +42,8 @@ import '../game/ludo_token_component.dart'
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_engine_state_codec.dart';
 import '../net/ludo_event_mapper.dart';
-import '../net/ludo_event_models.dart' show LudoSeatForfeitedEvent;
+import '../net/ludo_event_models.dart'
+    show LudoSeatForfeitedEvent, LudoTurnTimedOutEvent;
 import '../net/ludo_gateway.dart';
 import '../net/ludo_match_models.dart' as ludo_wire;
 import '../net/ludo_match_state_source.dart';
@@ -70,6 +71,7 @@ import 'pass_and_play_interstitial.dart';
 import 'pause_quit_dialog.dart';
 import 'results_screen.dart';
 
+part 'game_board_screen_reclaim.dart';
 part 'game_board_screen_auto_move.dart';
 part 'game_board_screen_chrome.dart';
 part 'game_board_screen_dice.dart';
@@ -305,6 +307,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// — so a second tap (the overlay and the Flame token can both fire for
   /// one physical tap) can never send a second POST.
   bool _commandInFlight = false;
+  bool _canReclaimSeat = false;
 
   /// `true` after a command failed in a way that leaves its outcome
   /// unknown (network/5xx) until a resync or state update reaches the
@@ -444,6 +447,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       dimmedColors: _emptySeatColors(),
     )..onTokenTap = _handleTokenTap;
     if (widget.onlineMatch != null) {
+      _canReclaimSeat = widget.onlineMatch!.initialCanReclaimSeat;
       WidgetsBinding.instance.addObserver(this);
       // No deadline is known yet until the state source delivers its
       // first update (both implementations fetch/listen immediately on
@@ -544,7 +548,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && widget.onlineMatch != null) {
-      unawaited(_refetchOnlineStateOnResume());
+      unawaited(_refreshPrivateView());
     }
   }
 
@@ -747,12 +751,47 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   Widget _buildScaffold() {
+    final size = MediaQuery.sizeOf(context);
+    final landscape =
+        _isOnline && size.width > size.height && size.height < 500;
+    final bar = _canReclaimSeat && !_matchUnavailable && !_quitting
+        ? _SeatReturnBar(onPressed: _commandInFlight ? null : _reclaimSeat)
+        : null;
+    final board = buildBoardLayout(_layout, _chromeData());
     return Scaffold(
       backgroundColor: LudoThemeTokens.backgroundDeepBlue,
+      bottomNavigationBar: landscape ? null : bar,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          buildBoardLayout(_layout, _chromeData()),
+          if (landscape)
+            Row(
+              children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(width: 360, height: 640, child: board),
+                  ),
+                ),
+                if (bar != null) Expanded(child: bar),
+              ],
+            )
+          else if (_isOnline)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxHeight -
+                        MediaQuery.paddingOf(context).vertical >=
+                    480) {
+                  return board;
+                }
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(width: 320, height: 560, child: board),
+                );
+              },
+            )
+          else
+            board,
           if (_diceInCentre) _buildCentreDice(),
           SafeArea(
             child: Stack(

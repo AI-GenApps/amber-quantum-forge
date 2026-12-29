@@ -297,6 +297,7 @@ Future<void> _launchOnlineMatch(
       onlineClient.relay?.wrap(firestoreAndPolling, matchId: ready.matchId) ??
       firestoreAndPolling;
   final onlineMatch = LudoOnlineMatchSession(
+    initialCanReclaimSeat: ready.wireMatchState.canReclaimSeat,
     gateway: onlineClient.gateway,
     matchId: ready.matchId,
     gameToken: ready.gameToken,

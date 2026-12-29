@@ -14,7 +14,6 @@
 /// unmodified and the store commits nothing (see `LudoStore.transact`'s
 /// contract in `store.ts` and its in-memory/Drizzle implementations).
 import { randomUUID } from "node:crypto";
-import { coinTierOfMatch } from "./coin-forfeit";
 import {
   assertCoinTablesEnabled,
   type CoinStakeTerms,
@@ -60,6 +59,7 @@ import {
   reconstructEngineState,
   seatExits,
 } from "./match-view";
+import { canReclaim, reclaimSeat, restoreHuman } from "./reclaim";
 import { claimTimeout, surrenderMatch } from "./seat-commands";
 import { seatPersonaFor } from "./seat-identity";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
@@ -645,6 +645,15 @@ export async function processCommand(
         },
         dependencies,
       );
+    case "reclaim_seat":
+      return reclaimSeat(
+        store,
+        environment,
+        subject,
+        command.matchId,
+        command.idempotencyKey,
+        dependencies,
+      );
     case "claim_timeout":
     case "surrender": {
       const run = command.type === "surrender" ? surrenderMatch : claimTimeout;
@@ -702,7 +711,10 @@ async function applyGameplayCommand(
         // due (bot-mover.ts), so this command sees the up-to-date turn order.
         const now = new Date().toISOString();
         const allPlayerRows = state.players.filter((p) => p.matchId === matchId);
-        applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
+        const seatRow = allPlayerRows.find((p) => p.subject === subject);
+        if (!seatRow?.isBot || row.currentTurnSeat !== seatRow.seat) {
+          applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
+        }
 
         const existingCommand = state.commands.find(
           (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
@@ -716,23 +728,19 @@ async function applyGameplayCommand(
           };
         }
 
-        const seatRow = allPlayerRows.find((p) => p.subject === subject);
         const seat = seatRow?.seat;
         if (seat === undefined) throw new LudoForbiddenSeatError();
         if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
         if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
-        // A forfeited coin-table seat is out for good (its turns are skipped
-        // by the lazy update above; this only guards that invariant).
-        if (
-          seatRow &&
-          seatRow.missCount >= LUDO_FORFEIT_MISS_THRESHOLD &&
-          coinTierOfMatch(state, matchId) !== null
-        ) {
+        if (seatRow && seatRow.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) {
           throw new LudoWrongTurnError();
         }
 
         const matchState = reconstructEngineState(row, allPlayerRows, state.events);
+        if (seatRow?.isBot && !canReclaim(state, row, seatRow, matchState.winnerOrder))
+          throw new LudoForbiddenSeatError();
         const transition = apply(matchState, state);
+        if (seatRow?.isBot) restoreHuman(seatRow);
         const { forfeited, surrendered } = seatExits(state.events, matchId);
         const { next, events } = withSurrenderRules(
           transition.next,

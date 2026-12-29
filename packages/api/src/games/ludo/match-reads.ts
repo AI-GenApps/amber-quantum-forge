@@ -10,6 +10,7 @@ import type {
 } from "./contracts";
 import { LudoForbiddenSeatError, LudoMatchNotFoundError } from "./errors";
 import { publicStateFor, publishMatchView, recentEventsFrom } from "./match-view";
+import { canReclaim } from "./reclaim";
 import type { LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -24,8 +25,24 @@ import { applyLazyUpdates, lazyUpdateMayBeDue } from "./sweep";
 interface SeatedMatchRead {
   matchState: WireMatchState;
   recentEvents: LudoEvent[];
+  reclaimableSeat?: number;
   botTurns: number;
   timedOut: boolean;
+}
+
+function stateForOwner(
+  state: LudoState,
+  row: LudoMatchRow,
+  players: LudoPlayerRow[],
+  subject: string,
+): Pick<SeatedMatchRead, "matchState" | "reclaimableSeat"> {
+  const view = publicStateFor(state, row);
+  const owner = players.find((p) => p.subject === subject);
+  return {
+    matchState: view,
+    reclaimableSeat:
+      owner && canReclaim(state, row, owner, view.winnerOrder) ? owner.seat : undefined,
+  };
 }
 
 /** The match row and roster, after checking `subject` holds a seat. */
@@ -61,7 +78,7 @@ async function readSeatedMatch(
       const { row, playerRows } = seatedMatch(state, matchId, subject);
       if (lazyUpdateMayBeDue(state, row, playerRows, new Date().toISOString())) return null;
       return {
-        matchState: publicStateFor(state, row),
+        ...stateForOwner(state, row, playerRows, subject),
         recentEvents: recentEventsFrom(state, matchId),
         botTurns: 0,
         timedOut: false,
@@ -83,7 +100,7 @@ async function readSeatedMatch(
         const now = new Date().toISOString();
         const lazy = applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
         return {
-          matchState: publicStateFor(state, row),
+          ...stateForOwner(state, row, playerRows, subject),
           recentEvents: recentEventsFrom(state, matchId),
           botTurns: lazy.botTurns,
           timedOut: lazy.timedOut,
@@ -121,6 +138,9 @@ async function getSeatedMatch(
   // see `settleCoinStakeMatch`'s escrow-status idempotency guard, which
   // makes this safe to call from every observer of a status change.
   await settleCoinStakeMatchOnce(store, environment, result.matchState, dependencies);
+  if (result.reclaimableSeat !== undefined) {
+    result.matchState = { ...result.matchState, reclaimableSeat: result.reclaimableSeat };
+  }
   return result;
 }
 

@@ -290,6 +290,31 @@ void main() {
   });
 
   group('HomeLobbyScreen continue hero', () {
+    testWidgets(
+      'restart offers the seat from the lobby response before any private poll',
+      (tester) async {
+        final transport = _transport([
+          [_activeMatch(origin: 'matchmaking', coinTier: null)],
+        ]);
+        transport.responses['GET matches/match-1'] = [
+          jsonResponse({
+            'match_state': {
+              ..._matchStateWire(),
+              'your_seat': 0,
+              'can_reclaim_seat': true,
+            },
+          }),
+        ];
+        await _pumpLobby(tester, _client(transport));
+        await tester.tap(find.byKey(const Key('lobby-online-resume')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(find.byType(GameBoardScreen), findsOneWidget);
+        expect(find.text('Take my seat back'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
     testWidgets('shows a Continue match hero for an active match and opens '
         'its board', (tester) async {
       final semantics = tester.ensureSemantics();
