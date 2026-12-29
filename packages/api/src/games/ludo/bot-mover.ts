@@ -186,11 +186,12 @@ function persistStep(
   row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
   row.currentTurnSeat = next.players[next.currentPlayerIndex].seat;
   row.sixStreak = next.consecutiveSixes;
+  if (row.friendPause) row.friendPause.placed = [...next.winnerOrder];
   if (next.phase === "finished") {
     row.status = "finished";
     row.turnDeadlineAt = null;
   } else {
-    row.turnDeadlineAt = computeTurnDeadline(iso);
+    row.turnDeadlineAt = row.friendTableId ? null : computeTurnDeadline(iso);
   }
   row.revision += 1;
   row.updatedAt = iso;
@@ -213,6 +214,7 @@ export function advanceBotTurns(
   const nowMs = Date.parse(nowIso);
   let steps = 0;
   while (
+    !row.friendPause?.away.length &&
     steps < LUDO_BOT_MAX_STEPS_PER_PASS &&
     row.status === "active" &&
     isBotSeat(sortedPlayers, row.currentTurnSeat)
@@ -245,7 +247,8 @@ export function advanceBotTurns(
     const nextIsBot = row.status === "active" && isBotSeat(sortedPlayers, row.currentTurnSeat);
     if (!nextIsBot) {
       row.updatedAt = nowIso;
-      row.turnDeadlineAt = row.status === "active" ? computeTurnDeadline(nowIso) : null;
+      row.turnDeadlineAt =
+        row.status === "active" && !row.friendTableId ? computeTurnDeadline(nowIso) : null;
     }
   }
   return steps;

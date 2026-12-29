@@ -301,6 +301,9 @@ Future<void> _launchOnlineMatch(
       firestoreAndPolling;
   final onlineMatch = LudoOnlineMatchSession(
     friendTableId: ready.wireMatchState.friendTableId,
+    initialTableState: ready.wireMatchState.friendTableId == null
+        ? null
+        : ready.wireMatchState,
     initialCanReclaimSeat: ready.wireMatchState.canReclaimSeat,
     gateway: onlineClient.gateway,
     matchId: ready.matchId,

@@ -176,6 +176,7 @@ final class LudoMatchState {
     required this.updatedAt,
     this.yourSeat,
     this.friendTableId,
+    this.controls,
     this.canReclaimSeat = false,
   });
 
@@ -197,6 +198,7 @@ final class LudoMatchState {
   /// Firestore mirror, the relay) and on a server that predates the field.
   final int? yourSeat;
   final String? friendTableId;
+  final FriendControls? controls;
   final bool canReclaimSeat;
 
   static LudoMatchState fromWire(LudoJson value) {
@@ -238,6 +240,11 @@ final class LudoMatchState {
       updatedAt: readText(value, 'updated_at', 64),
       yourSeat: readOptionalInteger(value, 'your_seat'),
       friendTableId: readOptionalText(value, 'friend_table_id', 36),
+      controls: value['friend_controls'] == null
+          ? null
+          : FriendControls(
+              asJsonObject(value['friend_controls'], 'friend_controls'),
+            ),
       canReclaimSeat: value['can_reclaim_seat'] == true,
     );
   }
@@ -257,6 +264,23 @@ final class LudoMatchState {
     'updated_at': updatedAt,
     if (yourSeat != null) 'your_seat': yourSeat,
     if (friendTableId != null) 'friend_table_id': friendTableId,
+    if (controls != null) 'friend_controls': controls!.data,
     if (canReclaimSeat) 'can_reclaim_seat': true,
   };
+}
+
+final class FriendControls {
+  FriendControls(this.data)
+    : revision = readInteger(data, 'revision'),
+      electorate = readInteger(data, 'electorate'),
+      until = readOptionalInteger(data, 'until'),
+      answerBy = readOptionalInteger(data, 'answer_by'),
+      askAt = readInteger(data, 'ask_at'),
+      bots = asJsonList(data['bots'], 'bots').cast<int>(),
+      away = asJsonList(data['away'], 'away').cast<int>(),
+      votes = asJsonList(data['votes'], 'votes').cast<int>();
+  final LudoJson data;
+  final int revision, electorate, askAt;
+  final int? until, answerBy;
+  final List<int> bots, away, votes;
 }

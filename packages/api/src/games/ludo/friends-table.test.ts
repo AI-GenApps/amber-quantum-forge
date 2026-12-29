@@ -3,8 +3,10 @@ import { expect, it, vi } from "vitest";
 import { InMemoryLudoAccountData } from "./account-data-memory";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { LUDO_RULESETS_BY_ID, pathLength } from "./engine";
+import { lastMove } from "./friend-test-support";
 import { friendsTable, type TableInput } from "./friends-table-service";
 import { InMemoryLudoStore } from "./memory-store";
+import { reclaimSeat } from "./reclaim";
 import { surrenderMatch } from "./seat-commands";
 import { createMatch, getMatchState, joinMatch, processCommand } from "./service";
 
@@ -42,6 +44,12 @@ it("requires approval, keeps scores across restart and never settles table round
       });
       expect(result.matchState.friendTableId).toBe(id);
     }
+    await reclaimSeat(store, "debug", quitter, matchId, randomUUID(), {});
+    const finish = await lastMove(store, matchId, quitter === "a" ? "b" : "a", {
+      economyStore: economy,
+    });
+    await finish();
+    expect((await finish()).idempotent).toBe(true);
     const state = await store.read("debug", async (s) => s);
     expect(state.matches).toHaveLength((table.games ?? 0) + 1);
     store = new InMemoryLudoStore({ debug: state });
@@ -84,7 +92,7 @@ it("keeps all four seats unrated through rolls, quits, wins, rematches and delet
       "debug",
       "host",
       { type: "roll_dice", matchId, idempotencyKey: randomUUID() },
-      { economyStore: economy },
+      { economyStore: economy, diceSource: { rollDie: () => 1 } },
     );
     expect(result.matchState.deadlineAt).toBeNull();
     await expect(call("b", "leave", table)).rejects.toThrow();
@@ -102,7 +110,10 @@ it("keeps all four seats unrated through rolls, quits, wins, rematches and delet
         economyStore: economy,
       });
       expect(quit.matchState.deadlineAt).toBeNull();
+      expect(quit.matchState.friendControls?.away).toHaveLength(1);
+      await reclaimSeat(store, "debug", p, matchId, randomUUID(), {});
     }
+    await (await lastMove(store, matchId, winner, { economyStore: economy }))();
     table = await call("host", "read");
     for (const p of people) {
       expect(await economy.getBalance("debug", p, "coins")).toBe(0);

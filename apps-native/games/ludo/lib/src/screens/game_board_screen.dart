@@ -72,6 +72,7 @@ import 'pause_quit_dialog.dart';
 import 'results_screen.dart';
 
 part 'game_board_screen_reclaim.dart';
+part 'game_board_screen_table.dart';
 part 'game_board_screen_auto_move.dart';
 part 'game_board_screen_chrome.dart';
 part 'game_board_screen_dice.dart';
@@ -452,8 +453,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     )..onTokenTap = _handleTokenTap;
     if (widget.onlineMatch != null) {
       _isTable = widget.onlineMatch!.friendTableId != null;
+      _tableState = widget.onlineMatch!.initialTableState;
       _canReclaimSeat = widget.onlineMatch!.initialCanReclaimSeat;
       WidgetsBinding.instance.addObserver(this);
+      if (_isTable) _checkPresence();
       // No deadline is known yet until the state source delivers its
       // first update (both implementations fetch/listen immediately on
       // construction, so this is a very short-lived gap); the timer ring
@@ -528,6 +531,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     _layoutSetting?.removeListener(_onLayoutSettingChanged);
     _dicePositionSetting?.removeListener(_onDicePositionChanged);
     _turnTimeoutTimer?.cancel();
+    _checkTimer?.cancel();
     _noticeTimer?.cancel();
     _autoMoveTimer?.cancel();
     _queuedView = null;
@@ -552,7 +556,9 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// a stale state must never be shown as current.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _checkTimer?.cancel();
     if (state == AppLifecycleState.resumed && widget.onlineMatch != null) {
+      if (_isTable) _checkPresence();
       unawaited(_refreshPrivateView());
     }
   }
@@ -595,6 +601,99 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   bool _isTable = false;
+  bool get _tablePaused => _tableState?.controls?.away.isNotEmpty ?? false;
+  Timer? _checkTimer;
+  bool _checking = false;
+  bool _tableBusy = false;
+  ludo_wire.LudoMatchState? _tableState;
+  int? _serverStamp;
+  DateTime? _testAnchor;
+  final _serverElapsed = Stopwatch();
+  int? get _serverNow {
+    final stamp = _serverStamp;
+    if (stamp == null) return null;
+    final elapsed = _testAnchor == null
+        ? _serverElapsed.elapsed
+        : widget.nowForTest!().difference(_testAnchor!);
+    return stamp + elapsed.inMilliseconds;
+  }
+
+  void _learnServerTime(LudoMatchView view) {
+    final stamp = DateTime.tryParse(view.publishedAt)?.millisecondsSinceEpoch;
+    if (stamp == null || stamp <= (_serverNow ?? 0)) return;
+    _serverStamp = stamp;
+    _testAnchor = widget.nowForTest?.call();
+    _serverElapsed
+      ..reset()
+      ..start();
+  }
+
+  void _checkPresence() {
+    _checkTimer?.cancel();
+    if (!_isTable ||
+        _quitting ||
+        _matchUnavailable ||
+        _tableState?.status != ludo_wire.LudoMatchStatus.active ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    unawaited(_tableAction('check'));
+    _checkTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => unawaited(_tableAction('check')),
+    );
+  }
+
+  Future<void> _tableAction(String action, [int? seat]) async {
+    if (!mounted || _quitting || _matchUnavailable || _matchFinishedRecorded) {
+      return;
+    }
+    final check = action == 'check';
+    if (check ? _checking : _tableBusy) return;
+    if (check) {
+      _checking = true;
+    } else {
+      setState(() => _tableBusy = true);
+    }
+    try {
+      final session = widget.onlineMatch!;
+      final controls = _tableState?.controls;
+      final view = await session.gateway.tablePlay(
+        await session.currentGameToken(),
+        session.matchId,
+        {
+          'action': action,
+          if (!check)
+            'revision': controls?.until == null
+                ? controls?.revision
+                : controls?.electorate,
+          'seat': ?seat,
+        },
+      );
+      if (!mounted) return;
+
+      if (_commandOffline) setState(() => _commandOffline = false);
+      _applyOnlineView(view);
+    } on Object catch (error) {
+      if (!mounted) return;
+      if (!check) {
+        _showOnlineNotice(
+          error is LudoApiException && error.isConflict
+              ? 'The table changed.'
+              : 'Could not reach the table.',
+        );
+      }
+      if (!check) await _refreshPrivateView();
+      if (check) setState(() => _commandOffline = true);
+    } finally {
+      if (check) {
+        _checking = false;
+      } else if (mounted) {
+        setState(() => _tableBusy = false);
+      }
+    }
+  }
+
   bool get _isOnline => widget.onlineMatch != null;
 
   /// Whether the seat that is up has a deadline worth counting down on its
@@ -719,7 +818,8 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       dicePosition: _dicePositionSetting,
       telemetry: _telemetry,
       wallet: widget.walletState,
-      forfeitsOnQuit: _isOnline,
+      forfeitsOnQuit: _isOnline && !_isTable,
+      table: _isTable,
       onQuit: widget.onQuit ?? _defaultOnQuit,
     );
   }
@@ -760,27 +860,40 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     final size = MediaQuery.sizeOf(context);
     final landscape =
         _isOnline && size.width > size.height && size.height < 500;
+    final inDock =
+        _isTable && !landscape && _layout == LudoBoardLayout.cornerPods;
     final bar = _isTable
-        ? const SafeArea(
+        ? SafeArea(
             top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-              child: Text(
-                'Just for fun, no XP\nFair dice, rolled by the server',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Nunito',
-                  color: Color(0xff9fe5bb),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!inDock)
+                  SizedBox(
+                    height: landscape ? size.height * 0.55 : 148,
+                    child: _tableBar(),
+                  ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 5),
+                  child: Text(
+                    'Just for fun, no XP',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      height: 1.13,
+                      fontFamily: 'Nunito',
+                      color: Color(0xff9fe5bb),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           )
         : _canReclaimSeat && !_matchUnavailable && !_quitting
         ? _SeatReturnBar(onPressed: _commandInFlight ? null : _reclaimSeat)
         : null;
-    final board = buildBoardLayout(_layout, _chromeData());
+    final board = buildBoardLayout(_layout, _chromeData(inDock: inDock));
     return Scaffold(
       backgroundColor: LudoThemeTokens.backgroundDeepBlue,
       bottomNavigationBar: landscape ? null : bar,
@@ -802,6 +915,12 @@ class _GameBoardScreenState extends State<GameBoardScreen>
           else if (_isOnline)
             LayoutBuilder(
               builder: (context, constraints) {
+                if (inDock &&
+                    constraints.maxHeight -
+                            MediaQuery.paddingOf(context).vertical >=
+                        455) {
+                  return board;
+                }
                 if (constraints.maxHeight -
                         MediaQuery.paddingOf(context).vertical >=
                     480) {
@@ -815,7 +934,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
             )
           else
             board,
-          if (_diceInCentre) _buildCentreDice(),
+          if (_diceInCentre && !_tablePaused) _buildCentreDice(),
           SafeArea(
             child: Stack(
               children: [

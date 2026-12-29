@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { signAccessToken } from "../../lib/jwt";
 import { EnvironmentGameTokenVerifier, signGameToken } from "../tokens";
+import { tableGame } from "./friend-test-support";
 import { InMemoryMatchViewPublisher } from "./match-view-publisher";
 import { InMemoryLudoStore } from "./memory-store";
 import { createConfiguredLudoRoutes, createLudoRoutes } from "./routes";
@@ -1251,5 +1252,32 @@ it("hides Friends Table by default and rejects unapproved and staked requests", 
     restoreEnv(saved);
     if (previous === undefined) delete process.env.LUDO_FRIENDS_TABLE;
     else process.env.LUDO_FRIENDS_TABLE = previous;
+  }
+});
+
+it("authenticates table presence and ignores attempts to check in another seat", async () => {
+  const saved = saveEnv();
+  try {
+    const { app, store, gameToken } = await testHarness();
+    const game = await tableGame(store);
+    const token = (await testHarness(game.seats[0])).gameToken;
+    const call = (bearer: string) =>
+      app.request(`/games/ludo/debug/friends-tables/${game.matchId}/play`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "check", seat: 1 }),
+      });
+    expect((await call("")).status).toBe(401);
+    expect((await call(gameToken)).status).toBe(403);
+    const result = await call(token);
+    expect(result.status).toBe(200);
+    expect(JSON.stringify(await result.json())).not.toContain(game.seats[1]);
+    expect(
+      await store.read("debug", async (state) =>
+        Object.keys(state.matches[0].friendPause?.seen ?? {}),
+      ),
+    ).toEqual(["0"]);
+  } finally {
+    restoreEnv(saved);
   }
 });

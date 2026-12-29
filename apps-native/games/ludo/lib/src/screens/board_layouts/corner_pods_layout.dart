@@ -53,12 +53,11 @@ class CornerPodsLayout extends StatelessWidget {
             // Everything but the board and the pad, so the board takes the
             // full width when the screen is tall enough and shrinks (never
             // overflows) when it is not.
-            const fixed =
+            final fixed =
                 _barHeight +
                 2 * (ludoPodHeight + _notchRoom) +
-                _feedHeight +
-                _minPad +
-                2 * LudoThemeTokens.spaceSm;
+                (data.tableDockHeight ??
+                    (_feedHeight + _minPad + 2 * LudoThemeTokens.spaceSm));
             final side = math
                 .max(120.0, math.min(width - 2 * 10, height - fixed))
                 .toDouble();
@@ -73,7 +72,7 @@ class CornerPodsLayout extends StatelessWidget {
                 Align(
                   alignment: Alignment.topCenter,
                   child: SizedBox(
-                    width: side,
+                    width: data.tableDockHeight == null ? side : width - 20,
                     child: Column(
                       children: [
                         const SizedBox(height: _barHeight),
@@ -97,15 +96,59 @@ class CornerPodsLayout extends StatelessWidget {
                         ),
                         // The dock sits centred in whatever height the board
                         // and pods leave, so no band is left empty.
-                        Expanded(
-                          child: Center(
-                            child: _Dock(data: data, padSize: pad),
+                        if (data.tableDock == null)
+                          Expanded(
+                            child: Center(
+                              child: _Dock(data: data, padSize: pad),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
                 ),
+                if (data.tableDock != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: rest,
+                    child: data.paused
+                        ? Center(child: data.tableDock)
+                        : Column(
+                            children: [
+                              Expanded(
+                                child: LayoutBuilder(
+                                  builder: (context, space) => Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(
+                                        width: width,
+                                        child: _Dock(
+                                          data: data,
+                                          padSize: math.min(
+                                            pad,
+                                            math.max(
+                                              64,
+                                              space.maxHeight -
+                                                  _feedHeight -
+                                                  16,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: math.max(0, rest - 84),
+                                ),
+                                child: data.tableDock,
+                              ),
+                            ],
+                          ),
+                  ),
                 Positioned(
                   top: LudoThemeTokens.spaceXs,
                   left: LudoThemeTokens.spaceXs,

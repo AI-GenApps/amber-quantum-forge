@@ -52,6 +52,7 @@ class LudoSeatPodData {
     required this.name,
     required this.avatarId,
     this.isActive = false,
+    this.tableStatus,
     this.isEmpty = false,
     this.isLocal = false,
     this.isBot = false,
@@ -73,7 +74,8 @@ class LudoSeatPodData {
   /// An unused seat (2-player match): a dashed "Empty seat" placeholder
   /// whose yard is dimmed on the board.
   const LudoSeatPodData.empty({required this.corner, required this.color})
-    : name = 'Empty seat',
+    : tableStatus = null,
+      name = 'Empty seat',
       avatarId = '',
       isActive = false,
       isEmpty = true,
@@ -101,6 +103,7 @@ class LudoSeatPodData {
 
   final String name;
   final String avatarId;
+  final String? tableStatus;
 
   /// Whether it is this seat's turn (and the match is not finished).
   final bool isActive;
@@ -210,6 +213,9 @@ extension LudoSeatPodCountdown on LudoSeatPodData {
 @immutable
 class LudoBoardChromeData {
   const LudoBoardChromeData({
+    this.tableDockHeight,
+    this.tableDock,
+    this.paused = false,
     required this.board,
     required this.pods,
     required this.boardSkin,
@@ -234,6 +240,9 @@ class LudoBoardChromeData {
   /// Exactly four entries, one per [LudoScreenCorner]; unused seats have
   /// [LudoSeatPodData.isEmpty] set.
   final Map<LudoScreenCorner, LudoSeatPodData> pods;
+  final double? tableDockHeight;
+  final Widget? tableDock;
+  final bool paused;
 
   /// The skin the board is drawn with (already applied to the game).
   final LudoBoardSkin boardSkin;

@@ -247,7 +247,7 @@ export function applyMove(state: LudoMatchState, tokenId: number): LudoMoveResul
     return { state: next, events };
   }
 
-  if (bonusRoll) {
+  if (bonusRoll && !(state.ruleset.skipPlacedBonus && winnerOrder.includes(player.seat))) {
     next = {
       ...next,
       phase: "awaitingRoll",

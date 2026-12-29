@@ -394,8 +394,9 @@ void main() {
             await tester.pump();
             expect(
               find.textContaining('Fair dice, rolled by the server'),
-              findsOneWidget,
+              findsNothing,
             );
+            expect(find.text('Just for fun, no XP'), findsOneWidget);
             source.emit(view);
             await _pumpUntilSettled(tester);
             expect(find.text('Just for fun, no XP'), findsOneWidget);

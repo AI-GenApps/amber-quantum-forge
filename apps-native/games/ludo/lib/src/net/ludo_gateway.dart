@@ -486,6 +486,22 @@ final class LudoGateway {
     return LudoActiveMatchSummary.listFromWire(data);
   }
 
+  Future<LudoMatchView> tablePlay(
+    String token,
+    String matchId,
+    LudoJson command,
+  ) async {
+    final data = await _request(
+      method: 'POST',
+      uri: config.gameEndpoint('friends-tables/$matchId/play'),
+      body: command,
+      bearerToken: token,
+    );
+    return LudoMatchView.fromWire(
+      asJsonObject(data['match_view'], 'match_view'),
+    );
+  }
+
   bool? friendsTableEnabled;
   Future<List<FriendsTable>> friendsTables(
     String token,

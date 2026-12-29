@@ -220,6 +220,13 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
   String? _feedMessage() {
     if (_state.phase == LudoMatchPhase.finished) return null;
     final seat = _state.currentPlayerIndex;
+    if (_tablePaused) return 'Game paused';
+    if (_isTable && MediaQuery.textScalerOf(context).scale(12) > 18) {
+      return null;
+    }
+    if (_tableState?.controls?.bots.contains(seat) ?? false) {
+      return 'Bot playing';
+    }
     final humanUp = _isOnline
         ? _isLocalSeatsTurn
         : !widget.config.seats[seat].isBot;
@@ -245,7 +252,7 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
   }
 
   /// Everything the selected layout needs, derived from the current state.
-  LudoBoardChromeData _chromeData() {
+  LudoBoardChromeData _chromeData({bool inDock = false}) {
     final view = _game.view;
     final finished = _state.phase == LudoMatchPhase.finished;
     final reducedMotion =
@@ -260,7 +267,8 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
     final pods = <LudoScreenCorner, LudoSeatPodData>{};
     for (var seat = 0; seat < widget.config.seats.length; seat++) {
       final config = widget.config.seats[seat];
-      final isActive = !finished && _state.currentPlayerIndex == seat;
+      final isActive =
+          !_tablePaused && !finished && _state.currentPlayerIndex == seat;
       final player = _state.players[seat];
       final isLocal = _isOnline
           ? seat == widget.onlineMatch!.localSeat
@@ -271,6 +279,13 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
         color: player.color,
         name: widget.seatIdentities[seat].name,
         avatarId: widget.seatIdentities[seat].avatarId,
+        tableStatus: _tableState?.controls?.away.contains(seat) == true
+            ? 'Away'
+            : _tablePaused
+            ? 'Paused'
+            : _tableState?.controls?.bots.contains(seat) == true
+            ? 'Bot'
+            : null,
         isActive: isActive,
         isLocal: isLocal,
         isYou: isYou,
@@ -300,6 +315,11 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
       pods[corner] = LudoSeatPodData.empty(corner: corner, color: color);
     }
     return LudoBoardChromeData(
+      tableDockHeight: inDock
+          ? (MediaQuery.textScalerOf(context).scale(16) > 23 ? 166 : 158)
+          : null,
+      tableDock: inDock ? _tableBar() : null,
+      paused: _tablePaused,
       board: KeyedSubtree(
         key: _boardKey,
         child: _isOnline ? _buildOnlineBoard() : GameWidget(game: _game),

@@ -60,6 +60,7 @@ export interface LudoMatchState {
   currentRoll: number | null;
   consecutiveSixes: number;
   friendTableId?: string;
+  friendControls?: ReturnType<typeof import("./friend-pause").friendControls>;
   winnerOrder: number[];
   deadlineAt: string | null;
   updatedAt: string;

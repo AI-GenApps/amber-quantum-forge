@@ -3,6 +3,7 @@ import { listActiveMatches } from "./active-matches";
 import { ludoDeadlineKey } from "./deadlines";
 import { ScriptedDiceSource } from "./dice";
 import { InMemoryLudoEconomyStore } from "./economy-store";
+import { tableGame } from "./friend-test-support";
 import { createLudoMatchAdapter } from "./match-adapter";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand } from "./service";
@@ -255,4 +256,27 @@ it.each([
   await expect(reclaim(store, matchId)).rejects.toThrow();
   await expect(roll("a", "try-again")).rejects.toThrow();
   expect(store.snapshot(env).players[0].missCount).toBe(3);
+});
+
+it("restores table pieces on legal play and preserves another player's pause on explicit return", async () => {
+  const store = new InMemoryLudoStore();
+  const g = await tableGame(store, 3);
+  await g.roll(0, 6);
+  await g.act(1, "bot", (await g.leave(0)).matchState.friendControls?.electorate, 0);
+  await g.leave(2);
+  await g.back(0);
+  expect((await g.read()).friendControls).toMatchObject({ away: [2], bots: [] });
+  await g.back(2);
+  await g.act(1, "bot", (await g.leave(0)).matchState.friendControls?.electorate, 0);
+  const { matchState } = await processCommand(store, "debug", g.seats[0], {
+    matchId: g.matchId,
+    type: "move_token",
+    tokenId: 0,
+    idempotencyKey: "return",
+  });
+  expect(matchState.players[0].tokens[0].pathPosition).toBe(0);
+  expect(matchState.deadlineAt).toBeNull();
+  expect(await store.read("debug", async (s) => s.players.find((p) => p.seat === 0))).toMatchObject(
+    { isBot: false, missCount: 0, botDifficulty: null, subject: g.seats[0] },
+  );
 });

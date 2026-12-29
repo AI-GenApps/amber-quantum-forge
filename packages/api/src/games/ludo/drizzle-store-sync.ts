@@ -12,6 +12,7 @@ import {
   ludoMatchmakingTickets,
   ludoPlayers,
   ludoRooms,
+  sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
 import { rowToTicket, toDate, toDateOrNull } from "./drizzle-store-rows";
@@ -102,6 +103,9 @@ export async function syncMatches(
           eq(ludoMatches.environment, environment),
           eq(ludoMatches.matchId, row.matchId),
           eq(ludoMatches.revision, existing.revision),
+          existing.friendTableId
+            ? sql`${ludoMatches.friendPause} is not distinct from ${existing.friendPause ? JSON.stringify(existing.friendPause) : null}::jsonb`
+            : undefined,
         ),
       )
       .returning({ matchId: ludoMatches.matchId });

@@ -3,8 +3,11 @@ import type { Context, Hono } from "hono";
 import { isGameEnvironment } from "../validation";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { asLudoError, LudoError } from "./errors";
+import { friendAction } from "./friend-actions";
 import { friendsTable, type TableInput } from "./friends-table-service";
+import { getMatchView } from "./match-reads";
 import type { LudoRouteDependencies } from "./routes-types";
+import { matchViewToWire } from "./wire";
 
 export function tablesEnabled() {
   return process.env.LUDO_FRIENDS_TABLE === "true";
@@ -66,6 +69,41 @@ export function registerFriendsTables(
   deps: LudoRouteDependencies,
   authenticate: Authenticate,
 ) {
+  routes.post("/:environment/friends-tables/:matchId/play", async (c) => {
+    const env = c.req.param("environment");
+    if (!isGameEnvironment(env)) return c.notFound();
+    const auth = await authenticate(c, deps, env);
+    if (!auth.ok) return auth.response;
+    try {
+      const input = await c.req.json<unknown>().catch(() => null);
+      if (!input || typeof input !== "object") return invalid();
+      const { action, revision, seat } = input as Record<string, unknown>;
+      if (
+        typeof action !== "string" ||
+        !["check", "ask", "answer", "bot", "wait", "end"].includes(action)
+      )
+        return invalid();
+      const subject = auth.session.subject,
+        matchId = c.req.param("matchId");
+      await friendAction(
+        deps.store,
+        env,
+        subject,
+        matchId,
+        {
+          action,
+          revision: typeof revision === "number" ? revision : undefined,
+          seat: typeof seat === "number" ? seat : undefined,
+        },
+        deps,
+      );
+      const { matchView } = await getMatchView(deps.store, env, subject, matchId, deps);
+      return c.json({ match_view: matchViewToWire(matchView, subject) });
+    } catch (cause) {
+      const error = asLudoError(cause);
+      return c.json(error.response(), error.status);
+    }
+  });
   routes.post("/:environment/friends-tables", async (c) => {
     const env = c.req.param("environment");
     if (!isGameEnvironment(env)) return c.notFound();

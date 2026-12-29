@@ -13,7 +13,9 @@ import 'board_layout_chrome.dart';
 /// carries the ticking seconds (those are announced at 10 s and 5 s only).
 String podSemanticLabel(LudoSeatPodData data) {
   if (data.isEmpty) return 'Empty seat';
-  final base = data.isActive
+  final base = data.tableStatus != null
+      ? '${data.name}, ${data.tableStatus}'
+      : data.isActive
       ? (data.isLocal ? '${data.name}, your move' : '${data.name}, playing')
       : data.isYou
       ? '${data.name}, you'

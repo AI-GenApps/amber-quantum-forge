@@ -144,6 +144,7 @@ class SeatPod extends StatelessWidget {
   }
 
   String get _statusLine {
+    if (data.tableStatus != null) return data.tableStatus!;
     if (data.isActive) {
       if (data.isBot) return 'Thinking';
       return data.isLocal ? 'Your turn' : 'Playing';

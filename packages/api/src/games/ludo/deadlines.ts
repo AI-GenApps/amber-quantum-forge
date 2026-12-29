@@ -72,7 +72,7 @@ export function matchDeadline(
   row: LudoMatchRow,
   coinTable: boolean,
 ): DeadlineRef | null {
-  if (row.status !== "active") return null;
+  if (row.friendPause?.away.length || row.status !== "active") return null;
   const players = state.players.filter((p) => p.matchId === row.matchId);
   const updatedMs = Date.parse(row.updatedAt);
   let dueMs: number | null = null;

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ludoBotFillDecision } from "./bot-fill-policy";
-import { ludoDeadlineId, parseLudoDeadlineId, roomDeadline, ticketDeadline } from "./deadlines";
+import {
+  ludoDeadlineId,
+  matchDeadline,
+  parseLudoDeadlineId,
+  roomDeadline,
+  ticketDeadline,
+} from "./deadlines";
+import { tableGame } from "./friend-test-support";
+import { InMemoryLudoStore } from "./memory-store";
 import type { LudoMatchmakingTicketRow, LudoRoomRow } from "./store";
 
 const NOW = Date.parse("2026-12-16T12:00:00.000Z");
@@ -73,4 +81,22 @@ describe("room deadlines", () => {
   it("a room with a match needs nothing", () => {
     expect(roomDeadline("debug", { ...room, matchId: "m1" })).toBeNull();
   });
+});
+
+it("keeps the bot deadline across check-ins, clears it during pause and restarts on return", async () => {
+  const store = new InMemoryLudoStore();
+  const g = await tableGame(store, 3);
+  const deadline = () =>
+    store.read("debug", async (state) => matchDeadline("debug", state, state.matches[0], false));
+  await g.act(1, "bot", (await g.leave(0)).matchState.friendControls?.electorate, 0);
+  const first = await deadline();
+  expect(first).not.toBeNull();
+  await g.act(2, "check");
+  expect(await deadline()).toEqual(first);
+  await g.leave(2);
+  expect(await deadline()).toBeNull();
+  await g.back(2);
+  expect(await deadline()).not.toEqual(first);
+  await g.back(0);
+  expect(await deadline()).toBeNull();
 });

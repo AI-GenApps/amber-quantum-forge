@@ -50,7 +50,8 @@ function deriveDeadlines(
   const matchIdsAfter = new Set(after.matches.map((m) => m.matchId));
   for (const row of after.matches) {
     const prior = matchesBefore.get(row.matchId)?.row;
-    if (prior && same(prior, row)) continue;
+    if (prior && (same(prior, row) || (row.friendTableId && prior.revision === row.revision)))
+      continue;
     push(
       matchDeadline(environment, after, row, coinTierOfMatch(after, row.matchId) !== null),
       ludoDeadlineKey(environment, "match", row.matchId),

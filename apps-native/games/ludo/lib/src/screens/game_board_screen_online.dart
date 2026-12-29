@@ -27,6 +27,16 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     // Once quitting, the view that reports our own forfeit must not push the
     // results screen over the board the player is leaving.
     if (!mounted || _quitting) return;
+    final controls = view.matchState.controls;
+    if (controls != null) {
+      _learnServerTime(view);
+      final newest = math.max(
+        _queuedView?.matchState.controls?.revision ?? 0,
+        _tableState?.controls?.revision ?? 0,
+      );
+      if (controls.revision < newest) return;
+      if (controls.away.isNotEmpty) _autoMoveTimer?.cancel();
+    }
     final queued = _queuedView;
     if (queued != null) {
       final incomingAt = DateTime.tryParse(view.matchState.updatedAt);
@@ -96,7 +106,29 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     _lastViewKey = key;
     if (updatedAt != null) _lastViewUpdatedAt = updatedAt;
 
-    _isTable = _isTable || view.matchState.friendTableId != null;
+    if (!_isTable && view.matchState.friendTableId != null) {
+      _isTable = true;
+    }
+    if (_isTable) {
+      final me = widget.onlineMatch!.localSeat;
+      final controls = view.matchState.controls;
+      final missing =
+          controls != null &&
+          (controls.bots.contains(me) || controls.away.contains(me));
+      if (!missing) _canReclaimSeat = false;
+      if (missing &&
+          !_canReclaimSeat &&
+          view.matchState.yourSeat == null &&
+          !view.matchState.winnerOrder.contains(me)) {
+        unawaited(_refreshPrivateView());
+      }
+      _tableState = view.matchState;
+      if (_checkTimer == null) _checkPresence();
+      if (view.matchState.status == ludo_wire.LudoMatchStatus.abandoned) {
+        _leaveEndedMatch();
+        return;
+      }
+    }
     final engineState = _toEngineState(view.matchState);
     final watermark = _eventWatermark;
     final newestSequence = _newestSequence(view);
@@ -188,6 +220,12 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
   /// command until a newer state has actually been applied (so the stale
   /// pre-command state can never accept a second command).
   bool get _onlineInputBlocked =>
+      (_isTable &&
+          (_tableState?.controls == null ||
+              _tableState!.controls!.away.isNotEmpty ||
+              _tableState!.controls!.bots.contains(
+                widget.onlineMatch!.localSeat,
+              ))) ||
       _canReclaimSeat ||
       _quitting ||
       _boardBusy ||
@@ -378,13 +416,15 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     if (!mounted) return;
     if (!delivered) {
       messenger?.showSnackBar(
-        const SnackBar(
-          key: Key('surrender-pending-notice'),
+        SnackBar(
+          key: const Key('surrender-pending-notice'),
           content: Text(
-            "Couldn't reach the server. We'll keep trying to forfeit your "
-            'match.',
+            _isTable
+                ? 'Connection lost. Your seat is safe.'
+                : "Couldn't reach the server. We'll keep trying to forfeit your "
+                      'match.',
           ),
-          duration: Duration(seconds: 4),
+          duration: const Duration(seconds: 4),
         ),
       );
     }

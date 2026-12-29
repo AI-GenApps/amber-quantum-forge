@@ -8,9 +8,11 @@ import {
   LUDO_TERMINAL_VIEW_GRACE_MS,
 } from "./firestore-match-view-publisher";
 import { FakeFirestore } from "./firestore-test-support";
+import { tableGame } from "./friend-test-support";
 import { createTicket } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, joinMatch } from "./service";
+import { advanceMatch, sweepTimeouts } from "./sweep";
 
 // These suites exercise the coin-stake machinery itself (escrow, payout,
 // refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
@@ -358,4 +360,20 @@ describe("Ludo cron sweeper route", () => {
       expect(firestore.docs.size).toBe(0);
     });
   });
+});
+
+it("pauses before a stale table bot callback and ignores repeated advances", async () => {
+  const store = new InMemoryLudoStore();
+  const g = await tableGame(store);
+  await g.act(1, "bot", (await g.leave(0)).matchState.friendControls?.electorate, 0);
+  await store.transact("debug", async (s) => {
+    s.matches[0].createdAt = new Date(0).toISOString();
+    s.matches[0].updatedAt = new Date(0).toISOString();
+    const p = s.matches[0].friendPause;
+    if (p) p.seen[1] = 0;
+  });
+  expect(await sweepTimeouts(store, "debug")).toBe(1);
+  expect((await g.read()).friendControls?.away).toEqual([1]);
+  expect((await advanceMatch(store, "debug", g.matchId)).applied).toBe(false);
+  expect(await store.read("debug", async (s) => s.events)).toHaveLength(0);
 });

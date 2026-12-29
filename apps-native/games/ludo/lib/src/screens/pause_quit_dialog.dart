@@ -52,6 +52,7 @@ Future<void> showPauseQuitDialog(
   LudoBoardLayoutSetting? boardLayout,
   LudoDicePositionSetting? dicePosition,
   bool forfeitsOnQuit = false,
+  bool table = false,
 }) {
   return showDialog<void>(
     context: context,
@@ -64,6 +65,7 @@ Future<void> showPauseQuitDialog(
       boardLayout: boardLayout,
       dicePosition: dicePosition,
       forfeitsOnQuit: forfeitsOnQuit,
+      table: table,
       onQuit: onQuit,
     ),
   );
@@ -82,6 +84,7 @@ class PauseQuitDialog extends StatelessWidget {
     this.boardLayout,
     this.dicePosition,
     this.forfeitsOnQuit = false,
+    this.table = false,
   });
 
   final LudoSoundSettings soundSettings;
@@ -118,6 +121,7 @@ class PauseQuitDialog extends StatelessWidget {
   /// Whether quitting forfeits an online match, adding
   /// [ludoQuitForfeitWarning] next to the Quit button.
   final bool forfeitsOnQuit;
+  final bool table;
 
   /// Invoked exactly once when Quit is tapped, after the dialog closes
   /// itself. The caller decides what quitting actually does (end a local
@@ -132,7 +136,7 @@ class PauseQuitDialog extends StatelessWidget {
     // theme's gold dialog border behind `LudoDialogFrame`'s own panel.
     return LudoFramedDialog(
       child: LudoDialogFrame(
-        title: 'Paused',
+        title: table ? 'Table' : 'Paused',
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,6 +159,7 @@ class PauseQuitDialog extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _PauseDialogSwitch(
+                              table: table,
                               keyValue: 'pause-dialog-sound-switch',
                               label: 'Sound',
                               value: soundSettings.soundEnabled,
@@ -166,6 +171,7 @@ class PauseQuitDialog extends StatelessWidget {
                               },
                             ),
                             _PauseDialogSwitch(
+                              table: table,
                               keyValue: 'pause-dialog-music-switch',
                               label: 'Music',
                               value: soundSettings.musicEnabled,
@@ -177,6 +183,7 @@ class PauseQuitDialog extends StatelessWidget {
                               },
                             ),
                             _PauseDialogSwitch(
+                              table: table,
                               keyValue: 'pause-dialog-vibration-switch',
                               label: 'Vibration',
                               value: soundSettings.vibrationEnabled,
@@ -258,12 +265,24 @@ class PauseQuitDialog extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _minTapTarget),
                 child: FilledButton(
+                  style: table
+                      ? FilledButton.styleFrom(
+                          backgroundColor: LudoThemeTokens.gold,
+                          foregroundColor: LudoThemeTokens.textOutline,
+                        )
+                      : null,
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text('Resume'),
                 ),
               ),
             ),
             const SizedBox(height: LudoThemeTokens.spaceSm),
+            if (table)
+              const Text(
+                'Your seat is safe.',
+                style: TextStyle(fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
             if (forfeitsOnQuit) ...[
               Text(
                 wallet?.coinTablesEnabled == true
@@ -277,16 +296,23 @@ class PauseQuitDialog extends StatelessWidget {
             ],
             Semantics(
               button: true,
-              label: 'Quit',
+              label: table ? 'Leave board' : 'Quit',
               excludeSemantics: true,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _minTapTarget),
                 child: OutlinedButton(
+                  style: table
+                      ? OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xffff9494),
+                          side: const BorderSide(color: Color(0xffff9494)),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        )
+                      : null,
                   onPressed: () {
                     Navigator.of(context).pop();
                     onQuit();
                   },
-                  child: const Text('Quit'),
+                  child: Text(table ? 'Leave board' : 'Quit'),
                 ),
               ),
             ),
@@ -301,7 +327,9 @@ class PauseQuitDialog extends StatelessWidget {
 /// and a 48dp+ minimum tap target — task 09 shipped this dialog's
 /// `SwitchListTile`s without either (see this task's Context/Decisions).
 class _PauseDialogSwitch extends StatelessWidget {
+  final bool table;
   const _PauseDialogSwitch({
+    required this.table,
     required this.keyValue,
     required this.label,
     required this.value,
@@ -323,7 +351,14 @@ class _PauseDialogSwitch extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: _minTapTarget),
         child: SwitchListTile(
           key: Key(keyValue),
-          title: Text(label),
+          contentPadding: table ? EdgeInsets.zero : null,
+          title: table
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(label),
+                )
+              : Text(label),
           value: value,
           onChanged: onChanged,
         ),

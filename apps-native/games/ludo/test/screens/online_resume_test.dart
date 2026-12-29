@@ -185,6 +185,72 @@ Future<void> _pumpLobby(WidgetTester tester, LudoOnlineClient client) async {
 }
 
 void main() {
+  testWidgets(
+    'table checks only in foreground and restores private return controls',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final transport = _transport([
+        [
+          {..._activeMatch(coinTier: null), 'friend_table_id': 'table'},
+        ],
+      ]);
+      const path = 'POST friends-tables/match-1/play';
+      Map<String, Object?> state(int revision, bool bot) => {
+        ..._matchStateWire(),
+        'friend_table_id': 'table',
+        'your_seat': 0,
+        'can_reclaim_seat': bot,
+        'friend_controls': {
+          'revision': revision,
+          'electorate': revision,
+          'away': [],
+          'bots': [if (bot) 0],
+          'votes': [],
+          'until': null,
+          'answer_by': null,
+          'ask_at': 9999999999999,
+        },
+      };
+      LudoHttpResponse view(int revision, bool bot) => jsonResponse({
+        'match_view': {
+          'match_id': 'match-1',
+          'environment': 'debug',
+          'match_state': state(revision, bot),
+          'recent_events': [],
+          'published_at': '2026-12-10T18:00:00.000Z',
+        },
+      });
+      transport.responses['GET matches/match-1'] = [
+        jsonResponse({'match_state': state(1, false)}),
+      ];
+      transport.responses[path] = [
+        view(1, false),
+        view(1, false),
+        view(2, true),
+      ];
+      await _pumpLobby(tester, _client(transport));
+      await tester.tap(find.byKey(const Key('lobby-online-resume')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      int count() => transport.requests.where((r) => r.$1 == path).length;
+      expect(count(), 1);
+      await tester.pump(const Duration(seconds: 15));
+      expect(count(), 2);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 60));
+      expect(count(), 2);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(count(), 3);
+      expect(find.text('Take my seat back'), findsOneWidget);
+      expect(
+        transport.requests.lastWhere((r) => r.$1 == path).$3,
+        'Bearer game-token-1',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
   tearDown(() => ludoAutomationEnabledOverride = null);
 
   testWidgets('the daily reward does not open over a match waiting to be '

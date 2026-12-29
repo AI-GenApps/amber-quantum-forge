@@ -238,8 +238,12 @@ Future<_Harness> _pumpBoard(
   int localSeat = 0,
   bool autoMove = false,
   bool emitBaseline = true,
+  bool failFirstCheck = false,
 }) async {
   final transport = _ScriptedTransport();
+  if (failFirstCheck) {
+    transport.handler = (_) async => throw TimeoutException("offline");
+  }
   final source = _FakeSource();
   addTearDown(() {
     // The screen disposes the session (and so the source) itself.
@@ -255,6 +259,10 @@ Future<_Harness> _pumpBoard(
     matchId: 'match-1',
     gameToken: 'token',
     localSeat: localSeat,
+    friendTableId: initial["friend_table_id"] as String?,
+    initialTableState: initial["friend_table_id"] == null
+        ? null
+        : wire.LudoMatchState.fromWire(initial),
     initialCanReclaimSeat: wire.LudoMatchState.fromWire(initial).canReclaimSeat,
     stateSource: source,
   );
@@ -376,6 +384,147 @@ bool _diceEnabled(WidgetTester tester) =>
 }
 
 void main() {
+  testWidgets(
+    'a failed check never trusts a fast phone and a refresh anchors the countdown',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      var phone = DateTime.utc(2040);
+      final server = DateTime.parse(_ts(59));
+      final paused = {
+        ..._stateWire(current: 1, phase: 'awaiting_roll', second: 1),
+        'friend_table_id': 'table',
+        'your_seat': 0,
+        'friend_controls': {
+          'revision': 1,
+          'electorate': 1,
+          'away': [1],
+          'bots': [],
+          'votes': [],
+          'until': server.millisecondsSinceEpoch + 300000,
+          'answer_by': null,
+          'ask_at': 0,
+        },
+      };
+      final h = await _pumpBoard(
+        tester,
+        initial: paused,
+        emitBaseline: false,
+        now: () => phone,
+        failFirstCheck: true,
+      );
+      expect(h.transport.requests.single.body['action'], 'check');
+      expect(find.textContaining('Waiting for Them'), findsOneWidget);
+      expect(find.textContaining('5:00'), findsNothing);
+      expect(find.text('Wait 5 more minutes'), findsNothing);
+      h.source.refreshView = _view(paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _pump(tester);
+      expect(find.textContaining('5:00'), findsOneWidget);
+      expect(find.text('Wait 5 more minutes'), findsNothing);
+      phone = phone.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Wait 5 more minutes'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  for (final size in [const Size(390, 844), const Size(320, 568)]) {
+    testWidgets('table board stays in place at $size', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var now = DateTime.parse(_ts(59));
+      Map<String, Object?> view(int rev, bool paused) => {
+        ..._stateWire(current: 0, phase: 'awaiting_roll', second: rev),
+        'friend_table_id': 'table',
+        'your_seat': 0,
+        'friend_controls': {
+          'revision': rev,
+          'electorate': rev,
+          'away': [if (paused) 1],
+          'bots': [],
+          'votes': [],
+          'until': paused ? now.millisecondsSinceEpoch + 2000 : null,
+          'answer_by': null,
+          'ask_at': 0,
+        },
+      };
+      final h = await _pumpBoard(
+        tester,
+        initial: view(1, false),
+        now: () => now,
+      );
+      Rect rect() => tester.getRect(find.byKey(const Key('corner-pods-board')));
+      final original = rect();
+      h.source.emit(_view(view(2, true)));
+      await _pump(tester);
+      expect(rect(), original);
+      now = now.add(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.text('Wait 5 more minutes'), findsOneWidget);
+      expect(rect(), original);
+      h.source.emit(_view(view(3, false)));
+      await _pump(tester);
+      expect(rect(), original);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  for (final width in [320, 390]) {
+    testWidgets(
+      'paused table blocks auto-moves and offers choices at zero, $width',
+      (tester) async {
+        await tester.binding.setSurfaceSize(
+          Size(width.toDouble(), width == 320 ? 568 : 844),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = width == 320
+            ? 2
+            : 1;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        var now = DateTime.parse(_ts(59));
+        final initial = {
+          ..._stateWire(current: 0, phase: 'awaiting_move', roll: 1, second: 1),
+          'your_seat': 0,
+          'friend_table_id': 'table',
+          'friend_controls': {
+            'revision': 3,
+            'electorate': 2,
+            'away': [1],
+            'bots': [],
+            'votes': [],
+            'until': now.millisecondsSinceEpoch + 2000,
+            'answer_by': null,
+            'ask_at': 0,
+          },
+        };
+        final h = await _pumpBoard(
+          tester,
+          initial: initial,
+          autoMove: true,
+          now: () => now,
+        );
+        expect(find.text('Bring in a bot'), findsOneWidget);
+        expect(find.text('Wait 5 more minutes'), findsNothing);
+        now = now.add(const Duration(seconds: 3));
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pump();
+        expect(find.text('Wait 5 more minutes'), findsOneWidget);
+        expect(find.text('End game'), findsOneWidget);
+        expect(h.transport.commandCount, 0);
+        h.transport.handler = (_) async => _apiError('ludo_wrong_phase', 409);
+        await tester.ensureVisible(find.text('Bring in a bot'));
+        await tester.tap(find.text('Bring in a bot'));
+        await _pump(tester);
+        expect(h.transport.requests.last.body, {
+          'action': 'bot',
+          'revision': 2,
+          'seat': 1,
+        });
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
   for (final size in [
     const Size(320, 568),
     const Size(640, 320),

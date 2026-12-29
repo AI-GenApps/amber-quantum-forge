@@ -2,8 +2,11 @@ import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { DrizzleLudoAccountData } from "./account-data-drizzle";
 import { DrizzleLudoStore } from "./drizzle-store";
+import { lastMove, placedGame, tableGame } from "./friend-test-support";
 import { friendsTable, type TableInput } from "./friends-table-service";
+import { reclaimSeat } from "./reclaim";
 import { surrenderMatch } from "./seat-commands";
+import { processCommand } from "./service";
 
 const url = process.env.LUDO_TEST_DATABASE_URL;
 if (url) process.env.DATABASE_URL = url;
@@ -31,6 +34,9 @@ it.skipIf(!url)(
       if (i === 0) {
         const key = randomUUID();
         await Promise.all([1, 2].map(() => surrenderMatch(store, "debug", b, matchId, key)));
+        await reclaimSeat(store, "debug", b, matchId, randomUUID(), {});
+        const finish = await lastMove(store, matchId, a);
+        await Promise.all([finish(), finish()]);
         expect(await call(a, "read")).toMatchObject({
           games: 1,
           members: [{ wins: 1 }, { wins: 0 }],
@@ -83,6 +89,9 @@ it.skipIf(!url)(
     const key = (await call(host, "read")).members?.find((m) => !m.ready && !m.me)?.key;
     await expect(call(host, "remove", { ...first, key })).rejects.toThrow();
     await surrenderMatch(new DrizzleLudoStore(), "debug", b, first.matchId, randomUUID());
+    const store = new DrizzleLudoStore();
+    await reclaimSeat(store, "debug", b, first.matchId, randomUUID(), {});
+    await (await lastMove(store, first.matchId, c))();
     const done = await call(host, "read");
     expect(done.members).toHaveLength(4);
     expect((await call(c, "read")).members?.find((m) => m.me)?.wins).toBe(1);
@@ -167,3 +176,69 @@ it.skipIf(!url)(
     expect(await data.matchesOf(b)).toMatchObject([{ matchId: game.matchId, live: false }]);
   },
 );
+it.skipIf(!url)("combines simultaneous votes once without scoring", async () => {
+  const game = await tableGame(new DrizzleLudoStore(), 3);
+  const revision = (await game.leave(2)).matchState.friendControls?.electorate;
+  await Promise.all([game.act(0, "end", revision), game.act(1, "end", revision)]);
+  expect(await game.table()).toMatchObject({ games: 0, matchId: null });
+  expect((await game.read()).status).toBe("abandoned");
+});
+it.skipIf(!url)("gives a simultaneous bot substitution and return to the human", async () => {
+  const game = await tableGame(new DrizzleLudoStore());
+  const revision = (await game.leave(0)).matchState.friendControls?.electorate;
+  const [bot, back] = await Promise.allSettled([game.act(1, "bot", revision, 0), game.back(0)]);
+  expect(back.status).toBe("fulfilled");
+  if (bot.status === "rejected") expect(bot.reason.message).toContain("changed");
+  expect((await game.read()).friendControls).toMatchObject({ away: [], bots: [] });
+});
+it.skipIf(!url)("serializes pause with an in-flight move", async () => {
+  const store = new DrizzleLudoStore(),
+    game = await tableGame(store);
+  await game.roll(0, 6);
+  const [pause, move] = await Promise.allSettled([
+    game.leave(1),
+    processCommand(store, "debug", game.seats[0], {
+      matchId: game.matchId,
+      type: "move_token",
+      tokenId: 0,
+      idempotencyKey: randomUUID(),
+    }),
+  ]);
+  if (pause.status === "rejected") throw pause.reason;
+  const state = await game.read();
+  expect(state.friendControls?.away).toEqual([1]);
+  expect(state.players[0].tokens).toEqual(pause.value.matchState.players[0].tokens);
+  if (move.status === "rejected") expect(move.reason.message).toContain("paused");
+});
+it.skipIf(!url)("retains concurrent check-ins without advancing gameplay revision", async () => {
+  const store = new DrizzleLudoStore();
+  const game = await tableGame(store, 4);
+  await Promise.all(game.seats.map((_, seat) => game.act(seat, "check")));
+  const row = await store.read("debug", async (s) =>
+    s.matches.find((m) => m.matchId === game.matchId),
+  );
+  expect(row?.revision).toBe(1);
+  expect(Object.keys(row?.friendPause?.seen ?? {})).toEqual(["0", "1", "2", "3"]);
+});
+
+for (const count of [3, 4]) {
+  it.skipIf(!url)(
+    `preserves the first win after leaving and missing check-ins with ${count} seats`,
+    async () => {
+      const store = new DrizzleLudoStore();
+      const game = await placedGame(store, count);
+      const state = await game.read();
+      expect(state.winnerOrder).toEqual([0]);
+      expect(state.currentPlayerIndex).not.toBe(0);
+      expect(state.friendControls?.away).toEqual([]);
+      const revision = (await game.leave(1)).matchState.friendControls?.electorate;
+      await expect(game.act(2, "bot", revision, 0)).rejects.toThrow();
+      await game.back(1);
+      await (await lastMove(store, game.matchId, game.seats[0]))();
+      expect((await game.table()).members?.map((m) => m.wins)).toEqual([
+        1,
+        ...Array(count - 1).fill(0),
+      ]);
+    },
+  );
+}

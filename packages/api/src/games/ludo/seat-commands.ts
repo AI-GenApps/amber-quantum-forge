@@ -12,6 +12,7 @@ import {
   LudoTimeoutNotElapsedError,
   LudoWrongPhaseError,
 } from "./errors";
+import { changeSeats, detectAbsence, presence } from "./friend-pause";
 import {
   appendEvents,
   ENGINE_PHASE_TO_WIRE,
@@ -77,13 +78,20 @@ export async function claimTimeout(
         if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
 
         const now = new Date().toISOString();
-        const { timedOut: applied } = applyLazyUpdates(
+        const { timedOut: applied, paused } = applyLazyUpdates(
           state,
           row,
           playerRows,
           now,
           dependencies.diceSource,
         );
+        if (paused)
+          return {
+            paused,
+            matchState: publicStateFor(state, row),
+            idempotent: false,
+            recentEvents: recentEventsFrom(state, matchId),
+          };
         if (!applied) throw new LudoTimeoutNotElapsedError();
 
         state.commands.push({
@@ -106,6 +114,7 @@ export async function claimTimeout(
   );
   await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
   await publishMatchView(store, environment, result.matchState, dependencies, result.recentEvents);
+  if ("paused" in result) throw new LudoTimeoutNotElapsedError();
   return { matchState: result.matchState, idempotent: result.idempotent };
 }
 
@@ -152,8 +161,19 @@ export async function surrenderMatch(
         if (row.status !== "active") return snapshot(true);
 
         const now = new Date().toISOString();
-        applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
-        forfeitSeat(state, row, playerRows, seat, now);
+        if (row.friendTableId) {
+          detectAbsence(row, playerRows, now);
+          const p = presence(row);
+          if (
+            !p.placed.includes(seat) &&
+            !p.away.includes(seat) &&
+            !playerRows.some((s) => s.seat === seat && s.isBot)
+          )
+            changeSeats(row, [...p.away, seat], now);
+        } else {
+          applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
+          forfeitSeat(state, row, playerRows, seat, now);
+        }
         state.commands.push({
           matchId,
           environment,

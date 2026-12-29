@@ -20,6 +20,7 @@ import 'dart:async';
 import 'ludo_command_models.dart';
 import 'ludo_firebase_gateway.dart' show ludoFirestoreAvailable, ludoFirestore;
 import 'ludo_gateway.dart';
+import 'ludo_match_models.dart' show LudoMatchState;
 import 'ludo_net_log.dart';
 import 'ludo_session_models.dart' show LudoMatchView;
 import 'ludo_wire_json.dart' show LudoApiException;
@@ -485,6 +486,7 @@ final class LudoOnlineMatchSession {
     required this.gameToken,
     required this.localSeat,
     this.friendTableId,
+    this.initialTableState,
     this.initialCanReclaimSeat = false,
     required this.stateSource,
     this.gameTokenProvider,
@@ -502,6 +504,7 @@ final class LudoOnlineMatchSession {
   /// engine match state).
   final int localSeat;
   final String? friendTableId;
+  final LudoMatchState? initialTableState;
   final bool initialCanReclaimSeat;
 
   final LudoMatchStateSource stateSource;
@@ -581,7 +584,9 @@ final class LudoOnlineMatchSession {
   }) async {
     final key = ludoNewIdempotencyKey('ludo-quit');
     if (await _trySurrender(key, timeout)) return true;
-    unawaited(_retrySurrender(key, timeout, retryDelays));
+    if (friendTableId == null) {
+      unawaited(_retrySurrender(key, timeout, retryDelays));
+    }
     return false;
   }
 

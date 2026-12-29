@@ -5,7 +5,7 @@ import { LudoError } from "./errors";
 import type { Table } from "./friends-table-store";
 
 export const tableAttemptLimit = 12;
-export function limitRecord(subject: string) {
+function limitRecord(subject: string) {
   return createHash("sha256")
     .update("friends-table:" + subject)
     .digest("hex");

@@ -1,6 +1,7 @@
 import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "@repo/match-core";
 import type { LudoEnvironment, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
+import type { FriendPause } from "./friend-pause";
 import type { Lookup, Table } from "./friends-table-store";
 
 export const LUDO_STORE_APP_ID = "ludo" as const;
@@ -20,7 +21,7 @@ export interface LudoMatchRow {
   turnDeadlineAt: string | null;
   revision: number;
   friendTableId?: string;
-  friendPause?: unknown;
+  friendPause?: FriendPause | null;
   matchOrigin: "matchmaking" | "room" | "direct";
   createdAt: string;
   updatedAt: string;

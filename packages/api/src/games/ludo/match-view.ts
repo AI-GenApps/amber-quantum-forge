@@ -28,6 +28,7 @@ import {
   replay,
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
+import { friendControls } from "./friend-pause";
 import { rosterPersonas } from "./seat-identity";
 import type { LudoServiceDependencies } from "./service-types";
 import {
@@ -220,7 +221,9 @@ export function publicStateFor(
     phase: ENGINE_PHASE_TO_WIRE[engineState.phase],
     currentRoll: engineState.currentRoll,
     consecutiveSixes: engineState.consecutiveSixes,
-    ...(row.friendTableId ? { friendTableId: row.friendTableId } : {}),
+    ...(row.friendTableId
+      ? { friendTableId: row.friendTableId, friendControls: friendControls(row, playerRows) }
+      : {}),
     winnerOrder: [...engineState.winnerOrder],
     deadlineAt: row.turnDeadlineAt,
     updatedAt: row.updatedAt,
@@ -241,7 +244,8 @@ export function reconstructEngineState(
   sortedPlayerRows: readonly LudoPlayerRow[],
   eventRows: readonly LudoEventRow[],
 ): EngineMatchState {
-  const ruleset = LUDO_RULESETS_BY_ID[row.mode];
+  const base = LUDO_RULESETS_BY_ID[row.mode];
+  const ruleset = row.friendTableId ? { ...base, skipPlacedBonus: true } : base;
   const subjects = sortedPlayerRows.map((p) => p.subject);
   if (subjects.length < LUDO_MIN_SEATS || subjects.some((s) => s === null)) {
     throw new LudoMatchNotJoinableError("Match roster is incomplete");

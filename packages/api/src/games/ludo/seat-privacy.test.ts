@@ -8,6 +8,7 @@ import {
   type LudoToken,
 } from "./engine";
 import { LudoTicketConflictError } from "./errors";
+import { tableGame } from "./friend-test-support";
 import { getMatchState, getMatchView } from "./match-reads";
 import { cancelTicket, createTicket, getTicket, sweepMatchmaking } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
@@ -390,4 +391,17 @@ describe("ticket scope and duplicate create", () => {
       }),
     ).rejects.toBeInstanceOf(LudoTicketConflictError);
   });
+});
+
+it("shares only table controls and keeps reclaim and check-ins private", async () => {
+  const store = new InMemoryLudoStore();
+  const g = await tableGame(store);
+  await g.act(1, "bot", (await g.leave(0)).matchState.friendControls?.electorate, 0);
+  const state = await g.read();
+  expect(toWireMatchState(state, g.seats[0]).can_reclaim_seat).toBe(true);
+  expect(toWireMatchState(state, g.seats[1]).can_reclaim_seat).toBeUndefined();
+  const shared = toWireMatchState(state, null);
+  expect(shared.friend_controls?.bots).toEqual([0]);
+  for (const secret of [...g.seats, "can_reclaim_seat", "seen", "isBot", "botDifficulty"])
+    expect(JSON.stringify(shared)).not.toContain(secret);
 });

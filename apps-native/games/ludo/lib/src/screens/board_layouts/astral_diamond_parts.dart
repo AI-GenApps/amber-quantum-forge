@@ -35,6 +35,7 @@ TextStyle astralText(
 
 /// The status line under a seat's name.
 String astralStatusOf(LudoSeatPodData data) {
+  if (data.tableStatus != null) return data.tableStatus!;
   if (data.isEmpty) return '2P MODE';
   if (data.isActive) {
     if (data.isBot) return 'Thinking';

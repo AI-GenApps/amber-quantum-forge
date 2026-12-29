@@ -50,6 +50,7 @@ import {
   LudoWrongPhaseError,
   LudoWrongTurnError,
 } from "./errors";
+import { detectAbsence, presence, returnSeat } from "./friend-pause";
 import {
   appendEvents,
   ENGINE_PHASE_TO_WIRE,
@@ -695,6 +696,7 @@ async function applyGameplayCommand(
         const now = new Date().toISOString();
         const allPlayerRows = state.players.filter((p) => p.matchId === matchId);
         const seatRow = allPlayerRows.find((p) => p.subject === subject);
+        if (row.friendTableId && seatRow) detectAbsence(row, allPlayerRows, now);
         if (!seatRow?.isBot || row.currentTurnSeat !== seatRow.seat) {
           applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
         }
@@ -714,6 +716,14 @@ async function applyGameplayCommand(
         const seat = seatRow?.seat;
         if (seat === undefined) throw new LudoForbiddenSeatError();
         if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+        if (row.friendPause?.away.length) {
+          return {
+            paused: true,
+            matchState: publicStateFor(state, row),
+            idempotent: false,
+            recentEvents: recentEventsFrom(state, matchId),
+          };
+        }
         if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
         if (seatRow && seatRow.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) {
           throw new LudoWrongTurnError();
@@ -723,7 +733,15 @@ async function applyGameplayCommand(
         if (seatRow?.isBot && !canReclaim(state, row, seatRow, matchState.winnerOrder))
           throw new LudoForbiddenSeatError();
         const transition = apply(matchState, state);
-        if (seatRow?.isBot) restoreHuman(seatRow);
+        if (seatRow?.isBot) {
+          restoreHuman(seatRow);
+          if (row.friendTableId) returnSeat(row, seat, now);
+        }
+        if (row.friendTableId) {
+          const p = presence(row);
+          p.seen[seat] = Date.parse(now);
+          p.answerBy = null;
+        }
         const { forfeited, surrendered } = seatExits(state.events, matchId);
         const { next, events } = withSurrenderRules(
           transition.next,
@@ -737,6 +755,7 @@ async function applyGameplayCommand(
         row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
         row.currentTurnSeat = next.players[next.currentPlayerIndex].seat;
         row.sixStreak = next.consecutiveSixes;
+        if (row.friendPause) row.friendPause.placed = [...next.winnerOrder];
         if (next.phase === "finished") {
           row.status = "finished";
           row.turnDeadlineAt = null;
@@ -769,5 +788,6 @@ async function applyGameplayCommand(
   );
   await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
   await publishMatchView(store, environment, result.matchState, dependencies, result.recentEvents);
+  if ("paused" in result) throw new LudoWrongPhaseError("The table is paused.");
   return { matchState: result.matchState, idempotent: result.idempotent };
 }

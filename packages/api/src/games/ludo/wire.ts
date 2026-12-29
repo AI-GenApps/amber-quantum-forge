@@ -131,7 +131,9 @@ function matchStateWire(
     phase: value.phase,
     current_roll: value.currentRoll,
     consecutive_sixes: value.consecutiveSixes,
-    ...(value.friendTableId ? { friend_table_id: value.friendTableId } : {}),
+    ...(value.friendTableId
+      ? { friend_table_id: value.friendTableId, friend_controls: value.friendControls }
+      : {}),
     winner_order: [...value.winnerOrder],
     deadline_at: value.deadlineAt,
     updated_at: value.updatedAt,
@@ -149,7 +151,9 @@ export function fromWireMatchState(value: ReturnType<typeof toWireMatchState>): 
     phase: value.phase,
     currentRoll: value.current_roll,
     consecutiveSixes: value.consecutive_sixes,
-    ...(value.friend_table_id ? { friendTableId: value.friend_table_id } : {}),
+    ...(value.friend_table_id
+      ? { friendTableId: value.friend_table_id, friendControls: value.friend_controls }
+      : {}),
     winnerOrder: [...value.winner_order],
     deadlineAt: value.deadline_at,
     updatedAt: value.updated_at,

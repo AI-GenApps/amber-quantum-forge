@@ -8,6 +8,7 @@ import { coinTierOfMatch, seatsThatNeverActed } from "./coin-forfeit";
 import { settleCoinStakeMatch } from "./coin-stake";
 import type { LudoEnvironment } from "./contracts";
 import { CsprngDiceSource, type LudoDiceSource } from "./dice";
+import { detectAbsence, staleSeats } from "./friend-pause";
 import {
   appendEvents,
   ENGINE_PHASE_TO_WIRE,
@@ -125,6 +126,7 @@ export interface LazyUpdateOutcome {
   botTurns: number;
   /** Whether a turn timeout was applied (never for a bot's turn). */
   timedOut: boolean;
+  paused?: boolean;
 }
 
 /**
@@ -141,6 +143,8 @@ export function applyLazyUpdates(
   nowIso: string,
   diceSource: LudoDiceSource = new CsprngDiceSource(),
 ): LazyUpdateOutcome {
+  const paused = detectAbsence(row, playerRows, nowIso);
+  if (row.friendPause?.away.length) return { paused, botTurns: 0, timedOut: false };
   const botTurns = advanceBotTurns(state, row, playerRows, nowIso, diceSource);
   if (row.status === "active" && isBotSeat(playerRows, row.currentTurnSeat)) {
     return { botTurns, timedOut: false };
@@ -164,6 +168,8 @@ export function lazyUpdateMayBeDue(
 ): boolean {
   if (row.status !== "active") return false;
   const nowMs = Date.parse(nowIso);
+  if (staleSeats(row, playerRows, nowMs).length) return true;
+  if (row.friendPause?.away.length) return false;
   if (isBotSeat(playerRows, row.currentTurnSeat)) {
     const turnStartMs = Date.parse(row.updatedAt);
     return (
@@ -216,8 +222,8 @@ export async function advanceMatch(
         if (!row) return { applied: false, subjectKind: "human", matchState: null };
         const playerRows = state.players.filter((p) => p.matchId === matchId);
         const lazy = applyLazyUpdates(state, row, playerRows, nowIso, dependencies.diceSource);
-        const applied = lazy.timedOut || lazy.botTurns > 0;
-        const subjectKind = lazy.timedOut ? "human" : "bot";
+        const applied = !!lazy.paused || lazy.timedOut || lazy.botTurns > 0;
+        const subjectKind = lazy.paused || lazy.timedOut ? "human" : "bot";
         if (!applied) return { applied, subjectKind, matchState: null };
         return {
           applied,
@@ -286,7 +292,14 @@ export async function sweepTimeouts(
         .filter(
           (m) =>
             m.status === "active" &&
-            ((m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso) || botDue(m)),
+            ((m.friendTableId &&
+              staleSeats(
+                m,
+                state.players.filter((s) => s.matchId === m.matchId),
+                Date.parse(nowIso),
+              ).length > 0) ||
+              (!m.friendPause?.away.length &&
+                ((m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso) || botDue(m)))),
         )
         .sort((a, b) =>
           (a.turnDeadlineAt ?? a.updatedAt).localeCompare(b.turnDeadlineAt ?? b.updatedAt),

@@ -27,6 +27,7 @@ interface SeatedMatchRead {
   recentEvents: LudoEvent[];
   reclaimableSeat?: number;
   botTurns: number;
+  paused?: boolean;
   timedOut: boolean;
 }
 
@@ -104,6 +105,7 @@ async function readSeatedMatch(
           recentEvents: recentEventsFrom(state, matchId),
           botTurns: lazy.botTurns,
           timedOut: lazy.timedOut,
+          paused: lazy.paused,
         };
       },
       ludoMatchScope(matchId),
@@ -124,7 +126,7 @@ async function getSeatedMatch(
   // nobody else has published yet, so fan them out like a command's result;
   // otherwise a Firestore-listening client keeps rendering a board whose
   // match the server already finished.
-  if (result.botTurns > 0 || result.timedOut) {
+  if (result.paused || result.botTurns > 0 || result.timedOut) {
     await publishMatchView(
       store,
       environment,

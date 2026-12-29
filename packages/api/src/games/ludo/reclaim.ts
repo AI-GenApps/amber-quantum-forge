@@ -7,6 +7,7 @@ import {
   LudoMatchNotFoundError,
   LudoWrongPhaseError,
 } from "./errors";
+import { detectAbsence, returnSeat } from "./friend-pause";
 import { publicStateFor, publishMatchView, recentEventsFrom, seatExits } from "./match-view";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
@@ -28,8 +29,8 @@ export function canReclaim(
   return (
     !winnerOrder.includes(player.seat) &&
     row.status === "active" &&
-    row.matchOrigin === "matchmaking" &&
-    player.isBot &&
+    (row.matchOrigin === "matchmaking" || (row.matchOrigin === "room" && !!row.friendTableId)) &&
+    (player.isBot || !!row.friendPause?.away.includes(player.seat)) &&
     !!player.subject &&
     !isServerBotSubject(player.subject) &&
     coinTierOfMatch(state, row.matchId) === null &&
@@ -75,16 +76,24 @@ export async function reclaimSeat(
           return { matchState: publicStateFor(state, row), idempotent: true };
         }
         if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+        const now = new Date().toISOString();
+        detectAbsence(
+          row,
+          state.players.filter((p) => p.matchId === matchId),
+          now,
+        );
         const matchState = publicStateFor(state, row);
         if (!canReclaim(state, row, player, matchState.winnerOrder))
           throw new LudoWrongPhaseError("Your seat is not available to reclaim");
-        const now = new Date().toISOString();
         restoreHuman(player);
-        if (row.currentTurnSeat === player.seat) {
-          row.turnDeadlineAt = computeTurnDeadline(now);
-          row.updatedAt = now;
+        if (row.friendTableId) returnSeat(row, player.seat, now);
+        else {
+          if (row.currentTurnSeat === player.seat) {
+            row.turnDeadlineAt = computeTurnDeadline(now);
+            row.updatedAt = now;
+          }
+          row.revision++;
         }
-        row.revision++;
         state.commands.push({
           matchId,
           environment,
@@ -94,7 +103,7 @@ export async function reclaimSeat(
           createdAt: now,
         });
         return {
-          matchState: { ...matchState, updatedAt: row.updatedAt, deadlineAt: row.turnDeadlineAt },
+          matchState: publicStateFor(state, row),
           idempotent: false,
           recentEvents: recentEventsFrom(state, matchId),
         };

@@ -123,6 +123,7 @@ const LUDO_RULES_VERSION = "LUDO-2";
 type LudoWinCondition = "allTokensHome" | "oneHomeAndOneCapture";
 
 export interface LudoRuleset {
+  readonly skipPlacedBonus?: boolean;
   readonly id: "classic" | "quick";
   readonly tokensPerPlayer: number;
   readonly stepsToHomeEntry: number;
