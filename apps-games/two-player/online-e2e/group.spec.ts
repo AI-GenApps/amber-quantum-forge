@@ -128,9 +128,10 @@ test("public turn boards share a room and Chess resumes with the same position",
 }) => {
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
+  // The local Worker sometimes never answers an asset request, so read the same build from disk.
   for (const p of [host, guest])
-    await p.route("**/assets/*.{js,css}", async (route) =>
-      route.fulfill({ response: await route.fetch({ maxRedirects: 0 }) }),
+    await p.route("**/assets/*.{js,css}", (route) =>
+      route.fulfill({ path: `dist${new URL(route.request().url()).pathname}` }),
     );
   for (const slug of [
     "chess",
