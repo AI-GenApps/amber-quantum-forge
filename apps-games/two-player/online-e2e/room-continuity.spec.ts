@@ -182,8 +182,11 @@ for (const [slug, board] of [
     await host.addInitScript((storage) => {
       for (const [key, value] of Object.entries(storage)) sessionStorage.setItem(key, value);
     }, copy);
-    await host.goto("/");
-    await host.evaluate((path) => history.replaceState(null, "", path), original.url());
+    const roomUrl = original.url();
+    await host.route(roomUrl, (route) => route.fulfill({ contentType: "text/html", body: "" }), {
+      times: 1,
+    });
+    await host.goto(roomUrl);
     await host.reload();
     const hostBoard = await watch(host, board);
     await protect(host);
