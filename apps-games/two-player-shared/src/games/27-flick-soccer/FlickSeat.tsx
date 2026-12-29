@@ -9,7 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Band, Disc, Pitch, PitchDefs } from "./Art";
 import "./flick.css";
 import { useFlickFeel } from "./feel";
@@ -150,7 +150,7 @@ export function FlickSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.goals[seat]} goals, ${sideName(mode, rival)} ${view.goals[rival]}, first to ${TARGET_GOALS}`}
+        aria-label={`Pitch seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.goals[seat]} goals, ${sideName(mode, rival)} ${view.goals[rival]}, first to ${TARGET_GOALS}`}
       >
         <PitchDefs />
         <Pitch seat={seat} />

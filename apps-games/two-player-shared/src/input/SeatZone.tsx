@@ -5,7 +5,7 @@ import {
   type Seat,
 } from "@web-games/two-player-core";
 import { type ComponentChildren, createContext } from "preact";
-import { useContext, useEffect, useMemo, useRef } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { seatPointFromClient } from "./seatPoint";
 
 /** Elements that handle their own taps; a touch that starts on one is not a seat gesture. */
@@ -36,6 +36,7 @@ export interface SeatZoneProps {
   maxPointers?: number;
   /** A seat that takes no touches, such as the bot's. */
   disabled?: boolean;
+  frozen?: boolean;
   children?: ComponentChildren;
 }
 
@@ -48,6 +49,7 @@ export function SeatZone({
   seat,
   maxPointers = MAX_POINTERS_PER_SEAT,
   disabled = false,
+  frozen = false,
   children,
 }: SeatZoneProps) {
   const element = useRef<HTMLDivElement>(null);
@@ -72,8 +74,15 @@ export function SeatZone({
     if (target) target.dataset.pointers = String(tracker.count());
   };
 
+  useLayoutEffect(() => {
+    if (!frozen) return;
+    for (const { id } of tracker.list()) sink.current?.cancel(id);
+    tracker.clear();
+    if (element.current) element.current.dataset.pointers = "0";
+  }, [frozen, tracker]);
+
   const onDown = (event: PointerEvent): void => {
-    if (disabled) return;
+    if (disabled || frozen) return;
     // Real controls inside a seat (buttons) keep their own click; capturing the pointer would steal it.
     if (event.target instanceof Element && event.target.closest(NATIVE_CONTROLS)) return;
     const point = locate(event);
@@ -119,7 +128,7 @@ export function SeatZone({
         data-testid={`zone-${seat}`}
         data-pointers="0"
         data-downs="0"
-        data-disabled={disabled ? "true" : undefined}
+        data-disabled={disabled || frozen ? "true" : undefined}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

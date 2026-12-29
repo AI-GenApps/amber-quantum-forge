@@ -16,7 +16,7 @@ import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey"
 import type { GameModule } from "../catalog";
 import { makeGameRng, newMatchSeed } from "../loop";
 import { pendingChoice, privateInputs } from "./choices";
-import { interpolate, PaddleStream, releaseHeld } from "./motion";
+import { GuestMotion, interpolate, PaddleStream, releaseCashTouches, releaseHeld } from "./motion";
 import { TapQueue } from "./timing";
 
 type Input = Extract<Frame, { type: "input" }>;
@@ -52,11 +52,11 @@ export class Match {
   state: Snapshot | null = null;
   private taps = new TapQueue();
   offset = 0;
+  private motion = new GuestMotion();
   private paddle = new PaddleStream();
   private blend: { a: HockeyView; b: HockeyView; at: number } | null = null;
   private drawGuest = (now: number) => {
-    const sample = this.paddle.sample(now);
-    if (sample) this.transmit(sample);
+    this.motion.flush(now, (sample) => this.transmit(sample));
     if (this.blend && this.state) {
       const { a, b, at } = this.blend;
       this.state = { ...this.state, view: interpolate(a, b, now - at) };
@@ -122,6 +122,7 @@ export class Match {
     if (this.game.core.kind === "realtime" && !this.runner)
       this.raf = requestAnimationFrame(this.drawGuest);
     if (!this.runner) return;
+    if (this.slug === "cash-grab") releaseCashTouches(this.runner);
     this.publish();
     this.previous = performance.now();
     this.raf = requestAnimationFrame(this.animate);
@@ -151,6 +152,7 @@ export class Match {
       this.raf = requestAnimationFrame(this.animate);
   };
   stop() {
+    this.motion.clear();
     this.paddle.clear();
     this.blend = null;
     cancelAnimationFrame(this.raf);
@@ -230,11 +232,9 @@ export class Match {
     )
       return false;
     if (!this.runner && this.game.core.kind === "realtime") {
-      if (isMotionAction(parsed.data)) {
-        this.paddle.hold(parsed.data);
-        return true;
-      }
-      this.paddle.clear();
+      const moving = isMotionAction(parsed.data);
+      this.motion.update(parsed.data, moving);
+      if (moving) return true;
     }
     return this.transmit(parsed.data);
   };
@@ -283,10 +283,8 @@ export class Match {
           a.success && this.state?.round === msg.state.round && msg.state.phase === "playing"
             ? { a: a.data, b, at: performance.now() }
             : null;
-        if (msg.state.phase !== "playing") this.paddle.clear();
-      } else if (msg.state.phase !== "playing") {
-        this.paddle.clear();
       }
+      if (msg.state.phase !== "playing") this.motion.clear();
       this.state = { ...msg.state, view: this.blend?.a ?? view.data };
       this.change();
     }

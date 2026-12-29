@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Lagoon, Swimmer } from "./art";
 import "./beachBall.css";
 import {
@@ -77,7 +77,7 @@ export function BallSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Lagoon seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rival)} ${scores[rival]}, ${seconds} seconds left in the round`}
+        aria-label={`Lagoon seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rival)} ${scores[rival]}, ${seconds} seconds left in the round`}
       >
         <Lagoon
           frame={frame}

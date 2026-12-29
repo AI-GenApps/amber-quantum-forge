@@ -19,6 +19,9 @@ export const seatName = (seat: Seat): string =>
       ? "Red"
       : "Blue");
 
+export const boardViewer = (seat: Seat, online?: boolean): string =>
+  online ? "you" : seat === "p1" ? "Red" : "Blue";
+
 export const otherSeat = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
 /** How a seat or result is named: Red and Blue between friends, "You" and "Bot" against the bot. */

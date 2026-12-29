@@ -28,6 +28,7 @@ const overText = (props: Props): string => {
   const name = sideName(mode, winner);
   if (name === "You") return "You found their face!";
   if (mode === "bot") return "Bot found your face";
+  if (props.online) return `${name} found your face!`;
   return `${name} found ${sideName(mode, winner === "p1" ? "p2" : "p1")}'s face!`;
 };
 

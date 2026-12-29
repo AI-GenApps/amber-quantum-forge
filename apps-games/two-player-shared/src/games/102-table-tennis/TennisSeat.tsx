@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { sideName } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { farRacketOpacity, frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
 import { Ball, Racket } from "./Pieces";
@@ -129,7 +129,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Table tennis table as seen by ${seat === "p1" ? "Red" : "Blue"}`}
+        aria-label={`Table tennis table as seen by ${boardViewer(seat, props.online)}`}
       >
         <Table online={online} seat={seat} frame={frame} />
         <Racket

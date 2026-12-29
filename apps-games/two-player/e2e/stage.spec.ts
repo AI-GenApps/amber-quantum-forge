@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { pairGames, tables } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
+import type { StageGame } from "../../two-player-shared/src/online/stage";
+
+declare global {
+  interface Window {
+    drawStage: (slug: StageGame, n: number, other?: boolean) => Promise<boolean>;
+  }
+}
 
 for (const [width, height] of [
   [320, 568],
@@ -26,6 +33,27 @@ for (const [width, height] of [
           n,
         });
         expect.soft(visible, `${slug} p${n}`).toBe(true);
+        if (slug === "card-chase")
+          await expect(page.getByText("Your base", { exact: true })).toBeVisible();
+        if (
+          [
+            "cash-grab",
+            "flick-soccer",
+            "splat-race",
+            "spike-grid",
+            "car-clash",
+            "table-tennis",
+            "star-catcher",
+            "beach-ball",
+            "crown-chase",
+            "cheese-dash",
+            "wheelie",
+          ].includes(slug)
+        ) {
+          await expect(page.locator(".online-board svg[aria-label]").first()).toHaveAccessibleName(
+            /seen by you|from your side|Your bike/,
+          );
+        }
       }
     }
     await page.addStyleTag({

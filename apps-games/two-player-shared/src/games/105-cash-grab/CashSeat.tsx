@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { opponentName } from "../../shell/seats";
+import { boardViewer, opponentName } from "../../shell/seats";
 import { CASH, SEAT_COLOUR } from "./colours";
 import { frameFor, MOUTH_CENTRE, toPixel, viewBoxOf } from "./frame";
 import { LootLayer } from "./LootLayer";
@@ -109,7 +109,7 @@ export function CashSeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Cash Grab table as seen by ${seat === "p1" ? "Red" : "Blue"}`}
+        aria-label={`Cash Grab table as seen by ${boardViewer(seat, online)}`}
       >
         <TableFloor own={SEAT_COLOUR[seat]} />
         {online && (

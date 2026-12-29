@@ -81,7 +81,7 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         viewBox={viewBoxOf(online)}
         preserveAspectRatio={online ? "xMidYMid meet" : "xMidYMin meet"}
         role="img"
-        aria-label={`The yard from ${seat === "p1" ? "Red" : "Blue"}'s side: ${view.scores[seat]} cheese for this side, ${view.scores[rival]} for ${opponentName(mode, seat)}`}
+        aria-label={`The yard from ${online ? "your" : seat === "p1" ? "Red's" : "Blue's"} side: ${view.scores[seat]} cheese for this side, ${view.scores[rival]} for ${opponentName(mode, seat)}`}
       >
         <g transform={turned}>
           <YardFloor />

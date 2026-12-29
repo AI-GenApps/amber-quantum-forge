@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
+import { boardViewer } from "../../shell/seats";
 import { frameFor, isStruck, SEAT_COLOUR } from "./floor";
 import { Danger, Floor, Hopper, Stone, Strip, Warning } from "./SpikeArt";
 import { makeSwipeSink } from "./swipe";
@@ -91,7 +92,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Spike floor seen by ${seat === "p1" ? "Red" : "Blue"}, ${view.survived} waves survived`}
+        aria-label={`Spike floor seen by ${boardViewer(seat, props.online)}, ${view.survived} waves survived`}
       >
         <Floor />
         <Danger waves={view.waves} pulse={!reducedMotion} />

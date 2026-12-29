@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { opponentName, sideName } from "../../shell/seats";
+import { boardViewer, opponentName, sideName } from "../../shell/seats";
 import {
   backIn,
   frameFor,
@@ -156,7 +156,7 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Star field seen by ${seat === "p1" ? "Red" : "Blue"}: you ${own.stars} stars, ${opponentName(mode, seat)} ${view.rival.stars}, first to ${view.target}`}
+        aria-label={`Star field seen by ${boardViewer(seat, props.online)}: you ${own.stars} stars, ${opponentName(mode, seat)} ${view.rival.stars}, first to ${view.target}`}
       >
         <Space frame={frame} tick={view.tick} still={!motion} />
         {view.holes.map((hole, index) => (

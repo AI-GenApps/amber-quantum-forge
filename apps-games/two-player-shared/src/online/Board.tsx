@@ -52,7 +52,7 @@ export function Board({
       data-score-p2={state?.scores.p2}
     >
       {state && size && bound && (
-        <SeatZone seat="p1" disabled={frozen || state.phase !== "playing"}>
+        <SeatZone seat="p1" frozen={frozen} disabled={state.phase !== "playing"}>
           <OnlineHud.Provider value={stageInfo(match.slug, state.view)}>
             <div class="duo-face duo-face--online">
               <Seat

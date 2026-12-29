@@ -188,7 +188,11 @@ export function ChaseBoard({
       {decorCentres.map((at) => (
         <Dish key={`${at.x}-${at.y}`} at={at} owner={null} label="" />
       ))}
-      <Dish at={baseCentre("mine")} owner={seat} label={seatName(seat) + " base"} />
+      <Dish
+        at={baseCentre("mine")}
+        owner={seat}
+        label={seatName(seat) === "You" ? "Your base" : `${seatName(seat)} base`}
+      />
       <Dish at={baseCentre("rival")} owner={rival} label={seatName(rival) + " base"} above />
       <Tower side="mine" owner={seat} />
       <Tower side="rival" owner={rival} />

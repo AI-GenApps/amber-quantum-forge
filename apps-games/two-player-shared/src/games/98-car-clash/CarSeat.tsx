@@ -6,7 +6,7 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { GameScore } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
 import { Arena, Burst, Car, Plank } from "./art";
 import { Controls } from "./controls";
 import "./carClash.css";
@@ -125,7 +125,7 @@ export function CarSeat(props: Props) {
           viewBox={VIEW_BOX}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Car arena seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.hits.own} head hits, ${sideName(mode, rival)} ${view.hits.rival}`}
+          aria-label={`Car arena seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.hits.own} head hits, ${sideName(mode, rival)} ${view.hits.rival}`}
         >
           <Arena tick={view.tick} drift={motion} />
           {view.frozen ? (

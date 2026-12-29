@@ -100,7 +100,7 @@ export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Yard seen by ${seatName(seat)}: you hold ${seconds(view.banked.you)}, ${opponentName(mode, seat)} ${seconds(view.banked.rival)} of 15 seconds`}
+        aria-label={`Yard seen by ${props.online ? "you" : seatName(seat)}: you hold ${seconds(view.banked.you)}, ${opponentName(mode, seat)} ${seconds(view.banked.rival)} of 15 seconds`}
       >
         <Lawn vw={frame.vw} vh={frame.vh} />
         {view.obstacles.map((o) => (

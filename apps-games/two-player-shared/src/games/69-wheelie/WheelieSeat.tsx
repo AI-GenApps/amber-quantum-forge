@@ -104,7 +104,7 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${seatName(seat)}'s bike, nose ${Math.round(mine.a)} degrees up, wheelie time ${clock(mine.held)}`}
+        aria-label={`${props.online ? "Your" : `${seatName(seat)}'s`} bike, nose ${Math.round(mine.a)} degrees up, wheelie time ${clock(mine.held)}`}
       >
         <Scene tick={view.tick} still={reducedMotion} />
         <BikeArt

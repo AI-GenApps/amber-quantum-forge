@@ -147,3 +147,29 @@ describe("seat zone", () => {
     expect(host.querySelector("[data-seat='p2'] .duo-face--p1")).toBeNull();
   });
 });
+
+it("cancels both held gestures on a room freeze before replacing the sink", async () => {
+  const log: Log = { events: [] };
+  const board = (frozen: boolean) => (
+    <SeatZone seat="p1" frozen={frozen}>
+      <Listener log={log} />
+    </SeatZone>
+  );
+  const host = await mount(board(false));
+  const zone = zoneOf(host, "p1");
+  fire(zone, "pointerdown", 1, 20, 120);
+  fire(zone, "pointerdown", 2, 200, 300);
+  render(board(true), host);
+  expect(zone.dataset.pointers).toBe("0");
+  fire(zone, "pointerup", 1, 20, 120);
+  fire(zone, "pointerdown", 3, 20, 120);
+  render(board(false), host);
+  fire(zone, "pointerdown", 4, 20, 120);
+  expect(log.events).toEqual([
+    "down 1 10,20",
+    "down 2 190,200",
+    "cancel 1",
+    "cancel 2",
+    "down 4 10,20",
+  ]);
+});

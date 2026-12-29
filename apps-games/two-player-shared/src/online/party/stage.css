@@ -82,3 +82,14 @@
 .upright-hint[data-side^=upper] svg{display:none}
 @container (max-height:260px){.upright-hint svg{display:none}}
 body:has(.duo-toast,.connection-notice,dialog[open]) .upright-hint{display:none}
+.room-stage .match-overlay:has([data-standings]){
+  position:static;order:1;flex:none;grid-template-columns:2fr 3fr;gap:4px;padding:4px 6px;
+}
+.room-stage .match-overlay:has([data-standings])>strong{grid-column:1/-1;overflow-wrap:anywhere}
+.room-stage .match-overlay:has([data-standings]) .duo-button{min-width:0;padding:5px;font-size:15px}
+.room-stage .match-overlay:has([data-standings]) .duo-button:only-of-type{grid-column:1/-1}
+.room-stage .match-overlay [data-standings]{grid-column:1/-1}
+@media (orientation:landscape) and (max-height:520px){
+  .duo-online.room-stage:has(.match-overlay [data-standings]){padding-right:calc(var(--duo-inset-right) + 32%)}
+  .room-stage .match-overlay:has([data-standings]){position:absolute;right:var(--duo-inset-right);width:31%;grid-template-columns:1fr}
+}
