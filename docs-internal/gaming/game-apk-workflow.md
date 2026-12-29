@@ -57,6 +57,8 @@ workflow still reads repository secrets (Ludo's Play uploads use `games-ludo-rel
 run without the signing secrets stops in the first step with a message that names what is missing. A game whose
 environment does not exist yet gets an empty one created by GitHub on its first release run.
 
+For Ludo, `games-android-release.yml` also accepts `test_apk=true` to publish a separate signed arm64 production APK artifact.
+
 | Secret | Value |
 |---|---|
 | `ANDROID_KEYSTORE_BASE64` | the keystore file, base64 encoded on one line |

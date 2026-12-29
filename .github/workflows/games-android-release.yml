@@ -39,6 +39,11 @@ on:
         options:
           - draft
           - completed
+      test_apk:
+        description: Also build a signed arm64 APK to install directly on a test phone
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -185,6 +190,32 @@ jobs:
           path: |
             apps-native/games/${{ inputs.app }}/build/app/outputs/bundle/release/*.aab
             apps-native/games/${{ inputs.app }}/build/game-metadata.json
+      - name: Build signed test APK
+        if: inputs.test_apk
+        env:
+          # Build-time settings forwarded by scripts/games/cli-build.ts as
+          # --dart-define (LUDO_ADMOB_APP_ID goes to the Gradle manifest). Public
+          # values are environment variables, the RevenueCat SDK key a secret.
+          # Games that do not read a name ignore it; empty values are skipped.
+          LUDO_ADMOB_APP_ID: ${{ vars.LUDO_ADMOB_APP_ID }}
+          LUDO_ADMOB_COIN_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_COIN_AD_UNIT_ID }}
+          LUDO_ADMOB_DIAMOND_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_DIAMOND_AD_UNIT_ID }}
+          LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
+          GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          bun scripts/games/cli.ts build --app "$GAME_APP" --platform android --mode release --environment "$GAME_ENVIRONMENT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.test_apk
+        with:
+          name: game-${{ inputs.app }}-android-test-apk
+          if-no-files-found: error
+          path: apps-native/games/${{ inputs.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
       - name: Check Play upload credentials
         id: play
         if: inputs.upload_track != 'none' && inputs.app == 'ludo'
