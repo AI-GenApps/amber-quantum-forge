@@ -50,7 +50,12 @@ final class LudoTelemetry {
   LudoTelemetry({AppContext? context, Clock? clock, TelemetrySink? sink})
     : context = context ?? runtimeAppContext(identity: ludoIdentity),
       clock = clock ?? const SystemClock(),
-      sink = sink ?? MemoryTelemetrySink();
+      sink = sink ?? defaultSinkFactory();
+
+  /// Builds the sink a [LudoTelemetry] without an explicit one uses. A fresh
+  /// in-memory sink by default (tests); production `main` swaps in the shared
+  /// analytics sink.
+  static TelemetrySink Function() defaultSinkFactory = MemoryTelemetrySink.new;
 
   final AppContext context;
   final Clock clock;
@@ -94,11 +99,16 @@ final class LudoTelemetry {
   /// A local match reached [LudoMatchPhase.finished]. Fired from
   /// `game_board_screen.dart` right before navigating to
   /// `ResultsScreen`.
+  ///
+  /// [result] is `win` / `loss` for the local seat (vs Computer and online),
+  /// `completed` for Pass N Play, which has no single local player, or
+  /// `abandoned` (see [matchAbandoned]).
   void matchFinished({
     required LudoMatchVariant variant,
     required String ruleset,
     required int winnerSeat,
     required Duration duration,
+    String? result,
   }) {
     _recorder.record(
       'ludo_match_finished',
@@ -107,9 +117,27 @@ final class LudoTelemetry {
         'rule_version': ruleset,
         'score': winnerSeat,
         'ticks': duration.inSeconds,
+        'result': ?result,
       },
     );
   }
+
+  /// An online match the local player left by confirming Quit (a server-side
+  /// forfeit): `ludo_match_finished` with `result` `abandoned`. Local
+  /// (vs Computer / Pass N Play) matches are saved and can be resumed, so
+  /// leaving one is not an abandonment and never reaches here.
+  void matchAbandoned({
+    required LudoMatchVariant variant,
+    required String ruleset,
+    required int localSeat,
+    required Duration duration,
+  }) => matchFinished(
+    variant: variant,
+    ruleset: ruleset,
+    winnerSeat: localSeat,
+    duration: duration,
+    result: 'abandoned',
+  );
 
   /// A local human seat's turn deadline elapsed. Fired from
   /// `game_board_screen.dart`'s turn-deadline timer; informational only —
@@ -176,6 +204,88 @@ final class LudoTelemetry {
         'score': seatCount,
         'ticks': searchDuration.inSeconds,
       },
+    );
+  }
+  // ---------------------------------------------------------------------
+  // Task 30 events: session, funnel, rewarded ads and purchases. Every value
+  // is a fixed vocabulary word, a flag, a store product id or an amount of
+  // money — never a name, id, token or free text.
+  // ---------------------------------------------------------------------
+
+  /// The app was opened. [isFirstSession] is `true` for the first launch of
+  /// the install.
+  void sessionStarted({required bool isFirstSession}) {
+    _recorder.record(
+      'ludo_session_started',
+      fields: {'is_first_session': isFirstSession},
+    );
+  }
+
+  /// A tutorial step finished: `roll_to_exit`, `move_to_exit`,
+  /// `roll_to_capture` or `move_to_capture`.
+  void tutorialStepCompleted({required String step}) {
+    _recorder.record('ludo_tutorial_step_completed', fields: {'step': step});
+  }
+
+  /// A first-session funnel step was reached (once per install): `home_reached`,
+  /// `mode_chosen`, `first_roll`, `first_capture`, `match_finished`,
+  /// `rematch_tapped` or `store_opened`.
+  void firstSessionStep({required String step}) {
+    _recorder.record('ludo_first_session_step', fields: {'step': step});
+  }
+
+  /// A rewarded ad was requested for [placement] (`coin` or `diamond`).
+  void rewardedAdRequested({required String placement}) {
+    _recorder.record(
+      'ludo_rewarded_ad_requested',
+      fields: {'placement': placement},
+    );
+  }
+
+  /// A rewarded ad started showing.
+  void rewardedAdShown({required String placement}) {
+    _recorder.record(
+      'ludo_rewarded_ad_shown',
+      fields: {'placement': placement},
+    );
+  }
+
+  /// The player earned a rewarded ad's reward.
+  void rewardedAdCompleted({required String placement}) {
+    _recorder.record(
+      'ludo_rewarded_ad_completed',
+      fields: {'placement': placement},
+    );
+  }
+
+  /// The store purchase sheet was opened for [productId].
+  void purchaseStarted({required String productId}) {
+    _recorder.record(
+      'ludo_purchase_started',
+      fields: {'product_id': productId},
+    );
+  }
+
+  /// A real purchase succeeded in the store. [value] is the store's numeric
+  /// price (never the formatted string) and [currency] its ISO 4217 code;
+  /// both are omitted when the store gave no numeric price.
+  void purchaseCompleted({
+    required String productId,
+    double? value,
+    String? currency,
+  }) {
+    _recorder.record(
+      'ludo_purchase_completed',
+      fields: {'product_id': productId, 'value': ?value, 'currency': ?currency},
+    );
+  }
+
+  /// A purchase attempt did not complete. [reason] is `failed`,
+  /// `unavailable` or `busy`; a cancelled sheet is not a failure.
+  void purchaseFailed({required String productId, required String reason}) {
+    _recorder.record(
+      'ludo_purchase_failed',
+      fields: {'product_id': productId, 'reason': reason},
     );
   }
 }

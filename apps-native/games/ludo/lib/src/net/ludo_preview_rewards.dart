@@ -166,6 +166,9 @@ final class PreviewServerCreditAdSdk implements LudoRewardedAdSdk {
   }) => inner.gatherConsent(showFormIfRequired: showFormIfRequired);
 
   @override
+  Future<LudoUmpStatus> umpStatus() => inner.umpStatus();
+
+  @override
   Future<void> initialize() => inner.initialize();
 
   @override
@@ -191,8 +194,8 @@ final class _CreditingHandle implements LudoRewardedAdHandle {
   final String _rewardType;
 
   @override
-  Future<bool> show() async {
-    final earned = await _inner.show();
+  Future<bool> show({void Function()? onShown}) async {
+    final earned = await _inner.show(onShown: onShown);
     if (earned) PreviewRewardsBackend.current.queueAdCredit(_rewardType);
     return earned;
   }

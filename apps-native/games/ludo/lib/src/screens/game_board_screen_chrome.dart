@@ -173,6 +173,11 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
     for (final event in events) {
       switch (event) {
         case LudoDiceRolledEvent(:final seat, :final roll):
+          if (_isLocalHumanSeat(seat)) {
+            LudoAnalyticsRuntime.instance.firstSessionStep(
+              LudoFirstSessionSteps.firstRoll,
+            );
+          }
           _lastRollBySeat[seat] = roll;
           _noteDiceRoll(seat, roll);
           _lastEventMessage = '${_seatLabel(seat)} rolled a $roll';
@@ -183,6 +188,11 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
               : '${_seatLabel(seat)} moved $steps';
         case LudoTokenCapturedEvent(:final seat, :final byseat):
           _notePop(byseat, LudoPodPopKind.capture);
+          if (_isLocalHumanSeat(byseat)) {
+            LudoAnalyticsRuntime.instance.firstSessionStep(
+              LudoFirstSessionSteps.firstCapture,
+            );
+          }
           final victim = _seatLabel(seat) == 'You'
               ? 'your'
               : "${_seatLabel(seat)}'s";
@@ -204,6 +214,13 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
   void _notePop(int seat, LudoPodPopKind kind) {
     _popSerialBySeat[seat] = (_popSerialBySeat[seat] ?? 0) + 1;
     _popKindBySeat[seat] = kind;
+  }
+
+  /// Whether [seat] is played by a person on this device: the single human
+  /// against the computer, the online local seat, or any seat in Pass N Play.
+  bool _isLocalHumanSeat(int seat) {
+    if (_isOnline) return seat == widget.onlineMatch!.localSeat;
+    return !widget.config.isComputerMatch || seat == 0;
   }
 
   /// How the feed refers to [seat]: "You" for the single human vs the

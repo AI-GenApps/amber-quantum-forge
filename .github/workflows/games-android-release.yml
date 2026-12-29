@@ -124,11 +124,20 @@ jobs:
           LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
           GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          LUDO_META_APP_ID: ${{ vars.LUDO_META_APP_ID }}
+          LUDO_META_CLIENT_TOKEN: ${{ secrets.LUDO_META_CLIENT_TOKEN }}
         run: |
           set -euo pipefail
           for name in LUDO_ADMOB_APP_ID LUDO_ADMOB_COIN_AD_UNIT_ID LUDO_ADMOB_DIAMOND_AD_UNIT_ID REVENUECAT_API_KEY; do
             if [ -z "${!name:-}" ]; then
               echo "::warning title=Ludo production config::$name is not set: the bundle builds, but ads (AdMob) or purchases (RevenueCat) stay off or use Google's sample ids."
+            fi
+          done
+          # Warn only, never fail: without both Meta values the Meta SDK is not started, so
+          # install ads cannot be measured in Meta, but the game builds and plays normally.
+          for name in LUDO_META_APP_ID LUDO_META_CLIENT_TOKEN; do
+            if [ -z "${!name:-}" ]; then
+              echo "::warning title=Ludo production config::$name is not set: the bundle builds, but the Meta SDK stays off (no Meta install or event measurement)."
             fi
           done
           echo "API base URL: ${LUDO_API_BASE_URL:-${GAMES_API_BASE_URL:-<built-in default https://mobile-games-backend.vercel.app>}}"
@@ -159,8 +168,10 @@ jobs:
       - name: Build signed Android artifact
         env:
           # Build-time settings forwarded by scripts/games/cli-build.ts as
-          # --dart-define (LUDO_ADMOB_APP_ID goes to the Gradle manifest). Public
-          # values are environment variables, the RevenueCat SDK key a secret.
+          # --dart-define (LUDO_ADMOB_APP_ID and the two LUDO_META_* values also reach
+          # the Gradle manifest through the inherited environment). Public values are
+          # environment variables; the RevenueCat SDK key and the Meta client token
+          # are secrets.
           # Games that do not read a name ignore it; empty values are skipped.
           LUDO_ADMOB_APP_ID: ${{ vars.LUDO_ADMOB_APP_ID }}
           LUDO_ADMOB_COIN_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_COIN_AD_UNIT_ID }}
@@ -168,6 +179,12 @@ jobs:
           LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
           GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          LUDO_META_APP_ID: ${{ vars.LUDO_META_APP_ID }}
+          LUDO_META_CLIENT_TOKEN: ${{ secrets.LUDO_META_CLIENT_TOKEN }}
+          # Optional purchase-event switches (default off; unset is fine and not warned about).
+          # Never set LUDO_ANALYTICS_DEBUG here: it is a debug-build-only switch.
+          LUDO_FIREBASE_LOG_PURCHASE: ${{ vars.LUDO_FIREBASE_LOG_PURCHASE }}
+          LUDO_META_LOG_PURCHASE: ${{ vars.LUDO_META_LOG_PURCHASE }}
           ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}

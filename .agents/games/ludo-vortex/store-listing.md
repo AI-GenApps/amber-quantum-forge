@@ -67,29 +67,33 @@ simulated gambling no longer drives the age) — **TBD** confirm; not designed f
 
 Saved answers. Full detail and rationale are in `docs-internal/gaming/ludo-data-safety.md` ("Submitted 2026-12-14"); verify again before each release.
 
+**Pending owner approval (task 30, not saved in Play Console).** The build for the paid UA test adds Firebase Analytics, the Google Play Install Referrer and the Meta (Facebook) SDK. The additions are marked "pending" in the table below and in `ludo-data-safety.md`. Re-save the form with them, and publish the matching privacy policy, before that build reaches users. Until then the saved 2026-12-14 answers are unchanged.
+
 | Data type | Collected | Shared | Optional | Purpose | Notes |
 |---|---|---|---|---|---|
 | Location: approximate | Yes | Yes | Yes | Advertising or marketing, Analytics, Fraud prevention | IP address via AdMob; precise location not collected |
 | Name | Yes | No | Yes | Account management | only if Google or Apple is linked; the player-chosen nickname stays on the device and is NOT collected |
 | Email address | Yes | No | Yes | Account management | only if Apple or Google is linked (may be a relay address) |
 | User IDs | Yes | Yes | No | App functionality, Account management, Fraud prevention | Firebase UID; sent to RevenueCat as app user ID and to AdMob SSV. Shared for App functionality and Fraud prevention |
-| Purchase history | Yes | Yes | Yes | App functionality, Fraud prevention | via RevenueCat / Play Billing. Shared for App functionality |
-| App interactions | Yes | Yes | Yes | Analytics, Advertising or marketing, Fraud prevention | AdMob ad events |
+| Purchase history | Yes | Yes | Yes | App functionality, Fraud prevention | via RevenueCat / Play Billing. Shared for App functionality. **Pending (task 30):** completed-purchase product, value and currency also go to Firebase Analytics, and to Meta when Meta's own automatic purchase logging is on or the optional purchase mirror (off by default) is switched on (Analytics, Advertising or marketing) |
+| App interactions | Yes | Yes | Yes | Analytics, Advertising or marketing, Fraud prevention | AdMob ad events. **Pending (task 30):** also Firebase Analytics events (sessions, onboarding, match, store, ad and purchase events), install source user properties and Meta App Events; shared with Google and Meta; analytics has no in-app off switch, so re-save as **Optional: No** |
 | Other actions | Yes | No | No | App functionality, Fraud prevention, Analytics | gameplay, wallet and rewards recorded by the server |
 | Crash logs | Yes | Yes | No | App functionality, Analytics | Firebase Crashlytics. Shared for Analytics and Fraud prevention |
-| Diagnostics | Yes | Yes | No | App functionality, Analytics | Crashlytics. Shared for Analytics and Fraud prevention |
-| Device or other IDs | Yes | Yes | No | App functionality, Analytics | Firebase installation ID, advertising ID, app set ID. Shared for Advertising or marketing, Analytics and Fraud prevention |
+| Diagnostics | Yes | Yes | No | App functionality, Analytics | Crashlytics. Shared for Analytics and Fraud prevention. **Pending (task 30):** also Firebase Analytics and Meta SDK device and app information (model, OS and app version, language, session statistics) |
+| Device or other IDs | Yes | Yes | No | App functionality, Analytics | Firebase installation ID, advertising ID, app set ID. Shared for Advertising or marketing, Analytics and Fraud prevention. **Pending (task 30):** also the Firebase Analytics app instance ID and the Meta SDK's device identifiers and advertising ID (Firebase's advertising ID and Meta only where the consent check says consent is not required); shared for Analytics and Advertising or marketing |
 
 Ephemeral: No for all. Not collected: precise location, address, phone, financial payment info, health, messages, photos/videos, audio, files, calendar, contacts, in-app search, installed apps, other UGC, web history.
 Security: data encrypted in transit (HTTPS). Account creation: OAuth only (guests use anonymous Firebase auth). Partial deletion without account deletion: No. Independent security review: No.
 Deletion: in-app (Settings, Delete account); web request URL https://mobile-games-backend.vercel.app/ludo/delete-account (email proakxira@gmail.com).
-Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat.
+Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat. **Pending (task 30):** Meta (Facebook SDK, started only where Google's consent check says consent is not required, ads are configured, and the build has the Meta app id and client token; it stays off where consent is required, whatever the player answers).
+
+Analytics answers to keep consistent with the policy: anonymous Firebase app instance ID only, no user id set; no display name, email, Firebase UID or token in any event or user property; install source/campaign/content stored as user properties; ad impression value and purchase product and value logged; no in-app analytics opt-out (do not tick an answer that implies one); ad-related Firebase consent (`ad_storage`, `ad_user_data`) denied wherever consent is required, whatever the player answers, and granted only where the consent check says consent is not required (`ad_personalization` never granted); Firebase Analytics also collects the advertising ID once `ad_storage` is granted; install source is only `utm_source`/`utm_campaign`/`utm_content` (encrypted Meta payloads and click ids become `opaque`); ad revenue is the custom `ludo_ad_revenue` event; the hosted privacy policy must be live before the build with these SDKs reaches players. Sources checked 2026-12-18 are listed in `ludo-data-safety.md`.
 
 ## Ads declaration & consent
 
 Contains ads: Yes (rewarded, opt-in). Google UMP consent form shown before the first rewarded ad where required; no Settings "Privacy options" entry (not built, see open-questions), the privacy policy says so. No ads targeted to children.
 
-Advertising ID declaration (saved 2026-12-14): **Yes**; purposes Analytics, Advertising or marketing, Fraud prevention/security/compliance.
+Advertising ID declaration (saved 2026-12-14): **Yes**; purposes Analytics, Advertising or marketing, Fraud prevention/security/compliance. Unchanged by task 30 (Firebase Analytics and the Meta SDK use it for Analytics and Advertising or marketing, already ticked).
 
 ## In-app products (to create in Play Console)
 
@@ -107,7 +111,7 @@ Odds disclosure: not applicable, no randomized paid items. Release-prep docs liv
 
 ## Permissions (Android)
 
-INTERNET; `com.google.android.gms.permission.AD_ID` (AdMob); billing
+INTERNET; `com.google.android.gms.permission.AD_ID` (merged from AdMob and, with task 30, Firebase Analytics and `facebook-core`; never declared by hand; must appear once); billing
 (`com.android.vending.BILLING`); `ACCESS_ADSERVICES_*`. No VIBRATE (haptics need none; verified in the merged release manifest, task 27). No location/camera/contacts. **Verify** again on the production build.
 
 ## Play Console progress (2026-12-14)
