@@ -109,6 +109,9 @@ test("two tabs approved from the same invitation can each recover their own seat
 
 async function play(host: Page, guest: Page) {
   await enter(host, guest, await create(host));
+  await playRounds(host, guest);
+}
+async function playRounds(host: Page, guest: Page) {
   await tile(host, "tic-tac-toe").click();
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
   for (const round of [1, 2, 3]) {
@@ -179,5 +182,58 @@ test("a lost result can be explicitly skipped after ten seconds", async ({
   await expect(skip).toHaveCount(0);
   await skip.click({ timeout: 15000 });
   await expect(host.locator(".room-lobby")).toBeVisible();
+  await tile(host, "poker").click();
+  for (const p of [host, guest]) await button(p, "Ready").click();
+  await button(host, "Start game").click();
+  const folder = await Promise.race(
+    [host, guest].map(async (p) => {
+      await button(p, "Fold").waitFor();
+      return p;
+    }),
+  );
+  await button(folder, "Fold").click();
+  await expect((folder === host ? guest : host).locator(".match-overlay")).toContainText(
+    "You win!",
+  );
+  await button(host, "Choose another game").click();
+  await button(host, "See history").click();
+  await expect(host.locator(".room-history")).toContainText("Midnight Hold’em");
+  await guest.close();
+});
+test("only the guest skips a queued rematch and a new match gets a fresh ID and score", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  for (const p of [host, guest])
+    await p.addInitScript(() => {
+      const send = WebSocket.prototype.send;
+      WebSocket.prototype.send = function (data) {
+        if (typeof data === "string" && JSON.parse(data).type === "finish") {
+          const id = JSON.parse(data).matchId;
+          if (!sessionStorage.getItem("skippedMatch")) sessionStorage.setItem("skippedMatch", id);
+          if (sessionStorage.getItem("skippedMatch") === id) return;
+          sessionStorage.setItem("nextMatch", id);
+        }
+        send.call(this, data);
+      };
+    });
+  await play(host, guest);
+  for (const p of [host, guest]) await button(p, "Rematch").click();
+  await button(guest, "Continue without saving this result").click({ timeout: 15000 });
+  for (const p of [host, guest]) await expect(p.locator(".room-lobby")).toBeVisible();
+  await playRounds(host, guest);
+  await button(host, "Choose another game").click();
+  await button(host, "See history").click();
+  await expect(host.locator(".room-history")).toContainText("You won");
+  for (const p of [host, guest]) {
+    const [first, second] = await p.evaluate(() => [
+      sessionStorage.getItem("skippedMatch"),
+      sessionStorage.getItem("nextMatch"),
+    ]);
+    expect(first).toBeTruthy();
+    expect(second).toBeTruthy();
+    expect(second).not.toBe(first);
+  }
   await guest.close();
 });

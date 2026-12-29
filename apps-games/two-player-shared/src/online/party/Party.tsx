@@ -12,6 +12,7 @@ import { CreateRoom } from "./CreateRoom";
 import { hasMatch } from "./matchExists";
 import { recall } from "./remembered";
 
+import { ExitStatus } from "./SavedActions";
 import { Stage } from "./Stage";
 import { Session } from "./session";
 import { usePartyAlerts } from "./usePartyAlerts";
@@ -28,6 +29,7 @@ export function Party(props: Routes["party"]) {
   const [s] = useState(() => new Session(host, () => redraw(null), snakes));
 
   const leave = () => {
+    if (s.savedRoom?.exiting) return;
     if (
       !s.savedRoom &&
       s.host &&
@@ -113,6 +115,7 @@ export function Party(props: Routes["party"]) {
   useEffect(() => {
     if (r?.selected) setPreferred(undefined);
   }, [r?.selected]);
+  if (s.savedRoom?.exiting) return <ExitStatus session={s} />;
   if (
     !s.browsing &&
     r?.selected &&

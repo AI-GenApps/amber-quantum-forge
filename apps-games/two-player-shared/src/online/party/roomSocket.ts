@@ -62,6 +62,10 @@ export abstract class RoomSocket extends Network {
       },
       (ws, code) => {
         if (this.stopped || ws !== this.ws) return;
+        if (this.savedRoom?.exiting && (code === 4001 || code === 4003)) {
+          void this.savedRoom.verifyExit(this.secret).then(() => this.refresh());
+          return;
+        }
         if (this.savedRoom && code === 4001)
           return this.fail("This room has expired or been deleted.");
         if (this.savedRoom && code === 4003)

@@ -195,7 +195,7 @@ export class Outbox {
     if (!report) return;
     this.nextAttempt = now + 4000;
     const id = report.finish.matchId;
-    const delay = Math.min(300000, (this.attempts.get(id)?.delay ?? 2000) * 2);
+    const delay = Math.min(30000, (this.attempts.get(id)?.delay ?? 2000) * 2);
     this.attempts.set(id, { time: now + delay, delay });
     send(report.finish);
   }

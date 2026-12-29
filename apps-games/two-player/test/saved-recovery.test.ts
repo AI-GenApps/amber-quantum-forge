@@ -262,3 +262,20 @@ it("tries pending delivery before departure and warns until confirmed", async ()
   saved.receive({ type: "receipt", matchId: match, status: "saved" });
   expect(departure(saved)).not.toContain("may not be saved");
 });
+it("caps the per-result cooldown at thirty seconds after prolonged rejection", () => {
+  vi.useFakeTimers();
+  const q = new Outbox(),
+    send = vi.fn();
+  q.open(room, member);
+  q.queue(match, "tic-tac-toe", null);
+  q.flush(send);
+  for (const wait of [4000, 8000, 16000, 30000, 30000, 30000]) {
+    const before = send.mock.calls.length;
+    vi.advanceTimersByTime(wait - 1);
+    q.flush(send);
+    expect(send).toHaveBeenCalledTimes(before);
+    vi.advanceTimersByTime(1);
+    q.flush(send);
+    expect(send).toHaveBeenCalledTimes(before + 1);
+  }
+});

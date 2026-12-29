@@ -6,7 +6,7 @@ import type {
   SavedRoster,
   Summary,
 } from "@repo/duo-protocol/party";
-import { random } from "./access";
+import { random, summary } from "./access";
 import { forgetRoom, Outbox, remember } from "./remembered";
 import { invalidate } from "./roomList";
 
@@ -30,11 +30,11 @@ export class SavedRoom {
   private raceMove = "";
   private lastFinish = "";
   private waitingSince = 0;
-  private skipped = "";
+  private skipping = false;
   private next: (() => void) | undefined;
   get saving() {
     return (
-      this.skipped !== this.lastFinish &&
+      !!this.lastFinish &&
       (!this.receipts.has(this.lastFinish) || this.roster?.matchId === this.lastFinish)
     );
   }
@@ -51,7 +51,15 @@ export class SavedRoom {
     return true;
   }
   proceed() {
-    this.skipped = this.lastFinish;
+    const r = this.roster;
+    if (this.saving && r) {
+      if (!this.canSkip) return;
+      this.next = undefined;
+      this.skipping = true;
+      this.send({ type: "abort", revision: r.revision, generation: r.generation });
+      return;
+    }
+    this.lastFinish = "";
     const next = this.next;
     this.next = undefined;
     next?.();
@@ -61,13 +69,57 @@ export class SavedRoom {
     this.outbox.flush(this.send, true);
     await new Promise((resolve) => setTimeout(resolve, 750));
   }
-  private pending: undefined | { requestId: string; done: () => void };
+  private pending:
+    | undefined
+    | { type: "leaveRoom" | "deleteRoom"; requestId: string; done: () => void; until: number };
+  get exiting() {
+    return this.pending?.type;
+  }
+  get exitFailed() {
+    return !!this.pending && this.pending.until <= Date.now();
+  }
+  stay() {
+    this.pending = undefined;
+  }
+  retryExit() {
+    if (!this.pending) return;
+    this.pending.until = Date.now() + 8000;
+    this.sendExit();
+  }
+  private sendExit() {
+    if (!this.pending || this.exitFailed) return;
+    const { type, requestId } = this.pending;
+    this.send({ type, requestId, revision: this.roster?.revision });
+  }
+  private completeExit() {
+    if (!this.pending) return;
+    this.departed = true;
+    forgetRoom(this.room, this.member);
+    const { done } = this.pending;
+    this.pending = undefined;
+    done();
+  }
+  async verifyExit(secret: string) {
+    const pending = this.pending;
+    if (!pending) return;
+    const response = await summary(this.room, secret, AbortSignal.timeout(3000)).catch(() => null);
+    if (this.pending !== pending) return;
+    if (response?.status === 410 || (response?.status === 403 && pending.type === "leaveRoom"))
+      this.completeExit();
+    else pending.until = 0;
+  }
   private page:
     | undefined
     | { requestId: string; receive: (page: Extract<SavedEvent, { type: "historyPage" }>) => void };
   constructor(private send: (value: unknown) => void) {}
   admit(room: string, secret: string, r: SavedRoster, reconnecting: boolean) {
     if (r.selected !== this.roster?.selected) this.requested = false;
+    if (this.lastFinish && !r.selected && !r.matchId) {
+      if (this.skipping || !this.receipts.has(this.lastFinish)) this.outbox.ack(this.lastFinish);
+      this.skipping = false;
+      this.lastFinish = "";
+      this.next = undefined;
+    }
     this.roster = r;
     if (this.room !== room || this.member !== r.you) {
       invalidate(room, r.you);
@@ -81,7 +133,8 @@ export class SavedRoom {
       }
       reconnecting = true;
     }
-    if (reconnecting) this.outbox.flush(this.send);
+    if (reconnecting && this.pending) this.sendExit();
+    else if (reconnecting) this.outbox.flush(this.send);
   }
   get current() {
     return this.roster?.sequence === this.data?.sequence ? this.data : undefined;
@@ -101,13 +154,12 @@ export class SavedRoom {
       this.page = undefined;
       page.receive(e);
     }
-    if ((e.type === "deleted" || e.type === "left") && this.pending?.requestId === e.requestId) {
-      this.departed = true;
-      forgetRoom(this.room, this.member);
-      const { done } = this.pending;
-      this.pending = undefined;
-      done();
-    }
+    if (
+      (e.type === "deleted" || e.type === "left") &&
+      this.pending?.requestId === e.requestId &&
+      e.type === (this.pending.type === "deleteRoom" ? "deleted" : "left")
+    )
+      this.completeExit();
   }
   history(
     scope: "pair" | "room",
@@ -121,12 +173,12 @@ export class SavedRoom {
   }
   exit(type: "leaveRoom" | "deleteRoom", done: () => void) {
     const requestId = random();
-    this.pending = { requestId, done };
-    this.send({ type, requestId, revision: this.roster?.revision });
+    this.pending = { type, requestId, done, until: 0 };
+    this.retryExit();
   }
   authorize() {
     const r = this.roster;
-    if (!r?.selected) return false;
+    if (!r?.selected || this.saving) return false;
     if (r.phase === "playing" && r.matchId) {
       this.requested = false;
       return true;
@@ -171,6 +223,7 @@ export class SavedRoom {
     this.outbox.flush(this.send, true);
   }
   retry() {
+    if (this.pending) return;
     if (this.next && !this.saving) this.proceed();
     this.outbox.flush(this.send);
   }
