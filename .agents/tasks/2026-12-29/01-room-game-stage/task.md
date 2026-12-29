@@ -103,3 +103,9 @@ Mockup (approved for Chess): `mockup.html` in this folder.
 - Add behaviour tests: input mapping (a touch lands where it is drawn, for both seats) and that required
   content is visible. Play several moves or a full round in a browser harness, not one static frame.
 - Run e2e with your own port: `E2E_PORT=<port> bun run e2e stage.spec.ts`. Look at your captures.
+
+## Landscape phone guidance
+
+During live online play, tall fields display “Turn your phone upright” in a free side margin on coarse-pointer landscape phones. The hint passes touches through, never changes the field dimensions, and disappears on rotation, pause, menu, result or notification. A screen reader receives one polite announcement per mounted game. The hint has no animation or orientation lock. Local split-screen play is unchanged.
+
+The `uprightHint` mapping beside the stage shapes covers 42 games. It excludes the adaptive scenes Cab Dash, Reel Race and Rag Kick and the circular Sushi Snatch board from the P and D groups. Placement accounts for side scores and controls. The landscape tests cover live rotation, taps, unchanged board bounds, Chess, a tablet and a short desktop window.

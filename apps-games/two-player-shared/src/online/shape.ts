@@ -128,3 +128,23 @@ export function stageStyle(game: StageGame, seats = 2) {
     "--stage-height": bounds[game] ?? (shapes[game] === "G" ? "calc(100cqw + 54px)" : "100%"),
   };
 }
+
+const rightHint = new Set<StageGame>([
+  "pool-8",
+  "flip-runner",
+  "fish-dash",
+  "cop-and-robber",
+  "rocket-barrage",
+  "star-catcher",
+]);
+
+export function uprightHint(game: StageGame) {
+  if (game === "tank-duel") return "upper-right";
+  if (game === "pinball-duel") return "upper-left";
+  if (game === "crown-chase") return "inset-left";
+  if (rightHint.has(game)) return "right";
+  if (shapes[game] === "D" && game !== "sushi-snatch") return "left";
+  if (shapes[game] === "P" && game !== "rag-kick" && game !== "cab-dash" && game !== "reel-race")
+    return "left";
+  return null;
+}

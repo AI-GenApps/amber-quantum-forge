@@ -9,6 +9,7 @@ import { FriendName, matchResult, outcome } from "../names";
 import { paint } from "../paint";
 import { shapes, stageStyle } from "../shape";
 import { stageInfo } from "../stage";
+import { UprightHint } from "../UprightHint";
 import { Bars, playerName } from "./Bars";
 import { Race } from "./Board";
 import { PeerWait, Requests, RetryConnection, Scores, Waiting } from "./Controls";
@@ -18,7 +19,6 @@ import { Sheet, useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import { useWaiting } from "./useWaiting";
-
 export function Stage({ session: s, leave }: { session: Session; leave: () => void }) {
   const { games } = useServices();
   const r = s.roster,
@@ -50,7 +50,6 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     l?.status === "pairing" ||
     (!r.table && !s.connected)
   );
-
   const paused =
     r.pausedBy ||
     (l?.paused && !l.coordinated && !l.pausedBy ? -1 : undefined) ||
@@ -70,6 +69,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
         }
       : null);
   const live = !ended && (r.phase === "playing" || l?.status === "playing");
+  const playable =
+    live && !menu && !result && !count && !reconnect && match?.state?.phase === "playing";
   const info = stageInfo(r.selected, r.table?.view ?? match?.state?.view);
   const turn = !live
     ? null
@@ -210,6 +211,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             </div>
           ) : null}
         </FriendName.Provider>
+        <UprightHint game={r.selected} playing={playable} />
       </main>
       {!menu && (ended || s.exhausted || count || (paused && !reconnect) || result) ? (
         <div class="match-overlay" role={ended || s.exhausted ? "alert" : "status"}>

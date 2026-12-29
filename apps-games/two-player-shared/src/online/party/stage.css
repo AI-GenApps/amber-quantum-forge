@@ -75,3 +75,10 @@
 @media (min-aspect-ratio:2/1) and (min-width:740px){
 .room-stage[data-shape=G] .match-overlay:not(:has(.resume-count)){right:calc(var(--duo-inset-right) + 10px);width:min(27%,285px);grid-template-columns:1fr}
 }
+.upright-hint{position:absolute;pointer-events:none;user-select:none;top:50%;left:14%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(108px,23cqw);padding:8px 6px;display:grid;justify-items:center;gap:4px;text-wrap:balance;font:600 14px/1.2 var(--wg-font-body);background:var(--wg-color-surface-raised);color:var(--wg-color-text);border:1px solid var(--wg-color-border);border-radius:14px}
+.upright-hint[data-side$=right]{left:86%}
+.upright-hint[data-side=inset-left]{left:18%}
+.upright-hint[data-side^=upper]{top:37%;width:min(132px,25cqw);padding-block:5px;font-size:13px}
+.upright-hint[data-side^=upper] svg{display:none}
+@container (max-height:260px){.upright-hint svg{display:none}}
+body:has(.duo-toast,.connection-notice,dialog[open]) .upright-hint{display:none}

@@ -10,6 +10,7 @@ import { Sheet, useMenuBack } from "./party/Sheet";
 import { Roster } from "./Roster";
 import { shapes, stageStyle } from "./shape";
 import { stageInfo } from "./stage";
+import { UprightHint } from "./UprightHint";
 export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => void }) {
   const { games } = useServices();
   const [menu, show] = useState(false);
@@ -98,6 +99,10 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
             </button>
           </div>
         )}
+        <UprightHint
+          game={slug}
+          playing={live && !menu && !l.result && !l.error && match?.state?.phase === "playing"}
+        />
       </main>
       {match && !menu && (l.error || l.status === "lobby") && (
         <div class="match-overlay" role={l.error ? "alert" : "status"}>

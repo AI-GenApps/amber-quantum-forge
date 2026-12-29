@@ -37,3 +37,4 @@
 [data-duo-theme=rush] .room-stage[data-paint=sprite]{--mark-one:#c4ff24;--mark-two:#55c7ff}
 [data-duo-theme=club] .room-stage[data-paint=chess]{--mark-one:#fff0c1;--mark-two:#4c3021}
 [data-duo-theme=club] .room-stage[data-paint=chess] .stage-player:not([data-seat="1"]) .stage-avatar{color:#fff0c1}
+[data-duo-theme] .upright-hint{border-radius:var(--radius);background:var(--duo-ink-raised);color:var(--duo-paper)}
