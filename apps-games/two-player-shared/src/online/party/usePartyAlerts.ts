@@ -18,7 +18,7 @@ export function usePartyAlerts(s: Session, games: readonly GameEntry[]) {
         notify({
           id,
           text: "Friend wants to join",
-          detail: "Code " + p.code,
+          detail: p.code,
           tone: "info",
           persistent: true,
           actions: [
