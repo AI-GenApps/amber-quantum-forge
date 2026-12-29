@@ -83,7 +83,8 @@ jobs:
       - name: Verify reconnect and reload recovery with a fresh local Worker budget
         working-directory: apps-games/two-player
         run: bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
-      - name: Redact local room diagnostics
+      - &redact-room-errors
+        name: Redact local room diagnostics
         if: failure()
         run: |
           shopt -s nullglob
@@ -280,3 +281,12 @@ jobs:
         run: |
           bunx playwright install --with-deps chromium
           DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts group.spec.ts
+      - *redact-room-errors
+      - name: Upload local room failure context
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-party-errors
+          path: pilot-errors/*/error-context.md
+          if-no-files-found: ignore
+          retention-days: 2

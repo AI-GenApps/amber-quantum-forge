@@ -58,6 +58,13 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await guest.close();
   await late.close();
 });
+async function expectBoards(host: Page, guest: Page, slug: string) {
+  for (const p of [host, guest]) {
+    const board = p.locator(`.online-board[data-game="${slug}"]`);
+    const phone = p === host ? "host" : "guest";
+    await expect(board, `${slug} on ${phone}`).toBeVisible({ timeout: 12000 });
+  }
+}
 const pairs = process.env.DUO_ALL_PAIRS === "1" ? pairGames : pilots;
 for (let offset = 0; offset < pairs.length; offset += 18) {
   const batch = pairs.slice(offset, offset + 18);
@@ -69,10 +76,7 @@ for (let offset = 0; offset < pairs.length; offset += 18) {
       for (const slug of batch) {
         await tile(host, slug).click();
         for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
-        for (const p of [host, guest])
-          await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
-            timeout: 12000,
-          });
+        await expectBoards(host, guest, slug);
         await chooseAnother(host);
         await expect(guest.getByText("104 games for 2")).toBeVisible();
       }
@@ -113,10 +117,7 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
     await tile(host, slug).click();
     await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest);
-    for (const p of [host, guest])
-      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
-        timeout: 12000,
-      });
+    await expectBoards(host, guest, slug);
     await chooseAnother(host);
   }
   await guest.close();
@@ -127,6 +128,10 @@ test("public turn boards share a room and Chess resumes with the same position",
 }) => {
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
+  for (const p of [host, guest])
+    await p.route("**/assets/*.{js,css}", async (route) =>
+      route.fulfill({ response: await route.fetch({ maxRedirects: 0 }) }),
+    );
   for (const slug of [
     "chess",
     "checkers",
@@ -140,10 +145,7 @@ test("public turn boards share a room and Chess resumes with the same position",
     await tile(host, slug).click();
     await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest);
-    for (const p of [host, guest])
-      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
-        timeout: 12000,
-      });
+    await expectBoards(host, guest, slug);
     if (slug === "chess") {
       await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
       await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");
@@ -204,7 +206,7 @@ for (const [slug, title] of [
     const input = host.getByLabel("Invitation link");
     await expect(input).toHaveCSS(
       "font-family",
-      await host.locator(".duo-online").evaluate((el) => getComputedStyle(el).fontFamily),
+      await host.locator(".room-lobby").evaluate((el) => getComputedStyle(el).fontFamily),
     );
     await enter(host, guest, await input.inputValue());
     await host
