@@ -117,6 +117,28 @@ describe("Ludo starter-grant route", () => {
 });
 
 describe("Ludo xp/claim route", () => {
+  it("replays a lost reply and credits the next merged batch exactly once", async () => {
+    const { app, economyStore, gameToken } = await testHarness("lost-reply");
+    const claim = (id: string, xp: number, matches: number, elapsed: number) =>
+      app.request("/games/ludo/debug/xp/claim", {
+        method: "POST",
+        headers: { ...authHeaders(gameToken), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          claim_id: id,
+          xp_delta: xp,
+          matches_completed: matches,
+          elapsed_ms: elapsed,
+        }),
+      });
+    await claim("first", 40, 1, 0);
+    expect(await (await claim("first", 40, 1, 0)).json()).toMatchObject({
+      idempotent: true,
+      xp: 40,
+    });
+    expect((await claim("next", 140, 2, 20_000)).status).toBe(200);
+    expect((await economyStore.getProgression("debug", "lost-reply"))?.xp).toBe(180);
+  });
+
   it("credits xp and levels up, crediting the coin bonus in the same operation", async () => {
     const { app, economyStore, gameToken } = await testHarness("xp-subject");
     const config = getEconomyConfig();
@@ -212,6 +234,20 @@ describe("Ludo xp/claim route", () => {
 
     const progression = await economyStore.getProgression("debug", "cap-subject");
     expect(progression?.xp).toBe(cap - 100);
+
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+    const retry = await economyStore.recordXpClaimWithCap(
+      "debug",
+      {
+        subject: "cap-subject",
+        claimId: "claim-over-cap",
+        xpDelta: 200,
+        claimDate: tomorrow.slice(0, 10),
+        dailyCap: cap,
+      },
+      tomorrow,
+    );
+    expect(retry.outcome).toBe("recorded");
   });
 
   it("never exceeds the daily xp cap when concurrent claims race each other", async () => {

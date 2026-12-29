@@ -11,6 +11,8 @@
 /// surfacing as a silent runtime bug in a screen.
 library;
 
+import 'dart:io' show HttpDate;
+
 import 'ludo_active_match_models.dart';
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
@@ -313,6 +315,12 @@ final class LudoInventoryResult {
   }
 }
 
+sealed class LudoXpOutcome {
+  const LudoXpOutcome();
+}
+
+enum LudoXpFailure implements LudoXpOutcome { notSaved }
+
 /// `POST /games/ludo/:environment/xp/claim` (task 26b)'s response.
 ///
 /// The route itself only ever reports `levelsGained` — never the actual
@@ -321,13 +329,15 @@ final class LudoInventoryResult {
 /// `game_board_screen.dart`'s `_submitMatchXp`, which derives the
 /// celebration's reward honestly from a `GET wallet` diff instead of
 /// trusting a field this response doesn't carry).
-final class LudoXpClaimResult {
+final class LudoXpClaimResult extends LudoXpOutcome {
   const LudoXpClaimResult({
     required this.idempotent,
     required this.xp,
     required this.level,
     required this.xpRequiredForNextLevel,
     required this.levelsGained,
+    this.pending = false,
+    this.refused = false,
   });
 
   final bool idempotent;
@@ -338,6 +348,8 @@ final class LudoXpClaimResult {
   /// How many level boundaries this claim crossed. `0` for an idempotent
   /// replay or a claim that didn't reach the next level's threshold.
   final int levelsGained;
+  final bool pending;
+  final bool refused;
 
   static LudoXpClaimResult fromWire(LudoJson value) {
     requireFields(value, {
@@ -439,6 +451,9 @@ final class LudoGateway {
 
   final LudoNetworkConfig config;
   final LudoHttpTransport transport;
+  DateTime? _serverDate;
+  final _sinceDate = Stopwatch();
+  DateTime xpNow() => _serverDate?.add(_sinceDate.elapsed) ?? DateTime.now();
 
   /// Slack the gateway's own deadline gives the transport's before giving
   /// up on a request itself.
@@ -517,6 +532,17 @@ final class LudoGateway {
         '${stopwatch.elapsedMilliseconds}ms'
         '${ludoServerTimingSuffix(response.headers)}',
       );
+    }
+    final date = response.headers['date'];
+    if (date != null) {
+      try {
+        _serverDate = HttpDate.parse(date);
+        _sinceDate
+          ..reset()
+          ..start();
+      } on FormatException {
+        ludoNetLog('Invalid server date');
+      }
     }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       try {

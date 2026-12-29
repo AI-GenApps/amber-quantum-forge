@@ -58,6 +58,7 @@ import '../widgets/ludo_avatar.dart'
 import '../widgets/ludo_dialog_frame.dart';
 import '../widgets/ludo_play_now_hero.dart';
 import '../widgets/ludo_panel.dart';
+import '../widgets/ludo_level_up_celebration.dart';
 import '../widgets/ludo_wallet_hud.dart';
 import 'daily_reward_auto_open.dart';
 import 'daily_reward_launcher.dart';
@@ -939,7 +940,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // is silently absorbed by `LudoWalletState.refresh` itself (flips
     // `isOffline`, keeps the last-synced snapshot) — never awaited here,
     // so a slow/offline network never delays this screen's first frame.
-    unawaited(widget.wallet?.refresh());
+    unawaited(widget.wallet?.refreshWithPendingXp(_showXpLevelUp));
     // Task 26h: same non-blocking refresh for the rewards badge.
     unawaited(widget.dailyReward?.load());
     // Task 26x: routes a room code from a cold-launch or warm-start invite
@@ -1003,11 +1004,25 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     }
   }
 
+  void _showXpLevelUp(int level, int coins, int diamonds) {
+    if (!mounted) return;
+    unawaited(
+      showLudoLevelUpCelebration(
+        context,
+        newLevel: level,
+        reward: LudoLevelUpReward(coins: coins, diamonds: diamonds),
+        reducedMotion:
+            LudoSettingsScope.read(context)?.reducedMotion ??
+            _fallbackReducedMotion,
+      ),
+    );
+  }
+
   /// Non-blocking re-sync of the HUD wallet and the rewards badge. Both
   /// absorb their own failures (each flips `isOffline`), so this never
   /// throws.
   void _refreshEconomy() {
-    unawaited(_wallet?.refresh());
+    unawaited(_wallet?.refreshWithPendingXp(_showXpLevelUp));
     unawaited(_dailyReward?.load());
   }
 
@@ -1226,7 +1241,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
         authController: client.authController,
       );
       setState(() => _derivedWallet = wallet);
-      unawaited(wallet.refresh());
+      unawaited(wallet.refreshWithPendingXp(_showXpLevelUp));
     }
     if (widget.dailyReward == null) {
       final dailyReward = LudoDailyRewardState(

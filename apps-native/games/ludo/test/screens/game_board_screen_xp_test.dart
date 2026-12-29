@@ -13,7 +13,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 import 'package:platform_core/platform_core.dart'
-    show MemorySaveStore, runtimeAppContext;
+    show
+        SaveStore,
+        SaveEnvelope,
+        AppContext,
+        MemorySaveStore,
+        runtimeAppContext;
 
 import 'package:ludo/src/net/ludo_auth_controller.dart';
 import 'package:ludo/src/net/ludo_firebase_gateway.dart';
@@ -55,13 +60,15 @@ final class _FakeUser implements LudoFirebaseUser {
 
 final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
   _FakeUser? user;
+  bool offline = false;
 
   @override
   LudoFirebaseUser? get currentUser => user;
 
   @override
-  Future<LudoFirebaseUser> signInAnonymously() async =>
-      user ??= _FakeUser('uid-1');
+  Future<LudoFirebaseUser> signInAnonymously() async => offline
+      ? throw const LudoFirebaseUnavailableException()
+      : user ??= _FakeUser('uid-1');
 
   @override
   Future<LudoFirebaseUser> signInWithCredential(
@@ -246,7 +253,80 @@ Future<void> _pumpUntilSettled(WidgetTester tester) async {
   }
 }
 
+final class _FailingStore implements SaveStore {
+  @override
+  Future<void> delete(AppContext context) async {}
+  @override
+  Future<SaveEnvelope?> read(AppContext context) async => null;
+  @override
+  Future<void> write(AppContext context, SaveEnvelope envelope) async =>
+      throw StateError('disk full');
+}
+
 void main() {
+  for (final failed in [false, true]) {
+    testWidgets('first match fully offline, failed save=$failed', (
+      tester,
+    ) async {
+      final transport = QueueLudoTransport({});
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final authController = LudoAuthController(
+        gateway: gateway,
+        firebaseAuth: _FakeFirebaseAuth()..offline = true,
+        googleSignIn: _FakeGoogleSignIn(),
+      );
+      final walletState = LudoWalletState(
+        gateway: gateway,
+        authController: authController,
+      );
+      final offlineXpQueue = LudoOfflineXpQueue(
+        saveStore: failed ? _FailingStore() : MemorySaveStore(),
+        appContext: runtimeAppContext(identity: ludoOfflineXpQueueIdentity),
+      );
+
+      final fakeSource = _FakeMatchStateSource();
+      final onlineMatch = LudoOnlineMatchSession(
+        gateway: gateway,
+        matchId: 'match-1',
+        gameToken: 'game-token-1',
+        localSeat: 0,
+        stateSource: fakeSource,
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          GameBoardScreen(
+            config: _twoPlayerConfig(),
+            seatIdentities: _identities,
+            soundSettings: LudoSoundSettings(),
+            initialState: LudoMatchState.initial(
+              ruleset: _twoPlayerConfig().ruleset,
+              subjects: const ['local-0', 'local-1'],
+            ),
+            onlineMatch: onlineMatch,
+            onlineVariant: LudoMatchVariant.online,
+            walletState: walletState,
+            gateway: gateway,
+            authController: authController,
+            offlineXpQueue: offlineXpQueue,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      fakeSource.emit(LudoMatchView.fromWire(_finishedMatchViewWire()));
+      await _pumpUntilSettled(tester);
+
+      if (failed) {
+        expect(find.text('Could not confirm or save XP'), findsOneWidget);
+        expect(find.textContaining('XP saved'), findsNothing);
+      } else {
+        expect((await offlineXpQueue.load())?.xpDelta, 100);
+        expect(find.textContaining('XP saved'), findsOneWidget);
+      }
+    });
+  }
+
   testWidgets(
     'an XP claim crossing a level boundary shows the level-up celebration '
     'exactly once',

@@ -27,7 +27,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../net/ludo_gateway.dart' show LudoXpClaimResult;
+import '../net/ludo_gateway.dart'
+    show LudoXpClaimResult, LudoXpOutcome, LudoXpFailure;
 import '../state/ludo_level_curve.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
 import '../theme/ludo_text_styles.dart';
@@ -100,7 +101,7 @@ class LudoResultsRewardsCard extends StatefulWidget {
 
   /// The match's `xp/claim`: the server's result, or `null` when it was
   /// only queued offline or failed.
-  final Future<LudoXpClaimResult?> claim;
+  final Future<LudoXpOutcome?> claim;
 
   /// Whether to skip the count-up and bar fill.
   final bool reducedMotion;
@@ -121,7 +122,7 @@ class LudoResultsRewardsCard extends StatefulWidget {
   State<LudoResultsRewardsCard> createState() => _LudoResultsRewardsCardState();
 }
 
-enum _ClaimStatus { pending, applied, queued }
+enum _ClaimStatus { pending, applied, queued, failed }
 
 class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
     with SingleTickerProviderStateMixin {
@@ -153,13 +154,17 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
     if (!identical(oldWidget.claim, widget.claim)) _listen(widget.claim);
   }
 
-  void _listen(Future<LudoXpClaimResult?> claim) {
+  void _listen(Future<LudoXpOutcome?> claim) {
     claim
-        .then<LudoXpClaimResult?>((result) => result)
-        .catchError((Object _) => null)
+        .then<LudoXpOutcome?>((result) => result)
+        .catchError((Object _) => LudoXpFailure.notSaved)
         .then((result) {
           if (!mounted || !identical(claim, widget.claim)) return;
-          _settle(result);
+          if (result is LudoXpFailure) {
+            setState(() => _status = _ClaimStatus.failed);
+          } else {
+            _settle(result as LudoXpClaimResult?);
+          }
         });
   }
 
@@ -233,7 +238,10 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
   _BarState _bar(double t) {
     final before = _before;
     final after = _after;
-    if (_status != _ClaimStatus.applied || after == null) {
+    if (_result?.pending == true ||
+        _result?.refused == true ||
+        _status != _ClaimStatus.applied ||
+        after == null) {
       // Pending or queued: the wallet's last known position, if any.
       if (before == null || !before.known) return const _BarState();
       return _stateOf(before);
@@ -261,6 +269,8 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
 
   String _lineText(int shown) {
     switch (_status) {
+      case _ClaimStatus.failed:
+        return 'Could not confirm or save XP';
       case _ClaimStatus.pending:
         return 'Adding +${widget.delta} XP…';
       case _ClaimStatus.queued:
@@ -268,6 +278,8 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
             'online';
       case _ClaimStatus.applied:
         final result = _result!;
+        if (result.refused) return 'Some XP could not be credited';
+        if (result.pending) return 'XP updated, more XP saved for later';
         return result.levelsGained > 0
             ? '+$shown XP - Level ${_after?.level ?? result.level}!'
             : '+$shown XP';
@@ -279,7 +291,9 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
   int get _extraXp {
     final before = _before;
     final after = _after;
-    if (_status != _ClaimStatus.applied ||
+    if (_result?.pending == true ||
+        _result?.refused == true ||
+        _status != _ClaimStatus.applied ||
         before == null ||
         !before.known ||
         after == null) {

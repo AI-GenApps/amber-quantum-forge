@@ -37,6 +37,17 @@ Starting balance (one-time, server-granted): **5,000 coins, 20 diamonds**, defau
 
 - **XP in every mode** (vs Computer, pass-and-play, online) — daily-capped, synced/claimed
   through the server. Coins are **not** earned offline.
+- The client persists claims by Firebase UID and environment. Lobby startup, foreground
+  and match completion retry them in order after authentication. Only unsent XP can
+  merge, up to 2,000 XP and one match plus one per 20 seconds of combined play.
+  Before transmission the client saves the frozen claim ID and amounts. A lost
+  reply replays that exact claim. The server counts XP on the UTC claim date,
+  so a refused batch waits for a different UTC day. Smaller batches can still fit.
+  The server Date header takes precedence over the device clock when available.
+  Invalid or implausible claims are logged and skipped. Switching players, signing
+  out or deleting the account clears that player's pending XP. First-launch offline
+  and legacy saves without a UID bind to the first signed-in player before sending.
+  A claim ID identifies a batch. Match-level attribution remains undecided.
 - XP to next level: `100 × level^1.6`, rounded to nearest 10 (table computed in task 26a).
 - Level-up reward: `100 × new level` coins; every 5th level +10 diamonds; every 10th level
   a free theme item from a rotating pool.

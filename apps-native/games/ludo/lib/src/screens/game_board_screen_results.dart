@@ -47,11 +47,13 @@ extension _MatchResultsLogic on _GameBoardScreenState {
     final xpBefore = xpEnabled
         ? LudoWalletProgress.of(widget.walletState!)
         : null;
-    final xpClaim = xpEnabled ? _submitMatchXp() : null;
+    final resultsKey = GlobalKey();
+    final xpClaim = xpEnabled ? _submitMatchXp(resultsKey) : null;
     if (!mounted) return true;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => ResultsScreen(
+          key: resultsKey,
           state: _state,
           config: widget.config,
           seatIdentities: widget.seatIdentities,
@@ -118,7 +120,7 @@ extension _MatchResultsLogic on _GameBoardScreenState {
   /// regardless of [mounted]; only the level-up celebration, which needs a
   /// live [BuildContext], is guarded by it. [ResultsScreen] shows the same
   /// claim's outcome as its XP line.
-  Future<LudoXpClaimResult?> _submitMatchXp() async {
+  Future<LudoXpOutcome?> _submitMatchXp(GlobalKey resultsKey) async {
     final walletState = widget.walletState;
     final gateway = widget.gateway;
     final authController = widget.authController;
@@ -126,7 +128,10 @@ extension _MatchResultsLogic on _GameBoardScreenState {
       return null;
     }
     try {
-      final offlineXpQueue = await _offlineXpQueueFuture;
+      final generation = authController.playerChanges.value;
+      final uid =
+          authController.state?.uid ??
+          authController.firebaseAuth.currentUser?.uid;
       final xpDelta = _matchXpDelta();
       final elapsedMs = DateTime.now()
           .difference(_matchStartedAt)
@@ -141,23 +146,28 @@ extension _MatchResultsLogic on _GameBoardScreenState {
       // client-side.
       final coinsBeforeClaim = walletState.coins;
       final diamondsBeforeClaim = walletState.diamonds;
+      final offlineXpQueue = await _offlineXpQueueFuture;
+      if (generation != authController.playerChanges.value) {
+        return LudoXpFailure.notSaved;
+      }
       await offlineXpQueue.enqueue(
+        uid: uid,
         xpDelta: xpDelta,
-        elapsedMs: elapsedMs,
+        elapsedMs: math.max(0, elapsedMs),
         matchesCompleted: 1,
       );
-      final result = await offlineXpQueue.flush<LudoXpClaimResult>(
-        claim: (pending) async {
-          final gameToken = await authController.ensureGameToken();
-          return gateway.claimXp(
-            xpDelta: pending.xpDelta,
-            claimId: pending.claimId,
-            elapsedMs: pending.elapsedMs,
-            matchesCompleted: pending.matchesCompleted,
-            gameToken: gameToken,
-          );
-        },
-      );
+      if (uid == null) {
+        try {
+          await authController.ensureGameToken();
+        } on LudoAuthFailure {
+          return null;
+        }
+      }
+      final owner = uid ?? authController.state?.uid;
+      if (owner == null || generation != authController.playerChanges.value) {
+        return LudoXpFailure.notSaved;
+      }
+      final result = await walletState.flushXp(offlineXpQueue, owner);
       if (result == null) return null;
       // Deliberately not guarded by `mounted`: [walletState] belongs to the
       // lobby, which outlives this screen, and is what the lobby's XP bar
@@ -167,7 +177,11 @@ extension _MatchResultsLogic on _GameBoardScreenState {
       // match) is credited alongside the XP claim, so re-sync the wallet;
       // a failed refresh (offline) leaves the balance unchanged.
       await walletState.refresh();
-      if (result.levelsGained > 0 && mounted) {
+      final target = resultsKey.currentContext ?? (mounted ? context : null);
+      if (result.levelsGained > 0 &&
+          target != null &&
+          target.mounted &&
+          generation == authController.playerChanges.value) {
         final coinsGranted = math.max(0, walletState.coins - coinsBeforeClaim);
         final diamondsGranted = math.max(
           0,
@@ -177,7 +191,7 @@ extension _MatchResultsLogic on _GameBoardScreenState {
         // line without waiting for the player to dismiss the dialog.
         unawaited(
           showLudoLevelUpCelebration(
-            context,
+            target,
             newLevel: result.level,
             reward: LudoLevelUpReward(
               coins: coinsGranted,
@@ -188,14 +202,9 @@ extension _MatchResultsLogic on _GameBoardScreenState {
         );
       }
       return result;
-    } on Object catch (error, stackTrace) {
-      // Must never surface: the match is already over and the delta is
-      // persisted in the offline queue by now (when `enqueue` succeeded).
-      assert(() {
-        debugPrint('Ludo: XP claim failed: $error\n$stackTrace');
-        return true;
-      }());
-      return null;
+    } on Object catch (error) {
+      debugPrint('Ludo XP submission failed: ${error.runtimeType}');
+      return LudoXpFailure.notSaved;
     }
   }
 }

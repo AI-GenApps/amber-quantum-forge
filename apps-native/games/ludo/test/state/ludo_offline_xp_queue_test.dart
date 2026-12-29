@@ -16,7 +16,12 @@ void main() {
 
   test('enqueue persists a single pending delta', () async {
     final queue = _newQueue();
-    await queue.enqueue(xpDelta: 40, elapsedMs: 30000, matchesCompleted: 1);
+    await queue.enqueue(
+      uid: 'uid-1',
+      xpDelta: 40,
+      elapsedMs: 30000,
+      matchesCompleted: 1,
+    );
 
     final pending = await queue.load();
     expect(pending, isNotNull);
@@ -29,10 +34,20 @@ void main() {
     'a second enqueue coalesces onto the first, reusing the same claim id',
     () async {
       final queue = _newQueue();
-      await queue.enqueue(xpDelta: 40, elapsedMs: 30000, matchesCompleted: 1);
+      await queue.enqueue(
+        uid: 'uid-1',
+        xpDelta: 40,
+        elapsedMs: 30000,
+        matchesCompleted: 1,
+      );
       final first = await queue.load();
 
-      await queue.enqueue(xpDelta: 100, elapsedMs: 60000, matchesCompleted: 1);
+      await queue.enqueue(
+        uid: 'uid-1',
+        xpDelta: 100,
+        elapsedMs: 60000,
+        matchesCompleted: 1,
+      );
       final merged = await queue.load();
 
       expect(merged!.claimId, first!.claimId);
@@ -44,14 +59,22 @@ void main() {
 
   test('clear removes the queued batch', () async {
     final queue = _newQueue();
-    await queue.enqueue(xpDelta: 40, elapsedMs: 30000, matchesCompleted: 1);
+    await queue.enqueue(
+      uid: 'uid-1',
+      xpDelta: 40,
+      elapsedMs: 30000,
+      matchesCompleted: 1,
+    );
     await queue.clear();
     expect(await queue.load(), isNull);
   });
 
   test('flush is a no-op returning null when nothing is queued', () async {
     final queue = _newQueue();
-    final result = await queue.flush<int>(claim: (pending) async => 1);
+    final result = await queue.flush<int>(
+      uid: 'uid-1',
+      claim: (pending) async => 1,
+    );
     expect(result, isNull);
   });
 
@@ -59,7 +82,12 @@ void main() {
       'it once a later flush succeeds (a mocked gateway that fails once then '
       'succeeds)', () async {
     final queue = _newQueue();
-    await queue.enqueue(xpDelta: 40, elapsedMs: 30000, matchesCompleted: 1);
+    await queue.enqueue(
+      uid: 'uid-1',
+      xpDelta: 40,
+      elapsedMs: 30000,
+      matchesCompleted: 1,
+    );
 
     var attempts = 0;
     Future<String> flakyClaim(LudoPendingXpDelta pending) async {
@@ -68,11 +96,17 @@ void main() {
       return 'claimed:${pending.xpDelta}';
     }
 
-    final firstResult = await queue.flush<String>(claim: flakyClaim);
+    final firstResult = await queue.flush<String>(
+      uid: 'uid-1',
+      claim: flakyClaim,
+    );
     expect(firstResult, isNull);
     expect(await queue.load(), isNotNull, reason: 'still queued after failure');
 
-    final secondResult = await queue.flush<String>(claim: flakyClaim);
+    final secondResult = await queue.flush<String>(
+      uid: 'uid-1',
+      claim: flakyClaim,
+    );
     expect(secondResult, 'claimed:40');
     expect(await queue.load(), isNull, reason: 'cleared after success');
   });
@@ -81,11 +115,21 @@ void main() {
     'a delta enqueued after a successful flush starts a fresh batch',
     () async {
       final queue = _newQueue();
-      await queue.enqueue(xpDelta: 40, elapsedMs: 30000, matchesCompleted: 1);
+      await queue.enqueue(
+        uid: 'uid-1',
+        xpDelta: 40,
+        elapsedMs: 30000,
+        matchesCompleted: 1,
+      );
       final firstId = (await queue.load())!.claimId;
-      await queue.flush<void>(claim: (pending) async {});
+      await queue.flush<void>(uid: 'uid-1', claim: (pending) async {});
 
-      await queue.enqueue(xpDelta: 100, elapsedMs: 60000, matchesCompleted: 1);
+      await queue.enqueue(
+        uid: 'uid-1',
+        xpDelta: 100,
+        elapsedMs: 60000,
+        matchesCompleted: 1,
+      );
       final secondId = (await queue.load())!.claimId;
       expect(secondId, isNot(firstId));
     },

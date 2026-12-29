@@ -14,12 +14,19 @@ import 'package:flutter/foundation.dart';
 
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_gateway.dart';
+import '../net/ludo_net_log.dart';
 import 'ludo_level_curve.dart';
+import 'ludo_offline_xp_queue.dart';
 
 /// The wallet/progression snapshot [LudoWalletState] caches, read by the
 /// HUD chips and the profile/settings surface.
 class LudoWalletState extends ChangeNotifier {
-  LudoWalletState({required this.gateway, required this.authController});
+  LudoWalletState({
+    required this.gateway,
+    required this.authController,
+    this.offlineXpQueue,
+  });
+  final LudoOfflineXpQueue? offlineXpQueue;
 
   final LudoGateway gateway;
   final LudoAuthController authController;
@@ -85,14 +92,88 @@ class LudoWalletState extends ChangeNotifier {
   /// the last-synced values rather than blanking out.
   bool get isOffline => _isOffline;
 
+  Future<LudoXpClaimResult?> flushXp(
+    LudoOfflineXpQueue queue,
+    String uid,
+  ) async {
+    final generation = authController.playerChanges.value;
+    bool samePlayer() =>
+        generation == authController.playerChanges.value &&
+        authController.state?.uid == uid;
+    var gained = 0;
+    var refused = false;
+    final result = await queue.flush<LudoXpClaimResult>(
+      now: gateway.xpNow,
+      onRefused: () => refused = true,
+      uid: uid,
+      claim: (batch) async {
+        final token = await authController.ensureGameToken();
+        if (!samePlayer()) throw StateError('XP player changed');
+        final reply = await gateway.claimXp(
+          xpDelta: batch.xpDelta,
+          claimId: batch.claimId,
+          elapsedMs: batch.elapsedMs,
+          matchesCompleted: batch.matchesCompleted,
+          gameToken: token,
+        );
+        gained += reply.levelsGained;
+        return reply;
+      },
+    );
+    if (result == null) {
+      if (refused) throw StateError('XP refused');
+      return null;
+    }
+    final pending = await queue.load() != null;
+    if (!samePlayer()) return null;
+    return LudoXpClaimResult(
+      idempotent: result.idempotent,
+      xp: result.xp,
+      level: result.level,
+      xpRequiredForNextLevel: result.xpRequiredForNextLevel,
+      levelsGained: gained,
+      pending: pending,
+      refused: refused,
+    );
+  }
+
+  Future<void> refreshWithPendingXp(
+    void Function(int level, int coins, int diamonds) levelUp,
+  ) async {
+    await refresh();
+    final uid = authController.state?.uid;
+    if (uid == null || isOffline) return;
+    try {
+      final queue = offlineXpQueue ?? await LudoOfflineXpQueue.production();
+      final beforeCoins = coins;
+      final beforeDiamonds = diamonds;
+      final result = await flushXp(queue, uid);
+      if (result != null) {
+        applyXpClaimResult(result);
+        await refresh();
+        if (result.levelsGained > 0 && uid == authController.state?.uid) {
+          levelUp(
+            result.level,
+            (coins - beforeCoins).clamp(0, coins),
+            (diamonds - beforeDiamonds).clamp(0, diamonds),
+          );
+        }
+      }
+    } on Object catch (error) {
+      ludoNetLog('XP retry failed: ${error.runtimeType}');
+    }
+  }
+
   /// Refreshes the cached snapshot from `GET wallet` and `GET profile`.
   /// Never throws: a failure (network, auth, or protocol) only sets
   /// [isOffline] and leaves the previous snapshot in place.
   Future<void> refresh() async {
     try {
       final gameToken = await authController.ensureGameToken();
+      final uid = authController.state?.uid;
       final wallet = await gateway.getWallet(gameToken: gameToken);
       final profile = await gateway.getProfile(gameToken: gameToken);
+      if (uid != authController.state?.uid) return;
       _coins = wallet.coins;
       _diamonds = wallet.diamonds;
       _coinTablesEnabled = wallet.coinTablesEnabled;

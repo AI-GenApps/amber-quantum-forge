@@ -10,7 +10,17 @@ import 'ludo_offline_xp_queue.dart';
 
 /// XP queued while offline must not be claimed by the next player, and their
 /// inventory may not include the previous one's equipped themes.
-Future<void> clearLudoPlayerData() async {
-  await (await LudoOfflineXpQueue.production()).clear();
+Future<void> clearLudoPlayerData({bool preserveUnbound = false}) async {
+  final queue = await LudoOfflineXpQueue.production();
+  if (preserveUnbound) {
+    await queue.clearBound();
+  } else {
+    await queue.clear();
+  }
   await (await LudoEquipStore.production()).save(const {});
+}
+
+Future<void> bindLudoPlayerXp(String uid) async {
+  final queue = await LudoOfflineXpQueue.production();
+  await queue.bindUnowned(uid);
 }

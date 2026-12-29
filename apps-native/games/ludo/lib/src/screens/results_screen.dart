@@ -16,7 +16,7 @@ import 'package:ludo_rules/ludo_rules.dart';
 
 import '../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../net/ludo_auth_controller.dart' show LudoAuthController;
-import '../net/ludo_gateway.dart' show LudoGateway, LudoXpClaimResult;
+import '../net/ludo_gateway.dart' show LudoGateway, LudoXpOutcome;
 import '../state/ludo_settings_scope.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
@@ -89,7 +89,7 @@ class ResultsScreen extends StatefulWidget {
   /// by `GameBoardScreen`. Resolves with the server's result, or `null`
   /// when the claim was only queued offline or failed. The wallet itself is
   /// updated by the board's claim code, not by this screen.
-  final Future<LudoXpClaimResult?>? xpClaim;
+  final Future<LudoXpOutcome?>? xpClaim;
 
   /// The wallet's progression and balances as they were before the claim
   /// started, so the level bar can fill from a real starting point. When

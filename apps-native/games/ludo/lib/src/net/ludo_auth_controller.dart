@@ -86,6 +86,8 @@ final class LudoAuthController {
     required this.googleSignIn,
     this.appleSignIn = const UnsupportedLudoAppleSignInGateway(),
     this.onAccountReplaced,
+    this.onAccountSwitched,
+    this.onAuthenticated,
     Clock? clock,
   }) : clock = clock ?? const SystemClock();
 
@@ -98,6 +100,8 @@ final class LudoAuthController {
   /// Drops what this device stored for the previous player (queued offline
   /// XP, equipped themes) when another player takes over.
   final Future<void> Function()? onAccountReplaced;
+  final Future<void> Function()? onAccountSwitched;
+  final Future<void> Function(String uid)? onAuthenticated;
 
   /// How long before the server-declared expiry a cached token is treated
   /// as stale, so a call never races the token's real expiry.
@@ -375,7 +379,7 @@ final class LudoAuthController {
           );
         }
         _resetSession();
-        await _forgetPreviousPlayer();
+        await _forgetPreviousPlayer(switching: true);
         await _adopt(user);
         return LudoSignedIn(credential.provider);
       });
@@ -449,9 +453,12 @@ final class LudoAuthController {
   }
 
   /// Listeners run inside the change, so what they request waits for it.
-  Future<void> _forgetPreviousPlayer() async {
+  Future<void> _forgetPreviousPlayer({bool switching = false}) async {
     try {
-      await onAccountReplaced?.call();
+      final clear = switching
+          ? onAccountSwitched ?? onAccountReplaced
+          : onAccountReplaced;
+      await clear?.call();
     } on Object catch (error) {
       ludoNetLog('auth local cleanup failed ${error.runtimeType}');
     }
@@ -551,6 +558,14 @@ final class LudoAuthController {
       uid: firebaseUser.uid,
       isLinked: !firebaseUser.isAnonymous,
     );
+    if (onAuthenticated != null) {
+      try {
+        await onAuthenticated!(firebaseUser.uid);
+      } on Object catch (error) {
+        ludoNetLog('XP owner save failed: ${error.runtimeType}');
+      }
+      _checkEpoch(epoch);
+    }
   }
 
   void _setApiTokens(LudoApiAuthTokens tokens) {

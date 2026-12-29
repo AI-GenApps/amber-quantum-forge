@@ -108,6 +108,8 @@ Future<LudoOnlineClient?> createLudoOnlineClient(AppContext context) async {
       googleSignIn: GoogleSignInLudoGateway(),
       appleSignIn: const SignInWithAppleLudoGateway(),
       onAccountReplaced: clearLudoPlayerData,
+      onAuthenticated: bindLudoPlayerXp,
+      onAccountSwitched: () => clearLudoPlayerData(preserveUnbound: true),
     );
     final onlineController = LudoOnlineController(
       gateway: gateway,
