@@ -67,7 +67,7 @@
         "ICE": "turn",
         "ROLLOUT": 100,
         "PARTY_MAX": 5,
-        "SAVED_ROOMS": false,
+        "SAVED_ROOMS": true,
         "PARTY_GAME": "snakes-ladders",
         "IDENTITY_ORIGIN": "https://duo-pilot-staging.apis.workers.dev"
       },
