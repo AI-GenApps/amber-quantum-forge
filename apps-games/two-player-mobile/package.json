@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:associations": "bun scripts/associations.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build --mode offline",
     "build:staging": "vite build --mode staging",

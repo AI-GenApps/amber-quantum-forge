@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
     origin &&
     (!origin.startsWith("https://") ||
       new URL(origin).origin !== origin ||
-      release.staging === release.production)
+      new Set([release.staging, release.production, release.legacy]).size !== 3)
   )
     throw Error("Invalid room origin");
   const games = readdirSync(new URL("../two-player-shared/src/games/", import.meta.url))
@@ -44,6 +44,14 @@ export default defineConfig(({ mode }) => {
     resolve: { dedupe: ["preact"] },
     define: {
       "import.meta.env.VITE_DUO_ORIGIN": JSON.stringify(origin),
+      "import.meta.env.VITE_DUO_ALIAS": JSON.stringify(mode === "production" ? release.legacy : ""),
+      "import.meta.env.VITE_DUO_OTHER": JSON.stringify(
+        mode === "production"
+          ? release.staging
+          : mode === "staging"
+            ? [release.production, release.legacy].join(",")
+            : "",
+      ),
       "import.meta.env.VITE_DUO_MOBILE": JSON.stringify(String(mode !== "test")),
       "import.meta.env.VITE_DUO_GAMES": JSON.stringify(quick.join(",")),
       "import.meta.env.VITE_DUO_THEMES": '"false"',

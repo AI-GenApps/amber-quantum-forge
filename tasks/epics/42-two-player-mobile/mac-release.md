@@ -1,6 +1,6 @@
 # Thumbfoolery on a Mac
 
-Use this guide from the repository root. The web game and the installed app ship independently. The [web game](https://w3games-two-player.apis.workers.dev/) stays playable without the stores. A GitHub iOS artifact is an unsigned device build. It cannot be installed on a phone or uploaded as a signed beta.
+Use this guide from the repository root. The web game and the installed app ship independently. The [web game](https://games.w3dev.app/) stays playable without the stores. A GitHub iOS artifact is an unsigned device build. It cannot be installed on a phone or uploaded as a signed beta.
 
 ## Before signing
 

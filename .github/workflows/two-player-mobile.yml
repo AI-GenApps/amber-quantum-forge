@@ -12,6 +12,11 @@ on:
   pull_request:
     paths: *inputs
   workflow_dispatch:
+    inputs:
+      staging_apk:
+        description: Build and upload the staging Android debug APK
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -45,3 +50,55 @@ jobs:
             bunx cap sync android
             node scripts/verify.mjs android "$mode"
           done
+
+  staging-apk:
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_apk
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps-games/two-player-mobile
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android SDK 36
+        run: |
+          sdkmanager="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          (yes 2>/dev/null || true) | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+      - run: cd ../.. && bun install --frozen-lockfile
+      - name: Build and verify staging assets
+        run: |
+          bun run build:staging
+          node scripts/verify.mjs dist staging
+          bunx cap sync android
+          node scripts/verify.mjs android staging
+      - name: Assemble debug APK
+        working-directory: apps-games/two-player-mobile/android
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Verify packaged staging assets and signature
+        id: apk
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          unpacked=$(mktemp -d)
+          unzip -q "$apk" 'assets/public/*' 'assets/capacitor.config.json' -d "$unpacked"
+          diff -qr android/app/src/main/assets/public "$unpacked/assets/public"
+          cmp android/app/src/main/assets/capacitor.config.json "$unpacked/assets/capacitor.config.json"
+          echo "version=$(node -p 'require("./dist/mobile.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: thumbfoolery-staging-debug-v${{ steps.apk.outputs.version }}-${{ github.sha }}
+          path: apps-games/two-player-mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3

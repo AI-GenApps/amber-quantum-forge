@@ -174,3 +174,11 @@ it("limits native preflight and API responses to the two installed origins", asy
     }
   }
 });
+
+it("reports no minimum by default to both app origins", async () => {
+  for (const source of ["https://thumbfoolery.localhost", "capacitor://thumbfoolery.localhost"]) {
+    const res = await fetch(origin + "/api/duo/mobile", { headers: { Origin: source } });
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(source);
+    expect(await res.json()).toEqual({ minimumVersion: null });
+  }
+});

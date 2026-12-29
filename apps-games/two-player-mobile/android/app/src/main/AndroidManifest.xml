@@ -27,6 +27,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="games.w3dev.app" android:path="/join" />
                 <data android:scheme="https" android:host="w3games-two-player.apis.workers.dev" android:path="/join" />
             </intent-filter>
         </activity>

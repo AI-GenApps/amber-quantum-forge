@@ -69,6 +69,11 @@ try {
       await button("Paste a link");
       assert.equal(await page.evaluate(() => window.cameraRequests), 1);
       const paste = page.getByLabel("Paste invitation link");
+      const release = JSON.parse(readFileSync("release.json", "utf8"));
+      const other = manifest.mode === "production" ? release.staging : release.legacy;
+      await paste.fill(other + "/join#party=" + "a".repeat(64) + "." + "b".repeat(64));
+      await button("Join room");
+      await page.getByText(/This invitation is for/).waitFor();
       await paste.fill("https://wrong.example/join#join=invalid");
       await button("Join room");
       await page.getByText(/Paste a game invitation from this site/).waitFor();

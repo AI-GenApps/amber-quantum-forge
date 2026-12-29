@@ -4,6 +4,7 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
+		<string>applinks:games.w3dev.app</string>
 		<string>applinks:w3games-two-player.apis.workers.dev</string>
 	</array>
 </dict>

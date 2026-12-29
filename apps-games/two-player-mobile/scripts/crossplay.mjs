@@ -42,7 +42,7 @@ async function run(mobileHost, party) {
       '[data-game="' + (party ? "snakes-ladders" : "tic-tac-toe") + '"] button.catalog__open',
     )
     .click();
-  await button(host, party ? "Play with friends" : "Play on two phones").click();
+  await button(host, "Play with friends").click();
   await button(host, "Create invite").click();
   const link = await host.getByLabel("Invitation link").inputValue();
   const url = new URL(link);
@@ -50,7 +50,7 @@ async function run(mobileHost, party) {
     url.origin === origin &&
       url.pathname === "/join" &&
       !url.search &&
-      url.hash.startsWith(party ? "#party=" : "#join="),
+      url.hash.startsWith("#party="),
   );
   for (let i = 1; i < (party ? seats : 2); i++) {
     const mobile = i % 2 === 1 ? !mobileHost : mobileHost;
@@ -64,12 +64,10 @@ async function run(mobileHost, party) {
       await guest.getByLabel("Paste invitation link").fill(link);
       await button(guest, "Join room").click();
     }
-    await button(guest, party ? "Ask to join" : "Join").click();
+    await button(guest, "Ask to join").click();
     assert(!new URL(guest.url()).hash);
-    if (party) {
-      await button(host, "Approve").click();
-      await guest.locator("[data-seat]").nth(i).waitFor();
-    }
+    await button(host, "Let them in").click();
+    await guest.locator("[data-seat]").nth(i).waitFor();
   }
   if (party) {
     await Promise.all(
@@ -85,6 +83,7 @@ async function run(mobileHost, party) {
     await button(host, "Roll").click();
     await Promise.all(pages.map((p) => p.locator('.party-grid[data-move="1"]').waitFor()));
   } else {
+    await host.getByRole("button", { name: /^Play .* · 2 players$/ }).click();
     for (const p of pages) await button(p, "Ready").click();
     await host.getByText("Your turn").waitFor();
     await host.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
@@ -93,7 +92,7 @@ async function run(mobileHost, party) {
   for (const p of pages) assert.equal(await p.getByTestId("diagnostics").count(), 0);
   console.log(
     relay ? "TURN only" : "Automatic",
-    party ? "Party of " + seats : "Quick pair",
+    party ? "Party of " + seats : "Tic Tac Toe",
     mobileHost ? "mobile host" : "web host",
     "passed",
   );
@@ -112,19 +111,20 @@ async function mixedCatalog() {
   await mobile.getByLabel("Paste invitation link").fill(link);
   await button(mobile, "Join room").click();
   await button(mobile, "Ask to join").click();
-  await button(web, "Approve").click();
+  await button(web, "Let them in").click();
   await web.getByText("104 games for 2").waitFor();
   await mobile.getByText("103 games for 2").waitFor();
   assert.equal(await mobile.locator('[data-game="poker"]').count(), 0);
   await web.locator('[data-game="poker"] button.catalog__open').click();
   await mobile.getByText(/This game is unavailable/).waitFor();
   assert.equal(await button(mobile, "Ready").count(), 0);
-  await button(web, "Choose game").click();
+  await button(web, "Game menu").click();
+  await button(web, "Choose another game").click();
   await mobile.getByText("103 games for 2").waitFor();
   await web.locator('[data-game="pair-flip"] button.catalog__open').click();
   for (const p of [web, mobile]) await button(p, "Ready").click();
-  await button(web, "Start game").click();
-  for (const p of [web, mobile]) await p.locator('[data-table="pair-flip"]').waitFor();
+  for (const p of [web, mobile])
+    await p.locator('[data-game-id="pair-flip"] [data-turn]').waitFor();
   console.log("Mixed catalog held Poker, then started Pair Flip in the same room");
   await Promise.all([web.context().close(), mobile.context().close()]);
 }

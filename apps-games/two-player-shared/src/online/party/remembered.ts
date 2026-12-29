@@ -1,8 +1,11 @@
 import { type Choice, type SavedCommand, savedCommand } from "@repo/duo-protocol/party";
 
-const prefix = "duo.saved.v1.";
-const pending = "duo.finish.v1.";
-const recent = "duo.recent.v1";
+const roomScope =
+  import.meta.env.VITE_DUO_MOBILE === "true" ? import.meta.env.VITE_DUO_ORIGIN + ":" : "";
+
+const prefix = roomScope + "duo.saved.v1.";
+const pending = roomScope + "duo.finish.v1.";
+const recent = roomScope + "duo.recent.v1";
 const id = /^[a-f0-9]{64}$/;
 export type RoomKey = { room: string; secret: string; member: string };
 function storage(tab: boolean) {

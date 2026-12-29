@@ -24,7 +24,7 @@ The owner will configure Play Console. Verify [target SDK policy](https://suppor
 
 ## Links and verification
 
-Public play uses https://w3games-two-player.apis.workers.dev/ and staging uses https://duo-pilot-staging.apis.workers.dev/. A staging app and production invitation cannot mix. Use the same environment on each device. Until verification is approved, use Scan QR code or paste the entire invitation in the app. A browser recipient can join directly. Invitations do not survive an installation flow.
+Public play uses https://games.w3dev.app/ and staging uses https://duo-pilot-staging.apis.workers.dev/. A staging app and production invitation cannot mix. Use the same environment on each device. Until verification is approved, use Scan QR code or paste the entire invitation in the app. A browser recipient can join directly. Invitations do not survive an installation flow.
 
 After authorization, check the signed application-identifier entitlement and publish [Apple’s association file](https://developer.apple.com/documentation/xcode/supporting-associated-domains) at /.well-known/apple-app-site-association with only /join enabled. Publish [Android asset links](https://developer.android.com/training/app-links/configure-assetlinks) at /.well-known/assetlinks.json with the release package and Play app signing certificate. Use HTTPS with application/json, no redirects and no SPA fallback. Verify the signed app’s entitlement and Android manifest, then repeat with and without the app installed. Until then neither association is published.
 
@@ -34,7 +34,7 @@ Run the following inside the mobile workspace against an approved live environme
 bun run build:staging
 DUO_FORCE_RELAY=1 DUO_SEATS=5 node scripts/crossplay.mjs https://duo-pilot-staging.apis.workers.dev
 bun run build:production
-node scripts/crossplay.mjs https://w3games-two-player.apis.workers.dev
+node scripts/crossplay.mjs https://games.w3dev.app
 ```
 
 This checks Chromium running packaged assets at the Android origin against the browser. Physical iOS and Android verification is still required.

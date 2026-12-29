@@ -5,11 +5,14 @@ import {
   root,
   savedSupport,
 } from "@repo/duo-protocol/party";
-import { serviceOrigin } from "../origin";
+import { mobileRooms, serviceOrigin } from "../origin";
 import { seats } from "./remembered";
 export const random = () =>
   crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
-export const storageKey = "duo.party.resume";
+export const storageKey =
+  import.meta.env.VITE_DUO_MOBILE === "true"
+    ? serviceOrigin + ":duo.party.resume"
+    : "duo.party.resume";
 export function saved() {
   try {
     return sessionStorage.getItem(storageKey);
@@ -55,8 +58,13 @@ function tabSaved() {
   }
 }
 export async function provision(host: boolean, invite?: string, resume = false) {
+  const check =
+    import.meta.env.VITE_DUO_MOBILE === "true"
+      ? await mobileRooms.check?.("party", resume ? undefined : invite)
+      : undefined;
   if (host && !resume) {
     const res = await create();
+    if (check) await check(res);
     if (!res.ok) throw Error("Unavailable");
     const { version, ...data } = offeredCredentials.parse(await res.json());
     return { ...data, modern: version === savedSupport.version };
@@ -71,7 +79,7 @@ export async function provision(host: boolean, invite?: string, resume = false) 
     const status = resume
       ? undefined
       : await summary(data.room, remembered.secret).then(
-          (r) => r.status,
+          (r) => (check ? check(r).then(() => r.status) : r.status),
           () => 0,
         );
     if (resume ? remembered.secret === data.secret : status !== 403 && status !== 410)
@@ -80,6 +88,7 @@ export async function provision(host: boolean, invite?: string, resume = false) 
   let modern = resume && tabSaved();
   if (!resume) {
     const response = await summary(data.room, data.secret).catch(() => null);
+    if (check && response) await check(response);
     if (response?.status === 403 || response?.status === 410) throw Error("Invalid invitation");
     modern = !!response?.ok;
     const concurrent = seats(data.room).find((k) => !checked.has(k.member));

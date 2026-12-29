@@ -8,8 +8,11 @@ import {
   session,
 } from "@repo/duo-protocol";
 
+const roomScope =
+  import.meta.env.VITE_DUO_MOBILE === "true" ? import.meta.env.VITE_DUO_ORIGIN + ":" : "";
+
 const profileKey = "duo.phone.profile";
-const resumeKey = "duo.phone.guest";
+const resumeKey = roomScope + "duo.phone.guest";
 let accountProfile: Profile | undefined;
 export function setAccountProfile(value: Profile) {
   accountProfile = value;

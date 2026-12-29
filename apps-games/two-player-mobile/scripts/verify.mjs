@@ -57,6 +57,7 @@ if (meta.origin) assert(code.includes(meta.origin));
 if (target !== "dist") {
   const config = read(dir + "/../capacitor.config.json");
   assert.equal(config.appId, release.appId);
+  assert.equal(config.loggingBehavior, "none");
   assert.equal(config.server.hostname, "thumbfoolery.localhost");
   assert(!config.server.url);
 }

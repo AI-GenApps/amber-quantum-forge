@@ -1,6 +1,6 @@
 import { type Game, type RoomClient, type Session, session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
-import { serviceOrigin } from "./origin";
+import { mobileRooms, serviceOrigin } from "./origin";
 export class RoomError extends Error {
   constructor(
     message: string,
@@ -19,6 +19,14 @@ const category: Record<number, Failure> = {
 };
 export const root = serviceOrigin + "/api/duo/v1/rooms";
 export const request: RoomClient = async (path, body, secret) => {
+  let check: ((res: Response) => Promise<void>) | undefined;
+  if (import.meta.env.VITE_DUO_MOBILE === "true" && (!path || path.endsWith("/join"))) {
+    const invite =
+      body && typeof body === "object" && "invite" in body
+        ? path.split("/")[1] + "." + body.invite
+        : undefined;
+    check = await mobileRooms.check?.("join", invite);
+  }
   const res = await fetch(root + path, {
     method: body === null ? "DELETE" : "POST",
     headers: {
@@ -30,6 +38,7 @@ export const request: RoomClient = async (path, body, secret) => {
     keepalive: body === null,
   });
   if (!res.ok) {
+    if (check) await check(res);
     const reasons: Record<number, string> = {
       400: "Update or refresh the game on both phones and try again.",
       403: "This invite or mode is unavailable.",

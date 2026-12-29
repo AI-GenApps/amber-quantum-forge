@@ -10,6 +10,9 @@ export interface Env {
   PARTY_GAME?: string;
   BUDGET: RateLimit;
   GAMES: string;
+  MIN_APP_VERSION?: string;
+  APPLE_TEAM_ID?: string;
+  PLAY_SIGNING_SHA256?: string;
   ROLLOUT: number;
   ICE: string;
   TURN_KEY_ID?: string;

@@ -5,7 +5,7 @@ import { notify } from "../shell/notifications";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { loadProfile, saveProfile } from "./room";
-import { invitation, Scanner } from "./Scanner";
+import { environmentError, invitation, Scanner } from "./Scanner";
 
 const YourRooms = lazy(() => import("./party/YourRooms").then((m) => ({ default: m.YourRooms })));
 export const palette = {
@@ -183,7 +183,12 @@ export function Options({
               setError(false);
             }}
           />
-          {error && <p role="alert">Paste a game invitation from this site.</p>}
+          {error && (
+            <p role="alert">
+              {(import.meta.env.VITE_DUO_MOBILE === "true" && environmentError(link)) ||
+                "Paste a game invitation from this site."}
+            </p>
+          )}
           <button
             type="button"
             class="duo-button"

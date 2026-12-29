@@ -1,4 +1,5 @@
 import { identity } from "./identity";
+import { association } from "./mobile";
 
 export { PlayerAccount } from "./account";
 
@@ -7,15 +8,19 @@ import { partyRoute } from "./party-route";
 
 export { Party } from "./party";
 
-import { type Env, fail, random } from "./http";
+import { type Env, fail, json, random } from "./http";
 import { admit } from "./rollout";
 
 export { Room } from "./room";
 export default {
   async fetch(req: Request, env: Env) {
-    if (!new URL(req.url).pathname.startsWith("/api/duo/")) return fail("closed", 404);
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/.well-known/"))
+      return association(url, env.APPLE_TEAM_ID, env.PLAY_SIGNING_SHA256);
+    if (!url.pathname.startsWith("/api/duo/")) return fail("closed", 404);
     return withOrigin(req, async () => {
-      const url = new URL(req.url);
+      if (url.pathname === "/api/duo/mobile" && req.method === "GET")
+        return json({ minimumVersion: env.MIN_APP_VERSION || null });
       if (url.pathname.startsWith("/api/duo/account/")) return identity(req, env, url);
       if (url.pathname.startsWith("/api/duo/v2/")) return partyRoute(req, env, url);
       const match =

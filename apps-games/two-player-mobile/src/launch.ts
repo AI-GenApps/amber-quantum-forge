@@ -2,9 +2,9 @@ import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Share } from "@capacitor/share";
-import { invitation } from "../../two-player-shared/src/online/Scanner";
+import { environmentError, invitation } from "../../two-player-shared/src/online/Scanner";
 import { id } from "./notifications/time";
-export type Target = { invite: string } | { slug: string };
+export type Target = { invite: string } | { slug: string } | { error: string };
 let waiting: Target | undefined;
 let receive: ((t: Target) => void) | undefined;
 let previous = "";
@@ -40,6 +40,10 @@ export async function register() {
   const open = ({ url }: { url: string }) => {
     const invite = invitation(url);
     if (invite) offer({ invite });
+    else {
+      const error = environmentError(url);
+      if (error) offer({ error });
+    }
   };
   await App.addListener("appUrlOpen", open);
   const launch = await App.getLaunchUrl();

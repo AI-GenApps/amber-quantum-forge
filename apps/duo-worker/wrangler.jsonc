@@ -4,7 +4,11 @@
   "compatibility_date": "2026-07-01",
   "assets": {
     "directory": "../../apps-games/two-player/dist",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": [
+      "/api/*",
+      "/.well-known/apple-app-site-association",
+      "/.well-known/assetlinks.json"
+    ],
     "not_found_handling": "single-page-application"
   },
   "env": {

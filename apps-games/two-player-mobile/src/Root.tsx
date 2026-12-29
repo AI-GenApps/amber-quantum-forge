@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 import { App } from "../../two-player-shared/src/app";
 import { TabTransition } from "../../two-player-shared/src/motion/TabTransition";
 import type { AppServices } from "../../two-player-shared/src/shell/services";
+import { installChecks, updateMessage } from "./compatibility";
 import { listen, type Target } from "./launch";
+import { Notice } from "./Notice";
 import { Reminder } from "./notifications/Reminder";
 import { Welcome, welcomeKey } from "./onboarding/Welcome";
 export function Root({ services: s }: { services: AppServices }) {
+  const [notice, notify] = useState<{ message: string; url?: string }>();
   const [welcome, show] = useState(
     () => s.router.current.name === "home" && localStorage.getItem(welcomeKey) !== "done",
   );
@@ -14,12 +17,18 @@ export function Root({ services: s }: { services: AppServices }) {
     show(false);
   }, []);
   useEffect(() => {
+    const invalidate = installChecks((url) => {
+      if (!["party", "online"].includes(s.router.current.name)) return;
+      s.router.reset("home");
+      notify({ message: updateMessage, url });
+    });
     let pending: Target | undefined;
     const open = (target: Target) => {
       if (["play", "party", "online"].includes(s.router.current.name)) {
         pending = target;
         return;
       }
+      if ("error" in target) return notify({ message: target.error });
       finish();
       s.router.reset("home");
       if ("invite" in target) {
@@ -30,13 +39,18 @@ export function Root({ services: s }: { services: AppServices }) {
         s.router.push("card", { slug: target.slug });
     };
     listen(open);
-    return s.router.subscribe((screen) => {
+    const unsubscribe = s.router.subscribe((screen) => {
+      invalidate();
       if (pending && screen.name === "home") {
         const next = pending;
         pending = undefined;
         queueMicrotask(() => open(next));
       }
     });
+    return () => {
+      invalidate();
+      unsubscribe();
+    };
   }, [s, finish]);
   s.Motion = TabTransition;
   s.ResultAction = Reminder;
@@ -56,5 +70,10 @@ export function Root({ services: s }: { services: AppServices }) {
       <Reminder />
     </>
   );
-  return welcome ? <Welcome services={s} finish={finish} /> : <App services={s} />;
+  return (
+    <>
+      {welcome ? <Welcome services={s} finish={finish} /> : <App services={s} />}
+      {notice && <Notice {...notice} close={() => notify(undefined)} />}
+    </>
+  );
 }

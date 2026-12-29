@@ -2,11 +2,29 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { useMenuBack } from "./party/Sheet";
 import "./scanner.css";
 import { publicOrigin } from "./origin";
+export function environmentError(text: string) {
+  try {
+    const url = new URL(text.trim());
+    if (import.meta.env.VITE_DUO_OTHER?.split(",").includes(url.origin))
+      return (
+        "This invitation is for " +
+        (import.meta.env.MODE === "staging"
+          ? "production. Use the production app."
+          : "staging. Use the staging app.")
+      );
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function invitation(text: string) {
   try {
     const url = new URL(text.trim());
     if (
-      url.origin === publicOrigin() &&
+      (url.origin === publicOrigin() ||
+        (import.meta.env.VITE_DUO_MOBILE === "true" &&
+          url.origin === import.meta.env.VITE_DUO_ALIAS)) &&
       (url.pathname === "/" || url.pathname === "/join") &&
       !url.search &&
       !url.username &&
@@ -128,7 +146,10 @@ export function Scanner({ join, close }: Props) {
             if (result) {
               const invite = invitation(result.data);
               if (invite) return finish(false, invite);
-              setMessage("Wrong code. Try a game invitation.");
+              setMessage(
+                (import.meta.env.VITE_DUO_MOBILE === "true" && environmentError(result.data)) ||
+                  "Wrong code. Try a game invitation.",
+              );
             }
           }
           timer = window.setTimeout(frame, 180);

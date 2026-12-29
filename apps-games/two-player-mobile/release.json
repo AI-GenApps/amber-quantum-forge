@@ -3,10 +3,16 @@
   "appId": "app.w3dev.twoplayer",
   "version": "1.0.0",
   "build": 1,
-  "production": "https://w3games-two-player.apis.workers.dev",
+  "production": "https://games.w3dev.app",
+  "legacy": "https://w3games-two-player.apis.workers.dev",
   "staging": "https://duo-pilot-staging.apis.workers.dev",
   "reviewedCatalog": 104,
   "excluded": ["poker"],
-  "ios": { "teamName": "W3 Dev Private Limited", "storeApproved": false, "teamId": null },
-  "android": { "storeApproved": false, "playFingerprint": null }
+  "ios": {
+    "teamName": "W3 Dev Private Limited",
+    "storeUrl": null,
+    "storeApproved": false,
+    "teamId": null
+  },
+  "android": { "storeUrl": null, "storeApproved": false, "playFingerprint": null }
 }
