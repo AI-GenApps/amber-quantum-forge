@@ -3,6 +3,7 @@ import {
   type BladeAction,
   type BladeMode,
   type BladeTossView,
+  LENGTH,
   TARGET_POINTS,
   TIME_LIMIT,
 } from "@web-games/two-player-core/games/113-blade-toss";
@@ -12,7 +13,7 @@ import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
 import { sideName, sidePossessive } from "../../shell/seats";
 import { Blade, Floor, Held, Target } from "./Art";
-import { frameFor, handFraction, toPixel, viewBoxOf } from "./frame";
+import { frameFor, handFraction, toField, toPixel, viewBoxOf } from "./frame";
 import { statusText } from "./status";
 import { createBladeSink } from "./swipe";
 import "./blade.css";
@@ -51,10 +52,14 @@ export function BladeSeat({
   feel,
   isBot,
   size,
+  online,
   reducedMotion,
 }: SeatProps<BladeTossView, BladeAction>) {
   const { width, height } = size;
-  const frame = useMemo(() => frameFor({ width, height }), [width, height]);
+  const frame = useMemo(
+    () => frameFor({ width, height }, online === true),
+    [width, height, online],
+  );
   const playing = phase === "playing" && view.winner === null && !view.draw;
   const live = playing && !isBot;
   const latest = useRef({ frame, live, view });
@@ -66,13 +71,15 @@ export function BladeSeat({
       isBot
         ? null
         : createBladeSink({
+            accepts: (point) =>
+              online !== true || toField(latest.current.frame, point).y >= LENGTH / 2,
             fraction: (point) => handFraction(latest.current.frame, point),
             live: () => latest.current.live,
             ready: () => latest.current.view.ready,
             submit: (action) => submit(action),
             onRing: setRing,
           }),
-    [isBot, submit],
+    [isBot, submit, online],
   );
   useSeatSink(sink);
 

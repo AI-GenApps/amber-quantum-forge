@@ -50,6 +50,7 @@ export const ringFill = (swipe: Swipe | null): number =>
 
 export interface BladeSinkDeps {
   /** The hand's place along its line for a finger point of the seat's frame, 0 to 1. */
+  accepts?(point: Point): boolean;
   fraction(point: Point): number;
   /** The seat takes touches now (the match is playing and a person holds this seat). */
   live(): boolean;
@@ -78,7 +79,7 @@ export const createBladeSink = (deps: BladeSinkDeps): GestureSink => {
   };
   return {
     down(id, point, time) {
-      if (active !== null || !deps.live()) return;
+      if (active !== null || !deps.live() || deps.accepts?.(point) === false) return;
       active = { id, samples: [] };
       track(point, time);
       deps.submit({ type: "move", x: deps.fraction(point) });

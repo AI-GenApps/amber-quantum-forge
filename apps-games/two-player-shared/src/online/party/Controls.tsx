@@ -8,11 +8,9 @@ import { searchGames } from "../../shell/Home";
 import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { useStore } from "../../shell/store";
-import { Board } from "../Board";
-import { Interrupted } from "../Connection";
+
 import { compatible } from "../capabilities";
-import { Identity } from "../Options";
-import { RoomControls } from "../RoomControls";
+import { playerName } from "./Bars";
 import type { Session } from "./session";
 
 type Props = { session: Session };
@@ -98,11 +96,33 @@ export function Requests({ session: s }: Props) {
   if (!r?.pending.length) return null;
   if (r.phase !== "lobby" || (r.selected && r.selected !== manifest.game))
     return <p>{r.pending.length} waiting for the next game</p>;
-  return null;
+  return (
+    <section class="join-list">
+      {r.pending.map((p) => (
+        <div class="party-row" key={p.id}>
+          <strong>{p.code}</strong>
+          <button
+            type="button"
+            class="duo-button duo-button--primary"
+            onClick={() => s.act("approve", p.id)}
+          >
+            Approve
+          </button>
+          <button type="button" class="duo-button" onClick={() => s.act("deny", p.id)}>
+            Decline
+          </button>
+        </div>
+      ))}
+    </section>
+  );
 }
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;
+  const name = (seat: number) =>
+    seat === s.me?.seat
+      ? "You"
+      : playerName({ seat, profile: cards.find((c) => c.seat === seat)?.profile });
   return (
     <details
       data-standings=""
@@ -112,16 +132,13 @@ export function Scores({ session: s }: Props) {
       <summary>Room scores</summary>
       {cards.map((c) => (
         <p key={c.seat}>
-          <Identity player={c.profile} /> · {c.wins} wins · {c.losses} losses · {c.draws} draws ·{" "}
-          {c.streak} streak
+          {name(c.seat)} · {c.wins} wins · {c.losses} losses · {c.draws} draws · {c.streak} streak
         </p>
       ))}
       {recent.map((result, i) => (
         <p key={i}>
           {games.find((g) => g.slug === result.game)?.name} ·{" "}
-          {result.winner
-            ? cards.find((c) => c.seat === result.winner)?.profile.name + " won"
-            : "Draw"}
+          {result.winner ? name(result.winner) + " won" : "Draw"}
         </p>
       ))}
     </details>
@@ -140,45 +157,6 @@ export function PeerWait({ session: s }: Props) {
     <StatusView inline label="Connecting…" detail="Getting both phones ready…" />
   );
 }
-export function Pair({ session: s }: Props) {
-  const l = s.group.pair;
-  const back = () => s.act("reset");
-  return (
-    <>
-      <Requests session={s} />
-      {l?.status === "playing" && l.match ? (
-        <>
-          <button type="button" class="duo-button" onClick={() => l.pause()}>
-            Pause
-          </button>
-          <Board match={l.match} />
-        </>
-      ) : l?.room.friend && (l.status === "pairing" || l.status === "error") ? (
-        <>
-          {s.host && (
-            <button class="duo-button" type="button" onClick={back}>
-              Choose game
-            </button>
-          )}
-          <Interrupted room={l} />
-        </>
-      ) : l?.status === "lobby" ? (
-        <>
-          <Scores session={s} />
-          <RoomControls room={l} back={back} />
-        </>
-      ) : (
-        <>
-          {l?.error ? <p role="alert">{l.error}</p> : <PeerWait session={s} />}
-          <button class="duo-button" type="button" onClick={back}>
-            Choose game
-          </button>
-        </>
-      )}
-    </>
-  );
-}
-
 export function Seats({ session: s }: Props) {
   const r = s.roster;
   if (!r) return null;
@@ -196,7 +174,7 @@ export function Seats({ session: s }: Props) {
           {s.group.summary.cards.find((c) => c.seat === m.seat)?.profile.name} · {name(m.seat)}{" "}
           {m.seat === 1 ? "· Host" : ""}
           {!m.online
-            ? " · Rejoining " + Math.max(0, Math.ceil((m.until - Date.now()) / 1000)) + "s"
+            ? " · Reconnecting…"
             : playing && s.board
               ? " · " + (s.board?.positions[r.members.indexOf(m)] ?? 0)
               : m.ready
@@ -216,5 +194,42 @@ export function Seats({ session: s }: Props) {
         </div>
       ))}
     </div>
+  );
+}
+
+export function Waiting({
+  session: s,
+  absent,
+  keep,
+  close,
+}: Props & { absent: { id: string; seat: number }; keep: () => void; close: () => void }) {
+  return (
+    <>
+      <button type="button" class="duo-button" onClick={keep}>
+        Keep waiting
+      </button>
+      {s.host && (
+        <button
+          class="duo-button"
+          type="button"
+          onClick={() => {
+            if (confirm("Remove this player and end the match?")) {
+              s.act("remove", absent.id);
+              close();
+            }
+          }}
+        >
+          Remove {players[absent.seat - 1]}
+        </button>
+      )}
+    </>
+  );
+}
+
+export function RetryConnection({ session: s }: Props) {
+  return (
+    <button class="duo-button" type="button" onClick={() => s.retry()}>
+      Retry connection
+    </button>
   );
 }

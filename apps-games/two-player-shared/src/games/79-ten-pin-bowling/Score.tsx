@@ -106,13 +106,21 @@ export function Strip({
 }
 
 /** The header: the frame and roll on the left, the status line on the right, the roll clock under both. */
-export function Header({ view, status }: { view: BowlView; status: string }) {
+export function Header({
+  view,
+  status,
+  compact,
+}: {
+  view: BowlView;
+  status: string;
+  compact: boolean;
+}) {
   const left = view.yourTurn ? Math.max(0, 1 - view.aimAge / AIM_STEPS) : 0;
   return (
     <g data-testid="header">
       <rect width={VIEW_W} height={HEADER_H} class="bw-head" />
       <text x="10" y="20" class="bw-frame-label" data-testid="frame-label">
-        {frameLabel(view)}
+        {frameLabel(view, compact)}
       </text>
       <text
         x={VIEW_W - 10}

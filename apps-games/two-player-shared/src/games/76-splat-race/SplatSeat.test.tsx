@@ -100,6 +100,10 @@ describe("splat race view: board maths", () => {
       stamp,
     } as unknown as SplatView;
     const frame = frameFor({ width: 390, height: 380 });
+    const room = frameFor({ width: 844, height: 258 }, true);
+    expect(room.rows).toBe(42);
+    expect(paintPaths(view, "p1", room, false).p2).toContain("M0 0h1");
+    expect(paintPaths(view, "p2", room, false).p1).toContain("M19 0h3");
     const own = paintPaths(view, "p1", frame, true);
     expect(own.p1).toBe("M5 20h2v1h-2zM2 41h3v1h-3z");
     expect(own.p2).toBe("");

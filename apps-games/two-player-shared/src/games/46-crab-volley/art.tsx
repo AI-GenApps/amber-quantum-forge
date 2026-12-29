@@ -6,8 +6,9 @@ export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 const SHELL_DARK = { p1: "#C9402F", p2: "#2F72CC" } as const;
 
 /** The sand, the chalk border, the pale blue net band with its posts and the rope mesh. */
-export function Court({ seat }: { seat: Seat }) {
+export function Court({ seat, online = false }: { seat: Seat; online?: boolean }) {
   const mesh = `cv-mesh-${seat}`;
+  const top = online ? COURT_L - WORLD.bottom : WORLD.top;
   const width = WORLD.right - WORLD.left;
   return (
     <g data-testid={`cv-court-${seat}`}>
@@ -19,9 +20,9 @@ export function Court({ seat }: { seat: Seat }) {
       <rect
         class="cv-sand"
         x={WORLD.left}
-        y={WORLD.top}
+        y={top}
         width={width}
-        height={WORLD.bottom - WORLD.top}
+        height={WORLD.bottom - top}
         rx="5"
       />
       {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -32,37 +33,40 @@ export function Court({ seat }: { seat: Seat }) {
         />
       ))}
       <rect class="cv-chalk" x="0" y={NET_Y} width={COURT_W} height={COURT_L - NET_Y} />
-      <rect
-        class="cv-net__band"
-        x={WORLD.left}
-        y={WORLD.top}
-        width={width}
-        height={NET_Y - WORLD.top}
-      />
-      <rect
-        class="cv-net__mesh-fill"
-        x={WORLD.left + 4}
-        y={WORLD.top + 1.4}
-        width={width - 8}
-        height={NET_Y - WORLD.top - 2.8}
-        fill={`url(#${mesh})`}
-      />
-      <line
-        class="cv-net__rope"
-        x1={WORLD.left + 2}
-        x2={WORLD.right - 2}
-        y1={WORLD.top + 1.4}
-        y2={WORLD.top + 1.4}
-      />
-      <line
-        class="cv-net__rope"
-        x1={WORLD.left + 2}
-        x2={WORLD.right - 2}
-        y1={NET_Y - 1.4}
-        y2={NET_Y - 1.4}
-      />
-      <circle class="cv-net__post" cx={WORLD.left + 2.4} cy={NET_Y - 3.6} r="2.6" />
-      <circle class="cv-net__post" cx={WORLD.right - 2.4} cy={NET_Y - 3.6} r="2.6" />
+      {online && <rect class="cv-chalk" x="0" y="0" width={COURT_W} height={NET_Y} />}
+      <g transform={online ? `translate(0 ${(NET_Y - WORLD.top) / 2})` : undefined}>
+        <rect
+          class="cv-net__band"
+          x={WORLD.left}
+          y={WORLD.top}
+          width={width}
+          height={NET_Y - WORLD.top}
+        />
+        <rect
+          class="cv-net__mesh-fill"
+          x={WORLD.left + 4}
+          y={WORLD.top + 1.4}
+          width={width - 8}
+          height={NET_Y - WORLD.top - 2.8}
+          fill={`url(#${mesh})`}
+        />
+        <line
+          class="cv-net__rope"
+          x1={WORLD.left + 2}
+          x2={WORLD.right - 2}
+          y1={WORLD.top + 1.4}
+          y2={WORLD.top + 1.4}
+        />
+        <line
+          class="cv-net__rope"
+          x1={WORLD.left + 2}
+          x2={WORLD.right - 2}
+          y1={NET_Y - 1.4}
+          y2={NET_Y - 1.4}
+        />
+        <circle class="cv-net__post" cx={WORLD.left + 2.4} cy={NET_Y - 3.6} r="2.6" />
+        <circle class="cv-net__post" cx={WORLD.right - 2.4} cy={NET_Y - 3.6} r="2.6" />
+      </g>
     </g>
   );
 }

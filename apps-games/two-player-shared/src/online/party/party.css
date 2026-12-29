@@ -24,3 +24,20 @@
 .party .online-board{flex-shrink:1}
 .party details summary{cursor:pointer;padding:8px}
 .party details p{margin:auto}
+.party main:has(.match-overlay){position:relative}
+.race,.race-tools{display:flex;align-items:center;justify-content:center;gap:10px}
+.race{flex-direction:column}
+.race .party-grid{width:min(96cqw,calc(100cqh - 72px),620px);container-type:inline-size}
+.race .party-grid>div{font-size:clamp(9px,3.2cqw,16px);justify-content:center}
+.race .party-grid small{font-size:clamp(8px,2.9cqw,13px)}
+.race .party-grid span:not(:empty){position:absolute;inset:auto 0 0;line-height:1;align-content:center;font-size:clamp(8px,3cqw,15px);background:#201c35}
+.race .party-grid span:has(b:nth-child(3)){font-size:2.55cqw}
+.race .party-grid>div:has(b){justify-content:start}
+.race .party-grid>div:has(b) small{position:absolute;top:0;background:#201c35;color:white;border-radius:4px}
+.race .party-grid>div:has(b):has(small){font-size:0}
+.race-tools .duo-button{min-width:96px}
+@container (min-aspect-ratio: 3/2){
+.race{flex-direction:row}
+.race-tools{flex-direction:column}
+.race .party-grid{width:min(96cqh,calc(100cqw - 132px),620px)}
+}

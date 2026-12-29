@@ -36,7 +36,7 @@
 .tt-chip--3 { animation-duration: 540ms; }
 .tt-log { animation: tt-drop 260ms ease-out; }
 .tt__pads { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
-.tt__pad { display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-size: 3.4rem; font-weight: 800; color: rgba(255, 255, 255, 0.5); background: linear-gradient(180deg, transparent 55%, rgba(20, 22, 43, 0.12)); }
+.tt__pad { display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-size: 3.4rem; font-weight: 800; color: #241c39; background: linear-gradient(180deg, transparent 55%, rgba(20, 22, 43, 0.12)); }
 .tt__pad--left { border-right: 2px dashed rgba(255, 255, 255, 0.55); align-items: flex-end; padding-bottom: 38px; }
 .tt__pad--right { align-items: flex-end; padding-bottom: 38px; }
 .tt__pad--hit { animation: tt-pad 160ms ease-out; }

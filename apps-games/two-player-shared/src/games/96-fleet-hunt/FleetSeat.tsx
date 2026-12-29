@@ -9,7 +9,7 @@ import type { SeatProps } from "../../catalog";
 import { opponentName, sideName, sidePossessive } from "../../shell/seats";
 import { Banner } from "./Banner";
 import { BotPanel, Cover, Waiting } from "./Faces";
-import { cellName, fleetLayout } from "./layout";
+import { cellName, fleetLayout, onlineFleetLayout } from "./layout";
 import { Placement } from "./Placement";
 import { Shooting } from "./Shooting";
 import "./fleetHunt.css";
@@ -29,9 +29,10 @@ const lastShot = (view: FleetHuntView, who: (seat: Seat) => string): string | un
 /** What the seat may see: its own half, a cover while the rival plays, or the bot's status. */
 type Face = "cover" | "bot" | "place" | "wait" | "shoot";
 
-const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
+const faceOf = ({ view, seat, mode, isBot, online }: Props): Face => {
   if (isBot) return "bot";
-  if (mode === "friend" && view.winner === null && view.turn !== seat) return "cover";
+  if (online !== true && mode === "friend" && view.winner === null && view.turn !== seat)
+    return "cover";
   if (view.phase === "placement")
     return view.turn === seat && view.fleet === null ? "place" : "wait";
   return "shoot";
@@ -56,7 +57,10 @@ const statusOf = (props: Props, face: Face): string => {
 /** One seat of Fleet Hunt. Nothing of a hidden fleet is drawn unless this seat is the one to move. */
 export function FleetSeat(props: Props) {
   const { seat, view, phase, isBot, submit, feel, size, reducedMotion, mode } = props;
-  const layout = useMemo(() => fleetLayout(size), [size]);
+  const layout = useMemo(
+    () => (props.online === true ? onlineFleetLayout(size) : fleetLayout(size)),
+    [size, props.online],
+  );
   const face = faceOf(props);
   const mine = view.turn === seat && view.winner === null;
   const enabled = mine && phase === "playing" && !isBot;
@@ -94,14 +98,23 @@ export function FleetSeat(props: Props) {
       data-turn={view.turn}
       data-enabled={enabled ? "true" : "false"}
     >
-      <Banner
-        layout={layout}
-        seat={seat}
-        name={who(seat)}
-        say={statusOf(props, face)}
-        {...(detail === undefined ? {} : { detail })}
-        notice={notice !== null}
-      />
+      {props.online === true ? (
+        <div class="fh__banner" style={{ top: `${layout.bannerTop}px`, left: "8px", right: "8px" }}>
+          <p class="fh__detail" role="status">
+            {detail ??
+              (face === "wait" ? (view.fleet ? "Fleet ready" : "Fleet setup") : "Rival waters")}
+          </p>
+        </div>
+      ) : (
+        <Banner
+          layout={layout}
+          seat={seat}
+          name={who(seat)}
+          say={statusOf(props, face)}
+          {...(detail === undefined ? {} : { detail })}
+          notice={notice !== null}
+        />
+      )}
       {face === "place" ? (
         <Placement
           seat={seat}

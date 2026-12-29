@@ -54,7 +54,7 @@ const refusal = (view: WallDashView, seat: Seat, wall: WallAction): string | nul
 /** One seat of Wall Dash: the whole board upright, a Step or Wall switch and the wall supply. */
 export function WallSeat(props: SeatProps<WallDashView, WallDashAction>) {
   const { seat, view, phase, isBot, submit, feel, size, reducedMotion } = props;
-  const layout = useMemo(() => wallLayout(size), [size]);
+  const layout = useMemo(() => wallLayout(size, props.online === true), [size, props.online]);
   const mine = view.turn === seat && view.winner === null;
   const enabled = mine && phase === "playing" && !isBot;
   const [mode, setMode] = useState<Mode>("step");
@@ -150,6 +150,7 @@ export function WallSeat(props: SeatProps<WallDashView, WallDashAction>) {
   const say = notice ?? statusText(props, mine);
   return (
     <div
+      data-docked={(props.online === true && layout.trayLeft > size.width / 2) || undefined}
       class={`wd wd--${seat}${enabled || phase !== "playing" ? "" : " wd--waiting"}${reducedMotion ? " wd--still" : ""}`}
       data-testid={`wd-${seat}`}
       data-turn={view.turn}
@@ -162,8 +163,10 @@ export function WallSeat(props: SeatProps<WallDashView, WallDashAction>) {
         data-testid={`wd-status-${seat}`}
         style={{ top: `${layout.statusTop}px` }}
       >
-        <span class="wd__chip" aria-hidden="true" />
-        {props.mode === "friend" ? <span class="wd__name">{seatName(seat)}</span> : null}
+        {props.online !== true && <span class="wd__chip" aria-hidden="true" />}
+        {props.online !== true && props.mode === "friend" ? (
+          <span class="wd__name">{seatName(seat)}</span>
+        ) : null}
         <span class="wd__say">{say}</span>
       </TurnPrompt>
       <WallBoard

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { players } from "@repo/duo-protocol/party";
 import jsQR from "jsqr";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires the opt-in party build");
@@ -45,6 +46,7 @@ async function start(pages: Page[], vote: string) {
   await Promise.all(pages.map((p) => button(p, vote).click({ timeout: 15000 })));
   await button(pages[0]!, "Start game").click({ timeout: 5000 });
   await Promise.all(pages.map((p) => expect(p.locator(".party-grid")).toBeVisible()));
+  await Promise.all(pages.map((p) => expect(p.locator("[data-live=true]")).toBeVisible()));
 }
 for (const size of [5, 2, 3, 4]) {
   test(
@@ -101,12 +103,12 @@ for (const size of [5, 2, 3, 4]) {
         const guest = pages[1]!;
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
         await guest.reload();
-        await expect(host.getByText("Game paused")).toBeVisible();
-        await start(pages, "Resume");
+        await expect(host.locator(".resume-count")).toBeVisible({ timeout: 15000 });
+        await expect(button(guest, "Roll")).toBeEnabled({ timeout: 15000 });
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
         await host.reload();
-        await expect(guest.getByText("Game paused")).toBeVisible();
-        await start(pages, "Resume");
+        await expect(guest.locator(".resume-count")).toBeVisible({ timeout: 15000 });
+        await expect(button(guest, "Roll")).toBeEnabled({ timeout: 15000 });
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
       }
       for (let i = size === 5 ? 1 : 0; i < 2000; i++) {
@@ -117,11 +119,19 @@ for (const size of [5, 2, 3, 4]) {
           i,
           { timeout: 5000 },
         );
-        if (await player.getByText(/wins!/).count()) break;
-        await button(player, "Roll").click({ timeout: 3000 });
+        const result = player.locator(".match-overlay > strong").filter({ hasText: /wins?!/ });
+        const roll = button(player, "Roll");
+        await expect(roll.or(result)).toBeVisible({ timeout: 3000 });
+        if (await result.isVisible()) break;
+        await roll.click({ timeout: 3000 });
       }
-      const result = await host.getByText(/wins!/).innerText({ timeout: 5000 });
-      for (const p of pages) await expect(p.getByText(result, { exact: true })).toBeVisible();
+      const results = await Promise.all(
+        pages.map((p) => p.locator(".match-overlay > strong").innerText({ timeout: 5000 })),
+      );
+      const winner = results.indexOf("You win!");
+      expect(winner).toBeGreaterThanOrEqual(0);
+      for (const [index, result] of results.entries())
+        expect(result).toBe(index === winner ? "You win!" : players[winner]?.slice(2) + " wins!");
       for (const p of pages) {
         await p.getByText("Room scores", { exact: true }).click();
         await expect(p.getByText(/1 wins/)).toHaveCount(1);
@@ -129,6 +139,7 @@ for (const size of [5, 2, 3, 4]) {
       await start(pages, "Play again");
       await expect(button(pages[1]!, "Roll")).toBeEnabled();
       host.once("dialog", (dialog) => dialog.accept());
+      await button(host, "Game menu").click();
       await button(host, "Close room").click();
       for (const p of pages.slice(1)) {
         await expect(p.getByRole("alert")).toContainText("Host left");

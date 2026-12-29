@@ -25,9 +25,9 @@
 .tank-shell__pellet { fill: #fff3c4; stroke-width: 0.7; }
 .tank-shell__streak { stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
 .tank-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
-.tank-stick__base--ghost { stroke-dasharray: 5 6; opacity: 0.45; }
+.tank-stick__base--ghost { stroke-dasharray: 5 6; fill: #14162b; stroke: #f4f1fa; }
 .tank-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
-.tank-stick__word { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; fill: rgba(244, 241, 250, 0.6); }
+.tank-stick__word { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; fill: #f4f1fa; }
 .tank-hp { display: inline-flex; gap: 4px; align-items: center; }
 .tank-hp__pip { display: block; width: 12px; height: 12px; border-radius: 4px; background: rgba(244, 241, 250, 0.25); }
 .tank-hp__pip--full { background: #ff6b57; }

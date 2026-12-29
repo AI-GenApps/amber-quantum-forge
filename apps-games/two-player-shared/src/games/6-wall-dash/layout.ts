@@ -34,14 +34,16 @@ export interface WallLayout {
   readonly trayWidth: number;
 }
 
-export const wallLayout = ({ width, height }: Size): WallLayout => {
-  const room = Math.min(width - SIDE * 2, height - EDGE - STATUS - TRAY - GAP * 2);
+export const wallLayout = ({ width, height }: Size, online = false): WallLayout => {
+  const dock = online && width >= height + 320;
+  const tray = dock ? 0 : TRAY;
+  const room = Math.min(width - SIDE * 2, height - EDGE - STATUS - tray - GAP * 2);
   // Seven cells and six gaps, a gap being one fifth of a cell: 8.2 cells across.
   const cell = Math.max(10, Math.floor(room / 8.2));
   const gap = Math.max(4, Math.floor(cell * 0.2));
   const pitch = cell + gap;
   const board = SIZE * cell + ANCHORS * gap;
-  const content = STATUS + GAP + board + GAP + TRAY;
+  const content = STATUS + GAP + board + GAP + tray;
   const top = Math.max(0, (height - EDGE - content) / 2);
   const boardTop = top + STATUS + GAP;
   return {
@@ -54,9 +56,9 @@ export const wallLayout = ({ width, height }: Size): WallLayout => {
     left: (width - board) / 2,
     statusTop: top,
     boardTop,
-    trayTop: boardTop + board + GAP,
-    trayLeft: SIDE,
-    trayWidth: width - SIDE * 2,
+    trayTop: dock ? (height - TRAY) / 2 : boardTop + board + GAP,
+    trayLeft: dock ? (width + board) / 2 + SIDE : SIDE,
+    trayWidth: dock ? (width - board) / 2 - SIDE * 2 : width - SIDE * 2,
   };
 };
 

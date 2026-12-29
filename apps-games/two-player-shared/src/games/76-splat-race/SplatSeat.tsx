@@ -74,10 +74,11 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
   useSeatSink(sink);
 
   // The board stops above the hint, so the words never sit on a roller.
+  const online = props.online === true;
   const boardHeight = size.height - HINT_ROOM;
   const frame = useMemo(
-    () => frameFor({ width: size.width, height: boardHeight }),
-    [size.width, boardHeight],
+    () => frameFor({ width: size.width, height: boardHeight }, online),
+    [size.width, boardHeight, online],
   );
   const paths = paintPaths(view, seat, frame, !reducedMotion);
   const mine = toSeatFrame(seat, view.rollers[seat]);
@@ -85,7 +86,7 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
   const final = view.remaining <= FINAL_STEPS || view.done;
   const seconds = secondsOf(view.remaining);
   const share = { mine: percent(view.shares[seat]), rival: percent(view.shares[rival]) };
-  const rivalHidden = theirs.y < frame.top + 0.6;
+  const rivalHidden = !online && theirs.y < frame.top + 0.6;
   const winner =
     view.cells[seat] === view.cells[rival]
       ? null
@@ -119,7 +120,7 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
         width={size.width}
         height={boardHeight}
         viewBox={frame.viewBox}
-        preserveAspectRatio="xMidYMax meet"
+        preserveAspectRatio={online ? "xMidYMid meet" : "xMidYMax meet"}
         role="img"
         aria-label={`Paint board seen by ${seat === "p1" ? "Red" : "Blue"}: ${share.mine} percent yours, ${share.rival} percent ${opponentName(mode, seat)}`}
       >
@@ -186,7 +187,12 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
         </svg>
       ) : null}
       {final ? (
-        <div class="splat__bars" data-testid={`splat-bars-${seat}`} aria-hidden="true">
+        <div
+          class="splat__bars"
+          style={online ? { top: "auto", bottom: "6px" } : undefined}
+          data-testid={`splat-bars-${seat}`}
+          aria-hidden="true"
+        >
           <span
             class="splat__bar splat__bar--mine"
             style={{ width: `${share.mine}%`, background: SEAT_COLOUR[seat] }}
@@ -202,7 +208,7 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
         </div>
       ) : null}
       <GameHint class="splat__label" data-testid={`splat-label-${seat}`}>
-        {label}
+        {online && final ? "" : label}
       </GameHint>
     </div>
   );

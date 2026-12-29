@@ -46,6 +46,7 @@ export function BowlSeat({
   feel,
   isBot,
   size,
+  online,
   reducedMotion,
 }: SeatProps<BowlView, BowlAction>) {
   const playing = phase === "playing";
@@ -136,6 +137,7 @@ export function BowlSeat({
     trail.length > 1 ? trail.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "";
   return (
     <div
+      data-online={online === true || undefined}
       class={`bw-seat bw-seat--${seat}${live ? " bw-seat--live" : ""}`}
       data-testid={`bowl-${seat}`}
       data-phase={phase}
@@ -209,7 +211,7 @@ export function BowlSeat({
         ) : null}
         <Totals view={view} ownLabel={ownLabel} rivalLabel={rivalLabel} />
         <Strip view={view} ownLabel={ownLabel} rivalLabel={rivalLabel} />
-        <Header view={view} status={status} />
+        <Header compact={online === true} view={view} status={status} />
       </svg>
     </div>
   );

@@ -27,13 +27,21 @@ export interface IceLayout {
   readonly left: number;
   /** Pixel y of the floor's bottom edge. */
   readonly bottom: number;
+  readonly top?: number;
 }
 
 /**
  * The floor is one piece across the device: each seat draws its own half of it (its own end at the
  * bottom) and the far half is the other seat's picture. The middle of the floor sits under the strip.
  */
-export const iceLayout = (size: Size): IceLayout => {
+export const iceLayout = (size: Size, online = false): IceLayout => {
+  if (online) {
+    const header = size.width >= 720 && size.height < 400 ? 0 : 40;
+    const available = Math.max(1, size.height - header - (header === 0 ? 80 : 116));
+    const scale = Math.min(size.width / (FLOOR_W + 8), available / (FLOOR_H + 8));
+    const top = header + (available - FLOOR_H * scale) / 2;
+    return { scale, top, left: (size.width - FLOOR_W * scale) / 2, bottom: top + FLOOR_H * scale };
+  }
   const half = FLOOR_H / 2;
   const scale = Math.max(
     1,
@@ -49,7 +57,10 @@ export const iceLayout = (size: Size): IceLayout => {
 /** A floor point in the seat's own frame as a pixel in the seat's region. */
 export const toPixel = (layout: IceLayout, point: Point): Point => ({
   x: layout.left + point.x * layout.scale,
-  y: -STRIP_HALF + (point.y - FLOOR_H / 2) * layout.scale,
+  y:
+    layout.top === undefined
+      ? -STRIP_HALF + (point.y - FLOOR_H / 2) * layout.scale
+      : layout.top + point.y * layout.scale,
 });
 
 export type TileState = "whole" | "cracked" | "broken";

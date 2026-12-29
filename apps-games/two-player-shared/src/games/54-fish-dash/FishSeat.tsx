@@ -17,7 +17,6 @@ import {
   metres,
   newMemory,
   remember,
-  SEAT_COLOUR,
   seatName,
   wordsFor,
 } from "./frame";
@@ -136,7 +135,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         <strong
           class="duo-hud__value"
           data-testid={`fish-dist-${seat}`}
-          style={{ color: SEAT_COLOUR[seat] }}
+          style={{ color: seat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
         >
           {metres(view.distance)}
         </strong>
@@ -152,7 +151,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
           data-testid={`fish-rival-${seat}`}
           data-distance={view.rival.distance.toFixed(1)}
           data-alive={view.rival.alive ? "true" : "false"}
-          style={{ color: SEAT_COLOUR[rivalSeat] }}
+          style={{ color: rivalSeat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
         >
           {view.rival.alive ? metres(view.rival.distance) : "caught"}
         </strong>

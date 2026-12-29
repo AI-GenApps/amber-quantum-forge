@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { pairGames, pilots } from "@repo/duo-protocol/games";
-import { button, create, enter, tile } from "./group-helpers";
+import { automaticResume, button, chooseAnother, create, enter, tile } from "./group-helpers";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires multi-phone rooms");
 test("suggest, switch, wait for a seat and remove a player without reusing the code", async ({
@@ -18,14 +18,13 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await expect(host.getByText("Your turn")).toBeVisible({ timeout: 10000 });
   await host.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
   await expect(guest.getByText("Your turn")).toBeVisible();
-  await guest.reload();
-  for (const p of [host, guest]) await button(p, "Resume").click({ timeout: 18000 });
+  await guest.reload({ waitUntil: "domcontentloaded" });
+  await automaticResume(host, guest);
   await expect(guest.getByText("Your turn")).toBeVisible();
-  await host.reload();
-  for (const p of [host, guest]) await button(p, "Resume").click({ timeout: 18000 });
+  await host.reload({ waitUntil: "domcontentloaded" });
+  await automaticResume(host, guest);
   await expect(guest.getByText("Your turn")).toBeVisible();
-  await button(host, "Pause").click();
-  await button(host, "Leave match").click();
+  await chooseAnother(host);
   await tile(host, "snakes-ladders").click();
   for (const p of [host, guest]) await button(p, "Ready").click();
   await button(host, "Start game").click();
@@ -34,11 +33,12 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await button(late, "Ask to join").click();
   await expect(late.getByText(/Waiting for the next game/)).toBeVisible();
   await expect(late.locator(".party-grid")).toHaveCount(0);
+  await button(host, "Game menu").click();
   await expect(host.getByText("1 waiting for the next game")).toBeVisible();
   await expect(host.locator(".party-grid")).toHaveAttribute("data-move", "1");
   await expect(button(host, "Approve")).toHaveCount(0);
-  await button(host, "Pause").click();
-  await button(host, "Choose game").click();
+  host.once("dialog", (d) => d.accept());
+  await button(host, "Choose another game").click();
   await button(host, "Approve").click();
   for (const p of [host, guest, late]) {
     await expect(p.getByText("2 games for 3")).toBeVisible();
@@ -72,8 +72,7 @@ for (let offset = 0; offset < pairs.length; offset += 18) {
           await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
             timeout: 12000,
           });
-        await button(host, "Pause").click();
-        await button(host, "Leave match").click();
+        await chooseAnother(host);
         await expect(guest.getByText("104 games for 2")).toBeVisible();
       }
       await guest.close();
@@ -84,6 +83,7 @@ async function startTable(host: Page, guest: Page, vote = "Ready", manual = fals
   for (const p of [host, guest]) await button(p, vote).click({ timeout: 15000 });
   if (manual) await button(host, "Start game").click();
   for (const p of [host, guest]) await expect(p.locator("[data-table]")).toBeVisible();
+  await expect(host.locator("[data-live=true]")).toBeVisible();
 }
 test("private tables isolate hands, survive reload and rotate the deal", async ({
   page: host,
@@ -100,14 +100,14 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
     }),
   );
   expect(hands[0]).not.toEqual(hands[1]);
-  await guest.reload();
-  await startTable(host, guest, "Resume", true);
+  await guest.reload({ waitUntil: "domcontentloaded" });
+  await expect(guest.locator(".stage-player[data-away=true] small")).toHaveCount(0);
   await expect(guest.locator(".bet-row .hand")).toHaveText(hands[1]!);
   await button(host, "Fold").click();
-  await expect(guest.locator("[data-table]")).toContainText("wins!");
+  await expect(guest.locator(".match-overlay")).toContainText("You win!");
   await startTable(host, guest, "Play again", true);
   await button(guest, "Fold").click();
-  await button(host, "Choose game").click();
+  await chooseAnother(host);
   for (const slug of ["pair-flip", "fleet-hunt", "mystery-faces", "animal-quiz", "card-chase"]) {
     await tile(host, slug).click();
     await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
@@ -116,8 +116,7 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
       await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
         timeout: 12000,
       });
-    await button(host, "Pause").click();
-    await button(host, "Choose game").click();
+    await chooseAnother(host);
   }
   await guest.close();
 });
@@ -148,15 +147,14 @@ test("public turn boards share a room and Chess resumes with the same position",
       await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
       await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");
       await expect(guest.getByTestId("chs-p2")).toHaveAttribute("data-plies", "2");
-      await host.reload();
-      await startTable(host, guest, "Resume");
+      await host.reload({ waitUntil: "domcontentloaded" });
+      await expect(guest.locator(".stage-player[data-away=true] small")).toHaveCount(0);
       await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-turn", "p2");
       await guest.getByTestId("chs-key-p2-e7").dispatchEvent("click");
       await guest.getByTestId("chs-key-p2-e5").dispatchEvent("click");
       await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-plies", "3");
     }
-    await button(host, "Pause").click();
-    await button(host, "Choose game").click();
+    await chooseAnother(host);
   }
   await guest.close();
 });
@@ -213,7 +211,7 @@ for (const [slug, title] of [
       .click();
     await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest, "Ready", slug === "poker");
-    await expect(button(guest, "Pause")).toBeVisible();
+    await expect(guest.locator("[data-table]")).toHaveAttribute("data-table", slug);
     await guest.close();
   });
 }
@@ -278,8 +276,8 @@ test("Chess plays and resumes when peer connections are unavailable", async ({
   await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
   await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");
   await expect(guest.getByTestId("chs-p2")).toHaveAttribute("data-plies", "2");
-  await guest.reload();
-  await startTable(host, guest, "Resume");
+  await guest.reload({ waitUntil: "domcontentloaded" });
+  await expect(guest.locator(".stage-player[data-away=true] small")).toHaveCount(0);
   await guest.getByTestId("chs-key-p2-e7").dispatchEvent("click");
   await guest.getByTestId("chs-key-p2-e5").dispatchEvent("click");
   await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-plies", "3");

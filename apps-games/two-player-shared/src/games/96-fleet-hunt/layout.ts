@@ -17,6 +17,7 @@ export const LIFT = 26;
 export const BUTTON = 52;
 
 export interface FleetLayout {
+  readonly trayTop?: number;
   readonly width: number;
   readonly height: number;
   /** Side of one grid cell. */
@@ -66,6 +67,32 @@ export const fleetLayout = ({ width, height }: Size): FleetLayout => {
   };
 };
 
+export function onlineFleetLayout({ width, height }: Size): FleetLayout {
+  const below = height > width && height >= 420;
+  const cell = Math.floor(
+    Math.min(64, (height - (below ? 166 : 54)) / GRID, (width - (below ? 16 : 164)) / GRID),
+  );
+  const gridSize = cell * GRID;
+  const gridLeft = (width - gridSize - (below ? 0 : 148)) / 2;
+  const gridTop = (height - gridSize - (below ? 116 : 0)) / 2 + 16;
+  const sideLeft = below ? gridLeft + 124 : gridLeft + gridSize + 12;
+  const sideWidth = gridLeft + gridSize + (below ? 0 : 148) - sideLeft;
+  return {
+    width,
+    height,
+    gridSize,
+    cell,
+    gridLeft,
+    gridTop,
+    sideLeft,
+    sideWidth,
+    bannerTop: gridTop - 30,
+    mini: below ? 12 : Math.min(17, Math.floor((gridSize - 94) / GRID)),
+    dockCell: below ? 26 : Math.min(30, Math.floor((gridSize - 118) / 4)),
+    ...(below ? { trayTop: gridTop + gridSize + 10 } : {}),
+  };
+}
+
 export interface Box {
   readonly x: number;
   readonly y: number;
@@ -110,22 +137,22 @@ const _shipBox = (ship: Ship, left: number, top: number, cell: number): Box => (
 
 /** Where the dock keeps the ship of slot `slot`: four columns, each ship standing upright. */
 export const dockBox = (l: FleetLayout, slot: number): Box => ({
-  x: l.sideLeft + slot * (l.dockCell + 4),
-  y: l.gridTop,
+  x: (l.trayTop === undefined ? l.sideLeft : l.gridLeft) + slot * (l.dockCell + 4),
+  y: l.trayTop ?? l.gridTop,
   w: l.dockCell,
   h: (FLEET_LENGTHS[slot] ?? 0) * l.dockCell,
 });
 
 export const randomButtonBox = (l: FleetLayout): Box => ({
   x: l.sideLeft,
-  y: l.gridTop + (FLEET_LENGTHS[0] ?? 4) * l.dockCell + 14,
+  y: l.trayTop ?? l.gridTop + (FLEET_LENGTHS[0] ?? 4) * l.dockCell + 14,
   w: l.sideWidth,
   h: 44,
 });
 
 export const primaryButtonBox = (l: FleetLayout): Box => ({
   x: l.sideLeft,
-  y: l.gridTop + l.gridSize - BUTTON,
+  y: l.trayTop === undefined ? l.gridTop + l.gridSize - BUTTON : l.trayTop + 52,
   w: l.sideWidth,
   h: BUTTON,
 });

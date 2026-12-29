@@ -107,7 +107,10 @@ const useCatchFeel = (
 export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
   const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
-  const frame = useMemo(() => frameFor(size), [size]);
+  const room = props.online === true;
+  const wide = room && size.width > size.height * 1.6;
+  const height = room && !wide ? size.height - 44 : size.height;
+  const frame = useMemo(() => frameFor({ width: size.width, height }), [size.width, height]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
 
   const sink = useMemo<GestureSink | null>(
@@ -149,7 +152,7 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
       <svg
         class="stars__field"
         width={size.width}
-        height={size.height}
+        height={height}
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
@@ -201,27 +204,33 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
           />
         </svg>
       ) : null}
-      <p class="duo-hud duo-hud--score duo-hud--side" style={side} aria-hidden="true">
-        <span class="duo-hud__label">{sideName(mode, seat)}</span>
-        <span class="stars__pips" data-testid={`stars-pips-mine-${seat}`}>
-          {mine.map((full, i) => (
-            <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
-          ))}
-        </span>
-      </p>
-      <p
-        class="duo-hud duo-hud--score duo-hud--side duo-hud--right"
-        style={side}
-        aria-hidden="true"
-      >
-        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
-        <span class="stars__pips" data-testid={`stars-pips-rival-${seat}`}>
-          {theirs.map((full, i) => (
-            <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
-          ))}
-        </span>
-      </p>
-      <GameHint data-testid={`stars-label-${seat}`}>{label}</GameHint>
+      {room ? null : (
+        <>
+          <p class="duo-hud duo-hud--score duo-hud--side" style={side} aria-hidden="true">
+            <span class="duo-hud__label">{sideName(mode, seat)}</span>
+            <span class="stars__pips" data-testid={`stars-pips-mine-${seat}`}>
+              {mine.map((full, i) => (
+                <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
+              ))}
+            </span>
+          </p>
+          <p
+            class="duo-hud duo-hud--score duo-hud--side duo-hud--right"
+            style={side}
+            aria-hidden="true"
+          >
+            <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+            <span class="stars__pips" data-testid={`stars-pips-rival-${seat}`}>
+              {theirs.map((full, i) => (
+                <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
+              ))}
+            </span>
+          </p>
+        </>
+      )}
+      <GameHint class={wide ? "stars__hint--side" : ""} data-testid={`stars-label-${seat}`}>
+        {label}
+      </GameHint>
     </div>
   );
 }

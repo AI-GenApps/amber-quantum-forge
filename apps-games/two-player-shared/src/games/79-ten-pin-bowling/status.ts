@@ -3,10 +3,12 @@ import { type BowlView, FRAMES } from "@web-games/two-player-core/games/79-ten-p
 import { opponentName, sideSays } from "../../shell/seats";
 
 /** Which frame and roll the lane is on, or the roll-off. */
-export const frameLabel = (view: BowlView): string =>
+export const frameLabel = (view: BowlView, compact = false): string =>
   view.attempt > 0
     ? `Roll-off ${view.attempt} of 3`
-    : `Frame ${Math.min(FRAMES, Math.max(1, view.frame))} of ${FRAMES}  Roll ${view.rollNo}`;
+    : compact
+      ? `F${Math.min(FRAMES, Math.max(1, view.frame))}/${FRAMES} · Roll ${view.rollNo}`
+      : `Frame ${Math.min(FRAMES, Math.max(1, view.frame))} of ${FRAMES}  Roll ${view.rollNo}`;
 
 /** What the roll that just ended did. */
 export const resultText = (last: NonNullable<BowlView["last"]>): string => {

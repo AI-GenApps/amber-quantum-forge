@@ -15,6 +15,7 @@ import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core"
 import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
 import type { GameModule } from "../catalog";
 import { makeGameRng, newMatchSeed } from "../loop";
+import { pendingChoice, privateInputs } from "./choices";
 import { interpolate, PaddleStream } from "./motion";
 import { TapQueue } from "./timing";
 
@@ -38,7 +39,27 @@ function releaseHeld(runner: MatchRunner<unknown, unknown, unknown>, seat: Seat)
 
 export class Match {
   private seed = newMatchSeed();
+  private beforePick?:
+    | {
+        checkpoint: ReturnType<MatchRunner<unknown, unknown, unknown>["checkpoint"]>;
+        phase: unknown;
+      }
+    | undefined;
+  private phase() {
+    const game = this.runner?.state().game;
+    return game && typeof game === "object" && "phase" in game ? game.phase : null;
+  }
+  private waitingForChoice() {
+    const state = this.runner?.state();
+    return (
+      state?.match.phase === "playing" &&
+      pendingChoice(this.slug, state.game, this.beforePick?.phase)
+    );
+  }
   save() {
+    if (this.beforePick && this.waitingForChoice())
+      return { seed: this.seed, checkpoint: this.beforePick.checkpoint };
+    this.beforePick = undefined;
     if (this.runner) return { seed: this.seed, checkpoint: this.runner.checkpoint() };
   }
   readonly game: GameModule;
@@ -108,6 +129,7 @@ export class Match {
     this.generation = generation;
     this.state = null;
     this.pending = this.carry = this.revision = 0;
+    this.beforePick = undefined;
     this.runner?.rematch();
   }
   start() {
@@ -129,6 +151,7 @@ export class Match {
       const runner = this.runner;
       this.taps.flush(now - this.carry, (seat) => runner.submit(seat, { type: "tap" }));
       this.runner.tick();
+      if (this.beforePick && !this.waitingForChoice()) this.beforePick = undefined;
       const { match, tick } = this.runner.state();
       if (
         match.phase !== before.phase ||
@@ -191,7 +214,13 @@ export class Match {
       if (!view.canAct) return false;
       return this.taps.enqueue(seat, msg.at, performance.now());
     }
+    const pending =
+      seat === "p2" && !this.beforePick && privateInputs.has(this.slug)
+        ? { checkpoint: this.runner.checkpoint(), phase: this.phase() }
+        : undefined;
     if (!this.runner.submit(seat, msg.action)) return false;
+    if (pending) this.beforePick = pending;
+    if (this.beforePick && !this.waitingForChoice()) this.beforePick = undefined;
     this.revision++;
     if (this.game.core.kind === "turn") this.publish();
     return true;

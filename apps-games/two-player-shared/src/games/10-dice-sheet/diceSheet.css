@@ -54,3 +54,13 @@
 .ds--still .ds-die, .ds--still .ds-die--held, .ds--still { transition: none; }
 .ds--still .ds-die--tumble { animation: none; }
 @keyframes ds-tumble { 0% { transform: rotate(-9deg) translateY(-2px); } 50% { transform: rotate(9deg) translateY(1px); } 100% { transform: rotate(-9deg) translateY(-2px); } }
+.ds--online { width: 100%; max-width: 600px; align-self: center; container-type: inline-size; }
+.ds--online.ds--short { max-width: 920px; }
+.ds--online.ds--short .ds-sheet { grid-template-columns: repeat(4, 1fr); }
+.ds--online .ds-top { min-height: 20px; justify-content: center; }
+.ds--online .ds-status { padding: 0; line-height: 20px; }
+.ds--online .ds-sheet { min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.ds--online .ds-row__name { white-space: normal; }
+@container (max-width: 350px) {
+  .ds--online .ds-icon, .ds--online .ds-bonus__ring { display: none; }
+}

@@ -1,5 +1,6 @@
 import type { GestureSink, Point, Seat } from "@web-games/two-player-core";
 import {
+  clampTarget,
   NET_Y,
   type VolleyAction,
   type VolleyView,
@@ -34,7 +35,7 @@ const makeSink = (
   let active: number | null = null;
   const aim = (pixel: Point): void => {
     const world = toWorld(frame, pixel);
-    onTarget(world);
+    onTarget(frame.middle === undefined ? world : clampTarget(world.x, world.y));
     submit({ type: "move", x: world.x, y: world.y });
   };
   const lift = (id: number): void => {
@@ -45,7 +46,7 @@ const makeSink = (
   };
   return {
     down(id, point) {
-      if (active !== null) return;
+      if (active !== null || (frame.middle !== undefined && point.y < frame.middle)) return;
       active = id;
       onTap(point);
       aim(point);
@@ -91,9 +92,13 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
   const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
   // The court stops above the score row.
+  const online = props.online === true;
   const frame = useMemo(
-    () => frameFor({ width: size.width, height: size.height - SCORE_BAND }),
-    [size],
+    () =>
+      online
+        ? frameFor(size, true)
+        : frameFor({ width: size.width, height: size.height - SCORE_BAND }),
+    [size, online],
   );
   const [target, setTarget] = useState<Point | null>(null);
 
@@ -113,10 +118,11 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
   const crab = view.crabs[seat];
   const drawY = ballDrawY(ball.y, ball.z);
   const live = view.phase === "rally" || view.last === null;
-  const showBall = live && ball.y >= NET_Y + 1 && drawY >= WORLD.top + 3;
+  const showBall = live && (online || (ball.y >= NET_Y + 1 && drawY >= WORLD.top + 3));
   const edge = Math.max(WORLD.left + 6, Math.min(WORLD.right - 6, ball.x));
   const caption = captionFor(view, seat, phase, isBot, mode);
-  const landed = view.phase === "pause" && view.last && view.last.y >= NET_Y - 1 ? view.last : null;
+  const landed =
+    view.phase === "pause" && view.last && (online || view.last.y >= NET_Y - 1) ? view.last : null;
   const spin = reducedMotion ? 0 : (view.tick * 3) % 360;
   const pips = (count: number, colour: string, testId: string) => (
     <span class="cv__pips" data-testid={testId} data-points={count}>
@@ -147,12 +153,16 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="Your half of the beach court, with your crab and the net at the top"
+        aria-label={
+          online
+            ? "Beach court with your crab below the net"
+            : "Your half of the beach court, with your crab and the net at the top"
+        }
       >
         <g
           transform={`translate(${frame.ox} ${frame.oy}) scale(${frame.scale}) translate(${-WORLD.left} ${-WORLD.top})`}
         >
-          <Court seat={seat} />
+          <Court seat={seat} online={online} />
           {target ? (
             <circle
               class="cv__target"
@@ -171,6 +181,15 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
             />
           ) : null}
           {live ? <BallShadow x={ball.x} y={ball.y} z={ball.z} /> : null}
+          {online && (
+            <Crab
+              seat={rival}
+              x={view.crabs[rival].x}
+              y={view.crabs[rival].y}
+              running={view.crabs[rival].speed > 0.05}
+              animate={!reducedMotion}
+            />
+          )}
           <Crab
             seat={seat}
             x={crab.x}
@@ -192,31 +211,39 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
           ) : null}
         </g>
       </svg>
-      <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--left">
-        <span class="duo-hud__label">{sideName(mode, seat)}</span>
-        <strong
-          class="duo-hud__value"
-          style={{ color: SEAT_COLOUR[seat] }}
-          data-testid={`cv-points-${seat}`}
-        >
-          {view.points[seat]}
-        </strong>
-        {pips(view.points[seat], SEAT_COLOUR[seat], `cv-pips-${seat}`)}
-      </p>
-      <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--right">
-        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
-        <strong
-          class="duo-hud__value"
-          style={{ color: SEAT_COLOUR[rival] }}
-          data-testid={`cv-rival-${seat}`}
-        >
-          {view.points[rival]}
-        </strong>
-        {pips(view.points[rival], SEAT_COLOUR[rival], `cv-rival-pips-${seat}`)}
-      </p>
+      {!online && (
+        <>
+          <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--left">
+            <span class="duo-hud__label">{sideName(mode, seat)}</span>
+            <strong
+              class="duo-hud__value"
+              style={{ color: SEAT_COLOUR[seat] }}
+              data-testid={`cv-points-${seat}`}
+            >
+              {view.points[seat]}
+            </strong>
+            {pips(view.points[seat], SEAT_COLOUR[seat], `cv-pips-${seat}`)}
+          </p>
+          <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--right">
+            <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+            <strong
+              class="duo-hud__value"
+              style={{ color: SEAT_COLOUR[rival] }}
+              data-testid={`cv-rival-${seat}`}
+            >
+              {view.points[rival]}
+            </strong>
+            {pips(view.points[rival], SEAT_COLOUR[rival], `cv-rival-pips-${seat}`)}
+          </p>
+        </>
+      )}
       <GameHint class={`cv__caption--${caption.tone}`} data-testid={`cv-caption-${seat}`}>
         {caption.text}
-        {caption.why ? <small data-testid={`cv-why-${seat}`}>{caption.why}</small> : null}
+        {caption.why ? (
+          <small style={online ? { display: "block" } : undefined} data-testid={`cv-why-${seat}`}>
+            {caption.why}
+          </small>
+        ) : null}
       </GameHint>
     </div>
   );

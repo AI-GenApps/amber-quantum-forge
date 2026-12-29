@@ -60,7 +60,7 @@ export function QuickSeat(props: SeatProps<MathView, MathAction>) {
   const share = view.timeTotal === 0 ? 0 : view.timeLeft / view.timeTotal;
   return (
     <div
-      class={`qm qm--${seat}${reducedMotion ? " qm--still" : ""}`}
+      class={`qm qm--${seat}${props.online === true ? " qm--room" : ""}${reducedMotion ? " qm--still" : ""}`}
       data-testid={`qm-${seat}`}
       data-index={view.index}
       data-phase={view.reveal === null ? "open" : "reveal"}

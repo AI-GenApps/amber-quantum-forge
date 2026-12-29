@@ -1,5 +1,6 @@
 import { isTable } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
+import { preloadGame } from "../loader";
 import { Lobby } from "../lobby";
 import { loadProfile, saveLobby } from "../room";
 import type { Link } from "./link";
@@ -12,15 +13,19 @@ export class Group {
     return {
       previous: Array.from(this.previous),
       summary: this.summary,
-      pair: this.pair ? saveLobby(this.pair, this.pair.restored) : undefined,
+      pair:
+        this.pair && (!this.restored || this.pair.match)
+          ? saveLobby(this.pair, this.pair.restored)
+          : this.restored,
       recorded: this.recorded,
     };
   }
-  private restored: ReturnType<typeof saveLobby> | undefined;
+  restored: ReturnType<typeof saveLobby> | undefined;
   restore(data: ReturnType<Group["save"]>) {
     this.previous = new Map(data.previous);
     this.summary = data.summary;
     this.restored = data.pair;
+    if (data.pair?.game) void preloadGame(data.pair.game).then(() => this.session.refresh());
     this.recorded = data.recorded;
   }
   private previous = new Map<number, string>();
@@ -106,6 +111,7 @@ export class Group {
     const count = r.members.filter((m) => m.online).length;
     if (count > 1 && s.connected) s.metrics?.connected(count);
     else s.metrics?.players(count);
+    if (this.restored && this.restored.game !== r.selected) this.restored = undefined;
     if (this.selected !== r.selected) {
       this.stop();
       this.selected = r.selected;
@@ -114,6 +120,10 @@ export class Group {
     }
     const game = r.selected;
     if (!game) return;
+    if (r.ended) {
+      this.stop(true);
+      return;
+    }
     if (game === manifest.game || isTable(game)) {
       if (r.phase === "playing") s.metrics?.start();
       if (r.phase === "result" && this.recorded !== r.generation && (s.board?.winner || r.table)) {
@@ -129,6 +139,7 @@ export class Group {
       return;
     }
     if (this.pair) {
+      this.pair.coordinated = !!r.coordinated;
       if (this.current !== link) {
         this.current = link;
         this.pair.listener.interrupted();
@@ -139,11 +150,12 @@ export class Group {
       return;
     }
     this.current = link;
-    this.result = 0;
+    this.result = this.restored?.result ? this.restored.generation : 0;
     this.pair = new Lobby(
       { room, secret, seat: s.host ? "p1" : "p2", game, games: [game], expires: r.expires },
       () => {
         const pair = this.pair;
+        if (pair?.match) this.restored = undefined;
         if (pair?.result && pair.generation !== this.result) {
           this.result = pair.generation;
           const winner = pair.room.standings.recent[0]?.winner;
@@ -157,13 +169,14 @@ export class Group {
       s.metrics,
       (listener) => link.channels.transport(listener, r.revision, s.metrics),
       this.restored?.game === game ? this.restored : undefined,
+      !!r.coordinated,
     );
-    this.restored = undefined;
   }
-  stop() {
+  stop(preserve = false) {
+    this.pair?.cancelStart();
     this.pair?.match?.stop();
     this.pair?.peer.close();
     this.current = undefined;
-    this.pair = undefined;
+    if (!preserve) this.pair = undefined;
   }
 }

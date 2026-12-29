@@ -38,8 +38,15 @@ export async function verifyParty(origin: string) {
     };
   }
   try {
-    const host = connect(session.secret);
-    await until(() => host.state()?.members.length === 1);
+    const idle = new WebSocket(base.replace("http", "ws") + "/signal?lifecycle=1", {
+      headers: { Origin: origin },
+    });
+    sockets.push(idle);
+    const timeout = new Promise<number>((resolve) => {
+      idle.onclose = (e) => resolve(e.code);
+    });
+    const original = connect(session.secret);
+    await until(() => original.state()?.members.length === 1);
     const credentialsForHost = () =>
       fetch(base + "/ice", {
         method: "POST",
@@ -51,8 +58,9 @@ export async function verifyParty(origin: string) {
         body: "{}",
       });
     expect((await credentialsForHost()).status).toBe(403);
-    const replay = connect(session.secret);
-    await until(() => replay.ws.readyState === 3);
+    const host = connect(session.secret);
+    await until(() => original.ws.readyState === 3 && host.state()?.members[0]?.epoch === 2);
+    expect(host.state()?.members[0]?.online).toBeTrue();
     const guests = Array.from({ length: 6 }, () => connect(random(), session.invite));
     await until(() => host.state()?.pending.length === 6);
     for (const p of host.state()?.pending ?? []) host.send("approve", p.id);
@@ -61,6 +69,7 @@ export async function verifyParty(origin: string) {
         host.state()?.members.length === 5 &&
         guests.filter((g) => g.ws.readyState === 3).length === 2,
     );
+    expect(host.state()?.members[0]?.online).toBeTrue();
     expect(host.state()?.members.map((m) => m.seat)).toEqual([1, 2, 3, 4, 5]);
     expect((await credentialsForHost()).status).toBe(200);
     const removed = host.state()?.members[2]?.id;
@@ -71,6 +80,7 @@ export async function verifyParty(origin: string) {
     const old = connect(random(), session.invite);
     await until(() => old.ws.readyState === 3);
     expect(host.state()?.pending).toHaveLength(0);
+    expect(await timeout).toBe(4008);
   } finally {
     for (const ws of sockets) ws.close();
   }

@@ -25,14 +25,19 @@ export interface TableFrame {
   readonly height: number;
 }
 
-export const frameFor = (size: { readonly width: number; readonly height: number }): TableFrame => {
+export const frameFor = (
+  size: { readonly width: number; readonly height: number },
+  online = false,
+): TableFrame => {
   const width = Math.max(size.width, 1);
   const height = Math.max(size.height, 1);
-  const scale = Math.min(width / WIDTH, height / VISIBLE_UNITS);
+  const scale = online
+    ? Math.min(width / (WIDTH + 8), (height - 44) / (HEIGHT + 20))
+    : Math.min(width / WIDTH, height / VISIBLE_UNITS);
   return {
     scale,
     x0: WIDTH / 2 - width / scale / 2,
-    y0: HEIGHT - height / scale,
+    y0: online ? HALF - (height + 44) / (2 * scale) : HEIGHT - height / scale,
     width,
     height,
   };

@@ -50,6 +50,7 @@ export function BambooSeat({
   feel,
   isBot,
   size,
+  online,
   reducedMotion,
 }: SeatProps<BambooView, BambooAction>) {
   const playing = phase === "playing";
@@ -167,6 +168,7 @@ export function BambooSeat({
     live || (playing && view.yourTurn && view.stage === "aim") ? 1 - view.stageAge / AIM_TICKS : 0;
   return (
     <div
+      data-online={online === true || undefined}
       class={`bs-seat bs-seat--${seat}${live ? " bs-seat--live" : ""}${view.stage === "over" ? " bs-seat--over" : ""}`}
       data-testid={`bamboo-${seat}`}
       data-phase={phase}
@@ -186,7 +188,9 @@ export function BambooSeat({
             data-left={view.left[seat]}
           >
             <i class="bs-count__dot" />
-            {sideName(mode, seat)} {view.left[seat]} of {CANE_COUNT}
+            {sideName(mode, seat)} {view.left[seat]}
+            {online === true ? "/" : " of "}
+            {CANE_COUNT}
           </span>
           <span data-testid={`throws-${seat}`}>
             Throw{" "}
@@ -194,8 +198,9 @@ export function BambooSeat({
               view.throws[seat] +
                 (view.yourTurn && (view.stage === "aim" || view.stage === "flight") ? 1 : 0),
               THROW_CAP,
-            )}{" "}
-            of {THROW_CAP}
+            )}
+            {online === true ? "/" : " of "}
+            {THROW_CAP}
           </span>
           <span
             class={`bs-count bs-count--${rivalSeat}`}
@@ -203,7 +208,9 @@ export function BambooSeat({
             data-left={view.left[rivalSeat]}
           >
             <i class="bs-count__dot" />
-            {rivalLabel} {view.left[rivalSeat]} of {CANE_COUNT}
+            {rivalLabel} {view.left[rivalSeat]}
+            {online === true ? "/" : " of "}
+            {CANE_COUNT}
           </span>
         </div>
         <div

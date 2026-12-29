@@ -73,6 +73,7 @@ export function Board() {
           y={FACE_Y - ((ring.edge + (RINGS[i - 1]?.edge ?? 0)) / 2) * SCALE + 3}
           text-anchor="middle"
           class="bb-ring__label"
+          data-points={ring.points}
         >
           {ring.points}
         </text>

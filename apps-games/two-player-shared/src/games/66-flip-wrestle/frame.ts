@@ -23,6 +23,7 @@ const HOP_HEIGHT = 12;
 
 export interface Frame {
   readonly scale: number;
+  readonly offsetX: number;
   /** Visible height in units. */
   readonly high: number;
   /** The top of the picture in units (the ground is y = 0). */
@@ -31,16 +32,22 @@ export interface Frame {
 }
 
 /** The seat's picture: the mat fills the width, the ground line sits a little below the middle. */
-export const frameFor = ({ width, height }: Size): Frame => {
-  const scale = Math.max(0.5, width / VIEW_W);
+export const frameFor = ({ width, height }: Size, online = false): Frame => {
+  const scale = Math.max(0.5, online ? Math.min(width / VIEW_W, height / 112) : width / VIEW_W);
   const high = height / scale;
   const top = -high * GROUND;
-  return { scale, high, top, viewBox: `${-SIDE} ${top.toFixed(2)} ${VIEW_W} ${high.toFixed(2)}` };
+  return {
+    scale,
+    offsetX: online ? (width - VIEW_W * scale) / 2 : 0,
+    high,
+    top,
+    viewBox: `${-SIDE} ${top.toFixed(2)} ${VIEW_W} ${high.toFixed(2)}`,
+  };
 };
 
 /** A mat point (x along the mat, y up from the ground line) as a point of the seat's region in pixels. */
 export const toPixel = (frame: Frame, x: number, y: number): Point => ({
-  x: (x + SIDE) * frame.scale,
+  x: frame.offsetX + (x + SIDE) * frame.scale,
   y: (frame.high * GROUND - y) * frame.scale,
 });
 

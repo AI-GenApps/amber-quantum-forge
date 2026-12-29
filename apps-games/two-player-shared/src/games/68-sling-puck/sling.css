@@ -37,3 +37,6 @@
 .sp-badge__note { font-size: 8.9px; fill: #c9cbe6; font-family: var(--wg-font-body); }
 .sp-flick__label { font-size: 8.9px; fill: #c9cbe6; font-family: var(--wg-font-body); }
 .sp-flick__value { font-size: 9px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
+
+.sp-seat[data-online] .sp-badge__label, .sp-seat[data-online] .sp-badge__note { font-size: 7px; }
+.sp-seat[data-online] .sp-badge { x: -16px; width: 32px; }

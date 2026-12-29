@@ -1,4 +1,14 @@
-import type { ComponentChildren, HTMLAttributes } from "preact";
+import {
+  type ComponentChildren,
+  cloneElement,
+  createContext,
+  type HTMLAttributes,
+  isValidElement,
+} from "preact";
+import { useContext } from "preact/hooks";
+import type { StageInfo } from "../online/stage";
+
+export const OnlineHud = createContext<StageInfo | null>(null);
 
 export type HudProps = HTMLAttributes<HTMLParagraphElement> & {
   class?: string;
@@ -16,8 +26,34 @@ export function GameHint({ class: extra, children, ...rest }: HudProps) {
   );
 }
 
+function withoutTurn(child: ComponentChildren): ComponentChildren {
+  if (Array.isArray(child)) {
+    const parts = child.map(withoutTurn).filter((x) => x != null && x !== false);
+    return parts.length ? parts : null;
+  }
+  if (isValidElement(child)) {
+    const props: HudProps = child.props;
+    if (
+      (child.type === "svg" && props["aria-hidden"] === "true") ||
+      /__(name|chip)$/.test(props.class ?? "")
+    )
+      return null;
+  }
+  if (isValidElement(child) && child.type === "span" && typeof child.props.children === "string") {
+    const text = withoutTurn(child.props.children);
+    return text === null ? null : cloneElement(child, {}, text);
+  }
+  if (typeof child !== "string") return child;
+  if (/^(Your (turn|move)|.+'s turn)$/.test(child)) return null;
+  if (child === "Check! Your move") return "Check!";
+  return child.replace(/^Your turn, /, "");
+}
+
 /** Whose turn it is or what just happened, at the top of the half, next to the score bar. */
 export function TurnPrompt({ class: extra, children, ...rest }: HudProps) {
+  const stage = useContext(OnlineHud);
+  if (stage?.turn) children = withoutTurn(children);
+  if (stage && children === null) return null;
   return (
     <p role="status" {...rest} class={classes("duo-hud duo-hud--prompt", extra)}>
       {children}
@@ -44,6 +80,7 @@ export function GameScore({
   class: extra,
   ...rest
 }: GameScoreProps) {
+  if (useContext(OnlineHud)?.scores) return null;
   return (
     <p {...rest} class={classes(`duo-hud duo-hud--score duo-hud--${corner}`, extra)}>
       <span class="duo-hud__label">{label}</span>

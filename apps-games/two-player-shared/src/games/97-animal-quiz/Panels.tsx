@@ -100,10 +100,14 @@ export function MiniGrid({
   top: number;
 }) {
   const lit = new Set(candidates);
-  const cols = 8;
+  const cols = layout.columns === 8 ? 12 : 8;
   const gap = 3;
   const w = Math.floor((layout.width - layout.margin * 2 - gap * (cols - 1)) / cols);
-  const h = Math.min(40, Math.floor(w * 0.9));
+  const h = Math.min(
+    40,
+    Math.floor(w * 0.9),
+    cols === 12 ? Math.floor((layout.barTop - top - 8) / 2) : Infinity,
+  );
   return (
     <div class="aq-mini" data-testid={`aq-mini-${seat}`} style={{ top: `${top}px` }}>
       {Array.from({ length: CARDS }, (_, position) => {

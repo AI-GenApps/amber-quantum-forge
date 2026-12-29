@@ -1,4 +1,4 @@
-import type { GestureSink, Point, Seat } from "@web-games/two-player-core";
+import type { GestureSink, Point } from "@web-games/two-player-core";
 import {
   AIM_TICKS,
   type CarromAction,
@@ -36,8 +36,6 @@ const BUMP_GAP = 6;
 /** Board units a finger must move from the striker before the gesture is a slide or a pull. */
 const DECIDE = 3;
 
-const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
-
 /** What the feel layer reacts to: which pieces are down, and how fast each moves. */
 const snapshot = (view: CarromView) => ({
   down: new Map(view.pieces.map((p) => [p.id, p.down])),
@@ -70,6 +68,7 @@ export function CarromSeat({
   feel,
   isBot,
   size,
+  online,
   reducedMotion,
 }: SeatProps<CarromView, CarromAction>) {
   const playing = phase === "playing";
@@ -196,7 +195,7 @@ export function CarromSeat({
     }
   }, [view]);
 
-  const rival = rivalOf(seat);
+  const rival = seat === "p1" ? "p2" : "p1";
   const rivalLabel = sideName(mode, rival);
   const myName = sideName(mode, seat);
   const status = statusText(view, playing, isBot, rivalLabel, hint, myName);
@@ -211,9 +210,9 @@ export function CarromSeat({
       : view.winner === view.you
         ? "won"
         : "lost";
-  const queen = view.queen;
   return (
     <div
+      data-online={online === true || undefined}
       class={`cr-seat cr-seat--${seat}${live ? " cr-seat--live" : ""}${view.stage === "over" ? " cr-seat--over" : ""}`}
       data-testid={`carrom-${seat}`}
       data-phase={phase}
@@ -283,7 +282,7 @@ export function CarromSeat({
             note="to pot"
             id={`left-${seat}-${seat}`}
           />
-          <QueenBadge x={116} y={50} status={queen.status} tone={queen.by} />
+          <QueenBadge x={116} y={50} status={view.queen.status} tone={view.queen.by} />
           <text
             x="116"
             y="78"

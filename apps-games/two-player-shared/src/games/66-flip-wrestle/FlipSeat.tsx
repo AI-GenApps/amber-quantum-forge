@@ -47,7 +47,7 @@ function WindGauge({ wind, testId }: { wind: FlipView["wind"]; testId: string })
 export function FlipSeat(props: Props) {
   const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion, scores } = props;
   const rival = seat === "p1" ? "p2" : "p1";
-  const frame = useMemo(() => frameFor(size), [size]);
+  const frame = useMemo(() => frameFor(size, props.online === true), [size, props.online]);
 
   const sink = useMemo<GestureSink | null>(
     () =>

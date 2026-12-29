@@ -34,12 +34,16 @@ export interface Frame {
 }
 
 /** Fits the whole 100 x 160 meadow into one seat's region, upright, you at the bottom. */
-export const frameFor = (size: { width: number; height: number }): Frame => {
-  const scale = Math.max(0.5, Math.min(size.width / MEADOW_W, (size.height - HUD_PX) / MEADOW_H));
+export const frameFor = (size: { width: number; height: number }, online = false): Frame => {
+  const hud = online ? 0 : HUD_PX;
+  const scale = Math.max(
+    0.5,
+    Math.min(size.width / MEADOW_W, (size.height - hud) / (MEADOW_H + (online ? 24 : 0))),
+  );
   const vw = size.width / scale;
   const vh = size.height / scale;
   const left = (vw - MEADOW_W) / 2;
-  const top = (HUD_PX + (size.height - HUD_PX - MEADOW_H * scale) / 2) / scale;
+  const top = (hud + (size.height - hud - MEADOW_H * scale) / 2) / scale;
   return { scale, vw, vh, x0: -left, y0: -top, viewBox: `${-left} ${-top} ${vw} ${vh}` };
 };
 

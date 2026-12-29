@@ -72,7 +72,15 @@ const useCarFeel = ({ seat, view, feel }: Props, frame: { scale: number }): void
 export function CarSeat(props: Props) {
   const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
-  const layout = useMemo(() => layoutFor(size), [size]);
+  const room = props.online === true;
+  const wide = room && size.width >= 520 && size.width > size.height;
+  const layout = useMemo(() => {
+    if (!room) return layoutFor(size);
+    const width = wide ? size.width - 256 : size.width;
+    const height = size.height - (wide ? 54 : 188);
+    const scale = Math.min(width / VIEW.width, height / VIEW.height);
+    return { arena: Math.round(scale * VIEW.height), scale };
+  }, [room, size, wide]);
   const toggle = useMemo(() => touchPointsNow() < MULTI_TOUCH, []);
   const hits = useHits(view);
   useCarFeel(props, layout);
@@ -82,7 +90,7 @@ export function CarSeat(props: Props) {
 
   return (
     <div
-      class={`cc cc--${seat}`}
+      class={`cc cc--${seat}${room ? " cc--room" : ""}${wide ? " cc--wide" : ""}`}
       data-testid={`cc-${seat}`}
       data-phase={phase}
       data-tick={view.tick}
@@ -91,7 +99,7 @@ export function CarSeat(props: Props) {
       data-frozen={view.frozen ? "true" : "false"}
       data-reduced={reducedMotion ? "true" : "false"}
     >
-      <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true" />
+      {!room && <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true" />}
       <GameScore
         label={`${sidePossessive(mode, seat)} head hits`}
         value={view.hits.own}
@@ -109,10 +117,10 @@ export function CarSeat(props: Props) {
         data-hits={view.hits.rival}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
       />
-      <div class="cc__stage" style={{ height: `${layout.arena}px` }}>
+      <div class="cc__stage" style={room ? undefined : { height: `${layout.arena}px` }}>
         <svg
           class="cc__arena"
-          width={size.width}
+          width={room ? Math.round(layout.scale * VIEW.width) : size.width}
           height={layout.arena}
           viewBox={VIEW_BOX}
           preserveAspectRatio="xMidYMid meet"

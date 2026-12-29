@@ -1,23 +1,55 @@
 import { isTable } from "@repo/duo-protocol/games";
-import type { Roster } from "@repo/duo-protocol/party";
+import { manifest, type Roster } from "@repo/duo-protocol/party";
 import type { Group } from "./group";
 import { Link } from "./link";
 import { Race } from "./race";
+import { RecoveryWindow } from "./recovery";
 
 export abstract class Network extends Race {
   abstract readonly group: Group;
   protected abstract ws?: WebSocket;
   protected abstract ready(): void;
   protected abstract send(value: unknown): void;
-  private servers: Promise<RTCIceServer[]> | undefined;
-  private attempts = 0;
-  private restart(ws: WebSocket) {
-    if (ws !== this.ws || ws.readyState !== 1) return;
-    if (++this.attempts <= 2) ws.close();
-    else {
-      this.peerUnavailable = true;
-      this.refresh();
+  private ack = "";
+  countUntil = 0;
+  protected countdown(r: Roster) {
+    const key = r.generation + "." + r.revision;
+    if (
+      r.phase === "paused" &&
+      !r.ended &&
+      !r.pausedBy &&
+      r.selected === manifest.game &&
+      this.host &&
+      this.connected &&
+      this.ack !== key
+    ) {
+      this.ack = key;
+      this.act("ready");
     }
+    if (r.phase === "starting" && this.connected && this.ack !== "start" + key) {
+      this.ack = "start" + key;
+      const delay = r.selected === manifest.game ? 3000 : 1000;
+      this.countUntil = Date.now() + delay;
+      window.setTimeout(() => {
+        if (this.roster?.phase === "starting" && this.ack === "start" + key && this.connected)
+          this.act("ack");
+      }, delay);
+    }
+  }
+  private servers: Promise<RTCIceServer[]> | undefined;
+  private refreshAt = 0;
+  protected recovery = new RecoveryWindow();
+  get exhausted() {
+    return this.recovery.exhausted;
+  }
+  private restart(ws: WebSocket) {
+    if (this.exhausted) {
+      this.unavailable = true;
+      this.refresh();
+      return;
+    }
+    if (ws !== this.ws || ws.readyState !== 1) return;
+    ws.close();
   }
   protected syncLinks(
     r: Roster,
@@ -25,10 +57,11 @@ export abstract class Network extends Race {
     ws: WebSocket,
     load: () => Promise<RTCIceServer[]>,
   ) {
-    if (!r.selected || isTable(r.selected)) {
-      this.attempts = 0;
-      this.peerUnavailable = typeof RTCPeerConnection === "undefined";
+    if (!r.selected || r.ended || isTable(r.selected)) {
+      this.recovery.reset();
+      this.unavailable = typeof RTCPeerConnection === "undefined";
     }
+    if (this.exhausted) return;
     const peers = r.members.filter(
       (m) => m.online && m.id !== r.you && (this.host || m.seat === 1),
     );
@@ -45,6 +78,10 @@ export abstract class Network extends Race {
         continue;
       }
       if (this.peerUnavailable) continue;
+      if (Date.now() >= this.refreshAt) {
+        this.servers = undefined;
+        this.refreshAt = Date.now() + 240000;
+      }
       this.servers ??= load().catch(() => {
         this.servers = undefined;
         return [];
@@ -52,39 +89,52 @@ export abstract class Network extends Race {
       try {
         this.attach(p.id, (this.host ? p : me).epoch, ws, this.servers);
       } catch {
-        this.peerUnavailable = true;
+        if (r.selected && !r.ended && !isTable(r.selected)) {
+          this.restart(ws);
+          return;
+        }
+        this.unavailable = true;
       }
     }
   }
-  peerUnavailable = typeof RTCPeerConnection === "undefined";
+  protected unavailable = typeof RTCPeerConnection === "undefined";
+  get peerUnavailable() {
+    return this.unavailable || this.exhausted;
+  }
   private attach(id: string, epoch: number, ws: WebSocket, servers: Promise<RTCIceServer[]>) {
     const link = new Link(
       id,
       epoch,
       servers,
       (msg) => this.send(msg),
-      () => this.ready(),
+      () => {
+        if (this.connected) this.recovery.healthy();
+        this.ready();
+      },
       (f) => this.receive(id, f),
       () => {
-        if (!this.roster?.selected || isTable(this.roster.selected)) return;
+        if (!this.roster?.selected || this.roster.ended || isTable(this.roster.selected)) return;
+        this.recovery.lost(true);
         if (this.host) {
           this.group.pair?.listener.interrupted();
-          this.act("pause");
           this.refresh();
-        } else
-          window.setTimeout(() => {
+        }
+        window.setTimeout(
+          () => {
             if (
               this.links.get(id) === link &&
               this.roster?.selected &&
               !isTable(this.roster.selected)
             )
               this.restart(ws);
-          }, 350);
+          },
+          this.host ? 1500 : 350,
+        );
       },
     );
     this.links.set(id, link);
     this.group.attach(id, link, () => {
-      this.attempts = 0;
+      if (this.connected) this.recovery.healthy();
       this.ready();
     });
     if (this.host) void link.negotiate();

@@ -31,7 +31,7 @@ const TOP = EDGE_Y.p2;
 export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
   const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rivalSeat = seat === "p1" ? "p2" : "p1";
-  const frame = useMemo(() => frameFor(size), [size]);
+  const frame = useMemo(() => frameFor(size, props.online === true), [size, props.online]);
   const [touched, setTouched] = useState(false);
   const frogX = useRef(view.me.x);
   frogX.current = view.me.x;
@@ -144,7 +144,11 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rivalSeat]}` }}
       />
       <TurnPrompt
-        class={`duo-hud--side duo-hud--right ff__label--${words.tone}`}
+        class={
+          props.online && size.width - MEADOW_W * frame.scale < 180
+            ? "ff__hint"
+            : `duo-hud--side duo-hud--right ff__label--${words.tone}`
+        }
         data-testid={`ff-label-${seat}`}
       >
         {words.text}

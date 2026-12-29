@@ -28,10 +28,22 @@ export interface Frame {
   /** Pixel position of the world point (WORLD.left, WORLD.top). */
   readonly ox: number;
   readonly oy: number;
+  readonly middle?: number;
 }
 
 /** Fits the half court into the seat's region, centred across and resting on the bottom edge. */
-export const frameFor = (size: Size): Frame => {
+export const frameFor = (size: Size, online = false): Frame => {
+  if (online) {
+    const available = Math.max(1, size.height - 60);
+    const scale = Math.min(Math.max(1, size.width - 4) / WORLD_W, available / (WORLD.bottom + 20));
+    const middle = (available - (WORLD.bottom + 20) * scale) / 2 + (NET_Y + 20) * scale;
+    return {
+      scale,
+      middle,
+      ox: (size.width - WORLD_W * scale) / 2,
+      oy: middle - (NET_Y - WORLD.top) * scale,
+    };
+  }
   const scale = Math.max(1, Math.min(size.width / WORLD_W, size.height / WORLD_H));
   return {
     scale,

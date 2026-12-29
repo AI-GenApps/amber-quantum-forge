@@ -7,15 +7,7 @@ export function Race({ session: s }: { session: Session }) {
   const b = s.board;
   if (!b) return <p>Getting the board…</p>;
   return (
-    <>
-      <strong role="status">
-        {b.winner
-          ? name(b.winner) + " wins!"
-          : b.turn === s.me?.seat
-            ? "Your turn"
-            : name(b.turn) + " to roll"}{" "}
-        {b.die ? " · Rolled " + b.die : ""}
-      </strong>
+    <div class="race">
       <div class="party-grid" data-move={b.move}>
         {Array.from({ length: 100 }, (_, i) => {
           const square = i + 1;
@@ -48,16 +40,19 @@ export function Race({ session: s }: { session: Session }) {
           );
         })}
       </div>
-      {!b.winner && (
-        <button
-          type="button"
-          class="duo-button duo-button--primary"
-          disabled={!s.connected || b.turn !== s.me?.seat || s.roster?.phase !== "playing"}
-          onClick={() => s.roll()}
-        >
-          Roll
-        </button>
-      )}
-    </>
+      <div class="race-tools">
+        <strong>{b.die ? "Rolled " + b.die : "Roll to start"}</strong>
+        {!b.winner && (
+          <button
+            type="button"
+            class="duo-button duo-button--primary"
+            disabled={!s.connected || b.turn !== s.me?.seat || s.roster?.phase !== "playing"}
+            onClick={() => s.roll()}
+          >
+            Roll
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

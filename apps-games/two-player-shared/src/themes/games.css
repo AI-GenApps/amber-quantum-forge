@@ -6,9 +6,9 @@
 [data-duo-theme] .ttt-board .grid-cell {fill:var(--wg-color-surface);stroke:var(--duo-ink);rx:var(--radius);ry:var(--radius)}
 [data-duo-theme=pop] .ttt-board .grid-cell {stroke:#261f36;stroke-width:3}
 [data-duo-theme=club] .ttt-board .grid-cell {stroke:#c59852;stroke-width:2}
-[data-duo-theme=byte] .ttt-board .grid-cell {stroke:#170c35;stroke-width:6}
-[data-duo-theme=rush] .ttt-board .grid-cell {stroke:#57626b;stroke-width:1}
-[data-duo-theme=puff] .ttt-board .grid-cell {filter:drop-shadow(0 3px 1px #b4bfd9)}
+[data-duo-theme=byte] .ttt-board .grid-cell {stroke:var(--wg-color-border);stroke-width:6}
+[data-duo-theme=rush] .ttt-board .grid-cell {stroke:#74818b;stroke-width:1}
+[data-duo-theme=puff] .ttt-board .grid-cell {stroke:#72839e;filter:drop-shadow(0 3px 1px #b4bfd9)}
 [data-duo-theme] .ttt-board .grid-hl--win rect {stroke:var(--duo-butter);fill:color-mix(in srgb,var(--duo-butter) 22%,transparent)}
 [data-duo-theme] [data-testid=rink-floor]>rect:first-child{fill:var(--wg-color-surface)}
 [data-duo-theme] [data-testid=rink-floor]>rect:last-of-type{stroke:var(--wg-color-border)}

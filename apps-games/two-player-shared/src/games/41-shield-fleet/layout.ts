@@ -24,11 +24,20 @@ export interface SeaLayout {
   /** Pixels per sea unit. */
   readonly scale: number;
   readonly left: number;
+  readonly middle?: number;
 }
 
 /** Each seat draws its own half of the sea, its boat at the bottom; the far half is the other seat's picture. */
-export const seaLayout = (size: Size): SeaLayout => {
+export const seaLayout = (size: Size, online = false): SeaLayout => {
   const hull = hullY("p1");
+  if (online) {
+    const middle = Math.max(1, size.height - 44) / 2;
+    const scale = Math.min(
+      Math.max(1, size.width - 8) / SEA_W,
+      middle / (hull + BOAT_DEPTH + 3 - MIDDLE_Y),
+    );
+    return { scale, middle, left: (size.width - SEA_W * scale) / 2 };
+  }
   const scale = Math.max(
     1,
     Math.min(
@@ -40,7 +49,8 @@ export const seaLayout = (size: Size): SeaLayout => {
 };
 
 /** Pixel y of the world y 0 line of the group that holds the sea. */
-export const originY = (layout: SeaLayout): number => -STRIP_HALF - MIDDLE_Y * layout.scale;
+export const originY = (layout: SeaLayout): number =>
+  (layout.middle ?? -STRIP_HALF) - MIDDLE_Y * layout.scale;
 
 export const toPixel = (layout: SeaLayout, point: Point): Point => ({
   x: layout.left + point.x * layout.scale,

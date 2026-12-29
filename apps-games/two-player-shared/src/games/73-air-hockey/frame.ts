@@ -17,9 +17,23 @@ export interface RinkFrame {
   readonly height: number;
 }
 
-export const frameFor = (size: { readonly width: number; readonly height: number }): RinkFrame => {
+export const frameFor = (
+  size: { readonly width: number; readonly height: number },
+  online = false,
+): RinkFrame => {
   const width = Math.max(size.width, 1);
   const height = Math.max(size.height, 1);
+  if (online) {
+    const available = Math.max(1, height - 40);
+    const scale = Math.min(width / (WIDTH + 6), available / (HEIGHT + 16));
+    return {
+      width,
+      height,
+      scale,
+      x0: (WIDTH - width / scale) / 2,
+      y0: HALF - available / 2 / scale,
+    };
+  }
   const scale = Math.min(width / WIDTH, height / VISIBLE_UNITS);
   return {
     scale,

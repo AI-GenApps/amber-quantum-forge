@@ -4,7 +4,7 @@ import type {
   TennisEvent,
   TennisView,
 } from "@web-games/two-player-core/games/102-table-tennis";
-import { TARGET_POINTS } from "@web-games/two-player-core/games/102-table-tennis";
+import { NET_Y, TARGET_POINTS } from "@web-games/two-player-core/games/102-table-tennis";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -20,7 +20,11 @@ import "./tennis.css";
 const TRAIL = 10;
 
 /** One finger per seat drives the racket: the target is where the finger is, in the seat's own frame. */
-const makeSink = (frame: TableFrame, submit: (action: TennisAction) => boolean): GestureSink => {
+const makeSink = (
+  frame: TableFrame,
+  online: boolean,
+  submit: (action: TennisAction) => boolean,
+): GestureSink => {
   let active: number | null = null;
   const send = (point: Point): void => {
     const target = toTable(frame, point);
@@ -33,7 +37,7 @@ const makeSink = (frame: TableFrame, submit: (action: TennisAction) => boolean):
   };
   return {
     down(id, point) {
-      if (active !== null) return;
+      if (active !== null || (online && toTable(frame, point).y < NET_Y)) return;
       active = id;
       send(point);
     },
@@ -98,8 +102,12 @@ const statusText = (
 /** One seat of Table Tennis: its end of the table, the net, both rackets and the ball, drawn upright. */
 export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
   const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
-  const frame = useMemo(() => frameFor(size), [size]);
-  const sink = useMemo(() => (isBot ? null : makeSink(frame, submit)), [isBot, frame, submit]);
+  const online = props.online === true;
+  const frame = useMemo(() => frameFor(size, online), [size, online]);
+  const sink = useMemo(
+    () => (isBot ? null : makeSink(frame, online, submit)),
+    [isBot, frame, online, submit],
+  );
   useSeatSink(sink);
   useTennisFeel(props, frame);
 
@@ -123,11 +131,11 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         role="img"
         aria-label={`Table tennis table as seen by ${seat === "p1" ? "Red" : "Blue"}`}
       >
-        <Table seat={seat} frame={frame} />
+        <Table online={online} seat={seat} frame={frame} />
         <Racket
           x={view.rival.x}
           y={view.rival.y}
-          opacity={farRacketOpacity(view.rival.y)}
+          opacity={online ? 1 : farRacketOpacity(view.rival.y)}
           seat={rival}
           far
           testId={`racket-rival-${seat}`}

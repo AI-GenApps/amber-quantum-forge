@@ -21,3 +21,5 @@
 .spk__time.duo-hud { top: calc(50% - 30px); }
 .spk__label.duo-hud { left: auto; right: 8px; bottom: auto; top: 50%; transform: none; max-width: 48%; border-radius: 14px; }
 .spk--won .spk__label { color: var(--duo-butter, #ffd166); }
+.spk--room { display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding-bottom: 6px; background: var(--duo-ink); }
+.spk--room .duo-hud { position: static; transform: none; }

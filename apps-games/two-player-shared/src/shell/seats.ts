@@ -1,14 +1,23 @@
-import type { MatchMode, Seat } from "@web-games/two-player-core";
+import type { MatchMode, PerSeat, Seat } from "@web-games/two-player-core";
+
+let online: PerSeat<string> | undefined;
+export function showOnlineSeats(names: PerSeat<string>) {
+  online = names;
+  return () => {
+    if (online === names) online = undefined;
+  };
+}
 
 /** Seat 1 is Red, seat 2 is Blue, everywhere the player reads a name. */
 export const seatName = (seat: Seat): string =>
-  import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true"
+  online?.[seat] ??
+  (import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true"
     ? seat === "p1"
       ? "P1"
       : "P2"
     : seat === "p1"
       ? "Red"
-      : "Blue";
+      : "Blue");
 
 export const otherSeat = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 

@@ -33,9 +33,10 @@
 .pt-soil--mid { fill: #835636; }
 .pt-soil--deep { fill: #754b2e; }
 .pt-pebble { fill: #b88a5e; opacity: 0.7; }
+.pt-ruler text { paint-order: stroke; stroke: #442710; stroke-width: 2; stroke-linejoin: round; }
 .pt-ruler__tick { stroke: #f0d9a8; stroke-width: 1.5; opacity: 0.6; }
-.pt-ruler__text { font-family: var(--wg-font-display); font-size: 18.5px; font-weight: 700; fill: #f0d9a8; }
-.pt-ruler__cup { font-family: var(--wg-font-display); font-size: 18.5px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.pt-ruler__text { font-family: var(--wg-font-display); font-size: 18.5px; font-weight: 700; fill: #fff8e4; }
+.pt-ruler__cup { font-family: var(--wg-font-display); font-size: 18.5px; font-weight: 800; fill: #ffe198; }
 .pt-grass { fill: #58b868; }
 .pt-edge { stroke: #a6e59a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .pt-tee { fill: #fff0c8; }

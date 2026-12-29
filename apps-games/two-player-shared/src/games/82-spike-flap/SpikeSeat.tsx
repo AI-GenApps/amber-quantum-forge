@@ -20,7 +20,11 @@ import "./spikeFlap.css";
  */
 export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
   const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
-  const frame = skyFrame(size);
+  const room = props.online === true;
+  const height = room ? size.height - 44 : size.height;
+  const frame = skyFrame({ width: size.width, height });
+
+  const birdX = room ? frame.width / 2 : BIRD_X;
 
   const sink = useMemo<GestureSink | null>(() => {
     if (isBot) return null;
@@ -42,10 +46,10 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
   const flew = useRef(true);
   useEffect(() => {
     if (flew.current && !view.alive) {
-      feel.emit("hit", { seat, x: BIRD_X * frame.scale, y: view.y * frame.scale });
+      feel.emit("hit", { seat, x: birdX * frame.scale, y: view.y * frame.scale });
     }
     flew.current = view.alive;
-  }, [view.alive, view.y, feel, seat, frame.scale]);
+  }, [view.alive, view.y, feel, seat, frame.scale, birdX]);
 
   const state = skyState(view);
   const ceilingWarn = telegraphOn(view.waves, "top", view.tick);
@@ -54,7 +58,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
   const sinceHit = view.alive ? 0 : view.tick - view.survival[seat];
   return (
     <div
-      class={`spk spk--${seat} spk--${state}`}
+      class={`spk spk--${seat} spk--${state}${room ? " spk--room" : ""}`}
       data-testid={`spike-${seat}`}
       data-state={state}
       data-alive={view.alive ? "true" : "false"}
@@ -63,7 +67,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
       <svg
         class="spk__sky"
         width={size.width}
-        height={size.height}
+        height={height}
         viewBox={`0 0 ${frame.width} ${SKY_HEIGHT}`}
         preserveAspectRatio="xMinYMin meet"
         role="img"
@@ -97,6 +101,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
         />
         <Bird
           seat={seat}
+          x={birdX}
           y={view.y}
           vy={view.vy}
           alive={view.alive}

@@ -27,3 +27,8 @@
 @keyframes cs-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 @keyframes cs-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes cs-rise { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.cs--room .cs-top { justify-content: center; }
+.cs-cards { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cs-cards--wide { flex-direction: row; }
+.cs--room .cs-card { border: none; }
+.cs-card--reference { --cs-own: var(--cs-rival); pointer-events: none; }

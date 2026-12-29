@@ -1,5 +1,10 @@
 import type { GestureSink, Point } from "@web-games/two-player-core";
-import type { CashAction } from "@web-games/two-player-core/games/105-cash-grab";
+import {
+  type CashAction,
+  HALF,
+  HEIGHT,
+  WIDTH,
+} from "@web-games/two-player-core/games/105-cash-grab";
 import { type TableFrame, toTable } from "./frame";
 
 /**
@@ -12,6 +17,7 @@ export const makeCashSink = (
   submit: (action: CashAction) => boolean,
   live: Set<number>,
   onDown?: (point: Point) => void,
+  online = false,
 ): GestureSink => {
   const at = (point: Point): Point => toTable(frame, point);
   const lift = (id: number): void => {
@@ -21,6 +27,8 @@ export const makeCashSink = (
   return {
     down(id, point) {
       const target = at(point);
+      if (online && (target.x < 0 || target.x > WIDTH || target.y <= HALF || target.y > HEIGHT))
+        return;
       if (!submit({ type: "down", id, x: target.x, y: target.y })) return;
       live.add(id);
       onDown?.(point);

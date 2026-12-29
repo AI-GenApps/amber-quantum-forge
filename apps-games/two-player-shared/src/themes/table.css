@@ -70,3 +70,11 @@
 [data-duo-theme] .mh-back {background:repeating-linear-gradient(45deg,var(--trim) 0 4px,#ffffff25 4px 5px),var(--trim);border-color:var(--shade);color:var(--tile)}
 [data-duo-theme] .mh-felt {--gold:#ffda8b}
 [data-duo-theme] .bg-checker--lifted image {filter:drop-shadow(0 0 2px var(--duo-butter)) drop-shadow(0 0 3px var(--duo-butter))}
+[data-duo-theme] .ds-bonus__ring {border-color:currentColor;color:var(--duo-butter)}
+[data-duo-theme] .ds-col[data-earned=true] {color:var(--duo-butter)}
+[data-duo-theme] .ds--wait :is(.ds-sheet,.ds-dice) {opacity:.85}
+[data-duo-theme] .ds :is(.ds-row,.ds-die):disabled {opacity:1}
+[data-duo-theme] .sb-tile--open:disabled {opacity:.85}
+[data-duo-theme] .sb-tile--dim {opacity:.7}
+[data-duo-theme] .sb__button--shut:not(:disabled) {color:#14162b}
+[data-duo-theme] :is(.sb__button,.mf-btn,.fh-btn,.aq-bar__main,.race-tools .duo-button):disabled {background:var(--wg-color-surface);color:var(--wg-color-text-muted);opacity:1;box-shadow:none}

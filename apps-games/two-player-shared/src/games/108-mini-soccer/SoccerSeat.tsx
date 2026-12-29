@@ -59,7 +59,7 @@ const Goals = ({ goals, colour, testId }: { goals: number; colour: string; testI
 export function SoccerSeat(props: Props) {
   const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
-  const frame = useMemo(() => frameFor(size), [size]);
+  const frame = useMemo(() => frameFor(size, props.online === true), [size, props.online]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
 
   const held = useRef<SoccerSink | null>(null);
@@ -85,7 +85,7 @@ export function SoccerSeat(props: Props) {
   const caption = captionFor(view, phase, isBot, mode, seat);
   const margin = Math.max(0, (size.width - PITCH_WIDTH * frame.scale) / 2);
   // With grass to spare either side of the pitch the clock, score and caption sit there, clear of the goals.
-  const side = margin >= SIDE_MARGIN;
+  const side = margin >= SIDE_MARGIN && (props.online !== true || size.width >= size.height);
   const turn = motion ? (view.ball.x + view.ball.y) * 16 : 0;
 
   return (

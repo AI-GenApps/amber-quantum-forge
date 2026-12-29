@@ -66,7 +66,7 @@ jobs:
           bun run typecheck
           bun run test --maxWorkers=2
           bunx playwright install --with-deps chromium
-          bun run e2e boot.spec.ts shell.spec.ts helpers/helpers.spec.ts
+          bun run e2e boot.spec.ts shell.spec.ts helpers/helpers.spec.ts stage.spec.ts
           bun run build:pilot
           bun run themes:isolation
       - name: Verify static assets

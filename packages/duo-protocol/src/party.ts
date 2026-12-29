@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pairGames, tables } from "./games";
 import { frame as pairFrame, profile } from "./index";
 import { move, tableView } from "./table";
+export const grace = 300000;
 export const root = "/api/duo/v2/parties";
 export const version = "party-2";
 export const manifest = {
@@ -48,20 +49,25 @@ const member = z.strictObject({
   until: z.int().nonnegative(),
 });
 const rev = { revision: n, generation: n };
-export const roster = z
-  .strictObject({
-    type: z.literal("roster"),
-    table: tableView.optional(),
-    ...rev,
-    you: id,
-    expires: z.int().nonnegative(),
-    inviteUntil: z.int().nonnegative(),
-    limit: seat,
-    selected: choice.nullable(),
-    suggestion: choice.nullable(),
-    phase: z.enum(["lobby", "starting", "playing", "paused", "result"]),
-    pending: z.array(pending).max(8),
-    members: z.array(member).min(1).max(5),
+export const legacyRoster = z.strictObject({
+  type: z.literal("roster"),
+  table: tableView.optional(),
+  ...rev,
+  you: id,
+  expires: z.int().nonnegative(),
+  inviteUntil: z.int().nonnegative(),
+  limit: seat,
+  selected: choice.nullable(),
+  suggestion: choice.nullable(),
+  phase: z.enum(["lobby", "starting", "playing", "paused", "result"]),
+  pending: z.array(pending).max(8),
+  members: z.array(member).min(1).max(5),
+});
+export const roster = legacyRoster
+  .extend({
+    coordinated: z.boolean().optional(),
+    pausedBy: seat.optional(),
+    ended: z.literal(true).optional(),
   })
   .refine(
     (r) =>
@@ -85,7 +91,7 @@ export const command = z.discriminatedUnion("type", [
   signal,
   z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
   z.strictObject({ type: z.enum(["approve", "remove", "deny"]), id }),
-  z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "result"]), ...rev }),
+  z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "result", "abort"]), ...rev }),
   z.strictObject({ type: z.enum(["leave", "rotate", "lock", "reset"]) }),
 ]);
 export const event = z.union([

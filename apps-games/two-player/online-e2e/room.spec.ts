@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { automaticResume, chooseAnother } from "./group-helpers";
 
 test("pair first, suggest, play, restore a guest and switch without rescanning", async ({
   page,
@@ -49,34 +50,30 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   await expect(guest.getByText("Your turn")).toBeVisible();
   offers = 0;
   await guest.reload();
-  for (const p of [page, guest]) {
-    await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
-    await p.getByText("Resume", { exact: true }).click();
-  }
+  await automaticResume(page, guest);
   await expect(guest.getByText("Your turn")).toBeVisible();
   expect(offers).toBe(1);
   offers = 0;
   await page.reload();
-  for (const p of [page, guest]) {
-    await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
-    await p.getByText("Resume", { exact: true }).click();
-  }
+  await automaticResume(page, guest);
   await expect(guest.getByText("Your turn")).toBeVisible();
   expect(offers).toBe(1);
   for (const p of [page, guest])
     await expect(p.locator(".online-board")).toHaveJSProperty("inert", false);
   await guest.getByTestId("board-p2-tap-1-0").click();
   await expect(page.getByText("Your turn")).toBeVisible();
-  await page.getByText("Pause", { exact: true }).click();
-  await page.getByText("Leave match").click();
+  await chooseAnother(page);
   await page.locator('[data-game="reversi"] button.catalog__open').click();
   for (const p of [page, guest])
     await expect(p.getByRole("heading", { name: "Reversi" })).toBeVisible();
   page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Game menu" }).click();
   await page.getByText("Close room", { exact: true }).click();
+  await page.getByText("Back to game").click();
   await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+  await guest.getByRole("button", { name: "Game menu" }).click();
   await guest.getByText("Leave room", { exact: true }).click();
-  await expect(page.getByText("1 / 5 players")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("alert")).toContainText("Match ended", { timeout: 15000 });
   await guest.close();
 });
 

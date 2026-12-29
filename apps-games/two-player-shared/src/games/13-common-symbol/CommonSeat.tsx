@@ -55,10 +55,18 @@ export function CommonSeat({
   feel,
   reducedMotion,
   mode,
+  online,
 }: SeatProps<SymbolView, TapAction>) {
   const rival = otherSeat(seat);
   const press = useFinger();
-  const diameter = cardDiameter(size.width, size.height);
+  const room = online === true;
+  const wide = size.width > size.height;
+  const available = wide ? size.width - 36 : size.height - 67;
+  const limit = Math.min(CARD_MAX, wide ? size.height - 55 : size.width - 24);
+  const diameter = room
+    ? Math.min(limit, Math.max(available / 2, Math.min(260, available * 0.64)))
+    : cardDiameter(size.width, size.height);
+  const reference = Math.min(diameter, available - diameter);
   const locked = view.locked[seat] > 0;
   const live = phase === "playing" && view.phase === "open" && !isBot && !locked;
   const middle = { seat, x: size.width / 2, y: size.height / 2 };
@@ -82,59 +90,58 @@ export function CommonSeat({
     if (submit({ type: "tap", symbol })) feel.emit("tap", middle);
   };
 
-  const timeLeft = view.phase === "open" ? view.timeLeft / DEAL_TICKS : 0;
-  return (
-    <div
-      class={`cs cs--${seat}${reducedMotion ? " cs--still" : ""}`}
-      data-testid={`cs-${seat}`}
-      data-phase={view.phase}
-      data-locked={locked ? "true" : "false"}
-    >
-      <header class="cs-top" style={{ height: `${HEADER}px` }}>
-        <TurnPrompt class="duo-hud--inline cs-status" data-testid={`cs-status-${seat}`}>
-          {statusText(view, seat, isBot, mode)}
-        </TurnPrompt>
-        <p class="cs-score duo-hud duo-hud--score duo-hud--inline">
-          <span class="duo-hud__label">Points</span>
-          <span class="cs-score__own" data-testid={`cs-score-${seat}`}>
-            {view.scores[seat]}
-          </span>
-          <span class="cs-score__rival" data-testid={`cs-rival-${seat}`}>
-            {view.scores[rival]}
-          </span>
-          <span class="cs-score__goal">/{POINTS_TO_WIN}</span>
-        </p>
-      </header>
-      <div
-        class="cs-card"
-        style={{ width: `${diameter}px`, height: `${diameter}px` }}
-        data-testid={`cs-card-${seat}`}
-        data-locked={locked ? "true" : "false"}
+  const card = (owner: SymbolView["you"], width: number) => {
+    const own = owner === seat;
+    return (
+      <section
+        class={own ? "cs-card" : "cs-card cs-card--reference"}
+        aria-label={own ? "Your card" : "Reference card"}
+        style={{ width: `${width}px`, height: `${width}px` }}
+        data-testid={`cs-card-${owner}`}
+        data-locked={own && locked ? "true" : "false"}
       >
-        {view.cards[seat].slice(0, CARD_SYMBOLS).map((placed) => {
-          const box = SCALE_RADIUS[placed.scale] * diameter;
-          const centre = (diameter / 2) * (1 + placed.x);
-          const middleY = (diameter / 2) * (1 + placed.y);
+        {view.cards[owner].slice(0, CARD_SYMBOLS).map((placed) => {
+          const art = SCALE_RADIUS[placed.scale] * width;
+          const box = room && own ? Math.max(44, art) : art;
+          const centre = (width / 2) * (1 + placed.x);
+          const middleY = (width / 2) * (1 + placed.y);
           const matched = view.revealed === placed.symbol;
           const name = symbolName(placed.symbol);
+          const style = {
+            width: `${box}px`,
+            height: `${box}px`,
+            left: `${centre - box / 2}px`,
+            top: `${middleY - box / 2}px`,
+          };
+          const classes = `cs-sym${matched ? " cs-sym--match" : ""}`;
+          const icon = <SymbolArt symbol={placed.symbol} size={art} rotation={placed.rotation} />;
+          if (!own)
+            return (
+              <span
+                key={placed.symbol}
+                role="img"
+                aria-label={name}
+                data-symbol={name}
+                class={classes}
+                style={style}
+                data-testid={`cs-sym-${owner}-${placed.symbol}`}
+              >
+                {icon}
+              </span>
+            );
           return (
             <button
               key={placed.symbol}
               type="button"
-              class={`cs-sym${matched ? " cs-sym--match" : ""}`}
-              style={{
-                width: `${box}px`,
-                height: `${box}px`,
-                left: `${centre - box / 2}px`,
-                top: `${middleY - box / 2}px`,
-              }}
+              class={classes}
+              style={style}
               disabled={!live}
-              data-testid={`cs-sym-${seat}-${placed.symbol}`}
+              data-testid={`cs-sym-${owner}-${placed.symbol}`}
               data-symbol={name}
               aria-label={name}
               {...press(() => tap(placed.symbol))}
             >
-              <SymbolArt symbol={placed.symbol} size={box} rotation={placed.rotation} />
+              {icon}
               {matched ? (
                 <span class={`cs-plus cs-plus--${view.dealWinner ?? "none"}`}>
                   {view.dealWinner ? "+1" : ""}
@@ -143,7 +150,47 @@ export function CommonSeat({
             </button>
           );
         })}
-      </div>
+      </section>
+    );
+  };
+
+  const timeLeft = view.phase === "open" ? view.timeLeft / DEAL_TICKS : 0;
+  return (
+    <div
+      class={`cs cs--${seat}${room ? " cs--room" : ""}${reducedMotion ? " cs--still" : ""}`}
+      data-testid={`cs-${seat}`}
+      data-phase={view.phase}
+      data-locked={locked ? "true" : "false"}
+    >
+      <header class="cs-top" style={{ height: `${HEADER}px` }}>
+        <TurnPrompt class="duo-hud--inline cs-status" data-testid={`cs-status-${seat}`}>
+          {room && live
+            ? wide
+              ? "Tap the match on the right"
+              : "Tap the match below"
+            : statusText(view, seat, isBot, mode)}
+        </TurnPrompt>
+        {!room && (
+          <p class="cs-score duo-hud duo-hud--score duo-hud--inline">
+            <span class="duo-hud__label">Points</span>
+            <span class="cs-score__own" data-testid={`cs-score-${seat}`}>
+              {view.scores[seat]}
+            </span>
+            <span class="cs-score__rival" data-testid={`cs-rival-${seat}`}>
+              {view.scores[rival]}
+            </span>
+            <span class="cs-score__goal">/{POINTS_TO_WIN}</span>
+          </p>
+        )}
+      </header>
+      {room ? (
+        <div class={wide ? "cs-cards cs-cards--wide" : "cs-cards"}>
+          {card(rival, reference)}
+          {card(seat, diameter)}
+        </div>
+      ) : (
+        card(seat, diameter)
+      )}
       <div class="cs-time" aria-hidden="true">
         <span class="cs-time__fill" style={{ width: `${(timeLeft * 100).toFixed(1)}%` }} />
       </div>

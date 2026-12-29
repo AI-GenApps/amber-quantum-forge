@@ -57,3 +57,5 @@
 .bw-grand { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; }
 .bw-grand--p1 { fill: var(--duo-red, #ff6b57); }
 .bw-grand--p2 { fill: var(--duo-blue, #4f9dff); }
+
+.bw-seat[data-online] .bw-frame-label, .bw-seat[data-online] .bw-status { font-size: 16px; }

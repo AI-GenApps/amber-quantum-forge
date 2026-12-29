@@ -141,6 +141,17 @@ describe("sushi snatch view: layout", () => {
     };
     expect(pickDish(layout, view, { x: at.x + 5, y: at.y })).toBe(1);
     expect(pickDish(layout, view, { x: at.x + 300, y: at.y })).toBeNull();
+    const room = ringLayout({ width: 844, height: 298 }, true);
+    expect(room.cy - room.radius).toBeGreaterThan(8);
+    expect(room.cy + room.radius).toBeLessThan(256);
+    for (const you of ["p1", "p2"] as const) {
+      const angle = you === "p1" ? 90 : 270;
+      const dishes = [make(1, true, angle), make(2, false, angle + 180)];
+      expect(pickDish(room, { ...view, you, dishes }, ringPoint(room, you, angle))).toBe(1);
+      expect(
+        pickDish(room, { ...view, you, dishes }, ringPoint(room, you, angle + 180)),
+      ).toBeNull();
+    }
     expect(reach(0)).toBe(0);
     expect(reach(6)).toBe(1);
     expect(reach(20)).toBe(0);

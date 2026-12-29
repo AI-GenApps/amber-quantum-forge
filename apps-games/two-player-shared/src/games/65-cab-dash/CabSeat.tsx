@@ -9,6 +9,7 @@ import {
   CAB_DEPTH,
   CAB_Y,
   depthOfRow,
+  HORIZON_Y,
   kmh,
   labelOf,
   laneAt,
@@ -104,7 +105,7 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
     if (before.tick === view.tick || view.tick < before.tick) return;
     if (view.own.stumble > before.stumble) {
       const at = { x: laneAt(view.own.lanePos, CAB_DEPTH), y: CAB_Y - 30 };
-      feel.emit("hit", { seat, ...toPixels(at, size) });
+      feel.emit("hit", { seat, ...toPixels(at, size, props.online === true) });
     }
   });
 
@@ -143,11 +144,14 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
         width={size.width}
         height={size.height}
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
-        preserveAspectRatio="xMidYMax slice"
+        preserveAspectRatio={props.online === true ? "xMidYMax meet" : "xMidYMax slice"}
         role="img"
         aria-label={`Your cab is in lane ${view.own.lane + 1} of 3, ${remaining} metres from the finish`}
       >
         <Backdrop />
+        {props.online === true && (
+          <rect class="cd-grass" x="-200%" y={HORIZON_Y} width="500%" height={STAGE.height} />
+        )}
         <RoadBed distance={view.own.distance} still={reducedMotion} />
         {behind.map((item) => (
           <g key={item.key}>{item.node}</g>

@@ -47,7 +47,7 @@ const makeSink = (
   };
   return {
     down(id, point) {
-      if (active !== null) return;
+      if (active !== null || (layout.middle !== undefined && point.y < layout.middle)) return;
       active = id;
       onTouch(point.x, point.y);
       slide(point.x);
@@ -122,7 +122,8 @@ const useShotMarks = (
 export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
   const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
-  const layout = useMemo(() => seaLayout(size), [size]);
+  const online = props.online === true;
+  const layout = useMemo(() => seaLayout(size, online), [size, online]);
 
   const sink = useMemo<GestureSink | null>(
     () => (isBot ? null : makeSink(layout, submit, (x, y) => feel.emit("tap", { seat, x, y }))),
@@ -135,8 +136,9 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
   const theirs = view.telegraphs[rival];
   const myHullY = hullY("p1");
   const rivalHullY = hullY("p2");
+  const aimStart = online ? rivalHullY : MIDDLE_Y - 2;
   const edgeY = MIDDLE_Y + 3;
-  const incoming = view.balls.filter((b) => b.shooter === rival && b.y < edgeY);
+  const incoming = online ? [] : view.balls.filter((b) => b.shooter === rival && b.y < edgeY);
   const result = resultFor(view, seat);
   const caption = captionFor(view, seat, phase, isBot, mode);
   const hurt = marks.some((m) => m.kind === "hit");
@@ -159,10 +161,17 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="Your half of the sea, with your boat and shield at the bottom"
+        aria-label={
+          online
+            ? "Both fleets, with your boat and shield at the bottom"
+            : "Your half of the sea, with your boat and shield at the bottom"
+        }
       >
         <g transform={`translate(${layout.left} ${originY(layout)}) scale(${layout.scale})`}>
-          <Sea from={MIDDLE_Y - STRIP_BLEED / layout.scale} to={myHullY + 30} />
+          <Sea
+            from={online ? rivalHullY - 30 : MIDDLE_Y - STRIP_BLEED / layout.scale}
+            to={myHullY + 30}
+          />
           {theirs ? (
             <g
               data-testid={`sf-aim-${seat}`}
@@ -172,14 +181,28 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
             >
               <line
                 class="sf-aim"
-                x1={aimLineX(rivalHullY, myHullY, theirs.targetX, MIDDLE_Y - 2)}
-                y1={MIDDLE_Y - 2}
+                x1={aimLineX(rivalHullY, myHullY, theirs.targetX, aimStart)}
+                y1={aimStart}
                 x2={theirs.targetX}
                 y2={myHullY - 1}
               />
               <circle class="sf-aim__target" cx={theirs.targetX} cy={myHullY - 1} r="3.4" />
             </g>
           ) : null}
+          {online && (
+            <>
+              <g transform={`rotate(180 ${CENTRE_X} ${MIDDLE_Y})`}>
+                <Boat
+                  seat={rival}
+                  angle={theirs ? -barrelAngle(theirs.targetX) : 0}
+                  flash={theirs !== null}
+                  hurt={false}
+                />
+              </g>
+              <line class="sf-shield__lane" x1="2" x2="98" y1={shieldY("p2")} y2={shieldY("p2")} />
+              <Shield seat={rival} x={view.shields[rival]} y={shieldY("p2")} />
+            </>
+          )}
           <Boat
             seat={seat}
             angle={mine ? barrelAngle(mine.targetX) : 0}
@@ -219,11 +242,15 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         class="duo-hud duo-hud--score duo-hud--foot duo-hud--left"
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
       >
-        <span class="duo-hud__label">Hits</span>
-        <strong class="duo-hud__value" data-testid={`sf-hits-${seat}`}>
-          {view.hits[seat]}
-        </strong>
-        <span class="duo-hud__label">/ {view.target}</span>
+        {!online && (
+          <>
+            <span class="duo-hud__label">Hits</span>
+            <strong class="duo-hud__value" data-testid={`sf-hits-${seat}`}>
+              {view.hits[seat]}
+            </strong>
+            <span class="duo-hud__label">/ {view.target}</span>
+          </>
+        )}
         <small class="duo-hud__label" data-testid={`sf-blocks-${seat}`}>
           Blocks {view.blocks[seat]}
         </small>
@@ -232,13 +259,23 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         class="duo-hud duo-hud--score duo-hud--foot duo-hud--right"
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
       >
-        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
-        <strong class="duo-hud__value" data-testid={`sf-rival-${seat}`}>
-          {view.hits[rival]}
-        </strong>
+        {!online && (
+          <>
+            <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+            <strong class="duo-hud__value" data-testid={`sf-rival-${seat}`}>
+              {view.hits[rival]}
+            </strong>
+          </>
+        )}
         <small class="duo-hud__label">Blocks {view.blocks[rival]}</small>
       </p>
-      <GameHint class={`sf__caption--${caption.tone}`} data-testid={`sf-caption-${seat}`}>
+      <GameHint
+        style={
+          online ? { padding: "5px 6px", fontSize: 12, maxWidth: "calc(100% - 190px)" } : undefined
+        }
+        class={`sf__caption--${caption.tone}`}
+        data-testid={`sf-caption-${seat}`}
+      >
         {caption.text}
       </GameHint>
     </div>

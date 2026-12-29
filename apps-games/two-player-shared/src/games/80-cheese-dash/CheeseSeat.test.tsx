@@ -1,7 +1,7 @@
 import { YARD_H, YARD_W } from "@web-games/two-player-core/games/80-cheese-dash";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import { frameFor, labelFor, SEAM, toFrame, toPixel } from "./frame";
+import { frameFor, labelFor, SEAM, toFrame, toPixel, viewBoxOf } from "./frame";
 import { game } from "./index";
 
 let app: Harness | null = null;
@@ -74,6 +74,15 @@ describe("cheese dash view: frame maths", () => {
   });
 
   it("fits the seat's half of the yard and clamps points past the seam", () => {
+    const room = frameFor({ width: 844, height: 242 }, true);
+    expect(viewBoxOf(true)).toBe("0 0 360 640");
+    for (const seat of ["p1", "p2"] as const) {
+      const near = toPixel(room, seat, 180, seat === "p1" ? 600 : 40);
+      const far = toPixel(room, seat, 180, seat === "p1" ? 40 : 600);
+      expect(near.y).toBeGreaterThan(far.y);
+      expect(far.y).toBeGreaterThan(0);
+      expect(near.y).toBeLessThan(242);
+    }
     const frame = frameFor({ width: 390, height: 380 });
     expect(frame.scale).toBeCloseTo(390 / YARD_W);
     expect(frame.left).toBeCloseTo(0);

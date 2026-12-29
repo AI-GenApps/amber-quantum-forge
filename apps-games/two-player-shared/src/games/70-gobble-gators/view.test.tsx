@@ -134,6 +134,13 @@ describe("gobble gators view: layout", () => {
     expect(pickBall(layout, view, { x: at.x + 6, y: at.y })).toBe(1);
     expect(pickBall(layout, view, toPixel(layout, { x: 60, y: 200 }))).toBeNull();
     expect(pickBall(layout, view, { x: at.x + 200, y: at.y })).toBeNull();
+    const room = poolLayout({ width: 844, height: 298 }, true);
+    expect(room.top).toBeGreaterThan(0);
+    expect(room.bottom).toBeLessThan(256);
+    for (const you of ["p1", "p2"] as const) {
+      expect(pickBall(room, { ...view, you }, toPixel(room, { x: 180, y: 500 }))).toBe(1);
+      expect(pickBall(room, { ...view, you }, toPixel(room, { x: 60, y: 200 }))).toBeNull();
+    }
     expect(stretch("idle", 0)).toBe(0);
     expect(stretch("out", 16)).toBeGreaterThan(0);
     expect(stretch("back", 3)).toBeLessThan(0.5);

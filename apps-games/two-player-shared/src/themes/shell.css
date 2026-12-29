@@ -29,3 +29,11 @@
 [data-duo-theme] :is(.phone-sheet h2,.duo-online h1,.phone-mode,.online-count){font-family:var(--wg-font-display)}
 [data-duo-theme] .online-count{background:color-mix(in srgb,var(--duo-ink) 88%,transparent)}
 [data-duo-theme] .duo-online main>img{border-radius:0;background:white}
+[data-duo-theme=pop] .stage-turn{background:#ffd166;color:#221c2e}
+[data-duo-theme=pop] .room-stage[data-paint=sprite]{--mark-one:#ff5839;--mark-two:#4e69ff}
+[data-duo-theme=club] .room-stage[data-paint=sprite]{--mark-one:#edaa65;--mark-two:#a5d6b7}
+[data-duo-theme=byte] .room-stage[data-paint=sprite]{--mark-one:#ff618c;--mark-two:#42f9dc}
+[data-duo-theme=puff] .room-stage[data-paint=sprite]{--mark-one:#fc86ab;--mark-two:#69adff}
+[data-duo-theme=rush] .room-stage[data-paint=sprite]{--mark-one:#c4ff24;--mark-two:#55c7ff}
+[data-duo-theme=club] .room-stage[data-paint=chess]{--mark-one:#fff0c1;--mark-two:#4c3021}
+[data-duo-theme=club] .room-stage[data-paint=chess] .stage-player:not([data-seat="1"]) .stage-avatar{color:#fff0c1}

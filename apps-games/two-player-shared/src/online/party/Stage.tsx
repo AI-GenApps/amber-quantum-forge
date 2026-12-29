@@ -1,0 +1,297 @@
+import { isTable } from "@repo/duo-protocol/games";
+import { manifest } from "@repo/duo-protocol/party";
+import { useLayoutEffect, useState } from "preact/hooks";
+import { Thumbnail } from "../../shell/GameTiles";
+import { useServices } from "../../shell/services";
+import { Board } from "../Board";
+import { cachedGame } from "../loader";
+import { FriendName, matchResult, outcome } from "../names";
+import { paint } from "../paint";
+import { shapes, stageStyle } from "../shape";
+import { stageInfo } from "../stage";
+import { Bars, playerName } from "./Bars";
+import { Race } from "./Board";
+import { PeerWait, Requests, RetryConnection, Scores, Waiting } from "./Controls";
+import { InvitePanel } from "./InvitePanel";
+import { hasMatch } from "./matchExists";
+import { Sheet, useMenuBack } from "./Sheet";
+import type { Session } from "./session";
+import { TableScreen } from "./TableScreen";
+import { useWaiting } from "./useWaiting";
+
+export function Stage({ session: s, leave }: { session: Session; leave: () => void }) {
+  const { games } = useServices();
+  const r = s.roster,
+    l = s.group.pair;
+  const [menu, show] = useState(false);
+  const offline = r?.members.find((m) => !m.online);
+  const absent =
+    offline ??
+    (l?.status === "pairing" && !s.retrying ? r?.members.find((m) => m.id !== r.you) : undefined);
+  const { offer, dismiss } = useWaiting(absent?.id);
+  const count =
+    l?.countdown ||
+    (r?.selected === manifest.game && r.phase === "starting"
+      ? Math.max(0, Math.ceil((s.countUntil - Date.now()) / 1000))
+      : 0);
+  useLayoutEffect(() => {
+    if (count > 0) show(false);
+  }, [count]);
+  useMenuBack(() => (menu ? back() : open()));
+  if (!r?.selected) return null;
+  const game = games.find((g) => g.slug === r.selected);
+  const race = r.selected === manifest.game,
+    peer = !race && !isTable(r.selected);
+  const active = !!hasMatch(s);
+  const ended = s.error || l?.error || (r.ended ? "This match is no longer available." : "");
+  const reconnect = !!(
+    s.retrying ||
+    offline ||
+    l?.status === "pairing" ||
+    (!r.table && !s.connected)
+  );
+
+  const paused =
+    r.pausedBy ||
+    (l?.paused && !l.coordinated && !l.pausedBy ? -1 : undefined) ||
+    (l?.pausedBy === "p1" ? 1 : l?.pausedBy === "p2" ? r.members[1]?.seat : undefined);
+  const result = r.phase === "result" || !!l?.result;
+  const restored = s.group.restored;
+  const mod = cachedGame(restored?.game ?? null);
+  const match =
+    l?.match ??
+    (restored?.game && restored.state && mod
+      ? {
+          slug: restored.game,
+          state: restored.state,
+          game: mod,
+          seat: s.host ? ("p1" as const) : ("p2" as const),
+          submit: () => false,
+        }
+      : null);
+  const live = !ended && (r.phase === "playing" || l?.status === "playing");
+  const info = stageInfo(r.selected, r.table?.view ?? match?.state?.view);
+  const turn = !live
+    ? null
+    : r.table
+      ? r.table.turn
+      : race
+        ? s.board?.turn
+        : match?.state?.phase === "playing" && info.turn
+          ? r.members[info.turn === "p1" ? 0 : 1]?.seat
+          : null;
+  const people = r.members.map((m) => {
+    const mine = m.id === r.you;
+    const side = m.seat === 1 ? "p1" : "p2";
+    const ready = peer ? (mine ? l?.mine : l?.theirs) : m.ready;
+    const away = !ended && (mine ? s.retrying : !m.online || absent?.id === m.id);
+    const status = away
+      ? r.members.length > 2
+        ? "Away"
+        : offer
+          ? "Away · See menu"
+          : "Reconnecting…"
+      : !count && paused === m.seat
+        ? "Paused"
+        : (!active || result) && ready
+          ? "Ready ✓"
+          : race && r.members.length === 2 && s.board
+            ? "Square " + (s.board.positions[s.board.seats.indexOf(m.seat)] ?? 0)
+            : undefined;
+    return {
+      seat: m.seat,
+      mine,
+      away,
+      turn: m.seat === turn,
+      profile: s.group.summary.cards.find((c) => c.seat === m.seat)?.profile,
+      score: active && !race ? info.scores?.[side] : undefined,
+      status,
+    };
+  });
+  const compact = people.length > 2 || (people.length === 1 && (race || r.table?.game === "poker"));
+  const friend = people.filter((p) => !p.mine);
+  const rival = friend[0] && playerName(friend[0]);
+  const mine = people.filter((p) => p.mine);
+  const pauser = people.find((p) => p.seat === paused);
+  const winner = r.table?.winner ?? s.board?.winner;
+  const winnerName = people.find((p) => p.seat === winner);
+  const reset = () => {
+    if (
+      !active ||
+      result ||
+      ended ||
+      s.exhausted ||
+      confirm("End this match for everyone and choose another game?")
+    )
+      s.act("reset");
+  };
+  const resume = () => (l ? l.ready() : s.act("ready"));
+  const open = () => {
+    if (live && !r.table && !reconnect) {
+      if (l) l.pause();
+      else s.act("pause");
+    }
+    show(true);
+  };
+  const back = () => {
+    show(false);
+    if (paused && !reconnect && !ended && !count) resume();
+  };
+  const choose = s.host && !s.error && (
+    <button class="duo-button" type="button" onClick={reset}>
+      Choose another game
+    </button>
+  );
+  const exit = (
+    <button class="duo-button exit-room" type="button" onClick={leave}>
+      {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
+    </button>
+  );
+  const ready = peer ? l?.mine : s.me?.ready;
+  const canStart =
+    !peer &&
+    s.host &&
+    s.connected &&
+    r.members.every((m) => m.ready) &&
+    (race || r.selected === "poker");
+  const vote = canStart ? (
+    <button type="button" class="duo-button duo-button--primary" onClick={() => s.act("start")}>
+      Start game
+    </button>
+  ) : (
+    <button
+      class="duo-button duo-button--primary"
+      type="button"
+      disabled={ready || reconnect || (peer && l?.status !== "lobby")}
+      onClick={resume}
+    >
+      {ready ? "Waiting for friends…" : result ? (peer ? "Rematch" : "Play again") : "Ready"}
+    </button>
+  );
+  const requests = r.pending.length > 0;
+  return (
+    <section
+      class="duo-online party room-stage"
+      style={stageStyle(r.selected, people.length)}
+      data-shape={shapes[r.selected]}
+      data-live={live}
+      data-game-id={r.selected}
+      data-paint={paint(r.selected)}
+    >
+      <Bars
+        people={compact ? people : friend}
+        snakes={race}
+        open={open}
+        attention={offer || requests}
+      />
+      <main class="room-field" data-table={r.table?.game} data-move={r.table?.seq}>
+        <FriendName.Provider value={rival}>
+          {r.table ? (
+            <TableScreen session={s} table={r.table} />
+          ) : race && s.board ? (
+            <Race session={s} />
+          ) : match ? (
+            <Board match={match} frozen={!live || reconnect} />
+          ) : !ended ? (
+            <div class="ready-panel">
+              {game && <Thumbnail game={game} eager />}
+              <h1>{game?.name}</h1>
+              {l?.peer.diagnostics && (
+                <p data-testid="diagnostics">{l.peer.diagnostics.summary()}</p>
+              )}
+              {peer && !l?.room.friend ? <PeerWait session={s} /> : vote}
+              {requests && !menu && <Requests session={s} />}
+              {!menu && race && s.host && r.members.length < r.limit && (
+                <details>
+                  <summary>Invite players</summary>
+                  <InvitePanel session={s} />
+                </details>
+              )}
+            </div>
+          ) : null}
+        </FriendName.Provider>
+      </main>
+      {!menu && (ended || s.exhausted || count || (paused && !reconnect) || result) ? (
+        <div class="match-overlay" role={ended || s.exhausted ? "alert" : "status"}>
+          {ended ? (
+            <>
+              <strong>Match ended. {ended}</strong>
+              {choose}
+              {exit}
+            </>
+          ) : s.exhausted ? (
+            <>
+              <strong>Connection lost. You’re disconnected.</strong>
+              <RetryConnection session={s} />
+              {s.signalled && choose}
+              {exit}
+            </>
+          ) : count ? (
+            <strong class="resume-count">{count}</strong>
+          ) : result ? (
+            <>
+              <strong>
+                {l?.result
+                  ? matchResult(match?.state, s.host ? "p1" : "p2", rival)
+                  : outcome(winnerName && { mine: winnerName.mine, name: playerName(winnerName) })}
+              </strong>
+              {vote}
+              {choose}
+              <Scores session={s} />
+            </>
+          ) : (
+            <>
+              <strong>
+                {pauser
+                  ? (pauser.mine ? "You" : playerName(pauser)) + " paused the game"
+                  : "Game paused"}
+              </strong>
+              <button
+                class="duo-button duo-button--primary"
+                type="button"
+                onClick={resume}
+                disabled={l?.mine}
+              >
+                Resume
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+      {!compact && <Bars people={mine} snakes={race} />}
+      {menu && (
+        <Sheet title={game?.name ?? "Room"} back={back}>
+          {offer && absent && (
+            <Waiting
+              session={s}
+              absent={absent}
+              keep={() => {
+                dismiss();
+                back();
+              }}
+              close={() => show(false)}
+            />
+          )}
+          <details>
+            <summary>How to play</summary>
+            <p>{game?.steps?.join(" ") ?? game?.rules}</p>
+          </details>
+          <Scores session={s} />
+          {choose}
+          {s.host && (
+            <>
+              <Requests session={s} />
+              {r.members.length < r.limit && (
+                <details>
+                  <summary>Invite players</summary>
+                  <InvitePanel session={s} />
+                </details>
+              )}
+            </>
+          )}
+          {exit}
+        </Sheet>
+      )}
+    </section>
+  );
+}

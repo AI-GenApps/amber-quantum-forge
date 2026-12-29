@@ -7,77 +7,44 @@ import { QUESTION_LABELS, ROSTER } from "@web-games/two-player-core/games/97-ani
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { sideName } from "../../shell/SeatOverlay";
-import { opponentName, sideSays } from "../../shell/seats";
+import { opponentName } from "../../shell/seats";
 import { AnimalArt } from "./AnimalArt";
 import { Grid, titleCase } from "./AnimalCard";
 import { aqLayout } from "./layout";
 import { AnswerCard, BotPanel, Cover, GuessConfirm, MiniGrid, Reveal } from "./Panels";
 import { QuestionSheet } from "./QuestionSheet";
+import { statusText } from "./status";
 import { useCardTaps } from "./useCardTaps";
 import "./animalQuiz.css";
+
+export { statusText };
 
 type Props = SeatProps<DeductionView, DeductionAction>;
 
 /** What a seat shows: nothing (cover), the bot's status, or one step of its own turn. */
 export type Face = "cover" | "bot" | "pick" | "ask" | "answered" | "wait" | "over";
-type Ui = "browse" | "ask" | "guess";
+export type Ui = "browse" | "ask" | "guess";
 
 export const faceOf = ({
   view,
   seat,
   mode,
   isBot,
-}: Pick<Props, "view" | "seat" | "mode" | "isBot">): Face => {
+  online,
+}: Pick<Props, "view" | "seat" | "mode" | "isBot" | "online">): Face => {
   if (view.phase === "over" || view.winner !== null) return "over";
   if (isBot) return "bot";
-  if (view.turn !== seat) return mode === "friend" ? "cover" : "wait";
+  if (view.turn !== seat) return online !== true && mode === "friend" ? "cover" : "wait";
   return view.phase === "pick" ? "pick" : view.phase === "answered" ? "answered" : "ask";
 };
 
 const nameOf = (animal: number | null): string =>
   animal === null ? "" : titleCase(ROSTER[animal]?.name ?? "");
 
-/** The line above the cards. */
-export const statusText = (
-  props: Pick<Props, "view" | "seat" | "phase" | "mode">,
-  face: Face,
-  ui: Ui,
-  choice: number | null,
-): string => {
-  const { view, seat, phase, mode } = props;
-  if (face === "over") {
-    const winner = view.winner === "p1" || view.winner === "p2" ? view.winner : null;
-    return winner === null ? "Round over" : `${sideSays(mode, winner, "win", "wins")} this round`;
-  }
-  if (phase !== "playing") return "Get ready";
-  switch (face) {
-    case "cover":
-      return "Look away";
-    case "bot":
-      return view.phase === "pick"
-        ? "Choosing an animal"
-        : view.phase === "answered"
-          ? "Reading the answer"
-          : "Thinking of a question";
-    case "pick":
-      return choice === null ? "Pick a secret animal" : `Confirm ${nameOf(choice)}?`;
-    case "ask":
-      if (ui === "ask") return "Pick a question";
-      if (ui === "guess") return choice === null ? "Tap your guess" : "Is that your guess?";
-      return `Ask or guess, ${view.candidates.length} left`;
-    case "answered": {
-      const last = view.asked[view.asked.length - 1];
-      return last ? `${opponentName(mode, seat)} said ${last.answer ? "yes" : "no"}` : "Answer";
-    }
-    default:
-      return view.phase === "pick" ? "Bot is choosing" : "Bot is thinking";
-  }
-};
-
 /** One seat of Animal Quiz. A seat that is not acting shows a cover; a bot's seat shows no secrets. */
 export function AnimalSeat(props: Props) {
   const { seat, view, phase, mode, submit, feel, size, reducedMotion } = props;
-  const layout = useMemo(() => aqLayout(size), [size]);
+  const layout = useMemo(() => aqLayout(size, props.online === true), [size, props.online]);
   const face = faceOf(props);
   const acting = phase === "playing" && (face === "pick" || face === "ask" || face === "answered");
   const [ui, setUi] = useState<Ui>("browse");
@@ -123,7 +90,10 @@ export function AnimalSeat(props: Props) {
     if (submit(action) && sound) feel.emit("tap", { seat, x: size.width / 2, y: layout.barTop });
   };
   const who = (s: Seat): string => sideName(mode, s);
-  const status = statusText(props, face, ui, choice);
+  const status =
+    props.online === true && face === "wait"
+      ? `${view.candidates.length} animals left`
+      : statusText(props, face, ui, choice);
   const last = view.asked[view.asked.length - 1];
   const lastAskedOfMe = view.askedOfMe[view.askedOfMe.length - 1];
   const rival = otherSeat(seat);
@@ -143,7 +113,7 @@ export function AnimalSeat(props: Props) {
       data-ui={ui}
       data-enabled={acting ? "true" : "false"}
     >
-      {face === "cover" ? null : (
+      {face === "cover" || (props.online === true && ui === "ask") ? null : (
         <p
           class="aq__head"
           data-testid={`aq-status-${seat}`}
@@ -275,10 +245,10 @@ export function AnimalSeat(props: Props) {
               Done
             </button>
           ) : null}
-          {face === "wait" ? (
+          {face === "wait" && (props.online !== true || lastAskedOfMe) ? (
             <p class="aq-bar__log" data-testid={`aq-log-${seat}`}>
               {lastAskedOfMe
-                ? `Bot asked: ${QUESTION_LABELS[lastAskedOfMe.question]} ${lastAskedOfMe.answer ? "Yes" : "No"}`
+                ? `${opponentName(mode, seat)} asked: ${QUESTION_LABELS[lastAskedOfMe.question]} ${lastAskedOfMe.answer ? "Yes" : "No"}`
                 : "The bot has not asked yet."}
             </p>
           ) : null}

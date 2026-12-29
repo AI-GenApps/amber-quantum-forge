@@ -99,6 +99,7 @@ function Feathers({ age }: { age: number }) {
 }
 
 export interface BirdProps {
+  x?: number;
   seat: Seat;
   y: number;
   vy: number;
@@ -111,7 +112,7 @@ export interface BirdProps {
 }
 
 /** A round bird in the seat colour: belly, beak, eye and one stroke of wing that flicks on a flap. */
-export function Bird({ seat, y, vy, alive, sinceFlap, sinceHit, still }: BirdProps) {
+export function Bird({ seat, x = BIRD_X, y, vy, alive, sinceFlap, sinceHit, still }: BirdProps) {
   const tilt = alive ? Math.max(-30, Math.min(40, vy / 12)) : 90;
   const flick = !still && alive && sinceFlap !== null && sinceFlap < FLICK_TICKS;
   return (
@@ -120,7 +121,7 @@ export function Bird({ seat, y, vy, alive, sinceFlap, sinceHit, still }: BirdPro
       data-testid={`spike-bird-${seat}`}
       data-y={y.toFixed(1)}
       data-alive={alive ? "true" : "false"}
-      transform={`translate(${BIRD_X} ${y})`}
+      transform={`translate(${x} ${y})`}
     >
       <g transform={`rotate(${tilt})`}>
         <ellipse class="spk-shadow" cx="1" cy="3" rx={BIRD_RADIUS} ry={BIRD_RADIUS - 1} />

@@ -46,9 +46,26 @@ export interface TableFrame {
   readonly height: number;
 }
 
-export const frameFor = (size: { readonly width: number; readonly height: number }): TableFrame => {
+export const frameFor = (
+  size: { readonly width: number; readonly height: number },
+  online = false,
+): TableFrame => {
   const width = Math.max(size.width, 1);
   const height = Math.max(size.height, 1);
+  if (online) {
+    const available = Math.max(1, height - (width < 380 ? 60 : 40));
+    const scale = Math.min(
+      width / (TABLE_WIDTH + 26),
+      available / (TABLE_LENGTH + 2 * (BACK_ZONE + HANDLE_REACH)),
+    );
+    return {
+      width,
+      height,
+      scale,
+      x0: (TABLE_WIDTH - width / scale) / 2,
+      y0: NET_Y - available / 2 / scale,
+    };
+  }
   const scale = Math.min(width / (VIEW_RIGHT - VIEW_LEFT), height / (VIEW_BOTTOM - VIEW_TOP));
   return {
     scale,

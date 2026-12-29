@@ -1,5 +1,6 @@
 /* Flow Hoops: aqua tanks with a glass rim and wave lines, a gold ring hoop with a hanging mesh, glossy balls, big round seat-colour buttons. */
-.fh { position: absolute; inset: 0; overflow: hidden; background: #123a5a; touch-action: none; }
+.fh { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.fh[data-count-mine] { background: #123a5a; }
 .fh__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .fh-bed { fill: #123a5a; }
 .fh-shelf { fill: rgba(158, 234, 240, 0.12); }

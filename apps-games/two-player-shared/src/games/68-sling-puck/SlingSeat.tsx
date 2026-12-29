@@ -45,6 +45,7 @@ export function SlingSeat({
   feel,
   isBot,
   size,
+  online,
   reducedMotion,
 }: SeatProps<SlingView, SlingAction>) {
   const playing = phase === "playing";
@@ -155,6 +156,7 @@ export function SlingSeat({
         : "lost";
   return (
     <div
+      data-online={online === true || undefined}
       class={`sp-seat sp-seat--${seat}${live ? " sp-seat--live" : ""}${view.stage === "over" ? " sp-seat--over" : ""}`}
       data-testid={`sling-${seat}`}
       data-phase={phase}

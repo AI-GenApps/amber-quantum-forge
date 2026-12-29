@@ -1,6 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { createRng } from "@web-games/kit";
+import { render } from "preact";
+import { act } from "preact/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
+import { createParticleSystem, createShake } from "../../feel";
 
 type Seat = "p1" | "p2";
 
@@ -59,6 +63,69 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
   };
 
   describe(`${title} view`, () => {
+    for (const seat of ["p1", "p2"] as const) {
+      it(`online ${seat} keeps all categories at least 44px tall and submits the selected row`, async () => {
+        const {
+          game: { core, Seat },
+        } = await entry.load();
+        const rng = createRng(42);
+        const initial = core.init({
+          firstSeat: seat,
+          mode: "friend",
+          level: null,
+          options: {},
+          round: 1,
+          rng,
+          seed: 42,
+        });
+        const rolled = core.apply(initial, seat, { type: "roll" }, { rng });
+        const submit = vi.fn(() => true);
+        const root = document.createElement("div");
+        const feel = {
+          emit: vi.fn(),
+          setLayout: vi.fn(),
+          particles: createParticleSystem(),
+          shake: createShake(),
+        };
+        for (const [width, height] of [
+          [320, 476],
+          [390, 572],
+          [390, 752],
+          [844, 298],
+        ] as const) {
+          void act(() =>
+            render(
+              <Seat
+                online
+                seat={seat}
+                size={{ width, height }}
+                mode="friend"
+                phase="playing"
+                scores={{ p1: 0, p2: 0 }}
+                view={core.view(rolled, seat)}
+                submit={submit}
+                feel={feel}
+                isBot={false}
+                reducedMotion
+              />,
+              root,
+            ),
+          );
+          const rows = root.querySelectorAll<HTMLButtonElement>(".ds-row");
+          expect(rows).toHaveLength(rowCount);
+          expect([...rows].every((row) => Number.parseFloat(row.style.height) >= 44)).toBe(true);
+          expect(root.querySelector(".ds-totals")).toBeNull();
+          expect(root.querySelectorAll(".ds-bonus")).toHaveLength(bonus ? 1 : 0);
+          expect(root.querySelectorAll(".ds-block")).toHaveLength(width === 844 ? 4 : 2);
+        }
+        void act(() =>
+          root.querySelector<HTMLButtonElement>(`[data-testid="ds-row-${seat}-9"]`)?.click(),
+        );
+        void act(() => root.querySelector<HTMLButtonElement>(".ds-roll")?.click());
+        expect(submit).toHaveBeenCalledWith({ type: "score", row: 9 });
+        render(null, root);
+      });
+    }
     it("vs Friend: both seats draw the sheet and five dice, the top copy turned half a turn", async () => {
       await play("friend");
       expect(host().querySelector("[data-seat='p2'] .duo-face--p2 [data-testid='ds-p2']")).not.toBe(

@@ -60,3 +60,5 @@
 .cr-queen-ring--p1 { stroke: var(--duo-red); }
 .cr-queen-ring--p2 { stroke: var(--duo-blue); }
 .cr-strikes { font-size: 6.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }
+
+.cr-seat[data-online] .cr-badge__label, .cr-seat[data-online] .cr-badge__note { font-size: 5.4px; }

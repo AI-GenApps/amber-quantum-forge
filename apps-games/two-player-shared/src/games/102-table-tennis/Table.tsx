@@ -18,17 +18,40 @@ const EDGE = "#F1F8EA";
  * The net is the score bar between the two halves: a striped band in each half would read as two
  * nets. Each half draws only its half of the two posts, cut off where the bar begins.
  */
-function Net() {
+function Net({ online }: { online: boolean }) {
+  const y = online ? NET_Y : VIEW_TOP;
   return (
     <g data-testid="net">
-      <circle cx={-4} cy={VIEW_TOP} r={3.2} fill="#4C547A" />
-      <circle cx={TABLE_WIDTH + 4} cy={VIEW_TOP} r={3.2} fill="#4C547A" />
+      {online && (
+        <g>
+          <line x1={-4} x2={TABLE_WIDTH + 4} y1={y} y2={y} stroke="#4C547A" stroke-width="4" />
+          <line
+            x1={-4}
+            x2={TABLE_WIDTH + 4}
+            y1={y}
+            y2={y}
+            stroke={EDGE}
+            stroke-width="2"
+            stroke-dasharray="1 1"
+          />
+        </g>
+      )}
+      <circle cx={-4} cy={y} r={3.2} fill="#4C547A" />
+      <circle cx={TABLE_WIDTH + 4} cy={y} r={3.2} fill="#4C547A" />
     </g>
   );
 }
 
 /** The sand floor, the rounded table with its light border and lines, and the net. */
-export function Table({ seat, frame }: { seat: Seat; frame: TableFrame }) {
+export function Table({
+  seat,
+  frame,
+  online = false,
+}: {
+  online?: boolean;
+  seat: Seat;
+  frame: TableFrame;
+}) {
   const rival: Seat = seat === "p1" ? "p2" : "p1";
   const w = frame.width / frame.scale;
   const h = frame.height / frame.scale;
@@ -98,7 +121,7 @@ export function Table({ seat, frame }: { seat: Seat; frame: TableFrame }) {
         fill={SEAT_COLOUR[seat]}
       />
       <rect x={14} y={1.4} width={TABLE_WIDTH - 28} height={2} rx={1} fill={SEAT_COLOUR[rival]} />
-      <Net />
+      <Net online={online} />
     </g>
   );
 }

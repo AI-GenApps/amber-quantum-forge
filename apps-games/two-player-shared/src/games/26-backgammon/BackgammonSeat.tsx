@@ -25,7 +25,7 @@ const playList = (remaining: readonly number[]): string => {
 
 /** The line beside the dice. */
 export const statusText = (
-  props: Pick<Props, "seat" | "view" | "phase" | "isBot" | "mode">,
+  props: Pick<Props, "seat" | "view" | "phase" | "isBot" | "mode" | "online">,
   lifted = false,
 ): string => {
   const { seat, view, phase, isBot, mode } = props;
@@ -38,11 +38,11 @@ export const statusText = (
   if (phase !== "playing") return "Get ready";
   if (view.turn === seat) {
     if (isBot) return view.phase === "roll" ? "Bot is rolling" : "Bot is moving";
-    if (view.phase === "roll") return "Your roll";
+    if (view.phase === "roll") return props.online === true ? "" : "Your roll";
     return lifted ? "Tap a ringed spot" : `Play ${playList(view.remaining)}`;
   }
   if (view.roll?.blocked && view.roll.seat === seat) return "No legal move";
-  return turnText(mode, seat, view.turn);
+  return props.online === true ? "" : turnText(mode, seat, view.turn);
 };
 
 const keyLabel = (view: BackgammonView, seat: Seat, spot: Spot): string => {
@@ -59,7 +59,7 @@ const total = (view: BackgammonView): { bar: number; off: number } => ({
 /** One seat of Backgammon: the whole board upright from this seat's side, its dice and ROLL below. */
 export function BackgammonSeat(props: Props) {
   const { seat, view, phase, isBot, submit, feel, size, reducedMotion } = props;
-  const layout = useMemo(() => bgLayout(size), [size]);
+  const layout = useMemo(() => bgLayout(size, props.online === true), [size, props.online]);
   const mine = view.turn === seat && view.winner === null;
   const enabled = mine && phase === "playing" && !isBot;
 
@@ -104,6 +104,7 @@ export function BackgammonSeat(props: Props) {
 
   return (
     <div
+      data-online={props.online === true || undefined}
       class={`bg bg--${seat}${waiting ? " bg--waiting" : ""}${reducedMotion ? " bg--still" : ""}`}
       data-testid={`bg-${seat}`}
       data-turn={view.turn}

@@ -18,14 +18,15 @@
 .bb-ring--plum { fill: #6b2f7a; }
 .bb-ring--coral { fill: #ff6b57; }
 .bb-ring--gold { fill: #ffb703; }
-.bb-ring__label { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 800; fill: #14162b; opacity: 0.8; }
+.bb-ring__label { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 800; fill: #14162b; }
+.bb-ring__label[data-points="6"] { fill: #fff0c8; }
 .bb-pole { stroke: #5d3a1c; stroke-width: 3; stroke-linecap: round; }
 .bb-pole__cap { fill: #ffd166; stroke: #14162b; stroke-width: 1; }
 .bb-sock { stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
 .bb-sock--coral { fill: #ff6b57; }
 .bb-sock--cream { fill: #fff0c8; }
 .bb-wind__number { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; fill: #14162b; }
-.bb-wind__chevrons { font-family: var(--wg-font-display); font-size: 18px; font-weight: 800; fill: #6b2f7a; }
+.bb-wind__chevrons { font-family: var(--wg-font-display); font-size: 18px; font-weight: 800; fill: #552161; }
 .bb-nock { stroke: #14162b; stroke-width: 1; }
 .bb-nock--p1 { fill: var(--duo-red, #ff6b57); }
 .bb-nock--p2 { fill: var(--duo-blue, #4f9dff); }

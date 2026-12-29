@@ -31,3 +31,4 @@
 }
 /* In the narrow side column the star pips wrap. */
 .stars .duo-hud--side .stars__pips { flex-wrap: wrap; justify-content: center; }
+.stars__hint--side.duo-hud { left: 15%; bottom: 50%; transform: translate(-50%, 50%); max-width: 28%; }

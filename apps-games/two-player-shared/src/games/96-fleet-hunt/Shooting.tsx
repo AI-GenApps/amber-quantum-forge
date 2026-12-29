@@ -98,7 +98,12 @@ export function Shooting({
   const mine = view.last?.seat === seat;
   const l = layout;
   const fire: Box = primaryButtonBox(l);
-  const miniBox: Box = { x: l.sideLeft, y: l.gridTop, w: l.mini * GRID, h: l.mini * GRID };
+  const miniBox: Box = {
+    x: l.trayTop === undefined ? l.sideLeft : l.gridLeft,
+    y: l.trayTop === undefined ? l.gridTop : l.trayTop + 8,
+    w: l.mini * GRID,
+    h: l.mini * GRID,
+  };
 
   const main = swapped ? (
     <Sea
@@ -205,7 +210,7 @@ export function Shooting({
         data-testid={`fh-aimline-${seat}`}
         style={{
           left: `${l.sideLeft}px`,
-          top: `${l.gridTop + l.mini * GRID + 10}px`,
+          top: `${l.trayTop === undefined ? l.gridTop + l.mini * GRID + 10 : l.trayTop + 12}px`,
           width: `${l.sideWidth}px`,
         }}
       >

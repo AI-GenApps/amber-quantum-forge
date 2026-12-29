@@ -115,7 +115,8 @@ const useFallFeedback = (
 export function IceSeat(props: SeatProps<IceView, IceAction>) {
   const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
-  const layout = useMemo(() => iceLayout(size), [size]);
+  const online = props.online === true;
+  const layout = useMemo(() => iceLayout(size, online), [size, online]);
   const [stick, setStick] = useState<StickDraw | null>(null);
 
   const sink = useMemo<GestureSink | null>(
@@ -142,7 +143,8 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         : now.rival
           ? "won"
           : "draw";
-  const padY = layout.bottom + 54;
+  const wide = online && size.width >= 720 && size.height < 400;
+  const padY = layout.bottom + (online ? 42 : 54);
 
   return (
     <div
@@ -159,7 +161,11 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="Your half of the ice floor with your seal pup at the bottom"
+        aria-label={
+          online
+            ? "Full ice floor with both seal pups"
+            : "Your half of the ice floor with your seal pup at the bottom"
+        }
       >
         <rect
           class="ice__water"
@@ -234,17 +240,31 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
           </g>
         ) : null}
       </svg>
-      <p class="duo-hud ice__reach" data-testid={`ice-reach-${seat}`}>
+      <p
+        class="duo-hud ice__reach"
+        style={
+          wide
+            ? { left: "19%", bottom: "48%" }
+            : online
+              ? { top: "6px", bottom: "auto" }
+              : undefined
+        }
+        data-testid={`ice-reach-${seat}`}
+      >
         <span class="duo-hud__label">Reachable tiles: </span>
-        <span style={{ color: SEAT_COLOUR[seat] }}>
+        <span style={{ color: seat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}>
           {sideName(mode, seat)} {view.reach[seat]}
         </span>
         <span class="duo-hud__label"> / </span>
-        <span style={{ color: SEAT_COLOUR[rival] }}>
+        <span style={{ color: rival === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}>
           {opponentName(mode, seat)} {view.reach[rival]}
         </span>
       </p>
-      <GameHint class={`ice__caption--${caption.tone}`} data-testid={`ice-caption-${seat}`}>
+      <GameHint
+        style={wide ? { left: "81%", bottom: "48%" } : online ? { bottom: "6px" } : undefined}
+        class={`ice__caption--${caption.tone}`}
+        data-testid={`ice-caption-${seat}`}
+      >
         {caption.text}
       </GameHint>
     </div>

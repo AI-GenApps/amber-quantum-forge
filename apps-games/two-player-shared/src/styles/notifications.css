@@ -113,3 +113,5 @@
     transform: translateY(0) scale(1);
   }
 }
+body:has(.room-stage) .duo-toasts{top:calc(var(--duo-inset-top) + 52px)}
+body:has(.room-stage) .duo-toast:is([data-persistent],:not(:first-child)){display:none}

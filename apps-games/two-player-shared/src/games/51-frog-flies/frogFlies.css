@@ -10,3 +10,4 @@
 }
 /* In the margin beside the field, level with the middle, clear of play. */
 .ff .duo-hud.duo-hud--side.duo-hud--prompt { top: 38%; }
+.ff .duo-hud.ff__hint{top:auto;bottom:2px;left:50%;transform:translateX(-50%);font-size:12px;line-height:16px;padding:3px 8px;white-space:nowrap}

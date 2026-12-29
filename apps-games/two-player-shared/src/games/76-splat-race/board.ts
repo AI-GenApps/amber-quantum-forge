@@ -26,7 +26,11 @@ export interface Frame {
  * Each seat shows its own end of the board, upright: at least the 21 rows of its half, and the
  * rows the region has room for beyond that, so a roller crossing the middle stays in sight.
  */
-export const frameFor = ({ width, height }: Size): Frame => {
+export const frameFor = ({ width, height }: Size, online = false): Frame => {
+  if (online) {
+    const cell = Math.min(width / (BOARD_W + 4), height / (BOARD_H + 8));
+    return { cell, rows: BOARD_H, top: 0, viewBox: `-2 -4 ${BOARD_W + 4} ${BOARD_H + 8}` };
+  }
   const cell = Math.min(width / BOARD_W, height / (BOARD_H / 2));
   const rows = Math.min(BOARD_H, height / cell);
   const wide = width / cell;

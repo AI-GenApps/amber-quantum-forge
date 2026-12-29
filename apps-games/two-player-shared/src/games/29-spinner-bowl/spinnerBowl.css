@@ -1,5 +1,6 @@
 /* Spinner Bowl: a warm sand bowl on a plum table, chunky tops with scalloped edges in coral and blue. */
-.sb { position: absolute; inset: 0; overflow: hidden; background: #3a2b4d; }
+.sb { position: absolute; inset: 0; overflow: hidden; }
+.sb[data-radius] { background: #3a2b4d; }
 .sb__stage, .sb__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .sb-table { fill: #3a2b4d; }
 .sb-lip { fill: #8f6a3e; stroke: #5e4122; stroke-width: 1.2; }

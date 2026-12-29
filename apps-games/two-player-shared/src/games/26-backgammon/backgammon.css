@@ -49,3 +49,4 @@
   .bg-board { transition: none; }
 }
 .bg--still .bg-board { transition: none; }
+.bg[data-online] .bg-die { width: 44px; height: 44px; display: grid; place-items: center; }

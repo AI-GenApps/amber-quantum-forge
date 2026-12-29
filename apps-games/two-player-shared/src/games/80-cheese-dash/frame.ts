@@ -28,10 +28,19 @@ export interface Frame {
   readonly scale: number;
   /** Left edge of the yard in the seat's region, in pixels. */
   readonly left: number;
+  readonly top?: number;
 }
 
 /** The lower half of the yard (the seat's own half) fits the region, centred across, flush to the seam. */
-export const frameFor = (size: Size): Frame => {
+export const frameFor = (size: Size, online = false): Frame => {
+  if (online) {
+    const scale = Math.min(size.width / YARD_W, size.height / YARD_H);
+    return {
+      scale,
+      left: (size.width - YARD_W * scale) / 2,
+      top: (size.height - YARD_H * scale) / 2,
+    };
+  }
   const scale = Math.max(0.1, Math.min(size.width / YARD_W, size.height / SEAM));
   return { scale, left: (size.width - YARD_W * scale) / 2 };
 };
@@ -39,10 +48,17 @@ export const frameFor = (size: Size): Frame => {
 /** A yard point as a pixel in the seat's region; points past the seam are clamped to its edge. */
 export const toPixel = (frame: Frame, seat: Seat, x: number, y: number): Point => {
   const at = toFrame(seat, x, y);
-  return { x: frame.left + at.x * frame.scale, y: Math.max(0, at.y - SEAM) * frame.scale };
+  return {
+    x: frame.left + at.x * frame.scale,
+    y:
+      frame.top === undefined
+        ? Math.max(0, at.y - SEAM) * frame.scale
+        : frame.top + at.y * frame.scale,
+  };
 };
 
-export const viewBoxOf = (): string => `0 ${SEAM} ${YARD_W} ${SEAM}`;
+export const viewBoxOf = (online = false): string =>
+  online ? `0 0 ${YARD_W} ${YARD_H}` : `0 ${SEAM} ${YARD_W} ${SEAM}`;
 
 export interface Label {
   readonly text: string;

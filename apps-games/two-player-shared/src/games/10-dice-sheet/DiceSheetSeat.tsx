@@ -63,6 +63,10 @@ export function createDiceSheetSeat(spec: SheetSpec) {
     spec.blocks[0].length + (spec.config.bonus ? 1 : 0),
     spec.blocks[1].length,
   );
+  const compactBlocks = spec.blocks.flatMap((rows, index) => {
+    const split = Math.ceil((rows.length + (index === 0 && spec.config.bonus ? 1 : 0)) / 2);
+    return [rows.slice(0, split), rows.slice(split)];
+  });
   return function DiceSheetSeat({
     seat,
     view,
@@ -73,10 +77,29 @@ export function createDiceSheetSeat(spec: SheetSpec) {
     feel,
     reducedMotion,
     mode,
+    online,
   }: SeatProps<DiceView, DiceAction>) {
     const rival = otherSeat(seat);
     const press = useFinger();
-    const { die, row, short } = seatLayout(size.width, size.height, rowCount);
+    const compact = online === true && size.width >= 580 && size.height < 480;
+    const blocks = compact ? compactBlocks : spec.blocks;
+    const { die, row, short } =
+      online === true
+        ? {
+            die: 44,
+            short: compact,
+            row: Math.max(
+              44,
+              Math.min(
+                64,
+                Math.floor(
+                  (size.height - (compact ? 114 : 166)) /
+                    (compact ? Math.ceil(rowCount / 2) : rowCount),
+                ),
+              ),
+            ),
+          }
+        : seatLayout(size.width, size.height, rowCount);
     const live = phase === "playing" && view.turn === seat && !isBot;
     const [tumble, setTumble] = useState(0);
     const [chosen, setChosen] = useState<number | null>(null);
@@ -145,30 +168,34 @@ export function createDiceSheetSeat(spec: SheetSpec) {
     const used = ROLLS - view.rollsLeft;
     return (
       <div
-        class={`ds ds--${seat} ds--${spec.theme}${view.turn === seat ? "" : " ds--wait"}${reducedMotion ? " ds--still" : ""}${short ? " ds--short" : ""}`}
+        class={`ds${online === true ? " ds--online" : ""} ds--${seat} ds--${spec.theme}${view.turn === seat ? "" : " ds--wait"}${reducedMotion ? " ds--still" : ""}${short ? " ds--short" : ""}`}
         data-testid={`ds-${seat}`}
         data-turn={view.turn === seat ? "yours" : "theirs"}
         data-rolls-left={view.rollsLeft}
       >
         <header class="ds-top">
           <TurnPrompt class="duo-hud--inline ds-status" data-testid={`ds-status-${seat}`}>
-            {statusText(view, seat, isBot, mode)}
+            {online === true && (!live || !view.rolled)
+              ? null
+              : statusText(view, seat, isBot, mode)}
           </TurnPrompt>
-          <p
-            class="ds-totals duo-hud duo-hud--score duo-hud--inline"
-            data-testid={`ds-totals-${seat}`}
-          >
-            <span class="duo-hud__label">Total</span>
-            <span class="ds-totals__own" data-testid={`ds-total-${seat}`}>
-              {view.totals[seat]}
-            </span>
-            <span class="ds-totals__rival" data-testid={`ds-total-${rival}-in-${seat}`}>
-              {view.totals[rival]}
-            </span>
-          </p>
+          {online === true ? null : (
+            <p
+              class="ds-totals duo-hud duo-hud--score duo-hud--inline"
+              data-testid={`ds-totals-${seat}`}
+            >
+              <span class="duo-hud__label">Total</span>
+              <span class="ds-totals__own" data-testid={`ds-total-${seat}`}>
+                {view.totals[seat]}
+              </span>
+              <span class="ds-totals__rival" data-testid={`ds-total-${rival}-in-${seat}`}>
+                {view.totals[rival]}
+              </span>
+            </p>
+          )}
         </header>
         <div class="ds-sheet">
-          {spec.blocks.map((rows, index) => (
+          {blocks.map((rows, index) => (
             <SheetBlock
               key={rows[0]}
               spec={spec}
@@ -181,7 +208,7 @@ export function createDiceSheetSeat(spec: SheetSpec) {
               rowHeight={row}
               press={press}
               onPick={choose}
-              withBonus={index === 0 && spec.config.bonus !== null}
+              withBonus={index === (compact ? 1 : 0) && spec.config.bonus !== null}
             />
           ))}
         </div>
@@ -204,7 +231,9 @@ export function createDiceSheetSeat(spec: SheetSpec) {
             data-mode={picked !== null ? "score" : "roll"}
             {...press(action)}
           >
-            <span class="ds-roll__label">{buttonText(view, picked, seat)}</span>
+            <span class="ds-roll__label">
+              {online === true && view.turn !== seat ? "Roll" : buttonText(view, picked, seat)}
+            </span>
             <span class="ds-roll__pips" aria-hidden="true">
               {Array.from({ length: ROLLS }, (_, i) => (
                 <span key={i} class="ds-pip" data-on={i < used ? "true" : "false"} />

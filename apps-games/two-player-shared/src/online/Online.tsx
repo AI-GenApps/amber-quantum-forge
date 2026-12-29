@@ -4,12 +4,10 @@ import { Home } from "../shell/Home";
 import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
 import { useAddress } from "./address";
-import { Board } from "./Board";
 import { Interrupted } from "./Connection";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby, type Recovery } from "./lobby";
-import { Mode } from "./Mode";
 import { observe } from "./metrics";
 import { Editor } from "./Options";
 import { Owner } from "./Owner";
@@ -129,10 +127,7 @@ export function Online(props: Routes["online"]) {
               "host." + l.session.room,
               JSON.stringify(saveLobby(l, l.restored)),
             );
-            rememberGuest({
-              ...l.session,
-              expires: l.room.friend ? Date.now() + 30000 : l.session.expires,
-            });
+            rememberGuest(l.session);
           } catch {
             rememberGuest(null);
           }
@@ -151,6 +146,8 @@ export function Online(props: Routes["online"]) {
   useLayoutEffect(() => {
     if (message) rememberGuest(null);
   }, [message]);
+  if (current?.match || (current?.game && current.status === "lobby"))
+    return <RoomControls room={current} leave={leave} />;
   const interrupted =
     current?.room.friend && (current.status === "pairing" || current.status === "error");
   const title = (key: string | null) => games.find((g) => g.slug === key)?.name;
@@ -184,16 +181,7 @@ export function Online(props: Routes["online"]) {
         <button type="button" class="duo-button duo-button--quiet" onClick={leave}>
           {current ? "Leave" : "Back"}
         </button>
-        {current?.status === "playing" && (
-          <button class="duo-button" type="button" onClick={() => current.pause()}>
-            Pause
-          </button>
-        )}
-        {current?.status === "lobby" ? (
-          <Mode room={current} leave={leave} />
-        ) : (
-          <strong>{current?.status === "playing" ? "2 players" : "Multiple Phones"}</strong>
-        )}
+        <strong>Multiple Phones</strong>
       </header>
       <main>
         {!current && !message && (
@@ -230,7 +218,7 @@ export function Online(props: Routes["online"]) {
             {qr && <img src={qr} alt="Scan this invitation with the other phone’s camera" />}
             <p>
               {title(current.game) ?? "Pick a game together"} ·{" "}
-              {Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000))}s left
+              {Math.max(0, Math.ceil((current.deadline - performance.now()) / 1000))}s left
             </p>
             <input
               aria-label="Invitation link"
@@ -280,8 +268,6 @@ export function Online(props: Routes["online"]) {
         ) : (
           current?.status === "pairing" && <p role="status">Connecting phones…</p>
         )}
-        {current?.status === "lobby" && <RoomControls room={current} />}
-        {current?.status === "playing" && current.match && <Board match={current.match} />}
       </main>
     </section>
   );

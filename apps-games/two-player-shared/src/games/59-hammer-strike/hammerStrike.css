@@ -10,7 +10,7 @@
 .ham-slice--5 { fill: #f3b83a; }
 .ham-rim { fill: none; stroke: #7a5a34; stroke-width: 3; stroke-linejoin: round; }
 .ham-tick { stroke: #8a6240; stroke-width: 2; }
-.ham-num { font-family: var(--wg-font-display); font-size: 17px; font-weight: 700; fill: #7a5a34; }
+.ham-num { font-family: var(--wg-font-display); font-size: 17px; font-weight: 700; fill: #593919; }
 .ham-centre { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
 .ham-bell__body { fill: #2ec4b6; stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
 .ham-bell__lip { fill: #249e93; stroke: #14162b; stroke-width: 2; }

@@ -45,6 +45,8 @@ export function PairFlipSeat({
   mode,
   submit,
   feel,
+  size,
+  online,
   reducedMotion,
 }: SeatProps<PairFlipView, FlipAction>) {
   const { lingering, blocked } = useMismatchHold(view);
@@ -71,6 +73,8 @@ export function PairFlipSeat({
 
   return (
     <div
+      data-online={online === true || undefined}
+      style={online === true ? { maxHeight: Math.min(size.width * 1.3, 560) } : undefined}
       class={`pf pf--${seat}${mine ? "" : " pf--waiting"}${reducedMotion ? " pf--still" : ""}`}
       data-testid={`pf-${seat}`}
       data-turn={mine ? "yours" : "rival"}
@@ -78,7 +82,9 @@ export function PairFlipSeat({
     >
       <div class="pf__top">
         <TurnPrompt class="duo-hud--inline" data-testid={`pf-status-${seat}`}>
-          {statusText(view, mine, isBot, seat, mode)}
+          {online === true && mine && view.first === null && view.pairsLeft > 0
+            ? "Flip a card"
+            : statusText(view, mine, isBot, seat, mode)}
         </TurnPrompt>
         <GameScore
           class="duo-hud--inline pf__pairs"

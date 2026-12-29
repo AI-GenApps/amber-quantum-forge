@@ -144,8 +144,14 @@ export const stageScale = (size: Size): number =>
   Math.max(size.width / STAGE.width, size.height / STAGE.height);
 
 /** A point of the drawing as a pixel in the seat region, for sounds and sparks. */
-export const toPixels = (at: { x: number; y: number }, size: Size): { x: number; y: number } => {
-  const scale = stageScale(size);
+export const toPixels = (
+  at: { x: number; y: number },
+  size: Size,
+  online = false,
+): { x: number; y: number } => {
+  const scale = online
+    ? Math.min(size.width / STAGE.width, size.height / STAGE.height)
+    : stageScale(size);
   return {
     x: size.width / 2 + (at.x - STAGE.width / 2) * scale,
     y: size.height - (STAGE.height - at.y) * scale,

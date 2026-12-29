@@ -1,6 +1,7 @@
 import {
   type CashAction,
   type CashView,
+  HEIGHT,
   STEPS_PER_SECOND,
   WIDTH,
 } from "@web-games/two-player-core/games/105-cash-grab";
@@ -9,7 +10,7 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
-import { SEAT_COLOUR } from "./colours";
+import { CASH, SEAT_COLOUR } from "./colours";
 import { frameFor, MOUTH_CENTRE, toPixel, viewBoxOf } from "./frame";
 import { LootLayer } from "./LootLayer";
 import { makeCashSink } from "./sink";
@@ -53,18 +54,24 @@ export function CashSeat({
   size,
   feel,
   reducedMotion,
+  online: room,
 }: SeatProps<CashView, CashAction>) {
   const { width, height } = size;
-  const frame = useMemo(() => frameFor({ width, height }), [width, height]);
+  const online = room === true;
+  const frame = useMemo(() => frameFor({ width, height }, online), [width, height, online]);
   const live = useRef(new Set<number>());
   const sink = useMemo(
     () =>
       isBot
         ? null
-        : makeCashSink(frame, submit, live.current, (point) =>
-            feel.emit("tap", { seat, x: point.x, y: point.y }),
+        : makeCashSink(
+            frame,
+            submit,
+            live.current,
+            (point) => feel.emit("tap", { seat, x: point.x, y: point.y }),
+            online,
           ),
-    [isBot, frame, submit, feel, seat],
+    [isBot, frame, submit, feel, seat, online],
   );
   useSeatSink(sink);
 
@@ -98,13 +105,19 @@ export function CashSeat({
     >
       <svg
         class="cash__table"
+        style={online ? { background: CASH.rim } : undefined}
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
         aria-label={`Cash Grab table as seen by ${seat === "p1" ? "Red" : "Blue"}`}
       >
         <TableFloor own={SEAT_COLOUR[seat]} />
-        <Safe colour={SEAT_COLOUR[seat]} bank={own} flash={flash} />
+        {online && (
+          <g transform={`rotate(180 ${WIDTH / 2} ${HEIGHT / 2})`}>
+            <Safe colour={SEAT_COLOUR[rival]} bank={null} flash={false} />
+          </g>
+        )}
+        <Safe colour={SEAT_COLOUR[seat]} bank={online ? null : own} flash={flash} />
         <LootLayer
           seat={seat}
           loot={view.loot}
@@ -121,7 +134,11 @@ export function CashSeat({
       />
       <p
         class="duo-hud duo-hud--prompt duo-hud--side cash__clock"
-        style={{ "--duo-side": `${Math.floor((width - WIDTH * frame.scale) / 2)}px` }}
+        style={
+          online
+            ? { top: "4px", left: "4px", width: "44px" }
+            : { "--duo-side": `${Math.floor((width - WIDTH * frame.scale) / 2)}px` }
+        }
         data-testid={`cash-clock-${seat}`}
         data-ticks={view.ticksLeft}
       >
@@ -133,7 +150,20 @@ export function CashSeat({
         </p>
       ) : null}
       {hint ? (
-        <GameHint class="cash__hint" data-testid={`hint-${seat}`}>
+        <GameHint
+          class="cash__hint"
+          style={
+            online
+              ? {
+                  top: "8px",
+                  bottom: "auto",
+                  left: "calc(50% + 20px)",
+                  maxWidth: "calc(100% - 60px)",
+                }
+              : undefined
+          }
+          data-testid={`hint-${seat}`}
+        >
           {hint}
         </GameHint>
       ) : null}

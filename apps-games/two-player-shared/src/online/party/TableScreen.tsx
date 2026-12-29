@@ -42,41 +42,37 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
     };
   }, [games, t.game]);
   const seat = s.me?.seat;
-  const name = (n: number) =>
-    [s.group.summary.cards.find((c) => c.seat === n)?.profile.name, players[n - 1]]
-      .filter(Boolean)
-      .join(" · ");
+  const name = (n: number) => {
+    const profile = s.group.summary.cards.find((c) => c.seat === n)?.profile;
+    return profile?.name && profile.name !== "Player" ? profile.name : players[n - 1];
+  };
   const v = t.view;
   const bet = "bet" in v ? v.bet : null;
   const chips = bet ? Math.min(bet.max, Math.max(bet.min, amount)) : 0;
   return (
     <>
-      <strong role="status" data-table={t.game} data-move={t.seq}>
-        {t.turn === null
-          ? t.winner
-            ? name(t.winner) + " wins!"
-            : "Draw"
-          : t.turn === seat
-            ? "Your turn"
-            : name(t.turn) + " to play"}
-      </strong>
       {import.meta.env.VITE_DUO_MOBILE !== "true" && "board" in v && "pot" in v ? (
         <div class="holdem">
-          <strong>Pot · {v.pot}</strong>
-          <div>{v.board.length ? <Cards cards={v.board} /> : "Before the flop"}</div>
-          {v.players.map((p) => (
-            <div key={p.seat} class="bet-row" data-turn={p.seat === t.turn}>
-              <span>
-                {p.seat === seat ? "You" : name(p.seat)}
-                <small>
-                  {p.chips} chips · {p.folded ? "Folded" : p.won ? "Won " + p.won : "In " + p.paid}
-                </small>
-              </span>
-              {p.cards.length ? <Cards cards={p.cards} /> : <span title="Hidden cards">◆ ◆</span>}
-            </div>
-          ))}
-          {bet && !s.retrying && (
-            <>
+          <div class="pot">
+            <strong>Pot · {v.pot}</strong>
+            <div>{v.board.length ? <Cards cards={v.board} /> : "Before the flop"}</div>
+          </div>
+          <div class="bets">
+            {v.players.map((p) => (
+              <div key={p.seat} class="bet-row" data-turn={p.seat === t.turn}>
+                <span>
+                  {p.seat === seat ? "You" : name(p.seat)}
+                  <small>
+                    {p.chips} chips ·{" "}
+                    {p.folded ? "Folded" : p.won ? "Won " + p.won : "In " + p.paid}
+                  </small>
+                </span>
+                {p.cards.length ? <Cards cards={p.cards} /> : <span title="Hidden cards">◆ ◆</span>}
+              </div>
+            ))}
+          </div>
+          {bet && s.roster?.phase === "playing" && (
+            <div class="bet-actions" inert={s.retrying || !!s.error}>
               <div class="party-row">
                 <button type="button" class="duo-button" onClick={() => s.move("fold")}>
                   Fold
@@ -104,14 +100,14 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
                   </button>
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       ) : failed ? (
         <p role="alert">Couldn’t load the board. Reload to reconnect.</p>
       ) : module ? (
         <Board
-          frozen={s.retrying}
+          frozen={s.retrying || !!s.error || s.roster?.phase !== "playing"}
           match={{
             game: module,
             seat: seat === 1 ? "p1" : "p2",

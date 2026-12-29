@@ -28,7 +28,20 @@ export interface PoolLayout {
  * Seat 1's half of the pool is the bottom half of the table. In a seat's own frame the centre line
  * sits one ball radius below the score bar, so every ball of the own half shows whole.
  */
-export const poolLayout = (size: Size): PoolLayout => {
+export const poolLayout = (size: Size, online = false): PoolLayout => {
+  if (online) {
+    const centre = (size.height - 42) / 2;
+    const scale = Math.min((size.width - 16) / TABLE_WIDTH, centre / (CENTRE_Y + 104));
+    const width = TABLE_WIDTH * scale;
+    return {
+      centre,
+      scale,
+      width,
+      left: (size.width - width) / 2,
+      top: centre - CENTRE_Y * scale,
+      bottom: centre + CENTRE_Y * scale,
+    };
+  }
   const scale = Math.min(
     (size.width - 16) / TABLE_WIDTH,
     (size.height - GATOR_ROOM) / (CENTRE_Y + BALL_RADIUS),

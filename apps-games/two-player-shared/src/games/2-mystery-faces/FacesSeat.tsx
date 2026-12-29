@@ -13,10 +13,10 @@ type Props = SeatProps<DeductionView, DeductionAction>;
 type Face = "over" | "bot" | "cover" | "play";
 
 /** What this half may show: both faces once decided, else the bot's status, a cover, or the game. */
-const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
+const faceOf = ({ view, seat, mode, isBot, online }: Props): Face => {
   if (view.phase === "over") return "over";
   if (isBot) return "bot";
-  if (mode === "friend" && view.turn !== seat) return "cover";
+  if (online !== true && mode === "friend" && view.turn !== seat) return "cover";
   return "play";
 };
 
@@ -70,6 +70,7 @@ export function FacesSeat(props: Props) {
           key={`${view.turn}|${view.phase}|${view.asked.length}`}
           seat={seat}
           view={view}
+          online={props.online === true}
           mine={mine}
           submit={submit}
           feel={feel}

@@ -31,8 +31,9 @@ export interface PitchFrame {
 
 const VIEW_HEIGHT = PITCH_HEIGHT + POCKET_DEPTH * 2;
 
-export const frameFor = ({ width, height }: Size): PitchFrame => {
-  const scale = Math.max(0.5, Math.min(width / PITCH_WIDTH, height / VIEW_HEIGHT));
+export const frameFor = ({ width, height }: Size, online = false): PitchFrame => {
+  const reserve = online && width < height ? 96 : 0;
+  const scale = Math.max(0.5, Math.min(width / PITCH_WIDTH, (height - reserve) / VIEW_HEIGHT));
   const wide = width / scale;
   const high = height / scale;
   const left = -(wide - PITCH_WIDTH) / 2;

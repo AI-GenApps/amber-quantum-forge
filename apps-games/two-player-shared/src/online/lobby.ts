@@ -1,12 +1,13 @@
-import { type Frame, type Game, type Session, version } from "@repo/duo-protocol";
+import type { Frame, Game, Session } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
-import { enabled } from "./flags";
-import { handshake } from "./handshake";
+import { grace } from "@repo/duo-protocol/party";
+import { handshake, lobbyListener, restoreLobby } from "./handshake";
 import { cachedGame, formatResult, preloadGame } from "./loader";
 import { Match, type SavedMatch } from "./match";
 import type { Metrics } from "./metrics";
 import { type Listener, Peer } from "./peer";
 import { Room, type saveLobby } from "./room";
+import { selectGame } from "./selection";
 import { Timing } from "./timing";
 export type Transport = Pick<Peer, "send" | "close" | "listen" | "restart" | "diagnostics">;
 export type Recovery = ReturnType<typeof saveLobby>;
@@ -17,29 +18,42 @@ export class Lobby {
   match: Match | null = null;
   result = "";
   paused = false;
+  pausedBy: "p1" | "p2" | undefined;
+  readonly party: boolean;
+  get countdown() {
+    return this.paused && this.acknowledged
+      ? Math.max(0, Math.ceil((this.scheduled - performance.now()) / 1000))
+      : 0;
+  }
+  get timed() {
+    return this.game === "palm-slap" || (this.coordinated && this.paused);
+  }
   timing = new Timing();
   private scheduled = 0;
+  private firstState: Extract<Frame, { type: "state" }> | undefined;
   private acknowledged = false;
-  private cancelStart() {
+  cancelStart() {
+    this.firstState = undefined;
     this.scheduled = 0;
     this.acknowledged = false;
   }
   private schedule() {
     if (!this.host || this.scheduled || !this.timing.synced) return;
-    if (this.timing.best.rtt > 180)
+    if (this.game === "palm-slap" && this.timing.best.rtt > 180)
       return this.fail("Connection too slow for reaction play.", "latency");
-    this.scheduled = performance.now() + 750;
+    this.scheduled = performance.now() + (this.paused && this.coordinated ? 3000 : 750);
     this.peer.send({ type: "start", generation: this.generation, at: this.scheduled });
   }
   private lastSeen = performance.now();
-  private expires = Date.now() + 7200000;
+  private expires = performance.now() + 7200000;
   pause(notify = true) {
     if (this.status !== "playing" || !this.match) return;
     this.paused = true;
+    this.pausedBy = notify ? this.session.seat : undefined;
     this.match.suspend();
     this.mine = this.theirs = false;
     this.status = "lobby";
-    this.deadline = Date.now() + 30000;
+    this.deadline = performance.now() + grace;
     if (notify) this.peer.send({ type: "pause", generation: this.generation });
     this.change();
   }
@@ -50,7 +64,7 @@ export class Lobby {
   theirs = false;
   status: "invite" | "pairing" | "lobby" | "playing" | "error" = "invite";
   error = "";
-  deadline = Date.now() + 120000;
+  deadline = performance.now() + 120000;
   get host() {
     return this.session.seat === "p1";
   }
@@ -61,32 +75,17 @@ export class Lobby {
     readonly metrics?: Metrics,
     transport?: (listener: Listener) => Transport,
     saved?: Recovery,
+    public coordinated = false,
   ) {
+    this.party = !!transport;
     this.game = saved ? saved.game : session.game;
     if (this.game) void preloadGame(this.game);
-    if (saved && this.host) {
-      this.generation = saved.generation;
-      this.room.standings = saved.standings;
-      this.restored = saved.match;
-      this.paused = !!saved.match;
-    }
-    const listener: Listener = {
-      open: () =>
-        this.peer.send({
-          type: "hello",
-          version,
-          profile: this.room.me,
-          room: this.host
-            ? { game: this.game, paused: this.paused, standings: this.room.standings }
-            : undefined,
-          generation: this.generation,
-          games: session.games.filter((g) => enabled(g)),
-        }),
-      receive: (msg, motion) => this.receive(msg, motion),
-      interrupted: () => this.pairing(),
-      pairing: () => this.pairing(),
-      fail: (reason, category) => this.fail(reason, category),
-    };
+    if (saved) restoreLobby(this, saved);
+    const listener = lobbyListener(
+      this,
+      (msg, motion) => this.receive(msg, motion),
+      () => this.pairing(),
+    );
     this.listener = listener;
     this.peer = transport
       ? transport(listener)
@@ -100,10 +99,11 @@ export class Lobby {
     this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;
-    this.retryAt = Date.now() + 8000;
     if (this.status === "pairing") return;
+    this.timing = new Timing();
+    this.retryAt = performance.now() + 8000;
     this.status = "pairing";
-    this.deadline = Date.now() + 30000;
+    this.deadline = performance.now() + grace;
     this.change();
   }
   fail(reason: string, category: Failure = "network") {
@@ -116,7 +116,8 @@ export class Lobby {
   }
   tick() {
     if (this.status === "error") return;
-    if (Date.now() > this.expires) return this.fail("Session ended without a winner.", "timeout");
+    if (!this.party && performance.now() > this.expires)
+      return this.fail("Session ended without a winner.", "timeout");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
       if (this.game === "palm-slap" && this.status === "playing" && this.timing.best.rtt > 180) {
@@ -133,23 +134,17 @@ export class Lobby {
       }
       this.peer.send({ type: "ping", generation: this.generation, at: now, remote: 0 });
     }
-    if (
-      this.status === "pairing" &&
-      this.host &&
-      this.peer instanceof Peer &&
-      Date.now() >= this.retryAt &&
-      Date.now() < this.deadline
-    ) {
-      this.retryAt = Date.now() + 8000;
+    if (this.party || (this.status !== "invite" && this.status !== "pairing")) return;
+    if (performance.now() > this.deadline) {
+      const reason = this.room.friend
+        ? "Your friend disconnected."
+        : "Connection timed out. Ask for a new code.";
+      return this.fail(reason, "timeout");
+    }
+    if (this.status === "pairing" && this.host && performance.now() >= this.retryAt) {
+      this.retryAt = performance.now() + 8000;
       this.peer.restart();
     }
-    if ((this.status === "invite" || this.status === "pairing") && Date.now() > this.deadline)
-      this.fail(
-        this.room.friend
-          ? "Your friend disconnected."
-          : "Connection timed out. Ask for a new code.",
-        "timeout",
-      );
   }
   private receive(msg: Frame, motion: boolean) {
     if (this.status === "error") return;
@@ -161,64 +156,58 @@ export class Lobby {
         at: msg.at,
         remote: this.lastSeen,
       });
+    if (
+      !this.host &&
+      this.acknowledged &&
+      this.paused &&
+      msg.type === "state" &&
+      msg.generation === this.generation + 1 &&
+      !motion
+    ) {
+      this.firstState = msg;
+      return;
+    }
     if (handshake(this, msg)) return;
     if (msg.generation !== this.generation) return;
     if (msg.type === "pong") {
       this.metrics?.latency(this.lastSeen - msg.at);
       this.timing.record(msg.at, msg.remote, this.lastSeen);
-      if (this.status === "lobby" && this.mine && this.theirs && this.game === "palm-slap")
-        this.schedule();
+      if (this.status === "lobby" && this.mine && this.theirs && this.timed) this.schedule();
       if (this.match && !this.host) this.match.offset = this.timing.best.offset;
       return;
     }
-    if (this.status === "lobby" && this.game === "palm-slap" && this.mine && this.theirs) {
-      if (msg.type === "start" && !this.host && this.timing.synced) {
-        const local = msg.at - this.timing.best.offset;
-        if (local > performance.now() + 50 && local < performance.now() + 2000) {
-          this.peer.send({ type: "ackStart", generation: this.generation });
-          this.scheduled = local;
-        }
-      } else if (msg.type === "ackStart" && this.host && this.scheduled > performance.now() + 40) {
-        this.peer.send({ type: "resume", generation: this.generation });
-        this.startAtDeadline();
-      } else if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
+    if (this.status === "lobby" && this.timed && this.mine && this.theirs) this.scheduledStart(msg);
+    if (msg.type === "pause") {
+      this.pause(false);
+      this.pausedBy = this.host ? "p2" : "p1";
+      return;
     }
-    if (msg.type === "pause") return this.pause(false);
     if (msg.type === "leave") return this.fail("Your friend left.", "left");
     if (this.status === "playing") this.match?.receive(msg, motion);
     if (msg.type === "ready" && this.status === "lobby") {
       this.theirs = true;
+      if (this.party && this.paused && !this.mine) return this.ready();
       this.checkReady();
     }
+  }
+  private scheduledStart(msg: Frame) {
+    if (msg.type === "start" && !this.host && this.timing.synced) {
+      const local = msg.at - this.timing.best.offset;
+      if (local > performance.now() + 50 && local < performance.now() + 4000) {
+        this.peer.send({ type: "ackStart", generation: this.generation });
+        this.scheduled = local;
+      }
+    } else if (msg.type === "ackStart" && this.host && this.scheduled > performance.now() + 40) {
+      this.peer.send({ type: "resume", generation: this.generation });
+      this.startAtDeadline();
+    } else if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
   }
   browse() {
     if (!this.host) return this.peer.send({ type: "finishMatch", generation: this.generation });
     this.select(null);
   }
   select(game: Game | null) {
-    if (
-      (this.status !== "lobby" && this.status !== "playing") ||
-      (game && !this.games.includes(game))
-    )
-      return;
-    this.match?.stop();
-    this.paused = false;
-    this.status = "lobby";
-    this.room.suggested = undefined;
-    this.metrics?.abandon();
-    this.generation++;
-    this.cancelStart();
-    if (game) {
-      this.metrics?.switch(game);
-      void preloadGame(game);
-    }
-    this.game = game;
-    this.result = "";
-    this.match = null;
-    this.restored = undefined;
-    this.mine = this.theirs = false;
-    if (this.host) this.peer.send({ type: "select", game, generation: this.generation });
-    this.change();
+    selectGame(this, game);
   }
   ready() {
     if (!this.game || this.mine || this.status !== "lobby") return;
@@ -233,8 +222,10 @@ export class Lobby {
     window.setTimeout(
       () => {
         if (this.scheduled !== at || this.status !== "lobby") return;
+        const early = this.firstState;
         this.cancelStart();
         this.checkReady(true);
+        if (early) this.match?.receive(early, false);
       },
       Math.max(0, at - performance.now()),
     );
@@ -250,7 +241,7 @@ export class Lobby {
       return;
     }
     this.metrics?.bothReady();
-    if (slug === "palm-slap" && !synced) {
+    if (this.timed && !synced) {
       this.schedule();
       return this.change();
     }
@@ -260,24 +251,27 @@ export class Lobby {
     }
     this.status = "playing";
     const resuming = this.paused;
+    this.pausedBy = undefined;
     this.paused = false;
     if (resuming) this.generation++;
     if (resuming && this.match) this.match.resume(this.generation);
     else if (this.match) this.match.rematch(this.generation);
-    else
-      this.match = new Match(
-        slug,
-        this.session.seat,
-        this.generation,
-        (message, motion) => this.peer.send(message, motion),
-        () => this.onMatchChange(),
-        mod,
-        this.restored,
-      );
+    else this.match = this.createMatch(slug, mod);
     this.restored = undefined;
     this.match.offset = this.host ? 0 : this.timing.best.offset;
     this.match.start();
     this.change();
+  }
+  createMatch(slug: Game, mod: NonNullable<ReturnType<typeof cachedGame>>) {
+    return new Match(
+      slug,
+      this.session.seat,
+      this.generation,
+      (message, motion) => this.peer.send(message, motion),
+      () => this.onMatchChange(),
+      mod,
+      this.restored,
+    );
   }
   private onMatchChange() {
     const state = this.match?.state;

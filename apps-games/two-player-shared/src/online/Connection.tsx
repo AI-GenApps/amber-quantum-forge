@@ -1,5 +1,4 @@
 import { effectiveReducedMotion, useServices } from "../shell/services";
-import { Board } from "./Board";
 import type { Lobby } from "./lobby";
 import { Roster } from "./Roster";
 
@@ -23,17 +22,7 @@ export function Interrupted({ room }: { room: Lobby }) {
         text={room.error || "Reconnecting with your friend…"}
         ended={!!room.error}
       />
-      {room.match ? (
-        <>
-          <details class="connection-scores">
-            <summary>Players and scores</summary>
-            <Roster room={room} />
-          </details>
-          <Board match={room.match} frozen />
-        </>
-      ) : (
-        <Roster room={room} />
-      )}
+      <Roster room={room} />
     </>
   );
 }

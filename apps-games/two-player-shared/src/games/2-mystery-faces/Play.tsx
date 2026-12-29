@@ -15,6 +15,7 @@ export interface PlayProps {
   view: DeductionView;
   /** True when this seat may act now. */
   mine: boolean;
+  online: boolean;
   submit: SeatProps<DeductionView, DeductionAction>["submit"];
   feel: SeatProps["feel"];
   cardW: number;
@@ -51,6 +52,7 @@ export function Play({
   seat,
   view,
   mine,
+  online,
   submit,
   feel,
   cardW,
@@ -85,13 +87,17 @@ export function Play({
     view,
     mine,
     guessing,
-    view.phase === "pick" ? "Waiting for the pick" : "Waiting",
+    online
+      ? `${view.candidates.length} faces left`
+      : view.phase === "pick"
+        ? "Waiting for the pick"
+        : "Waiting",
   );
   const hopeless = marked !== null && !lit.has(marked);
 
   return (
     <div
-      class={`mf-play${short ? " mf-play--short" : ""}${guessMode && marked !== null ? " mf-play--confirm" : ""}`}
+      class={`mf-play${online ? " mf-play--online" : ""}${short ? " mf-play--short" : ""}${guessMode && marked !== null ? " mf-play--confirm" : ""}`}
       data-testid={`mf-play-${seat}`}
       data-phase={view.phase}
       data-mine={mine ? "true" : "false"}

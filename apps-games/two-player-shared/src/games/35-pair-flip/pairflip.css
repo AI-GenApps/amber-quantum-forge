@@ -12,3 +12,8 @@
 .pf--still .pf__art, .pf--still .pf__card--up .pf__art, .pf--still .pf__card--claimed .pf__art { animation: none; }
 .pf--still { transition: none; }
 @keyframes pf-flip { from { transform: scaleX(0.1); } to { transform: scaleX(1); } }
+
+.pf[data-online] { width: 100%; justify-content: center; }
+.pf[data-online] .pf__top { width: 100%; }
+.pf[data-online] .pf__top .duo-hud { max-width: 100%; }
+.pf[data-online] .pf__grid { row-gap: 5px; }

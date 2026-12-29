@@ -156,7 +156,7 @@ export function ChaseSeat(props: Props) {
         <strong
           class="duo-hud__value"
           data-testid={`cr-purse-${seat}`}
-          style={{ color: SEAT_COLOUR[seat] }}
+          style={{ color: seat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
         >
           {view.totals.you}
         </strong>
@@ -167,7 +167,7 @@ export function ChaseSeat(props: Props) {
         <strong
           class="duo-hud__value"
           data-testid={`cr-rival-${seat}`}
-          style={{ color: SEAT_COLOUR[rival] }}
+          style={{ color: rival === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
         >
           {view.totals.rival}
         </strong>

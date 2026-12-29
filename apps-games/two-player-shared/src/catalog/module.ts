@@ -12,6 +12,7 @@ import type { Feel } from "../feel";
 
 /** What a game's view receives for one seat. The shell renders it once per seat. */
 export interface SeatProps<V = unknown, A = unknown> {
+  online?: boolean;
   seat: Seat;
   /** What this seat may see right now. */
   view: V;

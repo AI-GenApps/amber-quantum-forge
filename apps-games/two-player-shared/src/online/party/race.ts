@@ -24,9 +24,15 @@ export abstract class Race {
       [...this.links.values()].every((l) => l.ready && l.channels.ready)
     );
   }
+  private submitted = "";
   publish(only?: string) {
     const r = this.roster;
     if (!r || !this.board) return;
+    const key = r.generation + "." + r.revision;
+    if (this.host && this.board.winner && r.phase === "playing" && this.submitted !== key) {
+      this.submitted = key;
+      this.act("result");
+    }
     for (const m of r.members) {
       if (only && only !== m.id) continue;
       const l = this.links.get(m.id);
@@ -71,7 +77,6 @@ export abstract class Race {
       const previous = this.board;
       this.board = partyRoll(previous, player.seat, f.move, this.rng);
       this.publish(this.board === previous ? id : undefined);
-      if (this.board !== previous && this.board.winner) this.act("result");
     }
     this.refresh();
   }

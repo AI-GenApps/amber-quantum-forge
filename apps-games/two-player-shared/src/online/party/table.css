@@ -1,8 +1,27 @@
 .holdem{display:grid;gap:10px;width:min(94vw,480px);padding:14px;box-sizing:border-box;background:#113f38;border-radius:22px;border:2px solid #477769}
 .holdem .bet-row{display:flex;align-items:center;justify-content:space-between;background:#102e31;padding:6px 12px;border-radius:12px;text-align:left;overflow-wrap:anywhere}
-.bet-row[data-turn=true]{outline:2px solid var(--duo-butter)}
 .bet-row small{display:block;color:#b5eddb}
 .hand{display:inline-flex;gap:4px}
 .hand b{display:grid;place-items:center;width:clamp(34px,10vw,50px);aspect-ratio:3/4;background:#fff9eb;border-radius:6px;color:#161731;font-size:clamp(16px,4vw,20px)}
 .hand b[data-red=true]{color:#ac2144}
-.party main:has([data-table]) .online-board{min-height: min(60dvh,520px)}
+.room-field .holdem{color:#fff8df;width:min(96cqw,500px);gap:8px;padding:10px;max-height:100%;overflow:auto}
+.pot,.bet-actions,.bets{display:grid;gap:6px;justify-items:stretch}
+.bets{gap:5px}
+.bet-row>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bet-row>span:last-child{flex:none}
+.holdem .bet-row{padding:4px 10px;font:700 14px/1.2 var(--wg-font-body)}
+.holdem .bet-row small{font-weight:500;font-size:12px}
+.holdem .hand b{width:clamp(28px,min(10cqw,7cqh),44px);font-size:clamp(14px,4cqw,19px)}
+.bet-actions .party-row{max-width:100%;flex-wrap:nowrap}
+.bet-actions .duo-button{min-height:44px;padding-inline:12px;flex:auto;font-size:15px}
+.bet-actions input[type=range]{width:45%;height:44px;box-sizing:border-box;min-width:0;padding:0;accent-color:#ffd166}
+@container (min-aspect-ratio: 3/2){
+.room-field .holdem{width:min(97cqw,850px);grid-template-columns:1fr 1fr;align-items:center;gap:8px 14px}
+.bets{grid-area:1/1/3/2}
+.pot{grid-area:1/2}
+.bet-actions{grid-area:2/2}
+}
+.holdem .hand b{white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,min(4cqw,4.4cqh),18px);font-variant-numeric:tabular-nums}
+@container (min-height:350px){
+.holdem .hand b{width:clamp(28px,10cqw,36px);font-size:clamp(14px,4cqw,18px)}
+}

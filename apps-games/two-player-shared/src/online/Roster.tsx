@@ -1,7 +1,7 @@
 import { roomPath } from "../shell/browser";
-import { seatName } from "../shell/seats";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
+import { onlineNames } from "./names";
 import { Identity } from "./Options";
 export function Roster({ room: l }: { room: Lobby }) {
   const { games } = useServices();
@@ -9,13 +9,18 @@ export function Roster({ room: l }: { room: Lobby }) {
   const host = l.host ? me : friend;
   const guest = l.host ? friend : me;
   if (!host || !guest) return null;
+  const names = onlineNames(
+    l.host ? "p1" : "p2",
+    friend?.name === "Player" ? undefined : friend?.name,
+  );
+  const seatName = (s: keyof typeof names) => names[s];
   return (
     <section class="phone-roster" aria-label="Room players">
       <small>
-        <Identity player={host} /> · Host · {seatName("p1")} {l.host ? "(you)" : ""}
+        <Identity player={host} /> · Host {l.host ? "(you)" : ""}
       </small>
       <small>
-        <Identity player={guest} /> · {seatName("p2")} {l.host ? "" : "(you)"}
+        <Identity player={guest} /> {l.host ? "" : "(you)"}
       </small>
       <details
         data-standings=""

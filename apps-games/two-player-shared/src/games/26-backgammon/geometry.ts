@@ -36,22 +36,24 @@ export interface BgLayout {
   readonly radius: number;
 }
 
-export const bgLayout = ({ width, height }: Size): BgLayout => {
+export const bgLayout = ({ width, height }: Size, online = false): BgLayout => {
   const room = height - EDGE - TOP - GAP - STRIP;
   const rowH = Math.max(16, Math.min(30, Math.floor(room / 12)));
-  const colW = Math.max(60, Math.floor((width - SIDE * 2 - OFF_W - BAR_W) / 2));
+  const available = online ? Math.min(width, rowH * 18) : width;
+  const colW = Math.max(60, Math.floor((available - SIDE * 2 - OFF_W - BAR_W) / 2));
   const boardW = colW * 2 + BAR_W + OFF_W;
   const boardH = rowH * 12;
+  const boardTop = online ? Math.floor((height - boardH - GAP - STRIP) / 2) : TOP;
   return {
     width,
     height,
     rowH,
     colW,
     boardLeft: Math.floor((width - boardW) / 2),
-    boardTop: TOP,
+    boardTop,
     boardW,
     boardH,
-    stripTop: TOP + boardH + GAP,
+    stripTop: boardTop + boardH + GAP,
     stripH: STRIP,
     radius: Math.min(12, rowH / 2 - 1.5),
   };

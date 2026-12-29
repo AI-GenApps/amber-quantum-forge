@@ -12,6 +12,7 @@ export function Notifications() {
         <div
           key={item.id}
           class="duo-toast"
+          data-persistent={item.persistent}
           data-tone={item.tone ?? "info"}
           role={item.tone === "error" ? "alert" : "status"}
         >

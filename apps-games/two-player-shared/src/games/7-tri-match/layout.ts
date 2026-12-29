@@ -17,11 +17,18 @@ export interface TableLayout {
  * Three rows of cards that grow by columns (4 for 12 cards up to 7 for 21). The cards fill the
  * seat's width, or its free height when that is tighter, and keep the face's proportions.
  */
-export const tableLayout = (cards: number, width: number, height: number): TableLayout => {
-  const cols = Math.max(4, Math.ceil(cards / 3));
+export const tableLayout = (
+  cards: number,
+  width: number,
+  height: number,
+  mode: "local" | "stack" | "dock" = "local",
+): TableLayout => {
+  const dock = mode === "dock";
+  const rows = mode === "stack" && cards > 18 && width < 364 ? 4 : 3;
+  const cols = Math.max(4, Math.ceil(cards / rows));
   const byWidth = (width - 2 * SIDE_PAD - GAP * (cols - 1)) / cols;
-  const free = height - STATUS_H - CLAIM_H - FRAME;
-  const byHeight = ((free - 2 * GAP) / 3) * (FACE_W / FACE_H);
+  const free = height - (dock ? 24 : STATUS_H + CLAIM_H + FRAME);
+  const byHeight = ((free - (rows - 1) * GAP) / rows) * (FACE_W / FACE_H);
   const cardW = Math.max(40, Math.floor(Math.min(byWidth, byHeight)));
   return { cols, cardW, cardH: Math.round((cardW * FACE_H) / FACE_W) };
 };

@@ -1,38 +1,23 @@
 import { isTable } from "@repo/duo-protocol/games";
-import {
-  type Choice,
-  event,
-  manifest,
-  parse,
-  type Roster,
-  root,
-  support,
-} from "@repo/duo-protocol/party";
+import { type Choice, manifest, type Roster } from "@repo/duo-protocol/party";
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { observe } from "../metrics";
-import { inviteLink, publicOrigin } from "../origin";
+import { inviteLink } from "../origin";
 import { ice, provision, saved, storageKey } from "./access";
+import { decodeCheckpoint, encodeCheckpoint } from "./checkpoint";
 import { Group } from "./group";
-import { Network } from "./network";
+import { RoomSocket } from "./roomSocket";
 
-export class Session extends Network {
+export class Session extends RoomSocket {
   readonly group = new Group(this);
   metrics: ReturnType<typeof observe>;
-  waiting = false;
-  code = "";
   link = "";
   error = "";
   busy = false;
-  retrying = false;
-  private stopped = false;
-  private secret = "";
-  private room = "";
-  protected ws?: WebSocket;
 
-  private ack = "";
+  private loaded = false;
   private generation = 0;
-  private reconnectUntil = 0;
   refresh: () => void;
   constructor(
     readonly host: boolean,
@@ -40,14 +25,25 @@ export class Session extends Network {
     private shortcut = false,
   ) {
     super();
-    this.refresh = refresh;
+    this.refresh = () => {
+      refresh();
+      if (this.roster && !this.stopped && !this.saving) {
+        this.saving = true;
+        queueMicrotask(() => {
+          this.saving = false;
+          this.save();
+        });
+      }
+    };
   }
+  private saving = false;
   private get key() {
     return (this.host ? "host:" : "") + this.room + "." + this.secret;
   }
   private snapshot() {
     return {
       link: this.link,
+      roster: this.roster,
       board: this.board,
       generation: this.generation,
       rng: this.rng.state(),
@@ -55,17 +51,17 @@ export class Session extends Network {
     };
   }
   save() {
-    if (!this.host || this.stopped || !this.roster) return;
+    if (this.stopped || !this.roster) return;
     try {
       sessionStorage.setItem(
         storageKey + ".state",
-        JSON.stringify({ room: this.room, ...this.snapshot() }),
+        JSON.stringify({ key: this.key, room: this.room, ...this.snapshot() }, encodeCheckpoint),
       );
     } catch {
-      this.forget();
+      this.canResume = false;
     }
   }
-  private share(invite: string) {
+  protected share(invite: string) {
     this.link = inviteLink("party", this.room, invite);
   }
   async begin(invite?: string, resume = false) {
@@ -77,16 +73,27 @@ export class Session extends Network {
       const data = await provision(this.host, invite, resume);
       this.room = data.room;
       this.secret = data.secret;
-      if (resume && this.host) {
-        const d: ReturnType<Session["snapshot"]> & { room: string } = JSON.parse(
-          sessionStorage.getItem(storageKey + ".state") ?? "null",
-        );
-        if (d.room !== this.room) throw Error("Expired");
-        this.link = d.link;
-        this.board = d.board;
-        this.generation = d.generation;
-        this.rng = createRngFromState(d.rng);
-        this.group.restore(d.group);
+      if (resume) {
+        this.retryingResume = true;
+        this.retrying = true;
+        try {
+          const d: ReturnType<Session["snapshot"]> & { room: string; key?: string } = JSON.parse(
+            sessionStorage.getItem(storageKey + ".state") ?? "null",
+            decodeCheckpoint,
+          );
+          if (d?.room === this.room && (d.key ? d.key === this.key : this.host)) {
+            if (d.roster) this.roster = d.roster;
+            this.link = d.link;
+            this.board = d.board;
+            this.generation = d.generation;
+            this.rng = createRngFromState(d.rng);
+            this.group.restore(d.group);
+            this.loaded = true;
+            this.refresh();
+          }
+        } catch {
+          this.canResume = false;
+        }
       }
       if (this.host && data.invite) this.share(data.invite);
       this.connect(this.host ? undefined : data.invite);
@@ -94,57 +101,7 @@ export class Session extends Network {
       this.fail("Couldn’t open the room. Try a new code.");
     }
   }
-  private connect(invite?: string) {
-    if (this.stopped) return;
-    const ws = new WebSocket(
-      publicOrigin().replace(/^http/, "ws") + root + "/" + this.room + "/signal",
-    );
-    this.ws = ws;
-    ws.onopen = () =>
-      ws.send(JSON.stringify({ type: "auth", ...support, secret: this.secret, invite }));
-
-    ws.onmessage = (e) => {
-      if (ws !== this.ws || this.stopped) return;
-      const msg = parse(event, e.data, 50000);
-      if (!msg) return this.fail("The room changed. Try a new code.");
-      if (msg.type === "pending") {
-        this.code = msg.code;
-        this.waiting = msg.waiting;
-      }
-      if (msg.type === "invite") this.share(msg.invite);
-      if (msg.type === "roster") this.sync(msg, ws);
-      if (msg.type === "signal") {
-        const link = this.links.get(msg.peer);
-        if (link?.epoch === msg.epoch) void link.negotiate(msg);
-      }
-      this.refresh();
-    };
-    ws.onclose = (e) => {
-      if (this.stopped || ws !== this.ws) return;
-      if (e.code === 4001) return this.fail("Host left. Start a new room.");
-      if (e.code === 4002) return this.fail("Room full.");
-      if (e.code === 4004) return this.fail("Game already started.");
-      if (!this.roster || e.code === 4003)
-        return this.fail("Room unavailable. Ask for a new code.");
-      this.group.pair?.listener.interrupted();
-      this.retrying = true;
-      this.clear();
-      this.future = null;
-      this.reconnectUntil ||= Date.now() + 30000;
-      if (Date.now() > this.reconnectUntil) return this.fail("Time’s up. Ask for a new code.");
-      this.refresh();
-      window.setTimeout(() => this.connect(), 650);
-    };
-  }
-  get available() {
-    return (
-      !this.retrying && this.ws?.readyState === 1 && this.roster?.members.every((m) => m.online)
-    );
-  }
-  override get connected() {
-    return this.available && (isTable(this.roster?.selected) || super.connected);
-  }
-  private sync(r: Roster, ws: WebSocket) {
+  protected sync(r: Roster, ws: WebSocket) {
     if (!this.roster) this.metrics?.admitted(null);
     this.roster = r;
     if (this.shortcut && this.host) {
@@ -153,7 +110,6 @@ export class Session extends Network {
     }
     this.code = "";
     this.retrying = false;
-    this.reconnectUntil = 0;
     const me = this.me;
     if (!me) return this.fail("Your seat is unavailable.");
     try {
@@ -161,12 +117,37 @@ export class Session extends Network {
     } catch {
       this.canResume = false;
     }
+    if (this.suspended) {
+      this.visibility(true);
+      return;
+    }
+    const game = r.selected;
+    const missing =
+      this.host &&
+      this.retryingResume &&
+      game &&
+      !isTable(game) &&
+      !r.ended &&
+      (game === manifest.game
+        ? r.phase !== "lobby" && (!this.board || this.generation !== r.generation)
+        : !this.loaded ||
+          !this.group.restored ||
+          this.group.restored.game !== game ||
+          (!this.group.restored.match && !!this.group.restored.state));
+    if (missing) {
+      if (r.coordinated !== undefined) this.act("abort");
+      else this.roster = { ...r, ended: true };
+      return;
+    }
+    this.retryingResume = false;
     this.syncLinks(r, me, ws, () => ice(this.room, this.secret));
     if (r.phase === "lobby") this.board = undefined;
     if (r.generation !== this.generation) {
       this.generation = r.generation;
       this.board =
-        this.host && r.selected === manifest.game && r.phase !== "lobby"
+        r.selected === manifest.game &&
+        !r.ended &&
+        (r.phase === "starting" || (this.host && r.phase === "paused"))
           ? startParty(
               r.members.map((m) => m.seat),
               r.generation,
@@ -187,17 +168,10 @@ export class Session extends Network {
   }
   protected ready() {
     const r = this.roster;
-    if (!r) return;
+    if (!r || this.suspended) return;
     this.group.sync(r, this.links, this.room, this.secret);
-    if (this.host) this.publish();
-    const key = r.generation + "." + r.revision;
-    if (r.phase === "starting" && this.connected && this.ack !== key) {
-      this.ack = key;
-      window.setTimeout(() => {
-        if (this.roster?.phase === "starting" && this.ack === key && this.connected)
-          this.act("ack");
-      }, 1000);
-    }
+    if (this.host && !r.ended) this.publish();
+    this.countdown(r);
     this.refresh();
   }
   protected send(value: unknown) {
@@ -221,15 +195,12 @@ export class Session extends Network {
     this.send({ type: this.host ? "select" : "suggest", game, ...this.stamp() });
   }
   act(type: string, id?: string) {
+    if (this.suspended && ["ready", "start", "ack"].includes(type)) return;
     this.send(
-      ["ready", "start", "ack", "pause", "result"].includes(type)
+      ["ready", "start", "ack", "pause", "result", "abort"].includes(type)
         ? { type, ...this.stamp() }
         : { type, id },
     );
-  }
-  private clear() {
-    for (const l of this.links.values()) l.close();
-    this.links.clear();
   }
   fail(message: string) {
     this.error = message;
@@ -241,14 +212,14 @@ export class Session extends Network {
   close() {
     if (this.stopped) return;
     this.stopped = true;
-    this.group.stop();
+    this.group.stop(true);
     this.metrics?.end();
     this.clear();
     this.ws?.close();
   }
   back(leave: () => void) {
     if (this.group.pair?.status === "playing") this.group.pair.pause();
-    else if (this.roster?.phase === "playing") this.act("pause");
+    else if (this.roster?.phase === "playing" && !this.roster.table) this.act("pause");
     else leave();
   }
   leave() {

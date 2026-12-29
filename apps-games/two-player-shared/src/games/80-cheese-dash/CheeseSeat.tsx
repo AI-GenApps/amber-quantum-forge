@@ -45,10 +45,11 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
   const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival: Seat = seat === "p1" ? "p2" : "p1";
   // The yard stops above the run hint.
-  const yardHeight = size.height - HINT_ROOM;
+  const online = props.online === true;
+  const yardHeight = size.height - (online ? 56 : HINT_ROOM);
   const frame = useMemo(
-    () => frameFor({ width: size.width, height: yardHeight }),
-    [size.width, yardHeight],
+    () => frameFor({ width: size.width, height: yardHeight }, online),
+    [size.width, yardHeight, online],
   );
   const finger = useRef<number | null>(null);
   const sink = useMemo(() => (isBot ? null : makeSink(finger, submit)), [isBot, submit]);
@@ -77,8 +78,8 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         class="cd__yard"
         width={size.width}
         height={yardHeight}
-        viewBox={viewBoxOf()}
-        preserveAspectRatio="xMidYMin meet"
+        viewBox={viewBoxOf(online)}
+        preserveAspectRatio={online ? "xMidYMid meet" : "xMidYMin meet"}
         role="img"
         aria-label={`The yard from ${seat === "p1" ? "Red" : "Blue"}'s side: ${view.scores[seat]} cheese for this side, ${view.scores[rival]} for ${opponentName(mode, seat)}`}
       >

@@ -60,6 +60,7 @@ export function TriSeat({
   submit,
   size,
   feel,
+  online,
   reducedMotion,
 }: SeatProps<TriView, TriAction>) {
   const guard = useSinglePointer();
@@ -69,7 +70,13 @@ export function TriSeat({
   const claim = view.claim;
   const holding = claim?.seat === seat;
   const open = playing && !isBot && claim === null && view.cooldown === 0 && !view.over;
-  const layout = tableLayout(view.table.length, size.width, size.height);
+  const dock = online === true && size.width >= 640 && size.height < 400;
+  const layout = tableLayout(
+    view.table.length,
+    size.width - (dock ? 240 : 0),
+    size.height,
+    dock ? "dock" : online === true ? "stack" : "local",
+  );
 
   // One seat plays the sound and sparks for each ended claim.
   const seen = useRef(view.lastResult);
@@ -99,6 +106,7 @@ export function TriSeat({
   const theirs = view.scores[rival];
   return (
     <div
+      data-docked={dock || undefined}
       class={`tm tm--${seat}${reducedMotion ? " tm--still" : ""}`}
       data-testid={`tm-${seat}`}
       data-claim={claim?.seat ?? "none"}

@@ -3,8 +3,8 @@
 .splat__board, .splat__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .splat__cream { fill: #f6ecd2; }
 .splat__edge { fill: none; stroke: #b99a5a; stroke-width: 0.25; }
-.splat__digits { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #b8923a; opacity: 0.28; }
-.splat--final .splat__digits { fill: #8a6516; opacity: 0.9; }
+.splat__digits { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #563e18; paint-order: stroke; stroke: #fff3d6; stroke-width: 0.6; }
+.splat--final .splat__digits { fill: #3a280e; }
 .splat-paint { stroke-linejoin: round; stroke-width: 0.35; }
 .splat-paint--p1 { fill: #ff6b57; stroke: #ff6b57; }
 .splat-paint--p2 { fill: #4f9dff; stroke: #4f9dff; }

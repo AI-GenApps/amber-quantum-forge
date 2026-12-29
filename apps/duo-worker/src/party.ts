@@ -4,10 +4,20 @@ import { auth, command, createParty, manifest, parse, roster } from "@repo/duo-p
 import { barrier } from "./barrier";
 import { digest, type Env, fail, json, random } from "./http";
 import { ice } from "./ice";
-import { member, prune, reset, rosterFor, type State } from "./party-state";
+import {
+  allowIce,
+  away,
+  endMatch,
+  member,
+  prune,
+  reconnect,
+  reset,
+  rosterFor,
+  type State,
+} from "./party-state";
 import { advance } from "./table";
 
-type Info = { id?: string; until: number; start: number; count: number };
+type Info = { lifecycle?: boolean; id?: string; until: number; start: number; count: number };
 const info = (ws: WebSocket): Info => ws.deserializeAttachment();
 export class Party extends DurableObject<Env> {
   private load() {
@@ -26,14 +36,23 @@ export class Party extends DurableObject<Env> {
       ...s.pending.map((p) => p.until),
     ];
     this.ctx.storage.kv.put("party", s);
+    const coordinated = s.members.every((m) => {
+      const peer = this.peer(m.id);
+      return peer && info(peer).lifecycle;
+    });
     for (const ws of this.ctx.getWebSockets()) {
       if (ws.readyState !== 1) continue;
       const { id, until } = info(ws);
       if (!id) {
-        if (until <= Date.now()) ws.close(4003);
+        if (until <= Date.now()) ws.close(4008);
         else timers.push(until);
       } else if (s.members.some((m) => m.id === id)) {
-        if (broadcast) ws.send(JSON.stringify(roster.parse(rosterFor(s, id))));
+        if (broadcast) {
+          const modern = info(ws).lifecycle;
+          const state = rosterFor(s, id, modern);
+          if (modern) state.coordinated = coordinated;
+          ws.send(JSON.stringify(roster.parse(state)));
+        }
       } else if (!s.pending.some((p) => p.id === id)) ws.close(4003);
     }
     await this.ctx.storage.setAlarm(Math.min(...timers.filter(Boolean)));
@@ -75,7 +94,7 @@ export class Party extends DurableObject<Env> {
       const s = this.load();
       const m = s?.members.find((m) => m.hash === hash && !m.until);
       if (!s || !m || s.members.length < 2) return fail("forbidden", 403);
-      if (++m.ice > 8) return fail("limited", 429);
+      if (!allowIce(m, Date.now())) return fail("limited", 429);
       await this.save(s, false);
       return ice(this.env);
     }
@@ -84,7 +103,12 @@ export class Party extends DurableObject<Env> {
     if (this.ctx.getWebSockets().length >= 16) return fail("limited", 429);
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({ until: Date.now() + 5000, start: Date.now(), count: 0 });
+    pair[1].serializeAttachment({
+      lifecycle: new URL(req.url).searchParams.get("lifecycle") === "1",
+      until: Date.now() + 5000,
+      start: Date.now(),
+      count: 0,
+    });
     await this.save(s, false);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -98,17 +122,16 @@ export class Party extends DurableObject<Env> {
     ws.serializeAttachment(meta);
     if (!meta.id) {
       const a = parse(auth, raw);
-      if (!a || meta.until <= Date.now()) return ws.close(4003);
+      if (meta.until <= Date.now()) return ws.close(4008);
+      if (!a) return ws.close(4003);
       const hash = await digest(a.secret);
       const invite = a.invite ? await digest(a.invite) : null;
       const s = this.load();
       if (!s || info(ws).id || ws.readyState !== 1) return ws.close(4003);
       const m = s.members.find((m) => m.hash === hash);
       if (m) {
-        if (!m.until || this.peer(m.id)) return ws.close(4003);
-        m.until = 0;
-        m.epoch++;
-        if (m.seat === 1) for (const guest of s.members.slice(1)) guest.epoch++;
+        this.peer(m.id)?.close(4003);
+        reconnect(s, m);
         meta.id = m.id;
       } else {
         if (!s.inviteUntil || invite !== s.invite) return ws.close(4003);
@@ -188,15 +211,17 @@ export class Party extends DurableObject<Env> {
     } else if (c.type === "leave") {
       if (host) return this.end();
       s.members = s.members.filter((t) => t.id !== m.id);
-      reset(s);
+      endMatch(s);
     } else if (
+      !s.table &&
       c.type === "pause" &&
       c.generation === s.generation &&
       c.revision === s.revision &&
       s.phase === "playing"
-    )
+    ) {
       reset(s, "paused");
-    else if (
+      s.pausedBy = m.seat;
+    } else if (
       host &&
       c.type === "result" &&
       s.selected === manifest.game &&
@@ -212,7 +237,8 @@ export class Party extends DurableObject<Env> {
       s.selected = null;
       reset(s);
     } else if ("revision" in c && c.revision === s.revision && c.generation === s.generation) {
-      barrier(s, m, c);
+      if (c.type === "abort" && host && s.selected && !isTable(s.selected) && !s.ended) endMatch(s);
+      else barrier(s, m, c);
     } else if (host) {
       if (c.type === "rotate" || c.type === "lock") {
         s.pending = [];
@@ -242,14 +268,14 @@ export class Party extends DurableObject<Env> {
       if (c.type === "remove" && c.id !== m.id && s.members.some((t) => t.id === c.id)) {
         s.inviteUntil = 0;
         s.pending = [];
-        s.selected = null;
         s.members = s.members.filter((t) => t.id !== c.id);
-        reset(s);
+        endMatch(s);
       }
     }
     await this.save(s);
   }
   async webSocketClose(ws: WebSocket) {
+    if (ws.readyState === 2) ws.close(1000);
     const s = this.load();
     const id = info(ws).id;
     if (!s || !id) return;
@@ -259,15 +285,7 @@ export class Party extends DurableObject<Env> {
       return this.save(s);
     }
     if (m.until || this.peer(id)) return;
-    m.until = Date.now() + 30000;
-    reset(
-      s,
-      s.phase === "result" && s.table
-        ? "result"
-        : s.phase === "playing" || s.phase === "paused" || s.table
-          ? "paused"
-          : "lobby",
-    );
+    away(s, m, Date.now());
     await this.save(s);
   }
 }

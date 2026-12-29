@@ -1,5 +1,6 @@
 import type { GestureSink, Point } from "@web-games/two-player-core";
 import {
+  HALF,
   type HockeyAction,
   type HockeyView,
   MOUTH_LEFT,
@@ -20,6 +21,7 @@ const TRAIL = 6;
 /** The pointer that drives the paddle, as a gesture sink in the seat's own frame. */
 const makeSink = (
   frame: ReturnType<typeof frameFor>,
+  online: boolean,
   submit: (action: HockeyAction) => boolean,
 ): GestureSink => {
   let active: number | null = null;
@@ -35,7 +37,7 @@ const makeSink = (
   return {
     down(id, point) {
       // One finger per seat: a second finger in the same half is ignored.
-      if (active !== null) return;
+      if (active !== null || (online && toRink(frame, point).y < HALF)) return;
       active = id;
       send(point);
     },
@@ -73,12 +75,19 @@ export function HockeySeat({
   isBot,
   submit,
   size,
+  online,
   feel,
   reducedMotion,
 }: SeatProps<HockeyView, HockeyAction>) {
   const { width, height } = size;
-  const frame = useMemo(() => frameFor({ width, height }), [width, height]);
-  const sink = useMemo(() => (isBot ? null : makeSink(frame, submit)), [isBot, frame, submit]);
+  const frame = useMemo(
+    () => frameFor({ width, height }, online === true),
+    [width, height, online],
+  );
+  const sink = useMemo(
+    () => (isBot ? null : makeSink(frame, online === true, submit)),
+    [isBot, frame, online, submit],
+  );
   useSeatSink(sink);
 
   // Sound, buzz and sparks for what happened in the last step; the first seat reports for both.
@@ -134,7 +143,7 @@ export function HockeySeat({
         <Puck x={view.puck.x} y={view.puck.y} trail={trail} />
       </svg>
       <GameHint
-        class="hockey__hint"
+        class={online === true ? "" : "hockey__hint"}
         style={{ "--hockey-corner": `${Math.floor(besideGoal)}px` }}
         data-testid={`hint-${seat}`}
       >

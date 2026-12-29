@@ -169,7 +169,10 @@ export function FlowSeat(props: Props) {
         data-label={`${sidePossessive(mode, seat)} balls`}
         aria-hidden="true"
       >
-        <strong class="duo-hud__value" style={{ color: SEAT_COLOUR[seat] }}>
+        <strong
+          class="duo-hud__value"
+          style={{ color: seat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
+        >
           {view.me.count}
         </strong>
         <span class="duo-hud__label">/ {view.target}</span>
@@ -188,7 +191,10 @@ export function FlowSeat(props: Props) {
         style={{ right: `${Math.round(miniWidth + 24)}px` }}
         aria-hidden="true"
       >
-        <strong class="duo-hud__value" style={{ color: SEAT_COLOUR[rival] }}>
+        <strong
+          class="duo-hud__value"
+          style={{ color: rival === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
+        >
           {view.rival.count}
         </strong>
         <span class="duo-hud__label">/ {view.target}</span>

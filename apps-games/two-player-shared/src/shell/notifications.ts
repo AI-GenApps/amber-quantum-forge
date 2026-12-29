@@ -77,7 +77,7 @@ export function notify(input: NotificationInput): string {
   items =
     index >= 0
       ? [...items.slice(0, index), entry, ...items.slice(index + 1)]
-      : [entry, ...items].slice(0, 4);
+      : [entry, ...items].filter((item, i) => item.persistent || i < 4);
   emit();
   if (!entry.persistent && typeof window !== "undefined") {
     const duration = input.duration ?? 3500;

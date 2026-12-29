@@ -54,3 +54,5 @@
   .wd-wall--new { animation: none; }
   .wd-pawn { transition: none; }
 }
+
+.wd[data-docked] .wd-tray { flex-direction: column; height: auto; transform: translateY(calc(24px - 50%)); gap: 12px; }

@@ -29,3 +29,6 @@
   .qm-plus { animation: none; }
   .qm-pill { transition: none; }
 }
+.qm--room .qm-pill { min-width: 0; }
+.qm--room .qm-expr { font-size: min(4.2rem, 16vw); }
+.qm--room .qm-pill__mark { width: 16px; height: 16px; top: 4px; right: 4px; }

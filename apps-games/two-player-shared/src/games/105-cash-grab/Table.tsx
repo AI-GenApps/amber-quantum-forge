@@ -47,7 +47,7 @@ export function TableFloor({ own }: { own: string }) {
         )),
       )}
       {/* The bank's mat in the middle, with its coin seal. */}
-      <g opacity={0.5}>
+      <g opacity={0.85}>
         <rect
           x={WIDTH / 2 - 110}
           y={HALF - 70}
@@ -108,7 +108,7 @@ export function TableFloor({ own }: { own: string }) {
 export interface SafeProps {
   colour: string;
   /** Banked value shown on the safe's face. */
-  bank: number;
+  bank: number | null;
   /** Lights the slot for a moment after a bank. */
   flash: boolean;
 }
@@ -161,17 +161,19 @@ export function Safe({ colour, bank, flash }: SafeProps) {
         <circle r={7} fill={CASH.steelLight} stroke={PALETTE.mist} stroke-width={1} />
         <path d="M0 -5V0L4 3" stroke={PALETTE.paper} stroke-width={1.4} fill="none" />
       </g>
-      <text
-        x={mid}
-        y={top + 42}
-        text-anchor="middle"
-        font-size={26}
-        font-weight={800}
-        fill={PALETTE.paper}
-        data-testid="cash-bank-own"
-      >
-        {bank}
-      </text>
+      {bank !== null && (
+        <text
+          x={mid}
+          y={top + 42}
+          text-anchor="middle"
+          font-size={26}
+          font-weight={800}
+          fill={PALETTE.paper}
+          data-testid="cash-bank-own"
+        >
+          {bank}
+        </text>
+      )}
     </g>
   );
 }

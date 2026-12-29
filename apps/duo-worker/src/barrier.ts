@@ -12,10 +12,27 @@ function begin(s: State) {
     p.waiting = true;
     p.until = s.expires;
   }
+  delete s.pausedBy;
+  if (isTable(s.selected))
+    s.table ??= start(
+      s.selected,
+      s.members.map((p) => p.seat),
+      s.generation,
+    );
   s.phase = "starting";
   s.deadline = Date.now() + 10000;
 }
 export function barrier(s: State, m: State["members"][number], c: { type: string }) {
+  if (s.ended) return;
+  if (
+    s.phase === "paused" &&
+    c.type === "ready" &&
+    s.members.every((t) => !t.until) &&
+    (s.selected === manifest.game || s.table)
+  ) {
+    begin(s);
+    return;
+  }
   const host = m.seat === 1;
   const open = ["lobby", "paused", "result"].includes(s.phase);
   const allReady = s.members.length >= 2 && s.members.every((t) => t.ready && !t.until);
@@ -40,12 +57,6 @@ export function barrier(s: State, m: State["members"][number], c: { type: string
   if (c.type === "ack" && s.phase === "starting") {
     m.ack = true;
     if (s.members.every((t) => t.ack && !t.until)) {
-      if (isTable(s.selected))
-        s.table ??= start(
-          s.selected,
-          s.members.map((p) => p.seat),
-          s.generation,
-        );
       s.phase = "playing";
       s.deadline = 0;
     }

@@ -17,7 +17,12 @@ export interface RingLayout {
 }
 
 /** The turntable in one seat's own frame: each seat sees the half of the ring on its side. */
-export const ringLayout = (size: Size): RingLayout => {
+export const ringLayout = (size: Size, online = false): RingLayout => {
+  if (online) {
+    const cy = (size.height - 42) / 2;
+    const radius = Math.min(size.width / 2 - 14, cy - 26);
+    return { cx: size.width / 2, cy, radius, orbit: radius * 0.8 };
+  }
   const radius = Math.min(size.width * 0.4, size.height - CENTRE_DROP - 48);
   return { cx: size.width / 2, cy: CENTRE_DROP, radius, orbit: radius * 0.8 };
 };
