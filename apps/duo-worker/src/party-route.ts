@@ -19,11 +19,9 @@ export async function partyRoute(req: Request, env: Env, url: URL) {
         !req.headers.get("Content-Type")?.startsWith("application/json")
   )
     return fail("invalid");
-  if (
-    !(await env.BUDGET.limit({ key: "party:" + (req.headers.get("CF-Connecting-IP") ?? "local") }))
-      .success
-  )
-    return fail("limited", 429);
+  const operation = route[1] ? "party" : "party:create";
+  const key = `${operation}:${req.headers.get("CF-Connecting-IP") ?? "local"}`;
+  if (!(await env.BUDGET.limit({ key })).success) return fail("limited", 429);
   const room = route[1] ?? random();
   const headers = new Headers(req.headers);
   headers.delete("Cookie");

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { session, version } from "@repo/duo-protocol";
 import { verifyParty } from "./verify-party";
+import { verifySaved } from "./verify-saved";
 
 const origin = "http://127.0.0.1:8792";
 const base = origin + "/api/duo/v1/rooms";
@@ -125,6 +126,8 @@ it(
   () => verifyParty(origin),
   15000,
 );
+
+it("keeps saved Party membership and results across reconnects", () => verifySaved(origin), 15000);
 
 it("admits a room before choosing a game", async () => {
   const host = session.parse(await (await post("", { version, game: null })).json());

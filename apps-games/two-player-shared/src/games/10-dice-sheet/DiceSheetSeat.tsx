@@ -121,7 +121,10 @@ export function createDiceSheetSeat(spec: SheetSpec) {
       if (reducedMotion) return undefined;
       setTumble(TUMBLE_STEPS);
       const timer = setInterval(() => setTumble((left) => Math.max(0, left - 1)), TUMBLE_MS);
-      const stop = setTimeout(() => clearInterval(timer), (TUMBLE_STEPS + 1) * TUMBLE_MS);
+      const stop = setTimeout(() => {
+        clearInterval(timer);
+        setTumble(0);
+      }, TUMBLE_STEPS * TUMBLE_MS);
       return () => {
         clearInterval(timer);
         clearTimeout(stop);

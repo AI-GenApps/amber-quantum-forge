@@ -6,6 +6,7 @@ export interface Env {
   ROOMS: DurableObjectNamespace;
   PARTIES?: DurableObjectNamespace;
   PARTY_MAX?: number;
+  SAVED_ROOMS?: boolean;
   PARTY_GAME?: string;
   BUDGET: RateLimit;
   GAMES: string;

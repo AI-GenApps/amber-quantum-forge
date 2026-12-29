@@ -10,6 +10,8 @@
     "./metrics": "./src/metrics.ts",
     "./identity": "./src/identity.ts",
     "./party": "./src/party.ts",
+    "./saved-party": "./src/saved-party.ts",
+    "./lobby-fixture": "./src/lobby-fixture.ts",
     "./table": "./src/table.ts",
     "./games": "./src/games.ts"
   },

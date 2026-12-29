@@ -252,6 +252,19 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       expect(text("ds-status-p1")).toBe("Your turn: roll");
     });
 
+    it("finishes a roll even if interval ticks are delayed", async () => {
+      await play("friend");
+      const mover = turnSeat();
+      vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+      try {
+        await rollOnce(mover);
+        expect(host().querySelector(".ds-die--tumble")).toBeNull();
+        expect(must(`ds-roll-${mover}`).hasAttribute("disabled")).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("shows the dice at once when reduced motion is on", async () => {
       await play("friend", null, true);
       const mover = turnSeat();
