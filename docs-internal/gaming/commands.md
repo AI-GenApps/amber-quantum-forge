@@ -10,6 +10,12 @@ For a browser game, install dependencies with `bun install --frozen-lockfile` at
 
 For a browser smoke test, open Hex Hive, start a new game, move with Q W E A S D and reload to check persistence. For automated coverage run `bunx playwright install chromium` and `bun run e2e` inside `apps-games/hex-hive`. Check screenshot changes before committing. Browser results cover web behavior only.
 
+## Two-player deployment
+
+Run `gh workflow run duo-quick-deploy.yml -f target=staging` from the repository. Open [staging](https://duo-pilot-staging.apis.workers.dev) on both phones. Staging skips tests and needs its own Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. Rooms, passkeys and saved profiles stay separate from production.
+
+For production, run `gh workflow run duo-quick-deploy.yml -f target=production -f confirm_production=true`. Quick deploy runs only on main and skips browser checks. Relevant pushes to main still run the full Two-phone pilot.
+
 ## Flutter and registry tooling
 
 Run commands from the repository root after Bun, Flutter 3.47.3, and Dart 3.13.3 are available. The scoped workspace is intentionally separate from `apps-native/flutter-app`.

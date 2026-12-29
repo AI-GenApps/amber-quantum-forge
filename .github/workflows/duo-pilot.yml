@@ -89,28 +89,16 @@ jobs:
           bun run build:themes
           GAME=tic-tac-toe bun run themes:capture
           THEME_ROOMS=1 DUO_PARTY_TEST=1 bun run e2e:pilot group.spec.ts -g 'local themes pop and byte'
-      - name: Deploy staging
+      - name: Save verified staging site
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
-        working-directory: apps/duo-worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing staging deployment credentials"; exit 1; }
-          bunx wrangler deploy --env staging --message "$GITHUB_SHA"
-      - name: Verify staging origin
-        if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
-        run: |
-          origin=https://duo-pilot-staging.apis.workers.dev
-          for attempt in {1..12}; do
-            if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
-              [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then
-              echo "Verified $origin"
-              exit 0
-            fi
-            sleep 5
-          done
-          exit 1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-staging
+          path: apps-games/two-player/dist
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 1
 
       - name: Verify production bundle
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
@@ -124,8 +112,102 @@ jobs:
           (cd apps-games/two-player && bun run build:production && THEME_ROOMS=1 DUO_PARTY_TEST=1 bun run e2e:pilot group.spec.ts -g "room creation follows the selected theme" && DUO_TEST_ENV=production DUO_PARTY_TEST=1 DUO_ALL_PAIRS=1 bun run e2e:pilot metrics.spec.ts group.spec.ts navigation.spec.ts identity.spec.ts)
           bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
           (cd apps/duo-worker && bunx wrangler deploy --env production --dry-run)
-      - name: Publish two-phone production
+      - name: Save verified production site
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-production
+          path: apps-games/two-player/dist
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 1
+
+  staging:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency: duo-publish-staging
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: duo-staging
+          path: apps-games/two-player/dist
+      - name: Check deployed staging commit
+        id: release
+        working-directory: apps/duo-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ../../scripts/games/duo-release.sh staging
+      - name: Deploy staging
+        if: steps.release.outputs.skip != 'true'
+        working-directory: apps/duo-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then echo "::error::Missing staging deployment credentials"; exit 1; fi
+          bunx wrangler deploy --env staging --message "$GITHUB_SHA"
+      - name: Verify staging origin
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          origin=https://duo-pilot-staging.apis.workers.dev
+          for _ in {1..12}; do
+            if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
+              [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then
+              echo "Verified $origin"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
+  production:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency: duo-publish-production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: duo-production
+          path: apps-games/two-player/dist
+      - name: Check deployed production commit
+        id: release
+        working-directory: apps/duo-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ../../scripts/games/duo-release.sh production
+      - name: Publish two-phone production
+        if: steps.release.outputs.skip != 'true'
         working-directory: apps/duo-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -133,8 +215,8 @@ jobs:
           TURN_KEY_ID: ${{ secrets.DUO_PRODUCTION_TURN_KEY_ID }}
           TURN_KEY_API_TOKEN: ${{ secrets.DUO_PRODUCTION_TURN_KEY_API_TOKEN }}
         run: |
-          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing deployment credentials"; exit 1; }
-          test -n "$TURN_KEY_ID" && test -n "$TURN_KEY_API_TOKEN" || { echo "::error::Missing production TURN credentials"; exit 1; }
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then echo "::error::Missing deployment credentials"; exit 1; fi
+          if [[ -z "$TURN_KEY_ID" || -z "$TURN_KEY_API_TOKEN" ]]; then echo "::error::Missing production TURN credentials"; exit 1; fi
           bun -e 'import {ice} from "./src/ice.ts"; const result = await ice({ICE:"turn", ...process.env}); if (!result.ok || !(await result.json()).iceServers.some(s => s.urls.some(u => u.startsWith("turn:")))) throw Error("Production TURN check failed")'
           secrets_file=$(mktemp --suffix=.json)
           trap 'rm -f "$secrets_file"' EXIT
@@ -142,10 +224,10 @@ jobs:
           unset TURN_KEY_ID TURN_KEY_API_TOKEN
           bunx wrangler deploy --env production --secrets-file "$secrets_file" --message "$GITHUB_SHA"
       - name: Verify production origin
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        if: steps.release.outputs.skip != 'true'
         run: |
           origin=https://w3games-two-player.apis.workers.dev
-          for attempt in {1..18}; do
+          for _ in {1..18}; do
             if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
               [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then
               echo "Verified $origin"
