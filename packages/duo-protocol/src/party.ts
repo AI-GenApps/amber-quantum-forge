@@ -39,7 +39,12 @@ export const auth = z.strictObject({
 });
 export const choice = z.enum([...pairGames, ...tables, manifest.game]);
 export type Choice = z.infer<typeof choice>;
-const pending = z.strictObject({ id, code: z.string().regex(/^\d{4}$/) });
+export const introduction = z.strictObject({ type: z.literal("introduce"), profile });
+const pending = z.strictObject({
+  id,
+  profile: profile.optional(),
+  code: z.string().regex(/^\d{4}$/),
+});
 const member = z.strictObject({
   id,
   seat,
@@ -97,7 +102,12 @@ export const command = z.discriminatedUnion("type", [
 export const event = z.union([
   roster,
   signal,
-  z.strictObject({ type: z.literal("pending"), code: pending.shape.code, waiting: z.boolean() }),
+  z.strictObject({
+    type: z.literal("pending"),
+    code: pending.shape.code,
+    introduce: z.literal(true).optional(),
+    waiting: z.boolean(),
+  }),
   z.strictObject({ type: z.literal("invite"), invite: id }),
 ]);
 export const board = z

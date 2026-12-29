@@ -1,6 +1,6 @@
 import { type ScreenEntry, useCurrentScreen } from "@web-games/kit";
 import { lazy, Suspense } from "preact/compat";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import { Owner, RoomOwner } from "./online/Owner";
 import { Dock } from "./shell/Dock";
 import { bindMatchFullscreen } from "./shell/fullscreen";
@@ -67,6 +67,8 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
       return <FavouritesScreen />;
     case "score":
       return <ScoreScreen />;
+    case "preference":
+      return <SettingsScreen page={screen.params.page} />;
     case "settings":
       return <SettingsScreen />;
   }
@@ -77,18 +79,16 @@ export function App({ services }: { services: AppServices }) {
   useEffect(() => bindMatchFullscreen(services.router), [services.router]);
   const [owner] = useState(() => new RoomOwner());
   useEffect(() => () => owner.close(), [owner]);
-  services.guard = () => {
-    if (owner.back) owner.back();
-    else services.router.handleBack();
-  };
+  const back = useCallback(() => {
+    const request = document.querySelector("dialog.request-sheet[open]");
+    if (request) request.dispatchEvent(new Event("cancel", { cancelable: true }));
+    else if (owner.back) owner.back();
+    else return services.router.handleBack();
+    return true;
+  }, [services.router, owner]);
+  services.guard = back;
   const settings = useStore(services.settings);
-  useEffect(
-    () =>
-      services.lifecycle.onBack(() =>
-        owner.back ? (owner.back(), true) : services.router.handleBack(),
-      ),
-    [services, owner],
-  );
+  useEffect(() => services.lifecycle.onBack(back), [services.lifecycle, back]);
   const reduced = effectiveReducedMotion(services, settings);
   const screen = useCurrentScreen(services.router);
   const tab = TAB_NAMES.find((name) => name === screen.name);

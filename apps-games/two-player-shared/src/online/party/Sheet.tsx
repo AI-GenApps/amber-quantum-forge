@@ -10,12 +10,7 @@ export function Sheet({
   back: () => void;
   children: ComponentChildren;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    el?.showModal();
-    return () => el?.close();
-  }, []);
+  const ref = useModal();
   return (
     <dialog
       ref={ref}
@@ -38,6 +33,15 @@ export function Sheet({
       </div>
     </dialog>
   );
+}
+export function useModal() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    el?.showModal();
+    return () => el?.close();
+  }, []);
+  return ref;
 }
 export function useMenuBack(action: () => void) {
   const owner = useContext(Owner);

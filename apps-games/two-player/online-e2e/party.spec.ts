@@ -7,7 +7,7 @@ const button = (p: Page, name: string) => p.getByRole("button", { name, exact: t
 async function appearance(p: Page, index: number) {
   if (process.env.THEME_ROOMS !== "1") return;
   const id = ["pop", "byte", "club", "puff", "rush"][index];
-  await p.goto("/settings");
+  await p.goto("/settings/appearance");
   await p
     .locator(".samples button")
     .filter({ hasText: new RegExp(String(id), "i") })
@@ -90,7 +90,7 @@ for (const size of [5, 2, 3, 4]) {
           .filter({ hasText: "Tell the host" })
           .innerText({ timeout: 6000 });
         await expect(host.getByText(message.slice(-4), { exact: true })).toBeVisible();
-        await button(host, "Approve").click();
+        await button(host, "Let them in").click();
         await expect(guest.locator("[data-seat]")).toHaveCount(i + 1);
       }
       for (const p of pages) {

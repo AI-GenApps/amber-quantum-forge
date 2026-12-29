@@ -107,7 +107,24 @@ it("summarizes quality and deduplicates interruptions, recovery and failures", a
   });
   expect(JSON.stringify(log)).not.toContain("secret");
 });
-it("never sends without consent and stops immediately on revocation", async () => {
+it.each([
+  ["development", "false", "*"],
+  ["production", "true", "*"],
+  ["staging", "false", ""],
+])("skips statistics for %s mobile=%s games=%s", async (mode, mobile, games) => {
+  vi.resetModules();
+  vi.stubEnv("MODE", mode);
+  vi.stubEnv("VITE_DUO_MOBILE", mobile);
+  vi.stubEnv("VITE_DUO_GAMES", games);
+  try {
+    const { observe } = await import("../../two-player-shared/src/online/metrics");
+    expect(observe(true, "reversi")).toBeUndefined();
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+it("sends automatically on the staging website", async () => {
   vi.resetModules();
   vi.stubEnv("MODE", "staging");
   vi.stubEnv("VITE_DUO_GAMES", "reversi");
@@ -115,24 +132,12 @@ it("never sends without consent and stops immediately on revocation", async () =
   const send = vi.fn();
   vi.doMock("../../two-player-shared/src/online/posthog", () => ({ capture: send }));
   try {
-    const { choose } = await import("../../two-player-shared/src/online/consent");
     const { observe } = await import("../../two-player-shared/src/online/metrics");
-    choose(false);
-    expect(observe(true, "reversi")).toBeUndefined();
-    expect(send).not.toHaveBeenCalled();
-    choose(true);
     const stats = observe(false, "unknown");
     stats?.attempt();
     stats?.end("invalid_invite");
     await vi.dynamicImportSettled();
     expect(send).toHaveBeenCalledTimes(5);
-    const another = observe(true, "reversi");
-    await vi.dynamicImportSettled();
-    choose(false);
-    another?.attempt();
-    another?.end();
-    await vi.dynamicImportSettled();
-    expect(send).toHaveBeenCalledTimes(6);
   } finally {
     vi.unstubAllEnvs();
     vi.doUnmock("../../two-player-shared/src/online/posthog");
@@ -144,10 +149,10 @@ it("rebuilds SDK events from allowed data and rejects unexpected fields", async 
   vi.resetModules();
   vi.stubEnv("MODE", "production");
   vi.stubEnv("VITE_DUO_GAMES", "reversi");
-  const { choose } = await import("../../two-player-shared/src/online/consent");
+
   try {
     const { sanitize } = await import("../../two-player-shared/src/online/posthog");
-    choose(true);
+
     const duo = {
       event: "invite_opened",
       distinct_id: crypto.randomUUID(),
@@ -174,10 +179,7 @@ it("rebuilds SDK events from allowed data and rejects unexpected fields", async 
     expect(JSON.stringify(safe)).not.toContain("private");
     expect(sanitize({ ...input, event: "$pageview" })).toBeNull();
     expect(sanitize({ ...input, properties: { duo: { ...duo, room: "private" } } })).toBeNull();
-    choose(false);
-    expect(sanitize(input)).toBeNull();
   } finally {
-    choose(false);
     vi.unstubAllEnvs();
     vi.resetModules();
   }

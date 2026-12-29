@@ -1,5 +1,5 @@
 import { type Profile, profile } from "@repo/duo-protocol";
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { notify } from "../shell/notifications";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
@@ -108,14 +108,15 @@ export function Options({
   useEffect(() => {
     if (import.meta.env.VITE_DUO_PARTY === "true") void import("./party/Party");
   }, []);
+  const input = useRef<HTMLInputElement>(null);
   const [scan, setScan] = useState(false);
   const [link, setLink] = useState("");
   const [error, setError] = useState(false);
   const join = useCallback(
-    (invite: string) =>
+    (invite: string, scanned = false) =>
       invite.startsWith("party=")
-        ? router.push("party", { invite: invite.slice(6) })
-        : router.push("online", { invite }),
+        ? router.push("party", { invite: invite.slice(6), scanned })
+        : router.push("online", { invite, scanned }),
     [router],
   );
   return (
@@ -150,11 +151,20 @@ export function Options({
               Create room · 2–5 players
             </button>
           )}
-          <button class="duo-button" type="button" onClick={() => setScan(!scan)}>
-            {scan ? "Stop camera" : "Scan QR code"}
+          <button class="duo-button" type="button" onClick={() => setScan(true)}>
+            Scan QR code
           </button>
-          {scan && <Scanner join={join} />}
+          {scan && (
+            <Scanner
+              join={join}
+              close={(paste) => {
+                setScan(false);
+                if (paste) input.current?.focus();
+              }}
+            />
+          )}
           <input
+            ref={input}
             aria-label="Paste invitation link"
             placeholder="Paste invitation link"
             type="url"

@@ -24,6 +24,7 @@ export interface AppServices {
   playerRevision?: () => number;
   Appearance?: import("preact").ComponentType;
   SettingsExtras?: import("preact").ComponentType;
+  ProfileSettings?: import("preact").ComponentType;
   ResultAction?: import("preact").ComponentType<{ slug: string }>;
   Motion?: import("preact").ComponentType<{ screen: keyof Routes; reduced: boolean }>;
   prepareArt?: (slug: string) => Promise<void>;

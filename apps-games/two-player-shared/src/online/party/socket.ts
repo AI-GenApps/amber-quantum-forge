@@ -1,5 +1,6 @@
 import { event, parse, root, support } from "@repo/duo-protocol/party";
 import { publicOrigin } from "../origin";
+import { loadProfile } from "../room";
 
 export function openRoom(
   room: string,
@@ -9,7 +10,7 @@ export function openRoom(
   closed: (ws: WebSocket, code: number) => void,
 ) {
   const ws = new WebSocket(
-    publicOrigin().replace(/^http/, "ws") + root + "/" + room + "/signal?lifecycle=1",
+    publicOrigin().replace(/^http/, "ws") + root + "/" + room + "/signal?lifecycle=1&profiles=1",
   );
   let done = false;
   const finish = (code: number) => {
@@ -34,6 +35,8 @@ export function openRoom(
       return;
     }
     if (msg.type === "roster" || msg.type === "pending") clearTimeout(timer);
+    if (msg.type === "pending" && msg.introduce)
+      ws.send(JSON.stringify({ type: "introduce", profile: loadProfile() }));
     receive(ws, msg);
   };
   ws.onclose = (e) => finish(e.code);

@@ -180,7 +180,7 @@ for (const slug of ["poker", "snakes-ladders"]) {
   );
 }
 
-test("join approvals stay reachable inline and in the menu after four copies", async ({
+test("join approvals stay reachable after Escape and four copies", async ({
   page: host,
   browser,
 }) => {
@@ -191,7 +191,8 @@ test("join approvals stay reachable inline and in the menu after four copies", a
   await tile(host, "snakes-ladders").click();
   await late.goto(link);
   await button(late, "Ask to join").click();
-  await expect(host.locator(".ready-panel").getByRole("button", { name: "Approve" })).toBeVisible();
+  await expect(host.getByRole("dialog").getByRole("button", { name: "Let them in" })).toBeVisible();
+  await host.keyboard.press("Escape");
   await button(host, "Game menu").click();
   await host.getByText("Invite players", { exact: true }).click();
   await host.context().grantPermissions(["clipboard-write"]);
@@ -199,7 +200,8 @@ test("join approvals stay reachable inline and in the menu after four copies", a
     await button(host, i ? "Copied" : "Copy link").click();
     await expect(host.getByText("Invitation link copied")).toBeAttached();
   }
-  await host.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
+  await button(host, "Back to game").click();
+  await host.getByRole("dialog").getByRole("button", { name: "Let them in" }).click();
   await expect(late.locator(".stage-player")).toHaveCount(3);
   await guest.close();
   await late.close();

@@ -1,5 +1,4 @@
 import { useContext, useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
-import { toDataURL } from "qrcode";
 import { Home } from "../shell/Home";
 import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
@@ -12,6 +11,7 @@ import { observe } from "./metrics";
 import { Editor } from "./Options";
 import { Owner } from "./Owner";
 import { inviteLink } from "./origin";
+import { qrImage } from "./qr";
 import { RoomControls } from "./RoomControls";
 import { Roster } from "./Roster";
 import { rememberGuest, restoreGuest, saveLobby } from "./room";
@@ -95,7 +95,7 @@ export function Online(props: Routes["online"]) {
         if (!session.invite) throw Error("No invitation available");
         const url = inviteLink("join", session.room, session.invite);
         setLink(url);
-        setQR(await toDataURL(url, { width: 480, margin: 4 }));
+        setQR(await qrImage(url));
       }
     } catch (err) {
       metrics?.end(err instanceof RoomError ? err.category : "network");
@@ -116,7 +116,7 @@ export function Online(props: Routes["online"]) {
       if (owner.current?.status === "playing") owner.current.pause();
       else leave();
     };
-    if ("resume" in props) void begin();
+    if ("resume" in props || ("scanned" in props && props.scanned)) void begin();
     const exit = (e: PageTransitionEvent) => {
       if (!e.persisted) {
         stats.current?.end();

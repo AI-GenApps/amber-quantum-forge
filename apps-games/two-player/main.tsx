@@ -74,7 +74,7 @@ if (root) {
     const PlayerSettings = lazy(() =>
       import("./account/Settings").then((m) => ({ default: m.PlayerSettings })),
     );
-    services.SettingsExtras = () => (
+    services.ProfileSettings = () => (
       <Suspense fallback={<StatusView inline label="Loading profile…" />}>
         <PlayerSettings sync={sync} />
       </Suspense>

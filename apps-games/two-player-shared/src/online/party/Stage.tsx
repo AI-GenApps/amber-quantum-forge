@@ -12,9 +12,10 @@ import { stageInfo } from "../stage";
 import { UprightHint } from "../UprightHint";
 import { Bars, playerName } from "./Bars";
 import { Race } from "./Board";
-import { MatchVote, PeerWait, Requests, RetryConnection, Scores, Waiting } from "./Controls";
+import { MatchVote, PeerWait, RetryConnection, Scores, Waiting } from "./Controls";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
+import { Requests } from "./Requests";
 import { Sheet, useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
@@ -181,7 +182,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                 <p data-testid="diagnostics">{l.peer.diagnostics.summary()}</p>
               )}
               {peer && !l?.room.friend ? <PeerWait session={s} /> : vote}
-              {requests && !menu && <Requests session={s} />}
+
               {!menu && race && s.host && r.members.length < r.limit && (
                 <details>
                   <summary>Invite players</summary>
@@ -266,7 +267,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           {choose}
           {s.host && (
             <>
-              <Requests session={s} />
+              {requests && <p>{r.pending.length} waiting for the next game</p>}
               {r.members.length < r.limit && (
                 <details>
                   <summary>Invite players</summary>
@@ -278,6 +279,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           {exit}
         </Sheet>
       )}
+      {requests && <Requests session={s} menu={menu} />}
     </section>
   );
 }

@@ -42,22 +42,14 @@ async function listen(page: Page) {
   });
   return events;
 }
-async function toggle(page: Page) {
-  await page.goto("/");
-  await page.getByTestId("open-settings").click();
-  await page.getByRole("switch", { name: "Share two-phone statistics" }).click();
-  await page.getByTestId("settings-back").click();
-  await page.goto("about:blank");
-}
-test("consenting phones count one game start and one abandonment without diagnostics", async ({
+test("phones by default count one game start and one abandonment without diagnostics", async ({
   page,
   browser,
 }) => {
   const guest = await browser.newPage({ userAgent });
   const hostLog = await listen(page);
   const guestLog = await listen(guest);
-  await toggle(page);
-  await toggle(guest);
+
   await page.goto("/");
   await page.locator('[data-game="tic-tac-toe"] button.catalog__open').click();
   await page.getByText("Play with friends").click();
@@ -65,7 +57,7 @@ test("consenting phones count one game start and one abandonment without diagnos
   const link = await page.getByLabel("Invitation link").inputValue();
   await guest.goto(link);
   await guest.getByRole("button", { name: "Ask to join" }).click();
-  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await page.getByRole("button", { name: "Let them in", exact: true }).click({ timeout: 15000 });
   await page.getByRole("button", { name: /^Play Tic Tac Toe · 2 players$/ }).click();
   for (const p of [page, guest]) {
     await expect(p.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
@@ -107,7 +99,7 @@ test("consenting phones count one game start and one abandonment without diagnos
   expect(JSON.stringify(all)).not.toMatch(/[a-f0-9]{64}|https?:|candidate|sdp|token|secret/i);
   await guest.close();
 });
-test("default off, redacted failure and opt-out", async ({ page }) => {
+test("redacts failures by default", async ({ page }) => {
   const events = await listen(page);
   async function invalid() {
     await page.goto("about:blank");
@@ -117,15 +109,9 @@ test("default off, redacted failure and opt-out", async ({ page }) => {
     await page.getByText("Back").click();
   }
   await invalid();
-  expect(events).toHaveLength(0);
-  await toggle(page);
-  await invalid();
   await expect.poll(() => events.length).toBe(5);
   expect(events.find((m) => m.event === "connection_failed")?.properties.failure).toBe(
     "invalid_invite",
   );
   expect(JSON.stringify(events)).not.toContain("untrusted-content");
-  await toggle(page);
-  await invalid();
-  expect(events).toHaveLength(5);
 });

@@ -105,7 +105,7 @@ async function capture(theme) {
     });
   };
   try {
-    await page.goto(origin + "/settings");
+    await page.goto(origin + "/settings/appearance");
     await page.locator(".samples button[aria-pressed=true]").waitFor();
     const before = await page.locator("html").getAttribute("data-duo-theme");
     assert.equal(before, "pop");

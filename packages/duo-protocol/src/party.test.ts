@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { auth, frame, manifest, parse, support } from "./party";
+import { auth, frame, introduction, manifest, parse, support } from "./party";
 
 it("limits party membership and rejects forged or incompatible frames", () => {
   const valid = { ...support, type: "auth", secret: "a".repeat(64) };
@@ -31,4 +31,15 @@ it("limits party membership and rejects forged or incompatible frames", () => {
     expect(frame.safeParse(view).success).toBe(count >= 2 && count <= 5);
     expect(frame.safeParse({ ...view, you: 6 }).success).toBe(false);
   }
+});
+it("keeps introductions separate from auth and validates player input", () => {
+  const profile = { name: "River", avatar: "★", color: "sky" };
+  const msg = { type: "introduce", profile };
+  expect(introduction.safeParse(msg).success).toBe(true);
+  expect(
+    introduction.safeParse({ ...msg, profile: { ...profile, name: "<script>" } }).success,
+  ).toBe(false);
+  expect(
+    auth.safeParse({ ...support, type: "auth", secret: "a".repeat(64), profile }).success,
+  ).toBe(false);
 });

@@ -9,7 +9,7 @@ export async function enter(host: Page, guest: Page, link: string) {
   await guest.getByLabel("Paste invitation link").fill(link);
   await button(guest, "Join room").click();
   await button(guest, "Ask to join").click();
-  await button(host, "Approve").click({ timeout: 15000 });
+  await button(host, "Let them in").click({ timeout: 15000 });
 }
 export async function create(host: Page) {
   host.setDefaultTimeout(9000);

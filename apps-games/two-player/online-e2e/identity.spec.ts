@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const origin = "http://localhost:8793";
-const settings = origin + "/settings";
+const settings = origin + "/settings/profile";
 async function phone(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("WebAuthn.enable");

@@ -23,6 +23,8 @@ export function pathFor(screen: Entry, place: LobbyPlace) {
         "/play/" +
         (screen.params.mode === "friend" ? "local" : "bot")
       );
+    case "preference":
+      return "/settings/" + screen.params.page;
     case "score":
       return "/scores";
     case "online":
@@ -87,6 +89,17 @@ export function startBrowser(s: AppServices) {
       scrollTop: Number.isFinite(saved?.scrollTop) ? saved.scrollTop : 0,
     });
     router.reset("home");
+    const page = parts[2];
+    if (parts[1] === "settings" && parts.length === 3) {
+      router.push("settings");
+      if (
+        page === "performance" ||
+        page === "help" ||
+        (page === "appearance" && s.Appearance) ||
+        (page === "profile" && s.ProfileSettings)
+      )
+        router.push("preference", { page });
+    }
     if (path === "/settings" || path === "/favourites")
       router.push(path === "/settings" ? "settings" : "favourites");
     if (path === "/scores" || path === "/score") router.push("score");

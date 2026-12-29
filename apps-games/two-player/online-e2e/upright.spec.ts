@@ -3,7 +3,7 @@ import { button, create, enter, tile, watch } from "./group-helpers";
 
 async function theme(page: Page, name: string) {
   if (process.env.THEME_ROOMS !== "1") return;
-  await page.goto("/settings");
+  await page.goto("/settings/appearance");
   await page
     .locator(".samples button")
     .filter({ hasText: new RegExp(name, "i") })

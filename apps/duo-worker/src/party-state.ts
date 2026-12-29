@@ -3,7 +3,7 @@ import { grace, manifest, type Roster } from "@repo/duo-protocol/party";
 import { random } from "./http";
 import { project, type Round, start } from "./table";
 
-type Pending = { id: string; hash: string; code: string; waiting?: boolean; until: number };
+type Pending = Roster["pending"][number] & { hash: string; waiting?: boolean; until: number };
 export function member(hash: string, seat: number, id = random()) {
   return {
     id,
@@ -79,7 +79,7 @@ export function prune(s: State, now: number) {
   }
   return true;
 }
-export function rosterFor(s: State, you: string, lifecycle = false): Roster {
+export function rosterFor(s: State, you: string, lifecycle = false, profiles = false): Roster {
   const { phase, expires, inviteUntil, revision, generation, limit } = s;
   const m = s.members.find((p) => p.id === you);
   return {
@@ -106,7 +106,12 @@ export function rosterFor(s: State, you: string, lifecycle = false): Roster {
       until,
       online: !until,
     })),
-    pending: you === s.members[0]?.id ? s.pending.map(({ id, code }) => ({ id, code })) : [],
+    pending:
+      you === s.members[0]?.id
+        ? s.pending.map(({ id, code, profile }) =>
+            profiles && profile ? { id, code, profile } : { id, code },
+          )
+        : [],
   };
 }
 

@@ -83,7 +83,6 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
     };
     return (
       <section class="appearance" aria-label="Appearance">
-        <h2>Appearance</h2>
         <div class="samples">
           {themes.map((id) => (
             <button

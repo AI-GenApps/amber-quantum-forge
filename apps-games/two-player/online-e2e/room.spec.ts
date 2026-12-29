@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fakeCamera } from "./fake-camera";
 import { automaticResume, chooseAnother } from "./group-helpers";
 
 test("pair first, suggest, play, restore a guest and switch without rescanning", async ({
@@ -28,7 +29,7 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   await guest.getByLabel("Paste invitation link").fill(link);
   await guest.getByText("Join room", { exact: true }).click();
   await guest.getByText("Ask to join", { exact: true }).click();
-  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await page.getByRole("button", { name: "Let them in", exact: true }).click({ timeout: 15000 });
   for (const p of [page, guest]) {
     await expect(p.getByText("104 games for 2")).toBeVisible({ timeout: 15000 });
     await expect(p.locator(".party-seats")).toContainText("River");
@@ -86,29 +87,11 @@ test("scanner accepts the displayed QR and releases the camera", async ({ page, 
   const image = await page.getByAltText("Scan to join the room").getAttribute("src");
   if (!image) throw Error("QR unavailable");
   await guest.goto("/");
-  await guest.evaluate(async (src) => {
-    const img = new Image();
-    img.src = src;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 480;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw Error("Missing canvas");
-    const video = canvas.captureStream(10);
-    const frame = setInterval(() => ctx.drawImage(img, 0, 0), 75);
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: async () => video });
-    Object.defineProperty(window, "cameraOff", {
-      get: () => {
-        const stopped = video.getTracks().every((t) => t.readyState === "ended");
-        if (stopped) clearInterval(frame);
-        return stopped;
-      },
-    });
-  }, image);
+  await fakeCamera(guest, image);
   await guest.getByRole("button", { name: /One Phone/ }).click();
   await guest.getByText("Scan QR code").click();
-  await guest.getByText("Ask to join", { exact: true }).click({ timeout: 10000 });
-  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+
+  await page.getByRole("button", { name: "Let them in", exact: true }).click({ timeout: 15000 });
   await expect(guest.getByText("104 games for 2")).toBeVisible({ timeout: 15000 });
   expect(await guest.evaluate(() => Reflect.get(window, "cameraOff"))).toBe(true);
   await guest.getByText("Leave room").click();

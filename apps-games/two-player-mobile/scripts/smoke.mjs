@@ -65,7 +65,8 @@ try {
     if (manifest.origin) {
       await button(/One Phone/);
       await button("Scan QR code");
-      await page.getByText(/Camera unavailable/).waitFor();
+      await page.getByText(/Camera blocked/).waitFor();
+      await button("Paste a link");
       assert.equal(await page.evaluate(() => window.cameraRequests), 1);
       const paste = page.getByLabel("Paste invitation link");
       await paste.fill("https://wrong.example/join#join=invalid");

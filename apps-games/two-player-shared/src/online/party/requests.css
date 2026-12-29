@@ -1,0 +1,11 @@
+.game-sheet.request-sheet{font-family:var(--wg-font-body);border-radius:var(--radius,24px) var(--radius,24px) 0 0}
+.request-body{display:grid;text-align:center;padding:24px 24px max(16px,var(--duo-inset-bottom));gap:10px}
+.request-body>span{display:grid;place-items:center;justify-self:center;width:60px;height:60px;border-radius:50%;font-size:32px;color:#191629;border:2px solid currentColor}
+.request-body h2{margin:0;font:1.35rem var(--wg-font-display);overflow-wrap:anywhere}
+.request-body strong{display:block;font:2.5rem var(--wg-font-display);letter-spacing:.22em;padding:12px 0 4px .22em}
+.request-review{position:fixed;top:max(60px,var(--duo-inset-top));left:50%;translate:-50%;z-index:20}
+@media(max-height:460px){
+.request-body{padding-top:10px;gap:4px}
+.request-body>span{width:40px;height:40px;font-size:24px}
+.request-body strong{font-size:2rem;padding-top:4px}
+}

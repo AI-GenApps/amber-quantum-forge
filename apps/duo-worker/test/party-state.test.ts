@@ -68,3 +68,15 @@ it("keeps a late request through invite expiry without adding an active seat", (
   expect(rosterFor(s, s.members[1]!.id).pending).toEqual([]);
   expect(prune(s, s.expires)).toBe(false);
 });
+it("shares the join profile only with a capable host and reads old requests", () => {
+  const s = party();
+  const host = s.members[0]?.id ?? "";
+  const guest = s.members[1]?.id ?? "";
+  const request = { id: "waiting", code: "1234" };
+  expect(rosterFor(s, host, true, true).pending).toEqual([request]);
+  const profile = { name: "River", avatar: "★", color: "sky" } as const;
+  Object.assign(s.pending[0] ?? {}, { profile });
+  expect(rosterFor(s, host, true).pending).toEqual([request]);
+  expect(rosterFor(s, host, true, true).pending).toEqual([{ ...request, profile }]);
+  expect(rosterFor(s, guest, true, true).pending).toEqual([]);
+});

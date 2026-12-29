@@ -1,19 +1,19 @@
 import { type Metric, metric } from "@repo/duo-protocol/metrics";
 import { type BeforeSendFn, posthog } from "posthog-js/dist/module.slim.no-external";
-import { environment, permitted } from "./consent";
+import { available, environment } from "./statistics";
 
 const token = "phc_rWmHM9XTKRpbJws9vRXDnQvXZZFZdFVpXcSeNffYycVX";
 const fetchOptions: RequestInit = {
   cache: "no-store",
   get signal() {
-    return permitted() ? AbortSignal.timeout(10000) : AbortSignal.abort();
+    return AbortSignal.timeout(10000);
   },
   credentials: "omit",
   referrerPolicy: "no-referrer",
   redirect: "error",
 };
 export const sanitize: BeforeSendFn = (data) => {
-  if (!permitted()) return null;
+  if (!available) return null;
   const parsed = metric.safeParse(data?.properties?.duo);
   if (!parsed.success || parsed.data.event !== data?.event) return null;
   const { event, distinct_id, properties } = parsed.data;
@@ -32,7 +32,7 @@ export const sanitize: BeforeSendFn = (data) => {
 };
 let initialized = false;
 export function capture(payload: Metric) {
-  if (!permitted()) return;
+  if (!available) return;
   if (!initialized) {
     posthog.init(token, {
       api_host: "https://us.i.posthog.com",

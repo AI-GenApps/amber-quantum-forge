@@ -31,6 +31,8 @@ describe("settings", () => {
     expect(switchState(host, "Sound")).toBe("true");
     expect(switchState(host, "Haptics")).toBe("true");
     expect(switchState(host, "Reduced motion")).toBe("false");
+    click(host.querySelector("[data-testid='settings-performance']"));
+    await settle();
     expect(host.querySelector("[data-testid='fps-60']")?.getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -47,6 +49,8 @@ describe("settings", () => {
         s.textContent?.includes("Reduced motion"),
       ),
     );
+    click(first.host.querySelector("[data-testid='settings-performance']"));
+    await settle();
     click(first.host.querySelector("[data-testid='fps-30']"));
     await settle();
     expect(JSON.parse((await adapter.get(SETTINGS_KEY)) ?? "{}").data).toEqual({
@@ -60,6 +64,8 @@ describe("settings", () => {
     const second = await openSettings(adapter);
     expect(switchState(second.host, "Sound")).toBe("false");
     expect(switchState(second.host, "Reduced motion")).toBe("true");
+    click(second.host.querySelector("[data-testid='settings-performance']"));
+    await settle();
     expect(second.host.querySelector("[data-testid='fps-30']")?.getAttribute("aria-pressed")).toBe(
       "true",
     );

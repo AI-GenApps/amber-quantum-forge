@@ -14,13 +14,14 @@ export interface PlayParams {
 export type Routes = {
   home: undefined;
   multiplayer: { join?: boolean; expired?: boolean };
-  party: { invite?: string; snakes?: boolean; game?: Choice; resume?: boolean };
-  online: { slug: string | null } | { invite: string } | { resume: true };
+  party: { invite?: string; scanned?: boolean; snakes?: boolean; game?: Choice; resume?: boolean };
+  online: { slug: string | null } | { invite: string; scanned?: boolean } | { resume: true };
   card: { slug: string; how?: boolean };
   play: PlayParams;
   favourites: undefined;
   score: undefined;
   settings: undefined;
+  preference: { page: "appearance" | "performance" | "profile" | "help" };
 };
 
 /** The screens with a place in the dock. */

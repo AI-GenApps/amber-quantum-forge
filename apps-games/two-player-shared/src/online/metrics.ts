@@ -1,7 +1,7 @@
 import type { Snapshot } from "@repo/duo-protocol";
 import { type Failure, type Metric, metric } from "@repo/duo-protocol/metrics";
-import { permitted } from "./consent";
 import { selectedPath } from "./diagnostics";
+import { available } from "./statistics";
 
 type Props = Metric["properties"];
 type Game = Exclude<Props["game"], "unknown">;
@@ -10,7 +10,7 @@ type Details = Partial<Omit<Props, "game" | "role" | "path">>;
 const ms = (value: number) => Math.max(0, Math.min(7200000, Math.round(value)));
 let analytics: Promise<typeof import("./posthog")> | undefined;
 export function transmit(payload: Metric) {
-  if (!permitted()) return;
+  if (!available) return;
   const safe = metric.safeParse(payload);
   if (!safe.success) return;
   analytics ??= import("./posthog");
@@ -22,7 +22,7 @@ export function transmit(payload: Metric) {
     });
 }
 export function observe(host: boolean, game: Props["game"], restored = false) {
-  if (!permitted() || !crypto.randomUUID) return;
+  if (!available || !crypto.randomUUID) return;
   return new Metrics(host, game, crypto.randomUUID(), transmit, restored);
 }
 export class Metrics {

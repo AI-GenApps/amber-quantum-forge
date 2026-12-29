@@ -30,7 +30,7 @@ async function pair(host: Page, guest: Page, game: string, switchTo?: string, de
   await expect(guest.getByRole("button", { name: "Ask to join" })).toBeVisible();
   expect(new URL(guest.url()).hash).toBe("");
   await guest.getByRole("button", { name: "Ask to join" }).click();
-  await host.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await host.getByRole("button", { name: "Let them in", exact: true }).click({ timeout: 15000 });
   await host.getByRole("button", { name: /^Play .* · 2 players$/ }).click();
   await expect(guest.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(host.getByText("Ready", { exact: true })).toBeVisible();
@@ -44,10 +44,17 @@ async function pair(host: Page, guest: Page, game: string, switchTo?: string, de
   }
   await host.getByText("Ready", { exact: true }).click();
   await guest.getByText("Ready", { exact: true }).click();
+  return link;
 }
 test("two browsers pair through the local worker", async ({ page, browser }) => {
   const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
-  await pair(page, guest, "tic-tac-toe");
+  const link = await pair(page, guest, "tic-tac-toe");
+  const late = await browser.newPage();
+  await expect(page.getByText("Your turn")).toBeVisible({ timeout: 10000 });
+  await late.goto(link);
+  await late.getByRole("button", { name: "Ask to join" }).click();
+  await expect(page.getByText("1 waiting for the next game")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   for (let round = 1; round <= 3; round++) {
     for (const [seat, cell] of (round === 2
       ? [
@@ -76,6 +83,9 @@ test("two browsers pair through the local worker", async ({ page, browser }) => 
       await expect(p.locator(".online-board")).toHaveAttribute("data-score-p2", "0");
     }
   }
+  await page.getByRole("dialog").getByRole("button", { name: "Decline" }).click({ timeout: 9000 });
+  await expect(late.getByRole("alert")).toBeVisible();
+  await late.close();
   for (const p of [page, guest]) {
     await expect(
       p.locator(".match-overlay").getByText(p === page ? "You win! 3–0" : "Sun wins! 0–3"),

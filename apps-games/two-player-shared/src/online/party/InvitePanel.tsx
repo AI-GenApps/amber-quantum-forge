@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
-import { toDataURL } from "qrcode";
 import { notify } from "../../shell/notifications";
+import { qrImage } from "../qr";
 import type { Session } from "./session";
 
 export function InvitePanel({ session: s }: { session: Session }) {
@@ -13,7 +13,7 @@ export function InvitePanel({ session: s }: { session: Session }) {
     setCopied(false);
     setQR("");
     if (link)
-      void toDataURL(link, { width: 480, margin: 4 })
+      void qrImage(link)
         .then((url) => {
           if (live) setQR(url);
         })

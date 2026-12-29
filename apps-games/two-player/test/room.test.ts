@@ -1,7 +1,7 @@
 import { frame, profile, version } from "@repo/duo-protocol";
 import { expect, it } from "vitest";
 import { Room } from "../../two-player-shared/src/online/room";
-import { invitation } from "../../two-player-shared/src/online/Scanner";
+import { invitation, scanArea } from "../../two-player-shared/src/online/Scanner";
 
 it("keeps standings per room and counts streaks and draws across games", () => {
   const room = new Room();
@@ -43,4 +43,22 @@ it("validates peer profiles and room snapshots before use", () => {
   expect(frame.safeParse({ ...hello, room: { ...hello.room, game: "poker" } }).success).toBe(false);
   for (const name of ["", "a".repeat(21), "<img>", "https://bad"])
     expect(profile.safeParse({ ...me, name }).success).toBe(false);
+});
+it("decodes the square visible inside the camera guide after rotation", () => {
+  expect(
+    scanArea(
+      1920,
+      1080,
+      { width: 540, height: 540, left: 0, top: 0 },
+      { left: 60, top: 120, width: 360 },
+    ),
+  ).toEqual({ x: 540, y: 240, size: 720 });
+  expect(
+    scanArea(
+      1080,
+      1920,
+      { width: 540, height: 540, left: 0, top: 0 },
+      { left: 120, top: 60, width: 360 },
+    ),
+  ).toEqual({ x: 240, y: 540, size: 720 });
 });

@@ -29,7 +29,7 @@ test("play through a local TURN relay", async ({ page, browser }) => {
   await page.getByText("Create invite").click();
   await guest.goto(await page.getByLabel("Invitation link").inputValue());
   await guest.getByText("Ask to join", { exact: true }).click();
-  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await page.getByRole("button", { name: "Let them in", exact: true }).click({ timeout: 15000 });
   await page.locator('[data-game="tic-tac-toe"] button.catalog__open').click({ timeout: 15000 });
   for (const p of [page, guest]) {
     await expect(p.getByTestId("diagnostics")).toContainText("relay");

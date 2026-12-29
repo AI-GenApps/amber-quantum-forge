@@ -33,13 +33,13 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await button(late, "Ask to join").click();
   await expect(late.getByText(/Waiting for the next game/)).toBeVisible();
   await expect(late.locator(".party-grid")).toHaveCount(0);
-  await button(host, "Game menu").click();
   await expect(host.getByText("1 waiting for the next game")).toBeVisible();
+  await button(host, "Game menu").click();
   await expect(host.locator(".party-grid")).toHaveAttribute("data-move", "1");
-  await expect(button(host, "Approve")).toHaveCount(0);
+  await expect(button(host, "Let them in")).toHaveCount(0);
   host.once("dialog", (d) => d.accept());
   await button(host, "Choose another game").click();
-  await button(host, "Approve").click();
+  await button(host, "Let them in").click();
   for (const p of [host, guest, late]) {
     await expect(p.getByText("2 games for 3")).toBeVisible();
     await expect(p.getByTestId("catalog").locator("li")).toHaveCount(2);
@@ -162,7 +162,7 @@ test("public turn boards share a room and Chess resumes with the same position",
 if (process.env.THEME_ROOMS === "1") {
   const looks = ["pop", "rush", "club", "puff", "byte"];
   async function choose(page: Page, theme: string) {
-    await page.goto("/settings");
+    await page.goto("/settings/appearance");
     await page
       .locator(".samples button")
       .filter({ hasText: new RegExp(theme, "i") })
@@ -219,7 +219,7 @@ for (const [slug, title] of [
 if (process.env.THEME_ROOMS === "1") {
   test("room creation follows the selected theme on every phone", async ({ page }) => {
     for (const theme of ["pop", "rush", "club", "puff", "byte"]) {
-      await page.goto("/settings");
+      await page.goto("/settings/appearance");
       await page
         .locator(".samples button")
         .filter({ hasText: new RegExp(theme, "i") })

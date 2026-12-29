@@ -1,9 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
 import { isTable } from "@repo/duo-protocol/games";
-import { auth, command, createParty, manifest, parse, roster } from "@repo/duo-protocol/party";
+import {
+  auth,
+  command,
+  createParty,
+  introduction,
+  manifest,
+  parse,
+} from "@repo/duo-protocol/party";
 import { barrier } from "./barrier";
 import { digest, type Env, fail, json, random } from "./http";
 import { ice } from "./ice";
+import { info, initialize, publish } from "./party-sockets";
 import {
   allowIce,
   away,
@@ -12,13 +20,9 @@ import {
   prune,
   reconnect,
   reset,
-  rosterFor,
   type State,
 } from "./party-state";
 import { advance } from "./table";
-
-type Info = { lifecycle?: boolean; id?: string; until: number; start: number; count: number };
-const info = (ws: WebSocket): Info => ws.deserializeAttachment();
 export class Party extends DurableObject<Env> {
   private load() {
     const s = this.ctx.storage.kv.get<State>("party");
@@ -36,25 +40,7 @@ export class Party extends DurableObject<Env> {
       ...s.pending.map((p) => p.until),
     ];
     this.ctx.storage.kv.put("party", s);
-    const coordinated = s.members.every((m) => {
-      const peer = this.peer(m.id);
-      return peer && info(peer).lifecycle;
-    });
-    for (const ws of this.ctx.getWebSockets()) {
-      if (ws.readyState !== 1) continue;
-      const { id, until } = info(ws);
-      if (!id) {
-        if (until <= Date.now()) ws.close(4008);
-        else timers.push(until);
-      } else if (s.members.some((m) => m.id === id)) {
-        if (broadcast) {
-          const modern = info(ws).lifecycle;
-          const state = rosterFor(s, id, modern);
-          if (modern) state.coordinated = coordinated;
-          ws.send(JSON.stringify(roster.parse(state)));
-        }
-      } else if (!s.pending.some((p) => p.id === id)) ws.close(4003);
-    }
+    publish(s, this.ctx.getWebSockets(), timers, broadcast);
     await this.ctx.storage.setAlarm(Math.min(...timers.filter(Boolean)));
   }
   private async end() {
@@ -103,12 +89,7 @@ export class Party extends DurableObject<Env> {
     if (this.ctx.getWebSockets().length >= 16) return fail("limited", 429);
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({
-      lifecycle: new URL(req.url).searchParams.get("lifecycle") === "1",
-      until: Date.now() + 5000,
-      start: Date.now(),
-      count: 0,
-    });
+    initialize(pair[1], req);
     await this.save(s, false);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -149,15 +130,27 @@ export class Party extends DurableObject<Env> {
           s.pending.push(p);
         }
         meta.id = p.id;
+        meta.introducing = !!meta.profiles && !p.profile;
         ws.send(
           JSON.stringify({
             type: "pending",
+            introduce: meta.introducing || undefined,
             code: p.code,
             waiting: !!p.waiting,
           }),
         );
       }
       ws.serializeAttachment(meta);
+      return this.save(s);
+    }
+    const intro = meta.introducing && parse(introduction, raw);
+    if (intro) {
+      const s = this.load();
+      delete meta.introducing;
+      ws.serializeAttachment(meta);
+      const p = s?.pending.find((t) => t.id === meta.id);
+      if (!s || !p || p.profile || this.peer(p.id) !== ws) return;
+      p.profile = intro.profile;
       return this.save(s);
     }
     const c = parse(command, raw, 50000);

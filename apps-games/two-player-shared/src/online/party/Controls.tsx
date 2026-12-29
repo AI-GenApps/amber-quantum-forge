@@ -91,31 +91,6 @@ export function Catalog({ session: s, inviteOpen, toggleInvite }: CatalogProps) 
     </section>
   );
 }
-export function Requests({ session: s }: Props) {
-  const r = s.roster;
-  if (!r?.pending.length) return null;
-  if (r.phase !== "lobby" || (r.selected && r.selected !== manifest.game))
-    return <p>{r.pending.length} waiting for the next game</p>;
-  return (
-    <section class="join-list">
-      {r.pending.map((p) => (
-        <div class="party-row" key={p.id}>
-          <strong>{p.code}</strong>
-          <button
-            type="button"
-            class="duo-button duo-button--primary"
-            onClick={() => s.act("approve", p.id)}
-          >
-            Approve
-          </button>
-          <button type="button" class="duo-button" onClick={() => s.act("deny", p.id)}>
-            Decline
-          </button>
-        </div>
-      ))}
-    </section>
-  );
-}
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;

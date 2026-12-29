@@ -7,10 +7,11 @@ import { useAddress } from "../address";
 import { ConnectionNotice } from "../Connection";
 import { Owner } from "../Owner";
 import { saved } from "./access";
-import { Catalog, Requests, RetryConnection, Scores, Seats } from "./Controls";
+import { Catalog, RetryConnection, Scores, Seats } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
+import { Requests } from "./Requests";
 import { Stage } from "./Stage";
 import { Session } from "./session";
 import { usePartyAlerts } from "./usePartyAlerts";
@@ -38,6 +39,7 @@ export function Party(props: Routes["party"]) {
     router.reset("home");
   };
   useEffect(() => {
+    if (props.scanned && invite) void s.begin(invite);
     if (restoring) void s.begin(saved()?.replace(/^host:/, "") ?? "", true);
     const save = () => s.save();
     window.addEventListener("pagehide", save);
@@ -131,7 +133,7 @@ export function Party(props: Routes["party"]) {
               detail={
                 s.waiting
                   ? "The host will let you in after this round"
-                  : "Ask the host to tap Approve"
+                  : "Ask the host to check this number"
               }
               code={s.code}
             />
