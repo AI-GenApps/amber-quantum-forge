@@ -14,6 +14,7 @@ import { App } from "../two-player-shared/src/app";
 import { installSfx } from "../two-player-shared/src/feel";
 import { bootServices } from "../two-player-shared/src/shell/boot";
 import { startBrowser } from "../two-player-shared/src/shell/browser";
+import { StatusView } from "../two-player-shared/src/shell/StatusView";
 import { installTheme, PALETTE } from "../two-player-shared/src/theme";
 
 const invite =
@@ -74,7 +75,7 @@ if (root) {
       import("./account/Settings").then((m) => ({ default: m.PlayerSettings })),
     );
     services.SettingsExtras = () => (
-      <Suspense fallback={<p>Loading profile…</p>}>
+      <Suspense fallback={<StatusView inline label="Loading profile…" />}>
         <PlayerSettings sync={sync} />
       </Suspense>
     );

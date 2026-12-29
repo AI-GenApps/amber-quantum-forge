@@ -217,6 +217,8 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
               <button
                 type="button"
                 class="duo-button"
+                onPointerDown={() => void import("../online/party/Party")}
+                onFocus={() => void import("../online/party/Party")}
                 onClick={() =>
                   services.router.push(
                     "party",

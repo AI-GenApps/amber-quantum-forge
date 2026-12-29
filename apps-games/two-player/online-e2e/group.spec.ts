@@ -70,6 +70,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await expect(late.getByRole("alert")).toBeVisible();
   await expect(host.getByText("104 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
+  await button(host, "Invite more players").click();
   await button(host, "New code").click();
   await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
   await guest.close();
@@ -98,9 +99,9 @@ for (let offset = 0; offset < pairs.length; offset += 18) {
     },
   );
 }
-async function startTable(host: Page, guest: Page, vote = "Ready") {
+async function startTable(host: Page, guest: Page, vote = "Ready", manual = false) {
   for (const p of [host, guest]) await button(p, vote).click({ timeout: 15000 });
-  await button(host, "Start game").click();
+  if (manual) await button(host, "Start game").click();
   for (const p of [host, guest]) await expect(p.locator("[data-table]")).toBeVisible();
 }
 test("private tables isolate hands, survive reload and rotate the deal", async ({
@@ -110,7 +111,7 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
   await tile(host, "poker").click();
-  await startTable(host, guest);
+  await startTable(host, guest, "Ready", true);
   const hands = await Promise.all(
     [host, guest].map(async (p) => {
       await expect(p.locator(".bet-row .hand")).toHaveCount(1);
@@ -119,15 +120,16 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
   );
   expect(hands[0]).not.toEqual(hands[1]);
   await guest.reload();
-  await startTable(host, guest, "Resume");
+  await startTable(host, guest, "Resume", true);
   await expect(guest.locator(".bet-row .hand")).toHaveText(hands[1]!);
   await button(host, "Fold").click();
   await expect(guest.locator("[data-table]")).toContainText("wins!");
-  await startTable(host, guest, "Play again");
+  await startTable(host, guest, "Play again", true);
   await button(guest, "Fold").click();
   await button(host, "Choose game").click();
   for (const slug of ["pair-flip", "fleet-hunt", "mystery-faces", "animal-quiz", "card-chase"]) {
     await tile(host, slug).click();
+    await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest);
     for (const p of [host, guest])
       await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
@@ -155,6 +157,7 @@ test("public turn boards share a room and Chess resumes with the same position",
     "shut-the-box",
   ]) {
     await tile(host, slug).click();
+    await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest);
     for (const p of [host, guest])
       await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
@@ -227,7 +230,8 @@ for (const [slug, title] of [
     await host
       .getByRole("button", { name: new RegExp("Play .*" + title + ".*2 players", "i") })
       .click();
-    await startTable(host, guest);
+    await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
+    await startTable(host, guest, "Ready", slug === "poker");
     await expect(button(guest, "Pause")).toBeVisible();
     await guest.close();
   });

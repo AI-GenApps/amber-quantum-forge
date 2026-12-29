@@ -1,5 +1,6 @@
 import { type Profile, profile } from "@repo/duo-protocol";
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
+import { notify } from "../shell/notifications";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { loadProfile, saveProfile } from "./room";
@@ -85,6 +86,7 @@ export function Editor({ room }: { room: Lobby | undefined }) {
           room?.room.update(safe.data, room.peer.send, room.generation);
           room?.change();
           say("Saved");
+          notify({ id: "duo-profile", text: "Profile saved", tone: "success" });
         }}
       >
         Save profile
@@ -103,6 +105,9 @@ export function Options({
   close: () => void;
 }) {
   const { router } = useServices();
+  useEffect(() => {
+    if (import.meta.env.VITE_DUO_PARTY === "true") void import("./party/Party");
+  }, []);
   const [scan, setScan] = useState(false);
   const [link, setLink] = useState("");
   const [error, setError] = useState(false);

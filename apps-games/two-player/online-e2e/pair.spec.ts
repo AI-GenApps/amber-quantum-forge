@@ -279,6 +279,7 @@ test("the board stays visible and safe through a reconnect timeout", {
   await expect(notice).toContainText("disconnected");
   await expect(page.locator(".online-board")).toBeVisible();
   await page.getByRole("button", { name: "Choose game", exact: true }).click();
+  await page.getByRole("button", { name: "Invite more players", exact: true }).click();
   await expect(page.getByLabel("Invitation link")).toBeVisible();
   await guest.close();
 });

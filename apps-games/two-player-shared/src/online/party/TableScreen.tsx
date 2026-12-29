@@ -2,6 +2,7 @@ import { players } from "@repo/duo-protocol/party";
 import type { TableView } from "@repo/duo-protocol/table";
 import { useEffect, useState } from "preact/hooks";
 import type { GameModule } from "../../catalog";
+import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
 import type { Session } from "./session";
@@ -139,7 +140,7 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
           }}
         />
       ) : (
-        <p>Loading board…</p>
+        <StatusView label="Loading board" detail="Syncing match state…" />
       )}
     </>
   );

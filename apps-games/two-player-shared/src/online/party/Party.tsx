@@ -1,8 +1,8 @@
 import { isTable } from "@repo/duo-protocol/games";
 import { manifest, players } from "@repo/duo-protocol/party";
 import { useContext, useEffect, useReducer, useState } from "preact/hooks";
-import { toDataURL } from "qrcode";
 import type { Routes } from "../../shell/routes";
+import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { useAddress } from "../address";
 import { ConnectionNotice } from "../Connection";
@@ -11,8 +11,10 @@ import { saved } from "./access";
 import { Race } from "./Board";
 import { Catalog, Pair, Requests, Scores, Seats } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
+import { InvitePanel } from "./InvitePanel";
 import { Session } from "./session";
 import { TableScreen } from "./TableScreen";
+import { usePartyAlerts } from "./usePartyAlerts";
 import "../online.css";
 import "./party.css";
 
@@ -24,8 +26,7 @@ export function Party(props: Routes["party"]) {
   const [, redraw] = useReducer((n) => n + 1, 0);
   const host = restoring ? !!saved()?.startsWith("host:") : invite === undefined;
   const [s] = useState(() => new Session(host, () => redraw(null), snakes));
-  const [copied, setCopied] = useState(false);
-  const [qr, setQR] = useState("");
+  const [showInvite, setShowInvite] = useState(false);
   const leave = () => {
     if (
       s.host &&
@@ -52,23 +53,17 @@ export function Party(props: Routes["party"]) {
     !!r,
     r?.phase === "playing" || s.group.pair?.status === "playing" ? r?.selected : null,
   );
-  const link = r?.inviteUntil && s.host ? s.link : "";
   useEffect(() => {
-    let live = true;
-    setCopied(false);
-    setQR("");
-    if (link)
-      void toDataURL(link, { width: 480, margin: 4 })
-        .then((url) => {
-          if (live) setQR(url);
-        })
-        .catch(() => {
-          if (live) s.fail("Couldn’t create the code. Try again.");
-        });
-    return () => {
-      live = false;
-    };
-  }, [link, s]);
+    if (r?.selected) setShowInvite(false);
+  }, [r?.selected]);
+  useEffect(() => {
+    if (!r?.selected || r.selected === "poker" || r.selected === manifest.game) return;
+    void games
+      .find((g) => g.slug === r.selected)
+      ?.load()
+      .catch(() => undefined);
+  }, [games, r?.selected]);
+  usePartyAlerts(s, games);
   useEffect(() => {
     const timer = setInterval(() => {
       if (!s.error && s.roster && s.roster.expires <= Date.now()) s.fail("Room ended.");
@@ -135,12 +130,19 @@ export function Party(props: Routes["party"]) {
         ) : !s.busy ? (
           <CreateRoom session={s} {...props} />
         ) : !r ? (
-          <p role="status">
-            {s.code
-              ? (s.waiting ? "Waiting for the next game · " : "Tell the host your number · ") +
-                s.code
-              : "Connecting…"}
-          </p>
+          s.code ? (
+            <StatusView
+              label={s.waiting ? "Waiting for the next game" : "Tell the host your number"}
+              detail={
+                s.waiting
+                  ? "The host will let you in after this round"
+                  : "Ask the host to tap Approve"
+              }
+              code={s.code}
+            />
+          ) : (
+            <StatusView label="Connecting…" detail="Joining room…" />
+          )
         ) : r.selected && !games.some((g) => g.slug === r.selected) ? (
           <p role="status">
             This game is unavailable in this app. Ask the host to choose another game.
@@ -152,10 +154,16 @@ export function Party(props: Routes["party"]) {
             <strong>You’re {name(s.me?.seat ?? 1)}</strong>
             {!s.canResume && <p>Keep this tab open to stay in the game.</p>}
             {r.phase === "paused" && <strong>Game paused</strong>}
-            {r.phase === "starting" && <strong>Get ready…</strong>}
+            {r.phase === "starting" && (
+              <StatusView inline label="Get ready…" detail="Starting match…" />
+            )}
             <Requests session={s} />
             <Seats session={s} />
             {r.phase !== "playing" && <Scores session={s} />}
+            {!r.selected &&
+              s.host &&
+              r.members.length < r.limit &&
+              (r.members.length < 2 || showInvite) && <InvitePanel session={s} />}
             {!r.selected &&
               preferred &&
               (preferred === "poker" ||
@@ -171,7 +179,13 @@ export function Party(props: Routes["party"]) {
                   {r.members.length < 2 ? "Waiting for friends" : r.members.length + " players"}
                 </button>
               )}
-            {!r.selected && r.members.length >= 2 && <Catalog session={s} />}
+            {!r.selected && r.members.length >= 2 && (
+              <Catalog
+                session={s}
+                inviteOpen={showInvite}
+                toggleInvite={() => setShowInvite((v) => !v)}
+              />
+            )}
             {r.selected && <strong>{games.find((g) => g.slug === r.selected)?.name}</strong>}
             {r.selected === manifest.game && !playing && (
               <details>
@@ -212,7 +226,7 @@ export function Party(props: Routes["party"]) {
                       Start game
                     </button>
                   ) : (
-                    <p>Waiting for friends…</p>
+                    <StatusView inline label="Waiting for friends…" />
                   )}
                 </>
               )}
@@ -221,71 +235,12 @@ export function Party(props: Routes["party"]) {
                 Choose game
               </button>
             )}
-            {s.host && r.members.length === r.limit && <p>Room full</p>}
+            {s.host && !r.selected && r.members.length === r.limit && <p>Room full</p>}
             {s.host &&
+              r.selected === manifest.game &&
               r.phase !== "starting" &&
               r.phase !== "playing" &&
-              r.members.length < r.limit && (
-                <>
-                  <p id="room-invite">
-                    {link
-                      ? "Code expires in " +
-                        Math.max(0, Math.ceil((r.inviteUntil - Date.now()) / 1000)) +
-                        "s"
-                      : "Code locked or expired"}
-                  </p>
-                  {link && (
-                    <>
-                      {qr && <img src={qr} alt="Scan to join the room" />}
-                      <input
-                        aria-label="Invitation link"
-                        readOnly
-                        value={link}
-                        onFocus={(e) => e.currentTarget.select()}
-                      />
-                      <div class="party-row">
-                        <button
-                          type="button"
-                          class="duo-button"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(link);
-                              setCopied(true);
-                            } catch {
-                              document.querySelector<HTMLInputElement>(".party input")?.select();
-                            }
-                          }}
-                        >
-                          {copied ? "Copied" : "Copy link"}
-                        </button>
-                        {typeof navigator.share === "function" && (
-                          <button
-                            type="button"
-                            class="duo-button"
-                            onClick={() =>
-                              void navigator
-                                .share({ url: link })
-                                .catch(() =>
-                                  document
-                                    .querySelector<HTMLInputElement>(".party input")
-                                    ?.select(),
-                                )
-                            }
-                          >
-                            Share
-                          </button>
-                        )}
-                        <button type="button" class="duo-button" onClick={() => s.act("lock")}>
-                          Lock invite
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  <button type="button" class="duo-button" onClick={() => s.act("rotate")}>
-                    New code
-                  </button>
-                </>
-              )}
+              r.members.length < r.limit && <InvitePanel session={s} />}
           </>
         )}
       </main>

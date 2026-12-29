@@ -4,7 +4,9 @@ import { useEffect, useState } from "preact/hooks";
 import { Owner, RoomOwner } from "./online/Owner";
 import { Dock } from "./shell/Dock";
 import { bindMatchFullscreen } from "./shell/fullscreen";
+import { Notifications } from "./shell/Notifications";
 import { type Routes as AppRoutes, TAB_NAMES } from "./shell/routes";
+import { StatusView } from "./shell/StatusView";
 import { type AppServices, effectiveReducedMotion, ServicesContext } from "./shell/services";
 import { useStore } from "./shell/store";
 import "./styles/base.css";
@@ -39,13 +41,17 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
     case "party":
       if (!Party) return <Home />;
       return (
-        <Suspense fallback={<div class="duo-loading">Opening room…</div>}>
+        <Suspense
+          fallback={<StatusView full label="Opening room" detail="Setting up multiplayer…" />}
+        >
           <Party {...screen.params} />
         </Suspense>
       );
     case "online":
       return (
-        <Suspense fallback={<div class="duo-loading">Opening room…</div>}>
+        <Suspense
+          fallback={<StatusView full label="Opening room" detail="Setting up multiplayer…" />}
+        >
           <Online {...screen.params} />
         </Suspense>
       );
@@ -93,8 +99,9 @@ export function App({ services }: { services: AppServices }) {
         data-reduced-motion={reduced}
       >
         <Owner.Provider value={owner}>
+          <Notifications />
           {services.Motion && <services.Motion screen={screen.name} reduced={reduced} />}
-          <Suspense fallback={<div class="duo-loading">Opening…</div>}>
+          <Suspense fallback={<StatusView full label="Opening…" />}>
             <Routes screen={screen} />
           </Suspense>
         </Owner.Provider>

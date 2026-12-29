@@ -5,6 +5,7 @@ import { ARCHETYPES, type CatalogFilter, filterCatalog } from "../../catalog";
 import { roomPath } from "../../shell/browser";
 import { GameGrid } from "../../shell/GameTiles";
 import { searchGames } from "../../shell/Home";
+import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { useStore } from "../../shell/store";
 import { Board } from "../Board";
@@ -15,7 +16,8 @@ import { RoomControls } from "../RoomControls";
 import type { Session } from "./session";
 
 type Props = { session: Session };
-export function Catalog({ session: s }: Props) {
+type CatalogProps = Props & { inviteOpen?: boolean; toggleInvite?: () => void };
+export function Catalog({ session: s, inviteOpen, toggleInvite }: CatalogProps) {
   const { games, favourites } = useServices();
   const saved = useStore(favourites);
   const [stars, setStars] = useState(false);
@@ -37,28 +39,15 @@ export function Catalog({ session: s }: Props) {
       <strong>
         {available.length === 1 ? "1 game" : available.length + " games"} for {r.members.length}
       </strong>
-      {s.host && r.members.length < r.limit && (
-        <button
-          type="button"
-          class="duo-button"
-          onClick={() => document.getElementById("room-invite")?.scrollIntoView({ block: "start" })}
-        >
-          Invite more players
+      {s.host && r.members.length < r.limit && toggleInvite && (
+        <button type="button" class="duo-button" onClick={toggleInvite}>
+          {inviteOpen ? "Hide invite" : "Invite more players"}
         </button>
       )}
       {!s.host && <p>Suggest a game for the host to choose.</p>}
-      {r.suggestion && available.some((g) => g.slug === r.suggestion) && (
+      {r.suggestion && !s.host && available.some((g) => g.slug === r.suggestion) && (
         <div class="party-row">
           <strong>Suggested · {games.find((g) => g.slug === r.suggestion)?.name}</strong>
-          {s.host && (
-            <button
-              type="button"
-              class="duo-button"
-              onClick={() => r.suggestion && s.choose(r.suggestion)}
-            >
-              Play this
-            </button>
-          )}
         </div>
       )}
       <div class="party-row">
@@ -109,21 +98,7 @@ export function Requests({ session: s }: Props) {
   if (!r?.pending.length) return null;
   if (r.phase !== "lobby" || (r.selected && r.selected !== manifest.game))
     return <p>{r.pending.length} waiting for the next game</p>;
-  return (
-    <>
-      {r.pending.map((p) => (
-        <div class="party-row" key={p.id}>
-          <strong>{p.code}</strong>
-          <button type="button" class="duo-button" onClick={() => s.act("approve", p.id)}>
-            Approve
-          </button>
-          <button type="button" class="duo-button" onClick={() => s.act("deny", p.id)}>
-            Decline
-          </button>
-        </div>
-      ))}
-    </>
-  );
+  return null;
 }
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
@@ -181,7 +156,11 @@ export function Pair({ session: s }: Props) {
         </>
       ) : (
         <>
-          <p>{l?.error || "Connecting…"}</p>
+          {l?.error ? (
+            <p role="alert">{l.error}</p>
+          ) : (
+            <StatusView label="Connecting…" detail="Setting up direct peer link…" />
+          )}
           <button class="duo-button" type="button" onClick={back}>
             Choose game
           </button>

@@ -4,6 +4,7 @@ import { findGame, type GameModule, loadGame } from "../catalog";
 import { readSave, type Save } from "./checkpoint";
 import { Match } from "./PlayScreen";
 import type { PlayParams } from "./routes";
+import { StatusView } from "./StatusView";
 import { useServices } from "./services";
 
 class SafeMatch extends Component<
@@ -59,7 +60,11 @@ export function PlayScreen(params: PlayParams) {
     );
   return (
     <section class="duo-loading" data-screen="play" data-testid="play-status">
-      <p>{loaded ?? "Loading..."}</p>
+      {loaded ? (
+        <p role="alert">{loaded}</p>
+      ) : (
+        <StatusView label="Preparing match" detail="Loading board and rules…" />
+      )}
       {loaded && s.prepareArt && (
         <button
           class="duo-button"
