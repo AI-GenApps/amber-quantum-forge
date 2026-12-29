@@ -6,6 +6,7 @@ import type {
   SavedCommand,
   Totals,
 } from "@repo/duo-protocol/saved-party";
+import { gameScores, pairKey as pair } from "./game-scores";
 import { reset } from "./party-state";
 import { currentSchema, schema } from "./saved-sql";
 import { type Active, day, played, type Saved } from "./saved-state";
@@ -22,7 +23,7 @@ type Row = {
   until: number | null;
 };
 type History = Extract<SavedCommand, { type: "history" }>;
-const pair = (ids: string[]) => (ids.length === 2 ? [...ids].sort().join("") : null);
+
 const ids = (s: Saved) => s.members.map((m) => m.id);
 function result(r: Row): Result {
   return {
@@ -119,6 +120,9 @@ export class Results {
       results,
       nextBefore: more ? (results.at(-1)?.ordinal ?? null) : null,
     };
+  }
+  byGame(s: Saved, c: Extract<SavedCommand, { type: "gameScores" }>) {
+    return gameScores(this.sql, s, c);
   }
   standings(s: Saved): LobbyData {
     const key = pair(ids(s));

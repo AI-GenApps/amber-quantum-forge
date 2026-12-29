@@ -1,15 +1,15 @@
 import { parse } from "@repo/duo-protocol/party";
 import { savedAuth, savedCommand, savedSupport } from "@repo/duo-protocol/saved-party";
 import { digest, type Env, fail, json, random } from "./http";
-import { ice } from "./ice";
-import { allowIce } from "./party-state";
+
 import { partyKind } from "./party-storage";
 import { Results } from "./results";
-import { accept, charge, info, publish, send } from "./saved-delivery";
+import { accept, charge, hostReady, info, publish, send } from "./saved-delivery";
 import { gameCommand } from "./saved-game";
 import {
   admission,
   finishBarrier,
+  issueIce,
   queue,
   recover,
   retryAlarm,
@@ -148,30 +148,11 @@ export class SavedParty {
   async fetch(req: Request) {
     const url = new URL(req.url);
     if (url.pathname.endsWith("/summary")) return summary(req, this.ctx.storage, this.db);
-    if (url.pathname.endsWith("/ice")) {
-      await req.text();
-      const hash = await digest(
-        req.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] ?? "",
-      );
-      let status = 403;
-      await this.run((s, now) => {
-        const m = s.members.find((t) => t.hash === hash && t.online);
-        if (!m || s.members.length < 2) return;
-        if (!allowIce(m, now)) {
-          status = 429;
-          return;
-        }
-        status = 200;
-        return "silent";
-      });
-      return status === 200
-        ? ice(this.env)
-        : fail(status === 429 ? "limited" : "forbidden", status);
-    }
+    if (url.pathname.endsWith("/ice")) return issueIce(req, this.env, this);
     if (url.searchParams.get("version") !== savedSupport.version) return fail("incompatible", 409);
     return this.ordered(async () => {
       if (this.ctx.getWebSockets().length >= 16) return fail("limited", 429);
-      const pair = accept(this.ctx);
+      const pair = accept(this.ctx, url.searchParams.get("tools") === "1");
       if (!(await this.apply())) {
         if (pair[1].readyState === 1) pair[1].close(4001);
         return fail("expired", 410);
@@ -212,9 +193,25 @@ export class SavedParty {
     }
     const c = parse(savedCommand, raw, 50000);
     if (!c || !charge(ws, meta, c.type === "progress")) return ws.close(4003);
-    if (c.type === "history" || c.type === "finish") {
-      const permit = admission(this.ctx, this.env, this.db, ws, meta.connection, c.type);
-      if (!(await (c.type === "finish" ? this.finishes(permit) : permit))) return ws.close(4013);
+    if (!meta.tools && ["askChange", "keepPlaying", "gameScores"].includes(c.type)) return;
+    if (c.type === "history" || c.type === "finish" || c.type === "gameScores") {
+      const permit = admission(
+        this.ctx,
+        this.env,
+        this.db,
+        ws,
+        meta.connection,
+        c.type === "finish" ? "finish" : "history",
+      );
+      if (!(await (c.type === "finish" ? this.finishes(permit) : permit))) {
+        if (meta.tools && c.type !== "finish")
+          return send(ws, {
+            type: "readLimited",
+            requestId: c.requestId,
+            retryMs: 61000 - (Date.now() % 60000),
+          });
+        return ws.close(4013);
+      }
     } else await this.finishes();
     return this.ordered(async () => {
       const invite = c.type === "rotate" ? random() : "";
@@ -230,6 +227,11 @@ export class SavedParty {
           return;
         }
         const host = m.id === s.hostId;
+        if (c.type === "askChange" && !hostReady(s, this.ctx.getWebSockets())) return;
+        if (c.type === "gameScores") {
+          after(() => send(ws, this.db.byGame(s, c)));
+          return;
+        }
         if (c.type === "history") {
           after(() => send(ws, this.db.history(s, c)));
           return;

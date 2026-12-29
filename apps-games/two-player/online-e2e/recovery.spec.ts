@@ -26,7 +26,7 @@ test("waiting actions and room expiry preserve the board", async ({ page: host, 
   await expect(host.locator(".stage-menu")).toHaveAttribute("data-attention", "true");
   await button(host, "Game menu").click();
   await expect(button(host, "Keep waiting")).toBeVisible();
-  await expect(button(host, "Choose another game")).toBeVisible();
+  await expect(button(host, "Change game")).toBeVisible();
   await expect(button(host, "Close room")).toBeVisible();
   await expect(host.getByRole("button", { name: /Remove .*Star/ })).toBeVisible();
   await check();

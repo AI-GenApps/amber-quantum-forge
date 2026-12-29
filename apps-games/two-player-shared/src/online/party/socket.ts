@@ -24,7 +24,7 @@ export function openRoom(
       "/" +
       room +
       "/signal?lifecycle=1&profiles=1" +
-      (modern ? "&version=party-3" : ""),
+      (modern ? "&version=party-3&tools=1" : ""),
   );
   let done = false;
   const finish = (code: number) => {

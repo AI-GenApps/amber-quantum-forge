@@ -9,7 +9,8 @@
 .stage-label small{pointer-events:none;font-size:12px;color:var(--wg-color-text-muted)}
 .stage-player[data-away] .stage-avatar{outline:2px dashed var(--side);outline-offset:1px;opacity:.65}
 .stage-player[data-away] small{font-weight:bold;color:var(--duo-paper)}
-.stage-menu{position:relative;border:2px solid var(--duo-paper);border-radius:min(13px,var(--radius,13px));height:44px;width:44px;flex:none;background:var(--duo-ink-raised);color:var(--duo-paper);font-size:21px;cursor:pointer}
+.stage-menu{position:relative;border:2px solid var(--duo-paper);border-radius:min(13px,var(--radius,13px));height:44px;width:92px;flex:none;background:var(--duo-ink-raised);color:var(--duo-paper);font:700 13px var(--wg-font-body);cursor:pointer}
+.stage-menu small{display:block;font:600 11px/14px var(--wg-font-body);white-space:nowrap}
 .stage-menu[data-attention]::after{content:"";position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--duo-red);border:2px solid var(--duo-paper)}
 .stage-score{font:22px var(--wg-font-display);color:var(--side)}
 .stage-turn{background:var(--duo-butter);color:var(--duo-ink);border:2px solid var(--duo-paper);padding:5px 11px;border-radius:20px;font:bold 13px var(--wg-font-body)}

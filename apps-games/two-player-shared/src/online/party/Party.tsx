@@ -117,7 +117,7 @@ export function Party(props: Routes["party"]) {
   }, [r?.selected]);
   if (s.savedRoom?.exiting) return <ExitStatus session={s} />;
   if (
-    !s.browsing &&
+    (!s.browsing || (s.host && s.savedRoom?.change && !s.savedRoom.change.declined)) &&
     r?.selected &&
     games.some((g) => g.slug === r.selected) &&
     (r.members.length > 1 || hasMatch(s) || r.ended)

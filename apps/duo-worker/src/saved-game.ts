@@ -1,5 +1,5 @@
 import { isTable } from "@repo/duo-protocol/games";
-import { manifest } from "@repo/duo-protocol/party";
+import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
 import { reset } from "./party-state";
@@ -75,6 +75,23 @@ export function gameCommand(
     ("generation" in c && s.generation !== c.generation)
   )
     return false;
+  if (c.type === "askChange" || c.type === "keepPlaying") {
+    if (!a || a.matchId !== c.matchId || !a.playerIds.includes(m.id)) return false;
+    if (c.type === "askChange") {
+      if (
+        host ||
+        (a.change && !a.change.declined) ||
+        c.requestId !== nextChangeId(a.change?.requestId)
+      )
+        return false;
+      a.change = { requestId: c.requestId, from: m.id, declined: false };
+    } else {
+      if (!host || !a.change || a.change.declined || a.change.requestId !== c.requestId)
+        return false;
+      a.change.declined = true;
+    }
+    return true;
+  }
   if (c.type === "move") {
     if (
       s.phase !== "playing" ||
@@ -111,7 +128,7 @@ export function gameCommand(
     return true;
   }
   if (c.type === "reset" || c.type === "abort") {
-    if ((a && s.table) || (!host && !pair && c.type !== "abort")) return false;
+    if ((a && s.table) || (!host && c.type === "reset")) return false;
     clearGame(s);
     return true;
   }

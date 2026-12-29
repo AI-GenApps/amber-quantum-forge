@@ -227,3 +227,35 @@ test("two busy members cannot consume a third phone's authentication window", as
   expect(state().pending).toHaveLength(1);
   expect(db.standings(state()).headToHead?.wins).toEqual([1, 0]);
 }, 10000);
+test("a thirteenth score read is refused without interrupting an opted-in match", async () => {
+  const { host, send, gate, state } = setup();
+  gate.resolve();
+  host.serializeAttachment({ ...info(host), tools: true });
+  const closed: number[] = [];
+  const messages: string[] = [];
+  host.close = (code) => closed.push(code ?? 0);
+  host.send = (raw) => messages.push(JSON.parse(String(raw)).type);
+  for (let i = 0; i < 13; i++)
+    await send(host, {
+      type: i % 2 ? "history" : "gameScores",
+      scope: "room",
+      requestId: random(),
+    });
+  expect(closed).toEqual([]);
+  expect(messages.at(-1)).toBe("readLimited");
+  const { revision, generation } = state();
+  await send(host, { type: "pause", revision, generation });
+  expect(state().phase).toBe("paused");
+});
+test("older clients retain their original read limit and opted-in floods still close", async () => {
+  for (const tools of [false, true]) {
+    const { host, send, gate } = setup();
+    gate.resolve();
+    host.serializeAttachment({ ...info(host), tools });
+    const closes: number[] = [];
+    host.close = (code) => closes.push(code ?? 0);
+    for (let i = 0; i < (tools ? 61 : 13); i++)
+      await send(host, { type: "history", scope: "room", requestId: random() });
+    expect(closes).toEqual([tools ? 4003 : 4013]);
+  }
+});

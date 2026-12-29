@@ -1,5 +1,8 @@
-import type { Env } from "./http";
+import { digest, type Env, fail } from "./http";
+import { ice } from "./ice";
+import { allowIce } from "./party-state";
 import type { Results } from "./results";
+import type { SavedParty } from "./saved-party";
 import { allowMember } from "./saved-sql";
 import { clearGame, day, type Saved, supported } from "./saved-state";
 
@@ -146,4 +149,22 @@ export function finishBarrier() {
       );
     return previous;
   };
+}
+export async function issueIce(req: Request, env: Env, party: SavedParty) {
+  await req.text();
+  const hash = await digest(
+    req.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] ?? "",
+  );
+  let status = 403;
+  await party.run((s, now) => {
+    const m = s.members.find((t) => t.hash === hash && t.online);
+    if (!m || s.members.length < 2) return;
+    if (!allowIce(m, now)) {
+      status = 429;
+      return;
+    }
+    status = 200;
+    return "silent";
+  });
+  return status === 200 ? ice(env) : fail(status === 429 ? "limited" : "forbidden", status);
 }

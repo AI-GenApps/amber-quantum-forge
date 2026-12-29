@@ -5,17 +5,22 @@ export function Sheet({
   title,
   back,
   children,
+  confirming = false,
+  description,
 }: {
   title: string;
   back: () => void;
   children: ComponentChildren;
+  confirming?: boolean;
+  description?: ComponentChildren;
 }) {
   const ref = useModal();
   return (
     <dialog
       ref={ref}
       class="game-sheet"
-      aria-label="Game menu"
+      aria-describedby={confirming ? "change-description" : undefined}
+      aria-label={confirming ? "Change game?" : "Game menu"}
       onCancel={(e) => {
         e.preventDefault();
         back();
@@ -26,8 +31,13 @@ export function Sheet({
     >
       <div class="sheet-content">
         <strong>{title}</strong>
+        {confirming && (
+          <div id="change-description" style={{ overflowWrap: "anywhere" }}>
+            {description}
+          </div>
+        )}
         <button class="duo-button duo-button--primary" type="button" onClick={back}>
-          Back to game
+          {confirming ? "Keep playing" : "Back to game"}
         </button>
         {children}
       </div>

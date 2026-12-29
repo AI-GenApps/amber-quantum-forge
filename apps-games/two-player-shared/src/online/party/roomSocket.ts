@@ -20,6 +20,7 @@ export abstract class RoomSocket extends Network {
     this.invitation = invite;
     if (this.exhausted || this.suspended) return;
     let roster: SavedRoster | undefined;
+    if (this.savedRoom) this.savedRoom.tools = undefined;
     this.ws = openRoom(
       this.room,
       this.secret,
@@ -27,6 +28,9 @@ export abstract class RoomSocket extends Network {
       (ws, msg) => {
         if (ws !== this.ws || this.stopped) return;
         if (
+          msg.type === "roomTools" ||
+          msg.type === "readLimited" ||
+          msg.type === "gameScores" ||
           msg.type === "standings" ||
           msg.type === "historyPage" ||
           msg.type === "receipt" ||

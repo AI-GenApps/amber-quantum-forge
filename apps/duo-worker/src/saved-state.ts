@@ -23,6 +23,7 @@ export type Active = {
   authorityEpoch: number;
   playerIds: string[];
   seatToId: Record<number, string>;
+  change?: { requestId: string; from: string; declined: boolean };
   progress: number;
   votes: Record<string, number>;
 };

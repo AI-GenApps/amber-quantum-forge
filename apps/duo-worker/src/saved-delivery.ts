@@ -3,7 +3,15 @@ import { random } from "./http";
 import type { Results } from "./results";
 import { projection, type Saved } from "./saved-state";
 
-type Meta = { connection: string; until: number; start: number; count: number; progress?: number };
+type Meta = {
+  tools?: boolean;
+  lastTools?: string;
+  connection: string;
+  until: number;
+  start: number;
+  count: number;
+  progress?: number;
+};
 export const info = (ws: WebSocket): Meta => ws.deserializeAttachment();
 
 export function charge(ws: WebSocket, meta: Meta, progress: boolean) {
@@ -28,6 +36,15 @@ function deliver(fn: () => void) {
 export function send(ws: WebSocket, data: SavedEvent) {
   if (ws.readyState === 1) deliver(() => ws.send(JSON.stringify(data)));
 }
+export function hostReady(s: Saved, sockets: WebSocket[]) {
+  const host = s.members[0];
+  return (
+    !!host?.online &&
+    sockets.some(
+      (ws) => ws.readyState === 1 && info(ws).connection === host.connection && info(ws).tools,
+    )
+  );
+}
 export function publish(
   sockets: Map<string, WebSocket>,
   effects: Array<() => void>,
@@ -46,7 +63,8 @@ export function publish(
     deliver(() => {
       if (state.deleted) return ws.close(4001);
       const { s, expired } = state;
-      const { until } = info(ws);
+      const meta = info(ws);
+      const { until } = meta;
       if (until) {
         if (until <= now) ws.close(4008);
         else auth.push(until);
@@ -57,6 +75,19 @@ export function publish(
         if (standings) {
           send(ws, projection(s, m.id));
           send(ws, standings);
+          if (meta.tools) {
+            const tools = {
+              type: "roomTools" as const,
+              hostReady: hostReady(s, [...sockets.values()]),
+              matchId: s.active?.matchId ?? null,
+              change: s.active?.change ?? null,
+            };
+            const serialized = JSON.stringify(tools);
+            if (meta.lastTools !== serialized) {
+              ws.send(serialized);
+              ws.serializeAttachment({ ...meta, lastTools: serialized });
+            }
+          }
         }
         for (const r of expired) send(ws, r);
       } else if (!s.pending.some((p) => p.connection === connection)) ws.close(4003);
@@ -65,10 +96,11 @@ export function publish(
   return auth;
 }
 
-export function accept(ctx: DurableObjectState) {
+export function accept(ctx: DurableObjectState, tools = false) {
   const pair = new WebSocketPair();
   ctx.acceptWebSocket(pair[1]);
   pair[1].serializeAttachment({
+    tools,
     connection: random(),
     until: Date.now() + 5000,
     start: Date.now(),

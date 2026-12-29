@@ -1,5 +1,5 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
-import { button, create, enter, tile } from "./group-helpers";
+import { button, checkScores, create, enter, tile } from "./group-helpers";
 
 async function list(context: BrowserContext, days = 0) {
   const p = await context.newPage();
@@ -107,6 +107,7 @@ test("a saved score and history survive closing both tabs, leaving and deleting"
     await button(p, "See history").click();
     await expect(p.locator(".room-history")).toContainText("Midnight Hold’em");
     await capture(p, "history");
+    await checkScores(p, p === a);
     await p.keyboard.press("Escape");
     await button(p, "Room menu").click();
     await expect(button(p, "Leave room")).toBeVisible();

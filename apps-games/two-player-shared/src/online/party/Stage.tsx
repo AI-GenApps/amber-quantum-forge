@@ -1,5 +1,6 @@
 import { isTable } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
+import { lazy, Suspense } from "preact/compat";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
@@ -18,10 +19,12 @@ import { hasMatch } from "./matchExists";
 import { Requests } from "./Requests";
 import { RoomNotice } from "./roomNotices";
 import { SavedActions } from "./SavedActions";
-import { Sheet, useMenuBack } from "./Sheet";
+import { useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import { useWaiting } from "./useWaiting";
+
+const GameMenu = lazy(() => import("./GameMenu").then((m) => ({ default: m.GameMenu })));
 export function Stage({ session: s, leave }: { session: Session; leave: () => void }) {
   const { games } = useServices();
   const r = s.roster,
@@ -112,16 +115,6 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const pauser = people.find((p) => p.seat === paused);
   const winner = r.table?.winner ?? s.board?.winner;
   const winnerName = people.find((p) => p.seat === winner);
-  const reset = () => {
-    if (
-      !hasMatch(s) ||
-      result ||
-      ended ||
-      (s.exhausted && !s.savedRoom) ||
-      confirm("End this match for everyone and choose another game?")
-    )
-      s.act("reset");
-  };
   const resume = () => (l ? s.savedRoom?.defer(() => l.ready()) || l.ready() : s.act("ready"));
   const open = () => {
     if (live && !r.table && !reconnect) {
@@ -135,7 +128,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     if (paused && !reconnect && !ended && !count) resume();
   };
   const choose = s.host && !s.error && (
-    <button class="duo-button" type="button" onClick={reset}>
+    <button class="duo-button" type="button" onClick={() => s.act("reset")}>
       Choose another game
     </button>
   );
@@ -147,6 +140,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
         {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
       </button>
     );
+  const request = s.savedRoom?.change;
+  const prompt = s.host && request && !request.declined && !result && !ended;
   const vote = (
     <MatchVote session={s} peer={peer} reconnect={reconnect} result={result} resume={resume} />
   );
@@ -246,50 +241,57 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
         </div>
       ) : null}
       {!compact && <Bars people={mine} snakes={race} />}
-      {menu && (
-        <Sheet title={game?.name ?? "Room"} back={back}>
-          {offer && absent && (
-            <Waiting
-              session={s}
-              absent={absent}
-              keep={() => {
-                dismiss();
-                back();
-              }}
-              close={() => show(false)}
-            />
-          )}
-          <details>
-            <summary>How to play</summary>
-            <p>{game?.steps?.join(" ") ?? game?.rules}</p>
-          </details>
-          <Scores session={s} />
-          {s.savedRoom && (
-            <button
-              type="button"
-              class="duo-button"
-              onClick={() => {
-                s.browsing = true;
-                s.refresh();
-              }}
-            >
-              Room lobby
-            </button>
-          )}
-          {choose}
-          {s.host && (
-            <>
-              {r.pending.length > 0 && <p>{r.pending.length} waiting for the next game</p>}
-              {r.members.length < r.limit && (
-                <details>
-                  <summary>Invite players</summary>
-                  <InvitePanel session={s} />
-                </details>
-              )}
-            </>
-          )}
-          {exit}
-        </Sheet>
+      {(menu || prompt) && (
+        <Suspense fallback={null}>
+          <GameMenu
+            key={r.generation}
+            session={s}
+            title={game?.name ?? "Room"}
+            back={back}
+            active={!!(hasMatch(s) || s.savedRoom?.roster?.matchId) && !result && !ended}
+          >
+            {offer && absent && (
+              <Waiting
+                session={s}
+                absent={absent}
+                keep={() => {
+                  dismiss();
+                  back();
+                }}
+                close={() => show(false)}
+              />
+            )}
+            <details>
+              <summary>How to play</summary>
+              <p>{game?.steps?.join(" ") ?? game?.rules}</p>
+            </details>
+            <Scores session={s} />
+            {s.savedRoom && (
+              <button
+                type="button"
+                class="duo-button"
+                onClick={() => {
+                  s.browsing = true;
+                  s.refresh();
+                }}
+              >
+                Room lobby
+              </button>
+            )}
+            {s.host && (
+              <>
+                {r.pending.length > 0 && <p>{r.pending.length} waiting for the next game</p>}
+                {r.members.length < r.limit && (
+                  <details>
+                    <summary>Invite players</summary>
+                    <InvitePanel session={s} />
+                  </details>
+                )}
+              </>
+            )}
+            {exit}
+          </GameMenu>
+        </Suspense>
       )}
       {r.pending.length > 0 && <Requests session={s} menu={menu} />}
     </section>

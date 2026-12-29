@@ -37,8 +37,8 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await button(host, "Game menu").click();
   await expect(host.locator(".party-grid")).toHaveAttribute("data-move", "1");
   await expect(button(host, "Let them in")).toHaveCount(0);
-  host.once("dialog", (d) => d.accept());
-  await button(host, "Choose another game").click();
+  await button(host, "Change game").click();
+  await button(host, "Change game").click();
   await button(host, "Let them in").click();
   for (const p of [host, guest, late]) {
     await expect(p.getByText("2 games for 3")).toBeVisible();

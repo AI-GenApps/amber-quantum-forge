@@ -5,6 +5,14 @@ import type { Session } from "./session";
 
 export function usePartyAlerts(s: Session, games: readonly GameEntry[]) {
   const r = s.roster;
+  const change = s.savedRoom?.change;
+  const declined = change?.declined && change.from === r?.you ? change.requestId : null;
+  useEffect(() => {
+    if (!declined) return;
+    const id = "duo-declined";
+    notify({ id, text: "The host chose to keep playing." });
+    return () => dismissNotification(id);
+  }, [declined]);
   const suggested = !r?.selected && s.host ? r?.suggestion : undefined;
   useEffect(() => {
     const id = "duo-suggestion";

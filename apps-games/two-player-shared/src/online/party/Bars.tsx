@@ -77,10 +77,11 @@ export function Bars({
           class="stage-menu"
           type="button"
           aria-label="Game menu"
+          aria-description="Change game, rules and scores"
           data-attention={attention || undefined}
           onClick={open}
         >
-          ☰
+          ☰ Menu<small>Change game</small>
         </button>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { type Dialog, expect, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 export const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 export const tile = (p: Page, slug: string) =>
   p.locator('[data-game="' + slug + '"] button.catalog__open');
@@ -27,10 +27,9 @@ export async function automaticResume(host: Page, guest: Page) {
 }
 export async function chooseAnother(p: Page) {
   await button(p, "Game menu").click();
-  const accept = (d: Dialog) => d.accept();
-  p.once("dialog", accept);
-  await button(p, "Choose another game").click();
-  p.off("dialog", accept);
+  await button(p, "Change game").click();
+  await expect(button(p, "Keep playing").or(p.locator(".room-lobby"))).toBeVisible();
+  if (await button(p, "Keep playing").isVisible()) await button(p, "Change game").click();
 }
 
 export async function watch(p: Page, selector: string) {
@@ -57,4 +56,19 @@ export async function watch(p: Page, selector: string) {
     expect(await board.isVisible()).toBe(true);
     expect(await board.getAttribute("data-lost")).toBeNull();
   };
+}
+
+export async function checkScores(p: Page, host: boolean) {
+  await button(p, "By game").click();
+  const scores = p.locator(".game-scores");
+  await expect(scores).toContainText("Midnight Hold’em");
+  await expect(scores.locator(".room-heading").first()).toHaveText(host ? "You0 wins" : "You1 win");
+  if (process.env.CHANGE_CAPTURES)
+    await p.screenshot({
+      path: process.env.CHANGE_CAPTURES + "/by-game-" + (host ? "host" : "guest") + ".png",
+    });
+  await button(p, "History").click();
+  await p.getByLabel("Filter by game").selectOption("poker");
+  await expect(scores).toContainText("Midnight Hold’em");
+  await expect(p.locator(".room-history:not(.game-scores)")).toContainText("Midnight Hold’em");
 }

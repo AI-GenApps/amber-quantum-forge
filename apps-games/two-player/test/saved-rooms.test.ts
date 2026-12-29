@@ -1,6 +1,7 @@
 import { partyOffer, savedSupport } from "@repo/duo-protocol/party";
 import { afterEach, expect, it, vi } from "vitest";
 import { provision } from "../../two-player-shared/src/online/party/access";
+import { cacheReads } from "../../two-player-shared/src/online/party/lobby/scoreReads";
 import {
   forgetRoom,
   Outbox,
@@ -97,4 +98,56 @@ it("ignores stale history responses and sends the selected scope and cursor", ()
       results: [],
     });
   expect(receive).toHaveBeenCalledOnce();
+});
+it("waits for the Worker to opt in on this connection before sending new commands", () => {
+  const send = vi.fn();
+  const saved = new SavedRoom(send);
+  saved.roster = {
+    matchId: member,
+    hostId: secret,
+    you: room,
+    generation: 1,
+    revision: 2,
+  } as NonNullable<SavedRoom["roster"]>;
+  saved.requestChange();
+  saved.byGame("pair", vi.fn());
+  expect(send).not.toHaveBeenCalled();
+  saved.receive({ type: "roomTools", hostReady: false, matchId: member, change: null });
+  saved.requestChange();
+  expect(send).not.toHaveBeenCalled();
+  saved.receive({ type: "roomTools", hostReady: true, matchId: member, change: null });
+  saved.requestChange();
+  saved.byGame("pair", vi.fn());
+  expect(send.mock.calls.map(([c]) => c.type)).toEqual(["askChange", "gameScores"]);
+});
+it("debounces superseded reads, waits out throttling, and invalidates cached pages on a new result", () => {
+  vi.useFakeTimers();
+  const room = new SavedRoom(vi.fn());
+  const read = cacheReads<{ value: number }>();
+  const show = vi.fn(),
+    status = vi.fn();
+  const load = vi
+    .fn()
+    .mockImplementationOnce((accept) =>
+      accept({ type: "readLimited", requestId: member, retryMs: 3000 }),
+    )
+    .mockImplementation((accept) => accept({ value: 2 }));
+  const run = (version: string) => read(room, version, "pair.poker", load, show, status);
+  run("1")?.();
+  const close = run("1");
+  vi.advanceTimersByTime(250);
+  expect(load).toHaveBeenCalledOnce();
+  expect(status).toHaveBeenLastCalledWith("limited");
+  close?.();
+  run("1");
+  vi.advanceTimersByTime(2999);
+  expect(load).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(1);
+  expect(show).toHaveBeenCalledWith({ value: 2 });
+  run("1");
+  expect(show).toHaveBeenCalledTimes(2);
+  expect(load).toHaveBeenCalledTimes(2);
+  run("2");
+  vi.advanceTimersByTime(250);
+  expect(load).toHaveBeenCalledTimes(3);
 });

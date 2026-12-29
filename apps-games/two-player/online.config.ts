@@ -13,7 +13,12 @@ export default defineConfig({
     { name: "party-2", testIgnore: "**/saved*.spec.ts" },
     {
       name: "party-3",
-      testMatch: ["**/saved*.spec.ts", "**/party.spec.ts", "**/resume.spec.ts"],
+      testMatch: [
+        "**/saved*.spec.ts",
+        "**/party.spec.ts",
+        "**/change.spec.ts",
+        "**/resume.spec.ts",
+      ],
       use: { baseURL: savedURL },
     },
   ],

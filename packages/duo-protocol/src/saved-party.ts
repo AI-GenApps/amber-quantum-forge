@@ -19,6 +19,9 @@ const count = z.int().nonnegative();
 const seat = count.min(1).max(5);
 const requestId = id;
 const rev = { revision: count, generation: count };
+export function nextChangeId(last?: string) {
+  return (BigInt("0x" + (last ?? "0")) + 1n).toString(16).padStart(64, "0");
+}
 export const savedSupport = { ...support, version: "party-3" } as const;
 export const createSaved = z.strictObject({
   version: z.literal(savedSupport.version),
@@ -128,6 +131,8 @@ export const savedCommand = z.discriminatedUnion("type", [
   signal,
   move.extend({ matchId: id }),
   history,
+  z.strictObject({ type: z.literal("gameScores"), requestId, scope: history.shape.scope }),
+  z.strictObject({ type: z.enum(["askChange", "keepPlaying"]), matchId: id, requestId, ...rev }),
   z.strictObject({ type: z.literal("profile"), profile }),
   z.strictObject({
     type: z.literal("pairReady"),
@@ -150,6 +155,28 @@ export const savedEvent = z.union([
   lobbyData,
   signal,
   historyPage,
+  z.strictObject({ type: z.literal("readLimited"), requestId, retryMs: count.max(65000) }),
+  z.strictObject({
+    type: z.literal("roomTools"),
+    hostReady: z.boolean(),
+    matchId: id.nullable(),
+    change: z.strictObject({ requestId, from: id, declined: z.boolean() }).nullable(),
+  }),
+  z.strictObject({
+    type: z.literal("gameScores"),
+    requestId,
+    games: z
+      .array(
+        z.strictObject({
+          game: choice,
+          wins: z.array(count).max(5),
+          draws: count,
+          formerWins: z.array(count).optional(),
+        }),
+      )
+      .max(150),
+    players: z.array(id).max(5),
+  }),
   receipt,
   pendingEvent,
   z.strictObject({ type: z.literal("invite"), invite: id }),
