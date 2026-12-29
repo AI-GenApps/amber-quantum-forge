@@ -153,17 +153,34 @@ for (const slug of ["poker", "snakes-ladders"]) {
         await player.setViewportSize(size);
         if (slug === "poker") {
           await expect(player.locator(".hand b")).toHaveCount(2);
-          expect(
-            await player
-              .locator(".hand b")
-              .evaluateAll((cards) =>
-                cards.every(
-                  (card) =>
-                    getComputedStyle(card).whiteSpace === "nowrap" &&
-                    card.scrollWidth <= card.clientWidth,
-                ),
-              ),
-          ).toBe(true);
+          const overflow = await player.locator(".hand b").evaluateAll(async (cards) => {
+            await document.fonts.ready;
+            const failures: string[] = [];
+            function check(card: Element) {
+              if (
+                getComputedStyle(card).whiteSpace !== "nowrap" ||
+                card.scrollWidth > card.clientWidth
+              )
+                failures.push(card.textContent + " " + card.scrollWidth + "/" + card.clientWidth);
+            }
+            for (const card of cards) check(card);
+            const original = cards[0]!;
+            const probe = original.cloneNode(false) as HTMLElement;
+            original.replaceWith(probe);
+            try {
+              for (const suit of "♠♥♦♣") {
+                probe.dataset.red = String(suit === "♥" || suit === "♦");
+                for (const rank of "2 3 4 5 6 7 8 9 10 J Q K A".split(" ")) {
+                  probe.textContent = rank + suit;
+                  check(probe);
+                }
+              }
+            } finally {
+              probe.replaceWith(original);
+            }
+            return failures;
+          });
+          expect(overflow, "Card overflow at " + size.width + "×" + size.height).toEqual([]);
         }
         for (const action of await player.locator(".room-field button,.room-field input").all())
           await expect(action).toBeInViewport({ ratio: 1 });

@@ -79,10 +79,27 @@ jobs:
           bunx wrangler deploy --env staging --dry-run
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts|@fresh-worker|invitation text and placeholder'
+        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker|invitation text and placeholder'
       - name: Verify reconnect and reload recovery with a fresh local Worker budget
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot --grep 'room\.spec\.ts|@fresh-worker'
+        run: bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
+      - name: Redact local room diagnostics
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for file in node_modules/.cache/duo-e2e/*/error-context.md; do
+            target="pilot-errors/$(basename "$(dirname "$file")")"
+            mkdir -p "$target"
+            sed -E '/^# Test source/,$d; s/[[:xdigit:]]{64}/[redacted]/g; s#(https?|wss?)://[^[:space:]]+#[url]#g' "$file" > "$target/error-context.md"
+          done
+      - name: Upload local room failure context
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-pilot-errors
+          path: pilot-errors/*/error-context.md
+          if-no-files-found: ignore
+          retention-days: 2
       - name: Verify five-theme review build
         working-directory: apps-games/two-player
         run: |
