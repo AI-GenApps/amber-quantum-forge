@@ -1,5 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
-import { createParty, createSaved, parse, savedSupport } from "@repo/duo-protocol/party";
+import {
+  createOffer,
+  createParty,
+  createSaved,
+  parse,
+  savedSupport,
+  version,
+} from "@repo/duo-protocol/party";
 import { type Env, fail } from "./http";
 import { LegacyParty } from "./legacy-party";
 import { partyKind } from "./party-storage";
@@ -9,20 +16,32 @@ export class Party extends DurableObject<Env> {
   private get legacy() {
     return new LegacyParty(this.ctx, this.env);
   }
-  private get saved() {
-    return new SavedParty(this.ctx, this.env);
-  }
+  private readonly saved = new SavedParty(this.ctx, this.env);
   async fetch(req: Request) {
     const url = new URL(req.url);
     if (url.pathname.endsWith("/parties")) {
       const raw = await req.text();
       if (partyKind(this.ctx.storage.kv) !== "empty") return fail("incompatible", 409);
+      const offer = parse(createOffer, raw, 1024);
+      if (offer) {
+        if (this.env.SAVED_ROOMS === true && offer.versions.includes(savedSupport.version))
+          return this.saved.create(req, savedSupport.version);
+        if (offer.versions.includes(version)) return this.legacy.create(req, version);
+        return fail("incompatible");
+      }
       if (parse(createSaved, raw, 1024)) return this.saved.create(req);
       if (parse(createParty, raw, 1024)) return this.legacy.create(req);
       return fail("incompatible");
     }
     const kind = partyKind(this.ctx.storage.kv);
-    if (kind === "empty") return fail("expired", 410);
+    if (kind === "empty") {
+      await req.text();
+      return url.pathname.endsWith("/ice") ? fail("forbidden", 403) : fail("expired", 410);
+    }
+    if (kind !== "saved" && url.pathname.endsWith("/summary")) {
+      await req.text();
+      return fail("incompatible", 409);
+    }
     if (kind === "saved") return this.saved.fetch(req);
     if (kind === "unknown" || url.searchParams.get("version") === savedSupport.version)
       return fail("incompatible", 409);

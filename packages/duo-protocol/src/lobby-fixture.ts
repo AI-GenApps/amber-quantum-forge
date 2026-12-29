@@ -38,6 +38,8 @@ const pair: LobbyData = {
   recent: [
     {
       ordinal: 1,
+      matchId: "d".repeat(64),
+      status: "saved",
       game: "chess",
       playerIds: [a, b],
       winnerId: null,

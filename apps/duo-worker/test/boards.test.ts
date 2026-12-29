@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
 import { boards } from "@repo/duo-protocol/games";
 import { move, tableView } from "@repo/duo-protocol/table";
+import { validRound } from "../src/saved-round";
 import { advance, cores, project, start } from "../src/table";
 
 for (const game of boards)
   for (const opening of [1, 2]) {
-    test(game + " plays through server moves, opening " + opening, () => {
+    test(`${game} plays through server moves, opening ${opening}`, () => {
       const seats = [1, 4];
       let t = start(game, seats, opening);
       const core = cores[game];
@@ -27,6 +28,7 @@ for (const game of boards)
         expect(advance(t, t.turn, c)).toBeTrue();
         expect(advance(t, t.turn ?? 1, c)).toBeFalse();
         t = structuredClone(t);
+        expect(validRound(t, seats, t.turn === null)).toBeTrue();
         for (const seat of seats) {
           const raw = JSON.stringify(project(t, seat));
           expect(raw.length).toBeLessThan(40000);

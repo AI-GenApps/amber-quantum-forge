@@ -1,13 +1,20 @@
 import { expect, test } from "bun:test";
 import { move, poker } from "@repo/duo-protocol/table";
 import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
+import { validRound } from "../src/saved-round";
 import { advance, project, type Round, start } from "../src/table";
 
 function act(t: Round, action: unknown, seat = t.turn!, seq = t.seq) {
-  return advance(t, seat, move.parse({ type: "move", generation: 1, revision: 1, action, seq }));
+  const accepted = advance(
+    t,
+    seat,
+    move.parse({ type: "move", generation: 1, revision: 1, action, seq }),
+  );
+  expect(validRound(t, t.seats, t.turn === null)).toBeTrue();
+  return accepted;
 }
 for (const gen of [1, 2]) {
-  test("only each player sees their secret and the final reveal " + gen, () => {
+  test(`only each player sees their secret and the final reveal ${gen}`, () => {
     for (const game of ["animal-quiz", "mystery-faces"] as const) {
       const t = start(game, [1, 4], gen),
         first = t.turn!,
@@ -26,7 +33,7 @@ for (const gen of [1, 2]) {
       );
     }
   });
-  test("no partial ship or hidden symbol crosses seats " + gen, () => {
+  test(`no partial ship or hidden symbol crosses seats ${gen}`, () => {
     const t = start("fleet-hunt", [1, 5], gen);
     for (const row of [0, 4])
       expect(
@@ -55,7 +62,7 @@ for (const gen of [1, 2]) {
       expect(v.history.map((c) => c.pos)).toEqual([2]);
     }
   });
-  test("a full chase never exposes a draw pile " + gen, () => {
+  test(`a full chase never exposes a draw pile ${gen}`, () => {
     const t = start("card-chase", [1, 3], gen);
     while (t.turn && t.seq < 500) {
       const a = chase.legalActions?.(
@@ -69,7 +76,7 @@ for (const gen of [1, 2]) {
   });
 }
 for (const count of [2, 3, 4, 5])
-  test("server deals and settles " + count + " seats", () => {
+  test(`server deals and settles ${count} seats`, () => {
     const t = start(
       "poker",
       Array.from({ length: count }, (_, i) => i + 1),

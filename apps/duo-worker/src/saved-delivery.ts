@@ -1,0 +1,78 @@
+import { lobbyData, type Receipt, type SavedEvent } from "@repo/duo-protocol/saved-party";
+import { random } from "./http";
+import type { Results } from "./results";
+import { projection, type Saved } from "./saved-state";
+
+type Meta = { connection: string; until: number; start: number; count: number; progress?: number };
+export const info = (ws: WebSocket): Meta => ws.deserializeAttachment();
+
+export function charge(ws: WebSocket, meta: Meta, progress: boolean) {
+  if (Date.now() - meta.start >= 10000) {
+    meta.start = Date.now();
+    meta.count = 0;
+    meta.progress = 0;
+  }
+  if (progress) meta.progress = (meta.progress ?? 0) + 1;
+  else meta.count++;
+  if (meta.count > 60 || (meta.progress ?? 0) > 300) return false;
+  if (ws.readyState === 1) ws.serializeAttachment(meta);
+  return true;
+}
+function deliver(fn: () => void) {
+  try {
+    fn();
+  } catch {
+    console.error("Saved room delivery failed");
+  }
+}
+export function send(ws: WebSocket, data: SavedEvent) {
+  if (ws.readyState === 1) deliver(() => ws.send(JSON.stringify(data)));
+}
+export function publish(
+  sockets: Map<string, WebSocket>,
+  effects: Array<() => void>,
+  db: Results,
+  now: number,
+  state: { deleted: true } | { deleted: false; s: Saved; publish: boolean; expired: Receipt[] },
+) {
+  for (const effect of effects) deliver(effect);
+  const auth: number[] = [];
+  const standings =
+    !state.deleted && state.publish && state.s.members.length
+      ? lobbyData.parse(db.standings(state.s))
+      : null;
+  for (const [connection, ws] of sockets) {
+    if (ws.readyState !== 1) continue;
+    deliver(() => {
+      if (state.deleted) return ws.close(4001);
+      const { s, expired } = state;
+      const { until } = info(ws);
+      if (until) {
+        if (until <= now) ws.close(4008);
+        else auth.push(until);
+        return;
+      }
+      const m = s.members.find((p) => p.connection === connection);
+      if (m) {
+        if (standings) {
+          send(ws, projection(s, m.id));
+          send(ws, standings);
+        }
+        for (const r of expired) send(ws, r);
+      } else if (!s.pending.some((p) => p.connection === connection)) ws.close(4003);
+    });
+  }
+  return auth;
+}
+
+export function accept(ctx: DurableObjectState) {
+  const pair = new WebSocketPair();
+  ctx.acceptWebSocket(pair[1]);
+  pair[1].serializeAttachment({
+    connection: random(),
+    until: Date.now() + 5000,
+    start: Date.now(),
+    count: 0,
+  });
+  return pair;
+}

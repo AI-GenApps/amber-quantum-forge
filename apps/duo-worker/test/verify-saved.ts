@@ -27,6 +27,18 @@ export async function verifySaved(origin: string) {
     ).json(),
   );
   const base = `${origin.replace("http", "ws")}${root}/${session.room}/signal?version=party-3`;
+  const summary = (key: string) =>
+    fetch(`${origin}${root}/${session.room}/summary`, {
+      method: "POST",
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      body: "{}",
+    });
+  if (!session.invite) throw Error("Missing invite");
+  expect(await (await summary(session.invite)).json()).toEqual(savedSupport);
   const sockets: WebSocket[] = [];
   function connect(secret: string, invite?: string) {
     const ws = new WebSocket(base, { headers: { Origin: origin } });
@@ -75,12 +87,29 @@ export async function verifySaved(origin: string) {
     await until(() => !!original.lobby);
     const host = connect(session.secret);
     await until(() => original.ws.readyState === 3 && !!host.lobby);
+    const collision = connect(session.invite, session.invite);
+    await until(() => collision.ws.readyState === 3);
+    expect(host.roster.pending).toEqual([]);
     const key = random(),
       guest = connect(key, session.invite);
     await until(() => host.roster.pending.length === 1);
     expect(host.roster.pending[0]?.profile).toEqual({ name: "Player", avatar: "★", color: "gold" });
     host.send({ type: "approve", id: host.roster.pending[0]?.id });
     await until(() => !!guest.lobby && host.roster.members.length === 2);
+    host.send({ type: "lock" });
+    await until(() => host.roster.inviteUntil === 0);
+    expect((await summary(session.invite)).status).toBe(403);
+    host.send({ type: "rotate" });
+    await until(() => host.events.some((e) => e.type === "invite"));
+    const rotated = host.events.find((e) => e.type === "invite");
+    if (!rotated) throw Error("Missing rotation");
+    const recycled = connect(session.invite, rotated.invite);
+    const duplicate = connect(key, rotated.invite);
+    const invalid = connect(session.invite);
+    await until(() => [recycled, duplicate, invalid].every((p) => p.ws.readyState === 3));
+    expect(host.roster.pending).toEqual([]);
+    expect(guest.ws.readyState).toBe(1);
+    expect((await summary(session.invite)).status).toBe(403);
     guest.send({ type: "deleteRoom", revision: guest.roster.revision, requestId: random() });
     guest.send({ type: "resync" });
     const game = "tic-tac-toe";
@@ -96,7 +125,7 @@ export async function verifySaved(origin: string) {
       winnerId: guest.roster.you,
     };
     guest.send(finish);
-    await until(() => host.lobby.recent[0]?.source === "unconfirmed");
+    await until(() => host.events.some((e) => e.type === "receipt" && e.status === "pending"));
     host.send(finish);
     await until(() => guest.lobby.headToHead?.wins[1] === 1);
     host.send(finish);
@@ -116,6 +145,16 @@ export async function verifySaved(origin: string) {
     const before = guest.roster.table;
     guest.ws.close();
     await until(() => !host.roster.members[1]?.online);
+    const offline = host.roster;
+    expect(await (await summary(key)).json()).toEqual({
+      you: guest.roster.you,
+      standings: host.lobby,
+      unfinished: "poker",
+      turn: before?.turn,
+    });
+    host.send({ type: "resync" });
+    await until(() => host.roster !== offline);
+    expect(host.roster).toEqual(offline);
     const back = connect(key);
     await until(() => !!back.roster?.table);
     expect(back.roster.table).toEqual(before);
@@ -125,12 +164,14 @@ export async function verifySaved(origin: string) {
     );
     expect(back.roster.table).toBeUndefined();
     expect(back.roster.members[0]?.seat).toBe(1);
+    expect((await summary(session.secret)).status).toBe(403);
     const removed = connect(session.secret, session.invite);
     await until(() => removed.ws.readyState === 3);
     expect(removed.events).toEqual([]);
     await until(() => closed === 4008);
     back.send({ type: "deleteRoom", revision: back.roster.revision, requestId: random() });
     await until(() => back.events.some((e) => e.type === "deleted") && back.ws.readyState === 3);
+    expect((await summary(key)).status).toBe(410);
     const deleted = connect(key);
     await until(() => deleted.ws.readyState === 3);
     expect(deleted.events).toEqual([]);

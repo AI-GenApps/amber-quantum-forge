@@ -48,7 +48,7 @@ export class LegacyParty {
     const s = this.load();
     return s ? this.save(s) : this.end();
   }
-  async create(req: Request) {
+  async create(req: Request, version?: "party-2") {
     const secret = random(),
       invite = random();
     const host = member(await digest(secret), 1);
@@ -64,7 +64,7 @@ export class LegacyParty {
       deadline: 0,
       limit: this.env.PARTY_MAX ?? 2,
     });
-    return json({ room: req.headers.get("X-Room"), secret, invite });
+    return json({ room: req.headers.get("X-Room"), secret, invite, version });
   }
   async fetch(req: Request) {
     if (new URL(req.url).pathname.endsWith("/ice")) {

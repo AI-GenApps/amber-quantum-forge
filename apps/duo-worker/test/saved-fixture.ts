@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import type { Choice } from "@repo/duo-protocol/party";
 import { savedCommand } from "@repo/duo-protocol/saved-party";
+import { random } from "../src/http";
 import { Results } from "../src/results";
 import { gameCommand } from "../src/saved-game";
 import { admit, createState, participant } from "../src/saved-state";
@@ -17,12 +18,13 @@ export function fixture(game: Choice = "tic-tac-toe") {
     databaseSize: 0,
   } as unknown as SqlStorage;
   const db = new Results(storage);
-  db.init();
-  const s = createState("host", "invite", 5, now);
+
+  const s = createState(random(), random(), 5, now);
+  db.init(s);
   const a = s.members[0];
   if (!a) throw Error("Missing host");
-  admit(s, a, "a", a.profile, now);
-  const b = participant("guest", 4, a.profile, now + 1, "b");
+  admit(s, a, random(), a.profile, now);
+  const b = participant(random(), 4, a.profile, now, random());
   s.members.push(b);
   s.selected = game;
   const cmd = (seat: number, type: string, extra = {}, at = now) => {

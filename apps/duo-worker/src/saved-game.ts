@@ -19,6 +19,9 @@ function begin(s: Saved, now: number, pair: boolean) {
       game,
       generation: s.generation,
       startedAt: now,
+      started: game !== manifest.game,
+      rulesVersion: 1,
+      authorityEpoch: s.authorityEpoch,
       matchId: random(),
       seatToId: Object.fromEntries(seatToId),
       playerIds: (s.table?.seats ?? seats).map((seat) => {
@@ -30,8 +33,10 @@ function begin(s: Saved, now: number, pair: boolean) {
       votes: {},
     };
     if (pair) s.afterMatchId = s.active.matchId;
-    s.lastGame = game;
-    played(s, now);
+    if (s.active.started) {
+      s.lastGame = game;
+      played(s, now);
+    }
   }
   delete s.pausedBy;
   defer(s);
@@ -118,6 +123,12 @@ export function gameCommand(
   if (c.type === "ack" && s.phase === "starting") {
     m.ack = true;
     if (s.members.every((p) => p.online && p.ack)) {
+      if (a && !a.started) {
+        a.started = true;
+        a.startedAt = now;
+        s.lastGame = game;
+        played(s, now);
+      }
       s.phase = "playing";
       s.deadline = 0;
     }
@@ -129,6 +140,10 @@ export function gameCommand(
     !s.members.every((p) => p.online)
   )
     return false;
+  if (game === manifest.game && s.phase === "paused" && host && c.type === "start" && a) {
+    begin(s, now, false);
+    return true;
+  }
   if (pair) {
     if (c.type !== "pairReady" || c.game !== game || s.afterMatchId !== c.afterMatchId)
       return false;

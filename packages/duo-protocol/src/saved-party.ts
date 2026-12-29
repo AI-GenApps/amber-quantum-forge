@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { pairGames } from "./games";
-import { choice, introduction, pendingEvent, roster, signal, support } from "./party-v2";
+import {
+  choice,
+  credentials,
+  introduction,
+  pendingEvent,
+  roster,
+  signal,
+  support,
+  version,
+} from "./party-v2";
 import { move } from "./table";
 
 const { profile } = introduction.shape;
@@ -16,6 +25,20 @@ export const createSaved = z.strictObject({
   game: z.literal(support.game),
   adapter: z.literal(support.adapter),
 });
+const offeredVersion = z.enum([savedSupport.version, version]);
+export const partyOffer = {
+  versions: [savedSupport.version, version],
+  game: support.game,
+  adapter: support.adapter,
+} as const;
+export const createOffer = createSaved.omit({ version: true }).extend({
+  versions: z
+    .array(offeredVersion)
+    .min(1)
+    .max(2)
+    .refine((v) => new Set(v).size === v.length),
+});
+export const offeredCredentials = credentials.extend({ version: offeredVersion, invite: id });
 export const savedAuth = createSaved.extend({
   type: z.literal("auth"),
   secret: id,
@@ -24,8 +47,11 @@ export const savedAuth = createSaved.extend({
 });
 const totals = z.strictObject({ wins: count, losses: count, draws: count, streak: count });
 export type Totals = z.infer<typeof totals>;
+const status = z.enum(["saved", "pending", "unconfirmed", "disputed"]);
 const result = z
   .strictObject({
+    matchId: id,
+    status,
     ordinal: count.positive(),
     game: choice,
     finishedAt: count,
@@ -35,6 +61,9 @@ const result = z
   })
   .refine(
     (r) =>
+      (r.source === "unconfirmed"
+        ? r.status === "pending" || r.status === "unconfirmed"
+        : r.status === (r.source === "disputed" ? "disputed" : "saved")) &&
       new Set(r.playerIds).size === r.playerIds.length &&
       (r.winnerId === null ||
         (["table", "confirmed"].includes(r.source) && r.playerIds.includes(r.winnerId))),
@@ -52,7 +81,7 @@ export const lobbyData = z
     headToHead: z
       .strictObject({ playerIds: z.tuple([id, id]), wins: z.tuple([count, count]), draws: count })
       .nullable(),
-    recent: z.array(result).max(5),
+    recent: z.array(result.refine((r) => r.status === "saved")).max(5),
   })
   .refine((l) => {
     const ids = new Set(l.players.map((p) => p.id));
@@ -83,11 +112,12 @@ const historyPage = z.strictObject({
 const receipt = z.strictObject({
   type: z.literal("receipt"),
   matchId: id,
-  status: z.enum(["saved", "pending", "expired", "disputed"]),
+  status,
   ordinal: count.positive().optional(),
 });
 export type Receipt = z.infer<typeof receipt>;
 export const savedRoster = roster.safeExtend({
+  successorId: id.nullable().optional(),
   ...identity,
   matchId: id.nullable(),
   authorityEpoch: count,

@@ -7,6 +7,7 @@ import type {
   Totals,
 } from "@repo/duo-protocol/saved-party";
 import { reset } from "./party-state";
+import { currentSchema, schema } from "./saved-sql";
 import { type Active, day, played, type Saved } from "./saved-state";
 
 type Row = {
@@ -25,6 +26,8 @@ const pair = (ids: string[]) => (ids.length === 2 ? [...ids].sort().join("") : n
 const ids = (s: Saved) => s.members.map((m) => m.id);
 function result(r: Row): Result {
   return {
+    matchId: r.match_id,
+    status: receipt(r).status,
     ordinal: r.ordinal,
     game: r.game,
     finishedAt: r.finished_at,
@@ -38,7 +41,7 @@ function receipt(r: Row): Receipt {
     r.source === "unconfirmed"
       ? r.until
         ? "pending"
-        : "expired"
+        : "unconfirmed"
       : r.source === "disputed"
         ? "disputed"
         : "saved";
@@ -46,12 +49,17 @@ function receipt(r: Row): Receipt {
 }
 export class Results {
   constructor(private sql: SqlStorage) {}
-  init() {
-    this.sql.exec(`CREATE TABLE results(ordinal INTEGER PRIMARY KEY,match_id TEXT UNIQUE,game TEXT,finished_at INTEGER,players TEXT,winner TEXT,source TEXT,pair_key TEXT,votes TEXT,until INTEGER);
-CREATE INDEX games ON results(game,ordinal);
-CREATE INDEX pairs ON results(pair_key,ordinal);
-CREATE INDEX pending ON results(until) WHERE until IS NOT NULL;
-CREATE TABLE totals(scope TEXT,id TEXT,wins INTEGER,losses INTEGER,draws INTEGER,streak INTEGER,last_break INTEGER,PRIMARY KEY(scope,id))`);
+  init(s: Saved) {
+    this.sql.exec(schema);
+    this.sql.exec(
+      "INSERT INTO saved_meta(version,created,played) VALUES(2,?,?)",
+      s.createdAt,
+      s.lastPlayedAt,
+    );
+    this.sql.exec("INSERT INTO invitations VALUES(?)", s.invite);
+  }
+  supported(s: Saved) {
+    return currentSchema(this.sql, s);
   }
   cleanup(now: number) {
     const expired = this.sql
@@ -75,14 +83,18 @@ CREATE TABLE totals(scope TEXT,id TEXT,wins INTEGER,losses INTEGER,draws INTEGER
   }
   outstanding(id: string) {
     return this.sql
-      .exec<Row>("SELECT * FROM results WHERE until IS NOT NULL")
+      .exec<Row>(
+        "SELECT * FROM results WHERE until IS NOT NULL OR ordinal IN (SELECT ordinal FROM results WHERE source='unconfirmed' AND until IS NULL AND EXISTS (SELECT 1 FROM json_each(players) WHERE value=?) ORDER BY ordinal DESC LIMIT 16)",
+        id,
+      )
       .toArray()
       .filter((r) => result(r).playerIds.includes(id))
       .map(receipt);
   }
-  history(s: Saved, c: History, limit = 20) {
+  history(s: Saved, c: History, limit = 20, scored = false) {
     const values: (number | string | null)[] = [c.before ?? s.nextOrdinal];
     let where = "ordinal < ?";
+    if (scored) where += " AND source IN ('confirmed','table')";
     if (c.scope === "pair") {
       where += " AND pair_key=?";
       values.push(pair(ids(s)));
@@ -113,7 +125,7 @@ CREATE TABLE totals(scope TEXT,id TEXT,wins INTEGER,losses INTEGER,draws INTEGER
     const players = s.members.map(({ id, seat, profile }) => {
       const totals = this.sql
         .exec<Totals>(
-          "SELECT wins,losses,draws,streak FROM totals WHERE scope=? AND id=?",
+          "SELECT wins,losses,draws,streak FROM totals WHERE scope=? AND id=? AND game='*'",
           key ?? "room",
           id,
         )
@@ -138,6 +150,7 @@ CREATE TABLE totals(scope TEXT,id TEXT,wins INTEGER,losses INTEGER,draws INTEGER
         s,
         { type: "history", scope: key ? "pair" : "room", requestId: s.ownerId },
         5,
+        true,
       ).results,
     };
   }
@@ -145,36 +158,40 @@ CREATE TABLE totals(scope TEXT,id TEXT,wins INTEGER,losses INTEGER,draws INTEGER
     const players = result(r).playerIds;
     for (const scope of ["room", pair(players)]) {
       if (!scope) continue;
-      for (const id of players) {
-        const won = Number(r.winner === id);
-        const draw = Number(!r.winner);
-        const late = !won && r.ordinal < s.nextOrdinal - 1;
-        const streak = late
-          ? this.sql
-              .exec<{ n: number }>(
-                `SELECT COUNT(*) n FROM results WHERE ordinal>? AND winner=? AND (?='room' OR pair_key=?)`,
-                r.ordinal,
-                id,
-                scope,
-                scope,
-              )
-              .one().n
-          : won;
-        this.sql.exec(
-          `INSERT INTO totals VALUES(?,?,?,?,?,?,?) ON CONFLICT(scope,id) DO UPDATE SET
+      for (const game of ["*", r.game])
+        for (const id of players) {
+          const won = Number(r.winner === id);
+          const draw = Number(!r.winner);
+          const late = !won && r.ordinal < s.nextOrdinal - 1;
+          const streak = late
+            ? this.sql
+                .exec<{ n: number }>(
+                  `SELECT COUNT(*) n FROM results WHERE ordinal>? AND winner=? AND (?='room' OR pair_key=?) AND (?='*' OR game=?)`,
+                  r.ordinal,
+                  id,
+                  scope,
+                  scope,
+                  game,
+                  game,
+                )
+                .one().n
+            : won;
+          this.sql.exec(
+            `INSERT INTO totals VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(scope,id,game) DO UPDATE SET
 wins=wins+excluded.wins,losses=losses+excluded.losses,draws=draws+excluded.draws,
 streak=CASE WHEN last_break>=? THEN streak WHEN excluded.wins=1 THEN streak+1 ELSE excluded.streak END,
 last_break=MAX(last_break,excluded.last_break)`,
-          scope,
-          id,
-          won,
-          1 - draw - won,
-          draw,
-          streak,
-          won ? 0 : r.ordinal,
-          r.ordinal,
-        );
-      }
+            scope,
+            id,
+            game,
+            won,
+            1 - draw - won,
+            draw,
+            streak,
+            won ? 0 : r.ordinal,
+            r.ordinal,
+          );
+        }
     }
     played(s, now);
   }
@@ -196,6 +213,7 @@ last_break=MAX(last_break,excluded.last_break)`,
       .toArray()[0];
     if (row) {
       s.nextOrdinal++;
+      s.afterMatchId = a.matchId;
       s.active = null;
       reset(s, "result");
       if (!votes) this.score(s, row, now);
@@ -213,7 +231,7 @@ last_break=MAX(last_break,excluded.last_break)`,
   report(s: Saved, id: string, c: Extract<SavedCommand, { type: "finish" }>, now: number) {
     const r = this.sql.exec<Row>("SELECT * FROM results WHERE match_id=?", c.matchId).toArray()[0];
     const a = s.active;
-    if (!r && (!a || s.table || a.matchId !== c.matchId || s.phase === "starting")) return;
+    if (!r && (!a?.started || s.table || a.matchId !== c.matchId)) return;
     const players = r ? result(r).playerIds : a?.playerIds;
     if (
       c.game !== (r?.game ?? a?.game) ||

@@ -1,5 +1,5 @@
 import type { State } from "./party-state";
-import { type Saved, supported } from "./saved-state";
+import type { Saved } from "./saved-state";
 
 export function partyKind(kv: SyncKvStorage) {
   const entries = [...kv.list({ limit: 2 })];
@@ -7,7 +7,8 @@ export function partyKind(kv: SyncKvStorage) {
   if (!first) return "empty";
   if (entries.length !== 1) return "unknown";
   const [key, value] = first;
-  if (key === "savedParty") return supported(value as Saved) ? "saved" : "unknown";
+  if (key === "savedParty")
+    return (value as Saved)?.schema === 2 && (value as Saved).codec === 1 ? "saved" : "unknown";
   if (
     key !== "party" ||
     !value ||

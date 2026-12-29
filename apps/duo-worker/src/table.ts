@@ -74,6 +74,10 @@ export function start(game: TableGame, seats: number[], generation: number): Rou
   });
   return { ...base, game, state };
 }
+function boundedFlip(state: unknown) {
+  const flipState = state as ReturnType<typeof flip.init>;
+  return { ...flipState, history: flipState.history.slice(-128) };
+}
 export function advance(t: Round, seat: number, c: Move) {
   if (t.turn !== seat || c.seq !== t.seq) return false;
   const rng = generator();
@@ -110,6 +114,7 @@ export function advance(t: Round, seat: number, c: Move) {
       return false;
     if (!core.isLegal(t.state, who, a)) return false;
     t.state = core.apply(t.state, who, a, { rng });
+    if (t.game === "pair-flip") t.state = boundedFlip(t.state);
     const result = core.outcome(t.state),
       next = core.actor(t.state);
     t.turn = result ? null : t.seats[next === "p1" ? 0 : 1]!;
@@ -142,7 +147,10 @@ export function project(t: Round, seat: number) {
         },
       });
     }
-    const view = cores[t.game].view(t.state, seat === t.seats[0] ? "p1" : "p2");
+    const view = cores[t.game].view(
+      t.game === "pair-flip" ? boundedFlip(t.state) : t.state,
+      seat === t.seats[0] ? "p1" : "p2",
+    );
     return tableView.parse({ ...base, view });
   }
   const { board, settled, players } = t.state;

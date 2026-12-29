@@ -1,5 +1,4 @@
 import type { Profile } from "@repo/duo-protocol";
-import { isTable } from "@repo/duo-protocol/games";
 import { type Choice, grace, manifest } from "@repo/duo-protocol/party";
 import { savedRoster } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
@@ -19,13 +18,16 @@ export type Active = {
   game: Choice;
   generation: number;
   startedAt: number;
+  started: boolean;
+  rulesVersion: 1;
+  authorityEpoch: number;
   playerIds: string[];
   seatToId: Record<number, string>;
   progress: number;
   votes: Record<string, number>;
 };
 export interface Saved extends State {
-  schema: 1;
+  schema: 2;
   codec: 1;
   createdAt: number;
   lastPlayedAt: number | null;
@@ -36,6 +38,7 @@ export interface Saved extends State {
   sequence: number;
   nextOrdinal: number;
   active: Active | null;
+  quarantine?: { active: Active | null; table?: State["table"] };
   afterMatchId: string | null;
   members: Member[];
   pending: (State["pending"][number] & {
@@ -68,7 +71,7 @@ export function participant(
 export function createState(hash: string, invite: string, limit: number, now: number): Saved {
   const host = participant(hash, 1, { name: "Player", avatar: "☀", color: "gold" }, now, "");
   return {
-    schema: 1,
+    schema: 2,
     codec: 1,
     createdAt: now,
     lastPlayedAt: null,
@@ -92,39 +95,7 @@ export function createState(hash: string, invite: string, limit: number, now: nu
     limit,
   };
 }
-export function supported(s: Saved) {
-  return (
-    s?.schema === 1 &&
-    s.codec === 1 &&
-    Number.isSafeInteger(s.createdAt) &&
-    Number.isSafeInteger(s.nextOrdinal) &&
-    Number.isSafeInteger(s.sequence) &&
-    Number.isSafeInteger(s.expires) &&
-    s.expires === (s.lastPlayedAt ?? s.createdAt) + 90 * day &&
-    Array.isArray(s.members) &&
-    Array.isArray(s.pending) &&
-    s.members.length <= 5 &&
-    (!s.members.length ||
-      (s.members[0]?.id === s.hostId && s.ownerId === s.hostId && s.members[0]?.seat === 1)) &&
-    s.members.every((m) => typeof m?.online === "boolean" && !!m.profile) &&
-    (!s.table ||
-      (isTable(s.table.game) &&
-        s.table.game === s.selected &&
-        Array.isArray(s.table.seats) &&
-        s.table.seats.length === s.members.length &&
-        s.table.seats.every((seat) => s.members.some((m) => m.seat === seat)) &&
-        !!s.table.state)) &&
-    (!s.active ||
-      (s.active.game === s.selected &&
-        s.active.generation === s.generation &&
-        isTable(s.active.game) === !!s.table &&
-        Array.isArray(s.active.playerIds) &&
-        s.active.playerIds.length === s.members.length &&
-        s.members.every(
-          (m) => s.active?.seatToId?.[m.seat] === m.id && s.active.playerIds.includes(m.id),
-        )))
-  );
-}
+export { supported } from "./saved-validation";
 export function played(s: Saved, now: number) {
   s.lastPlayedAt = now;
   s.expires = now + 90 * day;
@@ -153,6 +124,11 @@ export function admit(s: Saved, m: Member, connection: string, profile: Profile,
   m.epoch++;
   if (m.id === s.hostId) for (const guest of s.members.slice(1)) guest.epoch++;
 }
+function successor(s: Saved) {
+  return s.members
+    .filter((m) => m.id !== s.ownerId)
+    .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id))[0];
+}
 export function depart(s: Saved, id: string) {
   s.members = s.members.filter((m) => m.id !== id);
   clearGame(s);
@@ -160,9 +136,7 @@ export function depart(s: Saved, id: string) {
   s.inviteUntil = 0;
   s.pending = [];
   if (id !== s.ownerId || !s.members.length) return;
-  const next = [...s.members].sort(
-    (a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id),
-  )[0];
+  const next = successor(s);
   if (!next) throw Error("Missing successor");
   s.ownerId = s.hostId = next.id;
   s.authorityEpoch++;
@@ -219,6 +193,7 @@ export function projection(s: Saved, you: string) {
     coordinated: true,
     sequence: s.sequence,
     ownerId: s.ownerId,
+    successorId: successor(s)?.id ?? null,
     hostId: s.hostId,
     authorityEpoch: s.authorityEpoch,
     matchId: s.active?.matchId ?? null,

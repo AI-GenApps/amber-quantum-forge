@@ -80,7 +80,7 @@ test("longest standing owner, requester timeout and connection fencing", () => {
   const { s, a, b } = fixture();
   const c = participant("third", 2, a.profile, now + 2, "c");
   s.members.push(c);
-  authenticate(s, "new", a.profile, "new", "invite", now);
+  authenticate(s, "new", a.profile, "new", s.invite, now);
   const id = s.pending[0]?.id;
   if (!id) throw Error("Missing request");
   pruneSaved(s, now + 900000, () => true);
@@ -107,4 +107,95 @@ test("Snakes progress and resumed starts require both members and keep identity"
   cmd(1, "pause");
   expect(begin(now + 3)).toBe(matchId);
   expect(s.lastPlayedAt).toBe(now + 2);
+});
+test("Snakes cannot score or renew before ever entering play", () => {
+  const { s, a, cmd, db } = fixture("snakes-ladders");
+  cmd(0, "ready");
+  cmd(1, "ready");
+  cmd(0, "start");
+  const matchId = s.active?.matchId;
+  if (!matchId) throw Error("Missing match");
+  pruneSaved(s, now + 10001, () => true);
+  expect(
+    db.report(
+      s,
+      a.id,
+      { type: "finish", game: "snakes-ladders", matchId, winnerId: a.id },
+      now + 10002,
+    ),
+  ).toBeUndefined();
+  expect(s.lastPlayedAt).toBeNull();
+  expect(s.lastGame).toBeNull();
+});
+test("inconsistent current schema is read-only", () => {
+  const { s, begin } = fixture("poker");
+  begin();
+  expect(supported(s)).toBeTrue();
+  for (const corrupt of [
+    { active: null },
+    { active: { ...s.active, seatToId: {} } },
+    { active: { ...s.active, playerIds: [s.hostId, s.hostId] } },
+    { table: { ...s.table, state: {} } },
+    { table: { ...s.table, turn: null } },
+    { phase: "result" },
+    { phase: "lobby" },
+    { members: [s.members[0], s.members[0]] },
+    { members: s.members.map((m) => ({ ...m, awaySince: 42 })) },
+    { members: s.members.map((m) => ({ ...m, joinedAt: undefined })) },
+    { deadline: 1 },
+    { authorityEpoch: 0 },
+    { pending: [{}] },
+    { nextOrdinal: 0 },
+    { lastGame: "chess" },
+    { active: { ...s.active, rulesVersion: 2 } },
+    { active: { ...s.active, authorityEpoch: 8 } },
+  ])
+    expect(supported(Object.assign(structuredClone(s), corrupt))).toBeFalse();
+});
+test("active rules and authority are frozen at start", () => {
+  const { s, begin } = fixture("poker");
+  begin();
+  expect(s.active).toMatchObject({ rulesVersion: 1, authorityEpoch: s.authorityEpoch });
+});
+test("game-specific private state and start deadlines must match the current codec", () => {
+  const chase = fixture("card-chase");
+  chase.begin();
+  const cards = chase.s.table?.state as { deck: { draw: unknown[] } };
+  cards.deck.draw[0] = { kind: "invalid" };
+  expect(supported(chase.s)).toBeFalse();
+  const poker = fixture("poker");
+  poker.begin();
+  poker.s.phase = "starting";
+  poker.s.deadline = 1;
+  expect(supported(poker.s)).toBeFalse();
+  const dice = fixture("dice-sheet");
+  dice.begin();
+  const sheet = dice.s.table?.state as { sheetId: string };
+  sheet.sheetId = "shapes";
+  expect(supported(dice.s)).toBeFalse();
+});
+test("invitation and member hashes are never interchangeable", () => {
+  const { s, a } = fixture();
+  expect(authenticate(s, "new", a.profile, s.invite, s.invite, now)).toBe(4003);
+  expect(authenticate(s, "new", a.profile, a.hash, s.invite, now)).toBe(4003);
+  a.hash = s.invite;
+  expect(supported(s)).toBeFalse();
+});
+test("damaged Poker and Pair Flip state is rejected", () => {
+  for (const game of ["poker", "pair-flip"] as const) {
+    const { s, begin } = fixture(game);
+    begin();
+    Object.assign(
+      s.table?.state as object,
+      game === "poker" ? { dealer: 900 } : { claimed: Array(20).fill("p1") },
+    );
+    expect(supported(s)).toBeFalse();
+  }
+});
+test("the roster names the same successor that receives ownership", () => {
+  const { s, a, b } = fixture();
+  expect(projection(s, a.id).successorId).toBe(b.id);
+  depart(s, a.id);
+  expect(s.ownerId).toBe(b.id);
+  expect(projection(s, b.id).successorId).toBeNull();
 });

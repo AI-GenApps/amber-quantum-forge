@@ -21,7 +21,10 @@ test("only frozen participants agree, even after rematch, and the original ordin
   expect(db.report(s, a.id, { ...finish(first, a.id), game: "chess" }, now)).toBeUndefined();
   expect(db.report(s, b.id, finish(first, b.id), now)?.status).toBe("pending");
   expect(db.report(s, b.id, finish(first, a.id), now)?.status).toBe("pending");
-  expect(db.standings(s).recent[0]).toMatchObject({ source: "unconfirmed", winnerId: null });
+  expect(db.history(s, history).results[0]).toMatchObject({
+    source: "unconfirmed",
+    winnerId: null,
+  });
   expect(db.standings(s).headToHead?.wins).toEqual([0, 0]);
   const second = begin(now + 1);
   expect(second).not.toBe(first);
@@ -42,9 +45,9 @@ test("disagreement, missing confirmations and aborted games never award points",
   const missing = begin();
   db.report(s, a.id, finish(missing, a.id), now);
   expect(db.cleanup(now + day - 1)).toEqual([]);
-  expect(db.cleanup(now + day)[0]?.status).toBe("expired");
+  expect(db.cleanup(now + day)[0]?.status).toBe("unconfirmed");
   expect(db.cleanup(now + day)).toEqual([]);
-  expect(db.report(s, b.id, finish(missing, a.id), now + day)?.status).toBe("expired");
+  expect(db.report(s, b.id, finish(missing, a.id), now + day)?.status).toBe("unconfirmed");
   const aborted = begin();
   cmd(0, "abort");
   expect(db.report(s, a.id, finish(aborted, null), now)).toBeUndefined();
@@ -59,7 +62,7 @@ test("rollback between finalization and totals preserves retry", () => {
     "CREATE TRIGGER broken BEFORE INSERT ON totals BEGIN SELECT RAISE(ABORT,'interrupted'); END",
   );
   expect(() => sql.transaction(() => db.report(s, b.id, f, now))()).toThrow("interrupted");
-  expect(db.standings(s).recent[0]?.source).toBe("unconfirmed");
+  expect(db.history(s, history).results[0]?.source).toBe("unconfirmed");
   sql.run("DROP TRIGGER broken");
   expect(db.report(s, b.id, f, now)?.status).toBe("saved");
   expect(db.standings(s).headToHead?.wins).toEqual([1, 0]);
@@ -113,4 +116,52 @@ test("all Snakes participants must confirm", () => {
   expect(db.standings(s).players[2]?.totals.wins).toBe(0);
   expect(db.report(s, third.id, f, now + day - 1)?.status).toBe("saved");
   expect(db.standings(s).players[2]?.totals.wins).toBe(1);
+});
+test("scored recents survive pending and expired reports with durable match identities", () => {
+  const { s, a, b, db, begin, sql } = fixture();
+  for (let i = 0; i < 5; i++) {
+    const c = finish(begin(), a.id);
+    db.report(s, a.id, c, now);
+    db.report(s, b.id, c, now);
+  }
+  const scored = db.standings(s).recent;
+  expect(scored.every((r) => r.status === "saved" && r.matchId.length === 64)).toBeTrue();
+  const missing = Array.from({ length: 6 }, () => beginAndReport());
+  function beginAndReport() {
+    const id = begin();
+    db.report(s, a.id, finish(id, a.id), now);
+    return id;
+  }
+  expect(db.standings(s).recent).toEqual(scored);
+  expect(db.history(s, history).results[0]).toMatchObject({
+    matchId: missing.at(-1),
+    status: "pending",
+  });
+  db.cleanup(now + day);
+  expect(db.standings(s).recent).toEqual(scored);
+  expect(db.outstanding(b.id)).toContainEqual({
+    type: "receipt",
+    ordinal: 11,
+    status: "unconfirmed",
+    matchId: missing.at(-1) ?? "",
+  });
+  expect(db.history(s, history).results[0]?.status).toBe("unconfirmed");
+  expect(
+    sql
+      .query("SELECT wins FROM totals WHERE game='tic-tac-toe' AND scope='room' AND id=?")
+      .get(a.id),
+  ).toEqual({ wins: 5 });
+});
+test("paused Snakes can resume by host and preserve result identity", () => {
+  const { s, a, b, cmd, db, begin } = fixture("snakes-ladders");
+  const matchId = begin();
+  cmd(0, "pause");
+  expect(cmd(0, "start")).toBeTrue();
+  expect(s.phase).toBe("starting");
+  cmd(1, "ack");
+  cmd(0, "ack");
+  const c = { ...finish(matchId, a.id), game: "snakes-ladders" as const };
+  db.report(s, a.id, c, now);
+  expect(s.afterMatchId).toBe(matchId);
+  expect(db.report(s, b.id, c, now)?.status).toBe("saved");
 });

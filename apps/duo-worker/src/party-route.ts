@@ -1,7 +1,7 @@
 import { manifest, root } from "@repo/duo-protocol/party";
 import { type Env, fail, random } from "./http";
 export async function partyRoute(req: Request, env: Env, url: URL) {
-  const route = new RegExp("^" + root + "(?:/([a-f0-9]{64})/(signal|ice))?$").exec(url.pathname);
+  const route = new RegExp(`^${root}(?:/([a-f0-9]{64})/(signal|ice|summary))?$`).exec(url.pathname);
   if (
     !route ||
     !env.PARTIES ||
@@ -19,7 +19,7 @@ export async function partyRoute(req: Request, env: Env, url: URL) {
         !req.headers.get("Content-Type")?.startsWith("application/json")
   )
     return fail("invalid");
-  const operation = route[1] ? "party" : "party:create";
+  const operation = route[2] === "summary" ? "party:summary" : route[1] ? "party" : "party:create";
   const key = `${operation}:${req.headers.get("CF-Connecting-IP") ?? "local"}`;
   if (!(await env.BUDGET.limit({ key })).success) return fail("limited", 429);
   const room = route[1] ?? random();

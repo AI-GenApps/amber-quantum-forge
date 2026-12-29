@@ -12,8 +12,10 @@ export function authenticate(
   invite: string,
   now: number,
 ) {
+  if (hash === invite || hash === s.invite) return 4003;
   const m = s.members.find((p) => p.hash === hash);
   if (m) {
+    if (invite) return 4003;
     admit(s, m, connection, profile, now);
     return m;
   }
@@ -39,6 +41,7 @@ export function authenticate(
 }
 export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
   if (c.type === "rotate" || c.type === "lock") {
+    if (s.members.some((m) => m.hash === hash)) return false;
     s.pending = [];
     s.invite = hash;
     s.inviteUntil = hash ? now + 120000 : 0;
