@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
 import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
+import "./tv.css";
 
 import { Poker } from "./Poker";
 import { Race } from "./Race";

@@ -84,6 +84,8 @@ jobs:
             jq -e 'map(.name) | contains(["TURN_KEY_ID", "TURN_KEY_API_TOKEN"])' >/dev/null ||
             { echo "::error::Check staging Worker TURN secrets and token permissions"; exit 1; }
       - name: Build staging with rooms and five themes
+        env:
+          VITE_DUO_CAST_STAGING: ${{ vars.VITE_DUO_CAST_STAGING }}
         if: inputs.target == 'staging'
         working-directory: apps-games/two-player
         run: bun run build:themes
@@ -96,6 +98,7 @@ jobs:
       - name: Build production and verify assets
         if: inputs.target == 'production'
         env:
+          VITE_DUO_CAST_PRODUCTION: ${{ vars.VITE_DUO_CAST_PRODUCTION }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}

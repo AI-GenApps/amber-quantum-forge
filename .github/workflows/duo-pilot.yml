@@ -82,6 +82,8 @@ jobs:
           bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
           bun run e2e:pilot saved-loss.spec.ts saved-settings.spec.ts --grep-invert 'settings fit small screens'
           bun run e2e:pilot saved-tv.spec.ts
+          VITE_DUO_CAST_STAGING=simulated bun run build:themes
+          THEME_ROOMS=1 VITE_DUO_CAST_STAGING=simulated bun run e2e:pilot saved-cast.spec.ts
       - &redact-room-errors
         name: Redact local room diagnostics
         if: failure()
@@ -101,6 +103,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 2
       - name: Verify five-theme review build
+        env:
+          VITE_DUO_CAST_STAGING: ${{ vars.VITE_DUO_CAST_STAGING }}
         working-directory: apps-games/two-player
         run: |
           bun run build:themes
@@ -121,6 +125,7 @@ jobs:
       - name: Verify production bundle
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
         env:
+          VITE_DUO_CAST_PRODUCTION: ${{ vars.VITE_DUO_CAST_PRODUCTION }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}

@@ -165,6 +165,9 @@ jobs:
               sys.exit("google-services.json has no Android app %s (found: %s)" % (sys.argv[2], sorted(packages)))
           PY
       - name: Build the web app and sync Android
+        env:
+          VITE_DUO_CAST_STAGING: ${{ vars.VITE_DUO_CAST_STAGING }}
+          VITE_DUO_CAST_PRODUCTION: ${{ vars.VITE_DUO_CAST_PRODUCTION }}
         shell: bash
         working-directory: apps-games/${{ inputs.game }}
         run: |

@@ -11,6 +11,7 @@ export default defineConfig({
   preview: { port: 4041, strictPort: true },
   build: {
     outDir: "dist",
+    rollupOptions: { input: ["index.html", "cast.html"] },
     target: "es2022",
     modulePreload: {
       resolveDependencies: (chunk, dependencies, { hostId }) =>

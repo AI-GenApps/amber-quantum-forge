@@ -17,7 +17,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 2. Poker and Snakes & Ladders on TV. Snakes & Ladders runs between phones, so this step adds the phone-to-TV feed.
 3. Bowling, Darts and Dice Sheet for 2-5 players. Keep one-device and bot play unchanged.
 4. Android TV app. The owner will test on Android TV.
-   - 4b. Cast button, only after the app is finished. Built in its own worktree and delivered as a PR, not pushed to main.
+   - 4b. Google Cast implemented on two-player-cast for owner review. Chrome and the Android phone app use the room TV pairing action. Registration and physical device testing remain with the owner. See [setup](../../../../docs-internal/setup/thumbfoolery-cast.md) and [simulated screens](../../../../apps-games/two-player-docs/cast/README.md).
 5. New games: Ludo (2-4), Housie (2-5), Crazy Eights (2-5).
 6. New games: Quiz Night (2-5), Sketch & Guess (3-5).
 7. Full TV layouts for the remaining groups, most played first.
@@ -107,3 +107,9 @@ Review checks passed for all 70 typecheck tasks, root check with warnings, Knip,
 ## Step 4 notes
 
 `apps-games/two-player-tv/` is a native Android WebView app for `/tv`, with separate live and staging builds. The manual **Thumbfoolery TV** workflow tests the staging build on an Android TV emulator: remote, live staging room, Chess, restart, background and network loss. Screens are in `apps-games/two-player-docs/android-tv/`. Still open: a real TV, a signed release build and the Play listing.
+
+## Step 4b review
+
+A new Cast navigation clears the previous viewer. Reloading recovers it. A second sender receives only its request ID while the screen is occupied. Updated Android discovery and picker cleanup, same-tab Chrome session recovery, the setup guide, privacy text and screenshots.
+
+Local verification passed 23 TV cases, one Cast-disabled case, four simulated Cast cases, five Cast unit tests, 18 mobile tests, 70 typecheck tasks, root check with warnings, Knip and the staging Android debug build. Cold production Chess loaded 101,457 compressed JS bytes. Four sound assertions failed in the broad web run with 2,180 passes. All 66 tests in those four files passed on a serial rerun. Physical registration, discovery and remote controls still need hardware.

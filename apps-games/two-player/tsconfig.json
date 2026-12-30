@@ -19,6 +19,7 @@
   },
   "include": [
     "main.tsx",
+    "tv",
     "test",
     "scripts",
     "e2e",

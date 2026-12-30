@@ -89,7 +89,7 @@ export function start() {
     ),
   );
 }
-export const code = `document.querySelector('.tv-qr img')?.naturalWidth && document.querySelector('.tv-qr b')?.textContent.replace(/\\s/g,'')`;
+const code = `document.querySelector('.tv-qr img')?.naturalWidth && document.querySelector('.tv-qr b')?.textContent.replace(/\\s/g,'')`;
 export const pairing = () =>
   until("pairing code", async () => {
     const value = await evaluate(code);
