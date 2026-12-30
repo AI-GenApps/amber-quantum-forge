@@ -128,7 +128,7 @@ To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-playe
 
 ## Ludo
 
-Two to four players race to bring all four pieces home. A fifth person can watch. The letters match each player to a yard. The last shared square leads into six separate private squares before home. The numbers distinguish pieces, and the buttons below the board let players choose between pieces on the same square.
+Two to four players race to bring all four pieces home. A fifth person can watch. The letters match each player to a yard. The last shared square leads into six separate private squares before home. The numbers distinguish pieces, and the buttons below the board let players choose between pieces on the same square. On the TV and on waiting phones, one player's stacked pieces show as a single piece with a count, such as D×3.
 
 These captures come from local browser tests with a 1280×720 TV and 390×844 phones.
 
@@ -173,6 +173,26 @@ The phone confirms a successful claim or tells you another player got there firs
 ### Artwork
 
 Revision 1 pairs a marked ticket with a numbered ball. The original vectors in `scripts/themes/housie.ts` use the project studio and share the game’s licensing terms. Pop uses a sticker, Rush a tilted card, Club a brass ball, Puff a soft rounded card and Byte a stepped ball. Each keeps the nine columns, marked numbers, available claims and prize owners in the same positions. Review covers the deal, calls, claims, reload, watching and final scores. Human visual approval is pending.
+
+## Crazy Eights
+
+Two to five players join a saved room. Each phone shows its own cards sorted by suit. Raised cards are playable. Match the top card by rank or suit, or play an eight to choose the next suit. Draw one to try that card alone or pass. Empty your hand to win. If the stock and spare discards run out and everyone passes, the lowest hand wins. Tied lowest hands draw.
+
+The watch-only TV shows the top card, suit in force, stock count, last move and turn order. A draw changes the counts without showing the card. On the phone, Back cancels suit selection. If a move cannot be sent, the player sees a retry prompt. Large hands scroll vertically, with 44 px targets checked through 25 cards at 320 px. The following captures use five local browser players with synthetic names.
+
+![Crazy Eights in play](tv/crazy-eights-playing.png)
+
+![Suit chosen after an eight](tv/crazy-eights-suit.png)
+
+![Winner and remaining hand values](tv/crazy-eights-result.png)
+
+| Playable cards | Choose a suit | Result |
+|---|---|---|
+| ![Private hand](phone/crazy-eights-playing.png) | ![Suit picker and back button](phone/crazy-eights-suit.png) | ![Final scores and rematch](phone/crazy-eights-result.png) |
+
+### Artwork
+
+Revision 1 uses two overlapping cards and a large eight. The editable vectors in `scripts/themes/eights.ts` use the project studio and share the game’s licensing terms. Pop has an outlined fan, Rush a diagonal sweep, Club a brass frame, Puff soft corners and Byte a stepped figure eight. All five reuse the shared Poker faces and portraits. Review covers the deal, raised and dimmed cards, drawn card, last card, suit selection, watching, reload and result. Suit names and symbols keep play readable without colour. Human visual approval is pending.
 
 ## Games without their own TV screen yet
 

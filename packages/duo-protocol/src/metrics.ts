@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { pairGames, tables } from "./games";
 
-const game = z.enum([...pairGames, ...tables, "housie", "ludo", "snakes-ladders"]);
+const game = z.enum([...pairGames, ...tables, "crazy-eights", "housie", "ludo", "snakes-ladders"]);
 const failure = z.enum([
   "invalid_invite",
   "incompatible",

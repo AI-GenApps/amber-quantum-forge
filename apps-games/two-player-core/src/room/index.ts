@@ -1,3 +1,7 @@
+import { type EightsAction, newEights, playEight } from "./eights";
+
+export { eightsView, matchesEight, validEights } from "./eights";
+
 import { newHousie } from "./housie";
 
 export { callNumber, claim, eligible, housieView, validHousie } from "./housie";
@@ -43,8 +47,9 @@ type DartInput = {
 type Dart = { x: number; y: number; value: number; bust: boolean; finish: boolean };
 type Shot = { seat: number; before: boolean[]; swipe: RollAction; pins: number };
 type Choice = { seat: number; row: number; points: number; dice: number[]; held: boolean[] };
-type Game = "housie" | "ludo" | "ten-pin-bowling" | "dart-board" | "dice-sheet";
+type Game = "crazy-eights" | "housie" | "ludo" | "ten-pin-bowling" | "dart-board" | "dice-sheet";
 export function newContest(game: Game, seats: number[], rng: Rng) {
+  if (game === "crazy-eights") return newEights(seats, rng);
   if (game === "housie") return newHousie(seats, rng);
   if (game === "ludo") return newLudo(seats);
   const common = {
@@ -229,10 +234,13 @@ function dice(c: Dice, a: DiceAction, rng: Rng) {
 }
 export function playContest(
   c: Contest,
-  a: RollAction | DartInput | DiceAction | { type: "piece"; piece: number },
+  a: EightsAction | RollAction | DartInput | DiceAction | { type: "piece"; piece: number },
   rng: Rng,
 ) {
   if (c.turn === null) return false;
+  if (a.type === "play" || a.type === "draw" || a.type === "pass")
+    return c.game === "crazy-eights" && playEight(c, a, rng);
+  if (c.game === "crazy-eights") return false;
   if (c.game === "ludo")
     return a.type === "piece"
       ? resolveLudo(c, a.piece)

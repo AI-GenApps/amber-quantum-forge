@@ -81,7 +81,9 @@ export function App({ services }: { services: AppServices }) {
   useEffect(() => () => owner.close(), [owner]);
   const back = useCallback(() => {
     const request = document.querySelector("dialog.game-search[open],dialog.request-sheet[open]");
+    const cancel = document.querySelector<HTMLButtonElement>("[data-back-action]");
     if (request) request.dispatchEvent(new Event("cancel", { cancelable: true }));
+    else if (cancel && !document.querySelector("dialog[open]")) cancel.click();
     else if (owner.back) owner.back();
     else return services.router.handleBack();
     return true;

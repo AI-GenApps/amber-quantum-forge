@@ -1,6 +1,7 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { arcade } from "./arcade";
+import { eights } from "./eights";
 import { grid } from "./grid";
 import { housie } from "./housie";
 import { ludo } from "./ludo";
@@ -63,6 +64,7 @@ for (const theme of themes) {
     ["92-shut-the-box", p.box],
     ["116-poker", p.poker],
     ["118-housie", housie(kit)],
+    ["119-crazy-eights", eights(kit)],
     ["117-ludo", ludo(kit)],
     ["10-dice-sheet", dice],
   ] as const) {
@@ -82,4 +84,8 @@ copyFileSync(
 copyFileSync(
   "../two-player-shared/src/games/118-housie/artwork/pop/cover.svg",
   "../two-player-shared/src/assets/thumbs/housie.svg",
+);
+copyFileSync(
+  "../two-player-shared/src/games/119-crazy-eights/artwork/pop/cover.svg",
+  "../two-player-shared/src/assets/thumbs/crazy-eights.svg",
 );

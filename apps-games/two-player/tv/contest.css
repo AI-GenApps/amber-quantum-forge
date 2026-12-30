@@ -28,3 +28,11 @@
 .tv-options [data-chosen=true]{opacity:1}
 .tv-contest .db-number{font-size:20px}
 .tv-contest[data-game=ludo] .tv-current svg{width:8vh;height:8vh;flex:none}
+.tv-contest[data-game=crazy-eights]{grid-template-columns:77vh minmax(0,1fr)}
+.tv-play .ce-piles{--ce-accent:var(--ink);font-size:5.7vh;flex-wrap:wrap;gap:4vh}
+.tv-play .ce-piles .ce-suit{order:3;flex:1 0 100%;display:flex;align-items:center;justify-content:center;font-size:7vh}
+.tv-play .ce-suit strong{font-size:1.4em}
+.tv-play .ce-piles .mh-card{font-size:1.35em}
+.tv-play .ce-piles>div>b{font-size:4.5vh}
+.tv-play .ce-piles .ce-suit>b{font-size:7vh}
+.tv-contest[data-game=crazy-eights] .tv-standing>div{min-width:0}

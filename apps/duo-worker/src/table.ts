@@ -19,6 +19,7 @@ import type { GameCore } from "@web-games/two-player-core/match";
 import {
   type Contest,
   claim,
+  eightsView,
   housieView,
   newContest,
   playContest,
@@ -161,6 +162,7 @@ export function advance(t: Round, seat: number, c: Move) {
   return true;
 }
 export function contestView(t: Extract<Round, { contest: true }>, seat?: number) {
+  if (t.state.game === "crazy-eights") return eightsView(t.state, seat);
   return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
 }
 export function project(t: Round, seat?: number) {

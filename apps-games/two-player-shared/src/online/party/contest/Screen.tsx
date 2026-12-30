@@ -9,6 +9,9 @@ import { Dice } from "./Dice";
 import { detail, type PlayProps, points, recent } from "./display";
 import "./contest.css";
 
+const Eights = lazy(() =>
+  import("../../../games/119-crazy-eights/Phone").then((m) => ({ default: m.Phone })),
+);
 const Phone = lazy(() =>
   import("../../../games/118-housie/Phone").then((m) => ({ default: m.Phone })),
 );
@@ -47,6 +50,8 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
       : mine
         ? "Your turn"
         : name(actor.seat) + "’s turn";
+  if (v.game === "crazy-eights")
+    return <Eights view={v} name={name} message={message} {...props} />;
   return (
     <div class="online-board contest" data-game={v.game} data-turn={v.turn} data-acting={can}>
       <div class="contest-totals">

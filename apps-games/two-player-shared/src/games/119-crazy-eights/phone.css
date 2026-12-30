@@ -1,0 +1,27 @@
+.contest.eights{--ce-accent:var(--duo-butter);--ce-radius:10px;--ce-felt:#145458;gap:clamp(5px,1.8cqh,16px)}
+.eights>.contest-totals,.eights>.ce-piles,.eights>.ce-actions,.eights>.ce-picker{flex:none}
+.eights .contest-totals>div{padding:4px 2px;border-radius:var(--ce-radius)}
+.eights [data-last=true]{box-shadow:inset 0 0 0 2px var(--duo-butter)}
+.eights [data-last=true] small{font-size:11px}
+.eights>strong{font:clamp(18px,5.6cqw,26px)/1.2 var(--wg-font-display)}
+.eights[data-acting=true]>strong{color:var(--duo-butter)}
+.eights .ce-piles{background:var(--ce-felt);color:#fff;border-radius:var(--ce-radius);padding:clamp(8px,2cqh,18px) 0;font-size:clamp(13px,min(4.5cqw,3.2cqh),20px)}
+.ce-hand{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:10px 6px;padding:12px 0 6px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.ce-hand button{background:none;border:0;padding:0;min-width:44px;min-height:44px;font-size:clamp(11.5px,3.65cqw,16px);border-radius:var(--ce-radius)}
+.ce-hand button:enabled{transform:translateY(-7px);box-shadow:0 0 0 2px var(--duo-butter)}
+.ce-hand button:disabled{opacity:.62}
+.eights[data-acting=false] .ce-hand button{opacity:1}
+.ce-hand .mh-card{border-radius:var(--ce-radius);width:100%;min-width:3.85em}
+.ce-hand .mh-card b:last-child{display:none}
+.ce-hand .mh-card b{font:700 1.5em/1 Georgia,serif}
+.ce-hand .mh-card em{margin:auto}
+.ce-hand[data-large=true] button{font-size:11.5px}
+.ce-hand[data-large=true] .mh-card{height:4.15em}
+.ce-hand[data-large=true] .mh-card em{font-size:1.8em}
+.eights .ce-hand [data-new=true] .mh-card{background:#ffdf91}
+.ce-actions,.ce-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ce-actions button,.ce-picker button{background:var(--ce-accent);color:#151529;border:none;border-radius:var(--ce-radius);min-height:46px;font:18px/1.1 var(--wg-font-display)}
+.ce-actions button:disabled,.ce-picker button:last-child{background:var(--duo-ink-raised);color:inherit}
+.ce-actions button:disabled{opacity:.65}
+.ce-picker button:last-child{grid-column:span 2}
+.ce-picker i{font:26px Georgia,serif;margin-right:6px;vertical-align:middle}

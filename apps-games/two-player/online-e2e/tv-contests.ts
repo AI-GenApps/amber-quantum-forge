@@ -24,7 +24,7 @@ async function swipe(p: Page, bowl: boolean, seat: number) {
   );
   await p.mouse.up();
 }
-for (const game of contests.filter((game) => game !== "ludo"))
+for (const game of contests.filter((game) => game !== "crazy-eights" && game !== "ludo"))
   for (const size of [3, 5]) {
     test("Room contest " + game + " with " + size + " phones and TV", async ({ page, browser }) => {
       test.setTimeout(240000);

@@ -88,3 +88,8 @@
 [data-duo-theme=puff] .contest.housie{--curve:20px;--paper:#fffaff;--ball:#ffb7d4;--type:#392f56;--hit:#91ddff}
 [data-duo-theme=byte] .contest.housie{--curve:0px;--ball:#ff91ba;--hit:#42f9dc;--type:#120d2b}
 [data-duo-theme=byte] .hs-draw :is(b,strong){border-radius:12%}
+[data-duo-theme=pop] .contest.eights{--ce-felt:#174265;--ce-radius:9px;--ce-accent:#ffdb54}
+[data-duo-theme=rush] .contest.eights{--ce-felt:repeating-linear-gradient(-60deg,#15283c 0 8px,#172c43 8px 10px);--ce-radius:3px;--ce-accent:#c4ff24}
+[data-duo-theme=club] .contest.eights{--ce-felt:radial-gradient(#246049,#12352a);--ce-radius:6px;--ce-accent:#f6d590}
+[data-duo-theme=puff] .contest.eights{--ce-felt:linear-gradient(130deg,#50416f,#713d67);--ce-radius:14px;--ce-accent:#ffb7d4}
+[data-duo-theme=byte] .contest.eights{--ce-felt:#301b66;--ce-radius:0px;--ce-accent:#42f9dc}

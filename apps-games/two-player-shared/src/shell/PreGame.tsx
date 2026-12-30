@@ -8,6 +8,7 @@ import {
 } from "@web-games/two-player-core";
 import { useState } from "preact/hooks";
 import { ARCHETYPES, findGame } from "../catalog";
+import { instructions } from "../catalog/loadInstructions";
 import { newMatchSeed } from "../loop";
 import { enabled } from "../online/flags";
 import { FavouriteButton } from "./GameTiles";
@@ -43,6 +44,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
       </Screen>
     );
   }
+  const steps = instructions(entry);
   const archetype = ARCHETYPES.find((a) => a.id === entry.archetype)?.label ?? entry.archetype;
   const touchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints;
   const needsMore = touchPoints > 0 && touchPoints < entry.minTouchPoints;
@@ -98,9 +100,9 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
             </button>
           )}
         </h2>
-        {entry.steps ? (
+        {steps ? (
           <ol class="pregame__steps" data-testid="pregame-rules">
-            {entry.steps.map((step) => (
+            {steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>

@@ -63,5 +63,19 @@ export const ROOM_GAMES: readonly GameEntry[] = buildCatalog([
     rules:
       "Tap called numbers. Claim five hits or a completed line for 1 point each. Full House earns 3 and ends play. Most points wins. Full House breaks a tie.",
   },
+  {
+    id: 119,
+    slug: "crazy-eights",
+    name: "Crazy Eights",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 12,
+    roomOnly: true,
+    maxPlayers: 5,
+    blurb: "2–5 players · One phone each",
+    rules:
+      "Match the suit or rank. An eight lets you choose any suit. Draw one instead and play only that card or pass. Empty your hand first. If nobody can draw and everyone passes, lowest total wins. Eights cost 50, face cards 10 and aces 1.",
+  },
 ]);
 export const appGames = import.meta.env?.VITE_DUO_PARTY === "true" ? ROOM_GAMES : CATALOG;

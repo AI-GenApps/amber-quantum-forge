@@ -7,6 +7,7 @@ import { Board } from "../Board";
 import { cachedGame } from "../loader";
 import { FriendName, matchResult, outcome } from "../names";
 import { paint } from "../paint";
+import { RoomRules } from "../RoomRules";
 import { shapes, stageStyle } from "../shape";
 import { stageInfo } from "../stage";
 import { UprightHint } from "../UprightHint";
@@ -262,10 +263,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                 close={() => show(false)}
               />
             )}
-            <details>
-              <summary>How to play</summary>
-              <p>{game?.steps?.join(" ") ?? game?.rules}</p>
-            </details>
+            <RoomRules game={game} />
             <Scores session={s} />
             {s.savedRoom && (
               <button

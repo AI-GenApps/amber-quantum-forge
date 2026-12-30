@@ -26,15 +26,21 @@ export default defineConfig(({ mode }) => {
   const games = readdirSync(new URL("../two-player-shared/src/games/", import.meta.url))
     .filter((f) => /^\d+-/.test(f))
     .map((f) => f.replace(/^\d+-/, ""))
-    .filter((g) => !release.excluded.includes(g) && ((g !== "housie" && g !== "ludo") || !!origin))
+    .filter(
+      (g) =>
+        !release.excluded.includes(g) &&
+        ((g !== "crazy-eights" && g !== "housie" && g !== "ludo") || !!origin),
+    )
     .sort();
   const quick = origin ? [...pairGames] : [];
   const group = origin
-    ? [...quick, ...tables, "housie", "ludo", "snakes-ladders"].filter((g) => games.includes(g))
+    ? [...quick, ...tables, "crazy-eights", "housie", "ludo", "snakes-ladders"].filter((g) =>
+        games.includes(g),
+      )
     : [];
   if (
-    games.length !== (origin ? 105 : 103) ||
-    new Set(games).size !== (origin ? 105 : 103) ||
+    games.length !== (origin ? 106 : 103) ||
+    new Set(games).size !== (origin ? 106 : 103) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -82,7 +88,7 @@ export default defineConfig(({ mode }) => {
             ),
           );
           const missing = games.filter(
-            (g) => g !== "housie" && g !== "ludo" && !gameModules.has(g),
+            (g) => g !== "crazy-eights" && g !== "housie" && g !== "ludo" && !gameModules.has(g),
           );
           if (
             missing.length ||

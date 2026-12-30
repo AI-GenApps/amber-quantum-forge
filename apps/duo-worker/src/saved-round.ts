@@ -1,6 +1,6 @@
 import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/1-card-chase";
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
-import { ludoMoves, validHousie } from "@web-games/two-player-core/room";
+import { ludoMoves, validEights, validHousie } from "@web-games/two-player-core/room";
 import { cores, project, type Round } from "./table";
 
 const cardsKey = (cards: Card[]) => cards.map(cardKey).sort().join(",");
@@ -67,6 +67,7 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
   )
     return false;
   if ("contest" in t) {
+    if (t.state.game === "crazy-eights" && !validEights(t.state)) return false;
     if (t.state.game === "housie") {
       if (
         t.turn !== null ||

@@ -13,8 +13,14 @@ import { detail, points, recent } from "../../two-player-shared/src/online/party
 import "../../two-player-shared/src/online/party/contest/contest.css";
 import "./contest.css";
 
+const Piles = lazy(() =>
+  import("../../two-player-shared/src/games/119-crazy-eights/Piles").then((m) => ({
+    default: m.Piles,
+  })),
+);
 const Housie = lazy(() => import("./Housie").then((m) => ({ default: m.Housie })));
 const titles = {
+  "crazy-eights": "Crazy Eights",
   ludo: "Ludo",
   "dart-board": "Dart Board",
   "ten-pin-bowling": "Ten Pin Bowling",
@@ -49,7 +55,9 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
   return (
     <div class="tv-contest" data-game={v.game} data-turn={v.turn} data-seq={seq}>
       <div class="tv-play">
-        {v.game === "ludo" ? (
+        {v.game === "crazy-eights" ? (
+          <Piles view={v} />
+        ) : v.game === "ludo" ? (
           <Ludo view={v} seq={seq} />
         ) : bowl ? (
           <Bowl view={v} seq={seq} />
@@ -108,7 +116,15 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
             <>
               <span>Player</span>
               {dice && <span>Bonus</span>}
-              <span>{v.game === "ludo" ? "Home" : dice ? "Total" : "Left"}</span>
+              <span>
+                {v.game === "crazy-eights"
+                  ? "Cards"
+                  : v.game === "ludo"
+                    ? "Home"
+                    : dice
+                      ? "Total"
+                      : "Left"}
+              </span>
             </>
           )}
         </div>
@@ -147,6 +163,14 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
               </span>
             )}
             {"left" in p && p.finish !== null && <span>Out · {p.finish}</span>}
+            {"count" in p &&
+              (p.value !== null ? (
+                <span>
+                  {p.value} {p.value === 1 ? "pt" : "pts"}
+                </span>
+              ) : p.count === 1 ? (
+                <span>Last card!</span>
+              ) : null)}
             <strong>{points(p)}</strong>
           </div>
         ))}

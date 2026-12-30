@@ -1,7 +1,7 @@
 import { type Action, best, type View } from "@web-games/two-player-core/games/116-poker";
 import { useEffect, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog/module";
-import { Card } from "./Cards";
+import { Card } from "../../kits/card/Card";
 
 export function Controls({
   view: v,

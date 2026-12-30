@@ -127,6 +127,7 @@ export class Group {
     }
     if (
       game === manifest.game ||
+      game === "crazy-eights" ||
       game === "housie" ||
       game === "ludo" ||
       isTable(game) ||

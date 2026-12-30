@@ -1,0 +1,7 @@
+.ce-piles{display:flex;align-items:center;justify-content:space-evenly;gap:.45em}
+.ce-piles>div{display:grid;justify-items:center;gap:.5em;flex:1}
+.ce-piles .mh-card{font-size:1.04em}
+.ce-piles .mh-back{box-shadow:.09em .14em #fff,.19em .25em #35366b,.25em .34em #fff,.2em .5em .4em #0005}
+.ce-suit{color:var(--ce-accent,var(--duo-butter))}
+.ce-suit strong{font:3em/1 Georgia,serif}
+.ce-piles b{white-space:nowrap;line-height:1.2}

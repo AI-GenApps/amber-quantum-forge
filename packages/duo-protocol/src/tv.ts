@@ -47,6 +47,14 @@ export const publicFeed = z.discriminatedUnion("game", [
   }),
 ]);
 export type PublicFeed = z.infer<typeof publicFeed>;
+const publicContest = z.strictObject({
+  seq: amount,
+  view: contest.refine((v) =>
+    v.game === "crazy-eights"
+      ? v.hand === null && v.drawn === null
+      : v.game !== "housie" || v.ticket === null,
+  ),
+});
 export const tvFrame = z.strictObject({
   title: z.string(),
   members: z
@@ -67,12 +75,7 @@ export const tvFrame = z.strictObject({
   paused: z.boolean(),
   turn: seat.nullable(),
   poker: poker.refine((p) => p.players.every((m) => !m.reveal && !m.won)).optional(),
-  contest: z
-    .strictObject({
-      seq: amount,
-      view: contest.refine((v) => v.game !== "housie" || v.ticket === null),
-    })
-    .optional(),
+  contest: publicContest.optional(),
   race: board.optional(),
   scores: z.array(z.number()).optional(),
   board: publicBoard.optional(),
@@ -92,12 +95,7 @@ export const tvFrame = z.strictObject({
           );
         })
         .optional(),
-      contest: z
-        .strictObject({
-          seq: amount,
-          view: contest.refine((v) => v.game !== "housie" || v.ticket === null),
-        })
-        .optional(),
+      contest: publicContest.optional(),
       race: board.optional(),
       board: publicBoard.optional(),
     })

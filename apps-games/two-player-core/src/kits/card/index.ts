@@ -3,4 +3,5 @@ export * from "./deck";
 export * from "./dice";
 export * from "./pips";
 export * from "./scoresheet";
+export * from "./standard";
 export * from "./toy";

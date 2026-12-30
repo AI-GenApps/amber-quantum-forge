@@ -1,6 +1,6 @@
 # Room TV
 
-Status: approved 2026-12-30. Steps 1 to 3 are live and checked. Step 4 passed on an Android TV emulator and awaits a real TV. Step 5 is being built, Ludo first. Screens: [screens.html](screens.html).
+Status: approved 2026-12-30. Steps 1 to 3 are live and checked. Step 4 passed on an Android TV emulator and awaits a real TV. Step 5 includes Ludo, Housie and Crazy Eights. Screens: [screens.html](screens.html).
 
 A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
 
@@ -114,7 +114,7 @@ Ludo is the first room-only entry. The web room catalogue has 105 games. Connect
 
 The first four online members in line play. A fifth can watch. Play again keeps those seats and rotates the opener. The Worker rolls, sends the roll, then resolves a forced move or pass after 800 ms using the saved room alarm. The deadline stays on the server. With multiple legal moves the player can tap a token or a numbered button, including when several pieces share a square. The first player to bring four pieces home wins. Room standings and By game use the existing table result.
 
-The public position includes the last move and captures. Phones and TV advance one square at a time for consecutive frames, snapping on reload, a gap or reduced motion. The core parity test runs Classic dice and moves through both engines until the first finisher for two, three and four seats. Crazy Eights remains open.
+The public position includes the last move and captures. Phones and TV advance one square at a time for consecutive frames, snapping on reload, a gap or reduced motion. The core parity test runs Classic dice and moves through both engines until the first finisher for two, three and four seats.
 
 ### Ludo verification on 30 December
 
@@ -131,3 +131,13 @@ Two to five online members play together in a saved room. The Worker deals priva
 Phones keep marks for the current match across reloads. Claims use the server’s calls and can cross a new draw. Early Five and each line score one point. Full House scores three and ends play. The highest score wins, with Full House breaking a tie. The TV and spectators receive calls, prizes, scores and hit counts only. See the [room captures](../../../../apps-games/two-player-docs/room-tv/README.md#housie).
 
 Review added claim feedback, clearer missed-call marks, a closed prize list at game over and a local build flag for fast draws. Verification passed 5,993 core, 250 Worker, 17 protocol, 2,184 web and 18 mobile tests. All 44 TV and party browser cases passed. The two Housie cases passed again with the five themes after fixing ticket width at 320 px. Production cold Chess loaded 101,733 compressed JS bytes. No live or physical device tests.
+
+## Step 5 · Crazy Eights
+
+Two to five online players share one deck in a saved room. Each phone sees only its own sorted hand. The Worker validates turns, wild suits and draw restrictions, recycles the discards and waits for offline players. The TV and spectators receive counts, the top card, suit and last move. Emptying a hand wins. A full cycle of passes without drawing settles by lowest hand value, with tied lows drawing. Rematches rotate the opener and By game records the result. See the [room captures](../../../../apps-games/two-player-docs/room-tv/README.md#crazy-eights).
+
+The connected catalogue has 107 games on web and 106 on mobile. Local catalogues remain at 104 and 103. Three-step instructions for batches 6–10 load with the rules screens. The web test harness schedules Preact effects as microtasks so sounds no longer depend on a browser frame beating a timer.
+
+Local verification passed 6,001 core, 258 Worker, 17 protocol, 2,186 web and 18 mobile tests. Both full web runs passed. All 47 TV and party cases passed, including a five-phone rematch and a two-phone empty stock finish at 320 px. Production cold Chess loaded 100,124 compressed JS bytes. No live or physical device tests.
+
+Independent review added device Back handling for suit selection, feedback when a move cannot be sent, a bundled rules fallback if the instructions chunk fails and a 25-card scrolling check. Updated captures and verification passed 6,001 core, 258 Worker, 17 protocol, 2,188 web, 18 mobile, 47 combined TV and party cases and 3 themed Crazy Eights cases. Cold Chess loaded 100,166 compressed JS bytes. Chromium displayed the original rules when the instructions request was blocked.

@@ -1,6 +1,7 @@
 import type { StageGame } from "./stage";
 export const shapes = {
   housie: "G",
+  "crazy-eights": "G",
   ludo: "G",
   "tic-tac-toe": "G",
   "palm-slap": "A",

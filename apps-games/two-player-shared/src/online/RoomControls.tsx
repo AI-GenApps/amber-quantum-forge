@@ -7,6 +7,7 @@ import { FriendName, matchResult } from "./names";
 import { paint } from "./paint";
 import { Bars, playerName } from "./party/Bars";
 import { Sheet, useMenuBack } from "./party/Sheet";
+import { RoomRules } from "./RoomRules";
 import { Roster } from "./Roster";
 import { shapes, stageStyle } from "./shape";
 import { stageInfo } from "./stage";
@@ -137,10 +138,7 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
       <Bars people={[player(true)]} />
       {menu && (
         <Sheet title={game?.name ?? "Room"} back={back}>
-          <details>
-            <summary>How to play</summary>
-            <p>{game?.steps?.join(" ") ?? game?.rules}</p>
-          </details>
+          <RoomRules game={game} />
           <Roster room={l} />
           {!l.error && choose}
           {exit}

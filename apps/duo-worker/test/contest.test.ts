@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 import { turnContests as contests } from "@repo/duo-protocol/games";
 import { move } from "@repo/duo-protocol/table";
 import { tvFrame } from "@repo/duo-protocol/tv";
-import { ludoMoves } from "@web-games/two-player-core/room";
+import { eightsView } from "@web-games/two-player-core/room";
 import { gameScores } from "../src/game-scores";
 import { random } from "../src/http";
 import { finishRoll } from "../src/saved-game";
@@ -17,18 +17,19 @@ import {
   supported,
 } from "../src/saved-state";
 import { frame } from "../src/tv-view";
+import { bowl, dart, nextAction } from "./contest-actions";
 import { fixture, now } from "./saved-fixture";
 import { setup } from "./saved-runtime";
 
-const bowl = { type: "roll", x: 0, dx: 0, dy: -180, curve: 0, speed: 1600 };
-const dart = { type: "dart", dx: 0, dy: -50, travel: 50, held: 10, age: 30 };
 for (const game of contests) {
   const action =
-    game === "ludo" || game === "dice-sheet"
-      ? { type: "roll" }
-      : game === "dart-board"
-        ? dart
-        : bowl;
+    game === "crazy-eights"
+      ? { type: "draw" }
+      : game === "ludo" || game === "dice-sheet"
+        ? { type: "roll" }
+        : game === "dart-board"
+          ? dart
+          : bowl;
   test(
     game +
       " only seats online members, waits on disconnect, resumes and ends without credit on departure",
@@ -55,7 +56,11 @@ for (const game of contests) {
       const copy = structuredClone(s);
       expect(supported(copy)).toBeTrue();
       const screen = frame(copy, db, now);
-      expect(projection(s, b.id).table!.view).toEqual(screen.contest!.view);
+      expect(projection(s, b.id).table!.view).toEqual(
+        screen.contest!.view.game === "crazy-eights"
+          ? { ...screen.contest!.view, hand: expect.arrayContaining([expect.any(Number)]) }
+          : screen.contest!.view,
+      );
       expect(projection(s, c.id).table!.view).toEqual(screen.contest!.view);
       expect(screen.players).toEqual([1, 4]);
       expect(
@@ -109,24 +114,14 @@ for (const game of contests) {
       const v = t.state;
       if (finishRoll(s, db, now + 800)) continue;
       const index = s.members.findIndex((p) => p.seat === t.turn);
-      const action =
-        v.game === "ludo"
-          ? v.pending
-            ? { type: "piece", piece: ludoMoves(v)[0] }
-            : { type: "roll" }
-          : v.game === "dice-sheet"
-            ? v.hand.rollsLeft === 3
-              ? { type: "roll" }
-              : { type: "score", row: v.rows[index]!.entries.indexOf(null) }
-            : v.game === "dart-board"
-              ? { ...dart, dy: index ? -90 : -50, travel: 90 }
-              : { ...bowl, dx: index ? 90 : 0 };
+      const action = nextAction(v, index);
       expect(cmd(index, "move", { seq: t.seq, matchId: s.active!.matchId, action })).toBeTrue();
     }
     expect(s.phase).toBe("result");
     expect(supported(s)).toBeTrue();
     const winner = s.table!.winner;
     if (game === "ludo") expect(s.table!.seats).toContain(winner!);
+    else if (game === "crazy-eights") expect(s.table!.turn).toBeNull();
     else if (game !== "dice-sheet") expect(winner).toBe(1);
     const scores = gameScores(storage, s, {
       type: "gameScores",
@@ -142,7 +137,12 @@ for (const game of contests) {
         draws: Number(winner === null),
         losses: Number(winner !== null && m.seat !== winner),
       });
-    expect(s.table!.state).toEqual(frame(s, db, now).last?.contest?.view);
+    const table = s.table!;
+    expect(
+      "contest" in table && table.state.game === "crazy-eights"
+        ? eightsView(table.state)
+        : table.state,
+    ).toEqual(frame(s, db, now).last?.contest?.view);
     expect(frame(s, db, now + 21000)).toMatchObject({ game, players: [1, 4, 5], waiting: [] });
     start();
     expect(s.table?.turn).toBe(4);

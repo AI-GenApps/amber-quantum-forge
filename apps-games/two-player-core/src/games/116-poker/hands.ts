@@ -1,3 +1,7 @@
+import { rank, suit } from "../../kits/card/standard";
+
+export { rank, suit };
+
 const ranks = [
   "High card",
   "One pair",
@@ -9,8 +13,6 @@ const ranks = [
   "Four of a kind",
   "Straight flush",
 ];
-export const rank = (c: number) => (c % 13) + 2;
-export const suit = (c: number) => Math.floor(c / 13);
 function five(cards: number[]) {
   const values = cards.map(rank).sort((a, b) => b - a);
   const unique = [...new Set(values)];

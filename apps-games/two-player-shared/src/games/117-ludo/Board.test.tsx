@@ -71,3 +71,19 @@ test("the last public square and all six private lane steps are distinct", () =>
   }
   expect(positions.size).toBe(7);
 });
+test("watchers see a stack as one counted piece, and the star yields to a shared square", () => {
+  const v = view();
+  v.pending = false;
+  v.rows[0]!.pieces = [26, 26, 57, 57];
+  v.rows[1]!.pieces = [57, 57, 57, 57];
+  const labels = () =>
+    [...root.querySelectorAll(".ludo-token")].map((t) => t.nextElementSibling!.textContent);
+  const stars = () => root.querySelectorAll('path[d^="M0 -15"]').length;
+  render(<Board view={v} seq={8} />, root);
+  expect(labels()).toEqual(["A×2"]);
+  expect(stars()).toBe(8);
+  v.rows[1]!.pieces = [0, 57, 57, 57];
+  render(<Board view={v} seq={8} />, root);
+  expect(labels()).toEqual(["A×2", "C1"]);
+  expect(stars()).toBe(7);
+});

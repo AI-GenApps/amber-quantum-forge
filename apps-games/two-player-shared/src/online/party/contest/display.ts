@@ -2,12 +2,14 @@ import type { ContestView } from "@repo/duo-protocol/table";
 import { CLASSIC_SHEET, sheetScore } from "@web-games/two-player-core/games/10-dice-sheet";
 import { nextRoll, totalOf } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import { ludoMoves } from "@web-games/two-player-core/room";
+import { lastMove } from "../../../games/119-crazy-eights/display";
 export type PlayProps<T extends ContestView = ContestView> = {
   view: T;
   send?: (a: unknown) => boolean;
   seq: number;
 };
 export function points(row: ContestView["rows"][number]) {
+  if ("count" in row) return row.count;
   if ("points" in row) return row.points;
   if ("pieces" in row) return row.pieces.filter((p) => p === 57).length + "/4";
   return "left" in row
@@ -18,6 +20,7 @@ export function points(row: ContestView["rows"][number]) {
 }
 type TurnView = Exclude<ContestView, { game: "housie" }>;
 export function detail(v: TurnView) {
+  if (v.game === "crazy-eights") return "To play";
   if (v.game === "ludo")
     return v.winner
       ? "All home"
@@ -48,6 +51,7 @@ export function detail(v: TurnView) {
   return "Rolls left · " + v.hand.rollsLeft;
 }
 export function recent(v: TurnView, name: (n: number) => string) {
+  if (v.game === "crazy-eights") return lastMove(v, name);
   if (v.game === "ludo") {
     const p = v.last;
     if (!p) return "Roll 6 to start · Stars are safe";

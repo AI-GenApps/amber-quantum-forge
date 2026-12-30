@@ -1,6 +1,6 @@
 import { createMemoryAdapter, createRng, type StorageAdapter } from "@web-games/kit";
 import { type Clock, createManualClock, type ManualClock } from "@web-games/two-player-core";
-import { render } from "preact";
+import { options as preactOptions, render } from "preact";
 import { App } from "../src/app";
 import type { LocalEntry as GameEntry } from "../src/catalog";
 import type { FrameScheduler } from "../src/loop";
@@ -21,7 +21,7 @@ export interface Harness {
   back(): boolean;
 }
 
-/** Waits long enough for Preact to flush effects (they run after the next frame). */
+preactOptions.requestAnimationFrame = queueMicrotask;
 export const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 30));
 
 export const click = (el: Element | null | undefined): void => {

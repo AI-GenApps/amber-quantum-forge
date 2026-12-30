@@ -24,7 +24,17 @@ function point(p: number, corner: number, i: number) {
     (corner + Math.floor(p / 13)) % 4,
   );
 }
-function Track({ corner: n, active, used }: { corner: number; active: boolean; used: boolean }) {
+function Track({
+  corner: n,
+  active,
+  used,
+  shared,
+}: {
+  corner: number;
+  active: boolean;
+  used: boolean;
+  shared: (x: number, y: number) => boolean;
+}) {
   const color = colors[n];
   return (
     <g transform={`rotate(${90 * n} 300 300)`}>
@@ -64,7 +74,7 @@ function Track({ corner: n, active, used }: { corner: number; active: boolean; u
               rx="5"
               fill={i === 0 || i >= 13 ? color : "#fff9e8"}
             />
-            {i === 8 || i === 0 ? (
+            {(i === 8 || i === 0) && !shared(...point(i, n, 0)) ? (
               <path d="M0 -15 4 -5 15 -4 7 3 9 14 0 8 -9 14 -7 3 -15 -4 -4 -5Z" fill={ink} />
             ) : i === 13 ? (
               <path d="M-9 -10 6 0 -9 10" stroke={ink} stroke-width="5" fill="none" />
@@ -120,6 +130,15 @@ export function Board({
       return [{ ...r, x, y, i, pos, eligible: r.seat === v.turn && moves.includes(i) }];
     }),
   );
+  // Watching screens show one player's stack as a single counted piece, so it stays readable.
+  const shown = choose
+    ? tokens.map((t) => ({ ...t, count: 1 }))
+    : tokens.flatMap((t) => {
+        const own = tokens.filter((o) => o.seat === t.seat && o.x === t.x && o.y === t.y);
+        const lead = own.find((o) => last?.seat === o.seat && last.piece === o.i) ?? own[0];
+        return lead === t ? [{ ...t, count: own.length }] : [];
+      });
+  const shared = (x: number, y: number) => shown.filter((t) => t.x === x && t.y === y).length > 1;
   return (
     <>
       <svg
@@ -144,12 +163,13 @@ export function Board({
         {[0, 1, 2, 3].map((n) => (
           <Track
             corner={n}
+            shared={shared}
             used={v.rows.some((r) => r.corner === n)}
             active={v.rows.some((r) => r.corner === n && r.seat === v.turn)}
           />
         ))}
-        {tokens.map((t) => {
-          const stack = tokens.filter((o) => o.x === t.x && o.y === t.y);
+        {shown.map((t) => {
+          const stack = shown.filter((o) => o.x === t.x && o.y === t.y);
           const index = stack.indexOf(t);
           const side = Math.ceil(Math.sqrt(stack.length));
           const k = t.pos < 0 ? 1.55 : (t.pos >= 51 ? 5 / 6 : 1) / side;
@@ -174,9 +194,9 @@ export function Board({
                 stroke-width="3"
                 fill={colors[t.corner]}
               />
-              <text y="6" fill={ink} font-size="18">
+              <text y="6" fill={ink} font-size={t.count > 1 ? 16 : 18}>
                 {mark(t.corner)}
-                {t.i + 1}
+                {t.count > 1 ? "×" + t.count : t.i + 1}
               </text>
               {choose && t.eligible && (
                 <foreignObject x="-20" y="-20" width="40" height="40">
