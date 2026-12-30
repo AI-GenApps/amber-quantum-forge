@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./room": "./src/room/index.ts",
     "./match": "./src/match/index.ts",
     "./bot": "./src/bot/index.ts",
     "./input": "./src/input/index.ts",

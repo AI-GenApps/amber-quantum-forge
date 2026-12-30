@@ -1,3 +1,8 @@
+import { contest, contestAction } from "./contest";
+import { contests } from "./games";
+
+export { type ContestView, contest, contestAction } from "./contest";
+
 import { z } from "zod";
 import { boardActions, boards } from "./boards";
 import { tables } from "./games";
@@ -110,11 +115,11 @@ export const poker = z.strictObject({
   bet: z.strictObject({ call: n, canRaise: bool, min: n, max: n }).nullable(),
 });
 export const tableView = z.strictObject({
-  game: z.enum(tables),
+  game: z.enum([...tables, ...contests]),
   seq: n,
   turn: player.nullable(),
   winner: player.nullable(),
-  view: z.union([poker, flip, deduction, fleet, chase, ...boards]),
+  view: z.union([contest, poker, flip, deduction, fleet, chase, ...boards]),
 });
 export const move = z.strictObject({
   type: z.literal("move"),
@@ -122,6 +127,7 @@ export const move = z.strictObject({
   generation: n,
   seq: n,
   action: z.union([
+    contestAction,
     ...boardActions,
     z.enum(["fold", "call"]),
     n.max(5000),

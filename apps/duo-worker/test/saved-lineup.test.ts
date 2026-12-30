@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { pairGames, tables } from "@repo/duo-protocol/games";
+import { contests, pairGames, tables } from "@repo/duo-protocol/games";
 import { grace } from "@repo/duo-protocol/party";
 import { random } from "../src/http";
-import { lineup } from "../src/lineup";
+import { duel, lineup } from "../src/lineup";
 import { authenticate, manage } from "../src/saved-members";
 import { SavedParty } from "../src/saved-party";
 import {
@@ -54,7 +54,6 @@ function room() {
   };
   return { ...x, c, d, start, finish };
 }
-
 test("owner selects seats 4 and 3, winner stays, longest playing draws out and only players score", () => {
   const { s, a, b, c, d, finish, db } = room();
   finish(c.id);
@@ -156,8 +155,7 @@ test("a fresh Durable Object retains the line and active pair after a watcher jo
 });
 
 test("watchers receive only the public turn and score, including for private tables", () => {
-  for (const game of tables) {
-    if (game === "poker") continue;
+  for (const game of tables.filter(duel)) {
     const { s, a, b, c, cmd } = room();
     expect(cmd(0, "select", { game })).toBeTrue();
     for (const type of ["ready", "ack"]) for (const i of [1, 2]) expect(cmd(i, type)).toBeTrue();
@@ -165,15 +163,14 @@ test("watchers receive only the public turn and score, including for private tab
     expect(watcher.table).toBeUndefined();
     expect(watcher.lineup?.players).toEqual([b.id, c.id]);
     expect(watcher.lineup?.turn).toBe(s.table!.turn);
-    if (game === "pair-flip" || game === "dice-sheet")
-      expect(watcher.lineup?.scores).toEqual([0, 0]);
+    if (game === "pair-flip") expect(watcher.lineup?.scores).toEqual([0, 0]);
     expect(projection(s, c.id).table?.game).toBe(game);
     expect(supported(s)).toBeTrue();
   }
 });
 
 test("every phone game starts on the chosen pair without watcher votes", () => {
-  for (const game of pairGames) {
+  for (const game of pairGames.filter(duel)) {
     const { s, a, b, c, cmd } = room();
     expect(cmd(0, "select", { game })).toBeTrue();
     expect(cmd(0, "pairReady", { game })).toBeFalse();
@@ -281,3 +278,19 @@ test("late confirmation after the owner moves on cannot rotate a new game", () =
   expect(lineup(s).players).toEqual([b.id, c.id]);
   expect(db.standings(s).recent).toHaveLength(1);
 });
+
+for (const game of contests)
+  test(game + " seats all four members even after picking a duel pair", () => {
+    const { s, cmd } = room();
+    expect(cmd(0, "select", { game })).toBeTrue();
+    for (const type of ["ready", "ack"])
+      for (const i of [0, 1, 2, 3]) expect(cmd(i, type)).toBeTrue();
+    expect(s.phase).toBe("playing");
+    for (const m of s.members) {
+      const r = projection(s, m.id);
+      expect(r.lineup).toBeUndefined();
+      expect(r.table?.game).toBe(game);
+      expect(r.participants).toEqual(s.members.map((p) => p.id));
+    }
+    expect(supported(s)).toBeTrue();
+  });

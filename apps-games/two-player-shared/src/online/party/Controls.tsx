@@ -115,6 +115,7 @@ export function MatchVote({
     return <small>Waiting for confirmation…</small>;
   const race = r.selected === manifest.game;
   const legacy = r.phase === "paused" && r.coordinated === undefined;
+  if (s.watching) return <small>Watching this game</small>;
   const ready = peer ? l?.mine || s.savedRoom?.awaiting : s.me?.ready;
   const canStart =
     !peer &&

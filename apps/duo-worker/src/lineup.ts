@@ -1,9 +1,10 @@
+import { isContest } from "@repo/duo-protocol/games";
 import type { Choice } from "@repo/duo-protocol/party";
 import type { Saved } from "./saved-state";
 import { cores, type Round } from "./table";
 
 export function duel(game: Choice | null | undefined) {
-  return !!game && game !== "poker" && game !== "snakes-ladders";
+  return !!game && !isContest(game) && game !== "poker" && game !== "snakes-ladders";
 }
 
 export function order(s: Saved) {
@@ -27,6 +28,7 @@ export function lineup(s: Saved) {
 }
 
 export function playing(s: Saved) {
+  if (s.participants) return s.members.filter((m) => s.participants?.includes(m.id));
   if (!duel(s.selected)) return s.members;
   return lineup(s).players.map((id) => s.members.find((m) => m.id === id)!);
 }
@@ -41,7 +43,7 @@ export function rotate(s: Saved, winner: string | null) {
 }
 
 export function publicScore(t?: Round) {
-  if (!t) return;
+  if (!t || "contest" in t) return;
   switch (t.game) {
     case "wall-dash":
     case "dice-sheet":

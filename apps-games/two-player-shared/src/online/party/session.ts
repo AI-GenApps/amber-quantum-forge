@@ -1,4 +1,3 @@
-import { isTable } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type SavedRoster } from "@repo/duo-protocol/party";
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
@@ -163,7 +162,7 @@ export class Session extends RoomSocket {
       this.retryingResume &&
       (!this.savedRoom || !!this.savedRoom.roster?.matchId) &&
       game &&
-      !isTable(game) &&
+      !this.usesTable(game) &&
       !r.ended &&
       (game === manifest.game
         ? r.phase !== "lobby" && (!this.board || this.generation !== r.generation)
@@ -252,7 +251,7 @@ export class Session extends RoomSocket {
     if (type === "reset" && this.savedRoom) {
       const matchId = this.savedRoom.roster?.matchId;
       return this.send(
-        matchId && isTable(this.roster?.selected)
+        matchId && this.usesTable(this.roster?.selected)
           ? { type: "abandon", matchId, ...this.stamp() }
           : { type, ...this.stamp() },
       );

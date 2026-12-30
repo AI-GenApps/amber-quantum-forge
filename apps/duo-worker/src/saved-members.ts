@@ -1,9 +1,10 @@
 import type { Profile } from "@repo/duo-protocol";
+import { manifest } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
 import { duel, order } from "./lineup";
 import { reset } from "./party-state";
-import { admit, clearGame, depart, participant, type Saved, waiting } from "./saved-state";
+import { admit, clearGame, depart, participant, type Saved } from "./saved-state";
 
 export function authenticate(
   s: Saved,
@@ -103,4 +104,10 @@ export function editSettings(
   }
   m.edits = [c.requestId, ...(m.edits ?? []).slice(0, 15)];
   return true;
+}
+
+function waiting(s: Saved) {
+  return (
+    !duel(s.selected) && (s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game))
+  );
 }

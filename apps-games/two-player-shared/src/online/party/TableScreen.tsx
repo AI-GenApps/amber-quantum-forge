@@ -1,5 +1,6 @@
 import { players } from "@repo/duo-protocol/party";
 import type { TableView } from "@repo/duo-protocol/table";
+import { lazy, Suspense } from "preact/compat";
 import { useEffect, useState } from "preact/hooks";
 import type { GameModule } from "../../catalog";
 import { StatusView } from "../../shell/StatusView";
@@ -8,6 +9,7 @@ import { Board } from "../Board";
 import type { Session } from "./session";
 import "./table.css";
 
+const ContestScreen = lazy(() => import("./contest/Screen").then((m) => ({ default: m.Screen })));
 function Cards({ cards }: { cards: number[] }) {
   return (
     <span class="hand">
@@ -35,7 +37,7 @@ export function TableScreen({
   const [amount, raise] = useState(0);
   useEffect(() => {
     let live = true;
-    if (t.game !== "poker")
+    if (t.game !== "poker" && !("game" in t.view))
       void games
         .find((g) => g.slug === t.game)
         ?.load()
@@ -55,6 +57,12 @@ export function TableScreen({
     return profile?.name && profile.name !== "Player" ? profile.name : players[n - 1];
   };
   const v = t.view;
+  if ("game" in v)
+    return (
+      <Suspense fallback={<p>Loading game…</p>}>
+        <ContestScreen key={s.roster?.generation} session={s} view={v} seq={t.seq} />
+      </Suspense>
+    );
   const bet = "bet" in v ? v.bet : null;
   const chips = bet ? Math.min(bet.max, Math.max(bet.min, amount)) : 0;
   return (

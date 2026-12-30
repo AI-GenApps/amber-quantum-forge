@@ -1,4 +1,3 @@
-import { isTable } from "@repo/duo-protocol/games";
 import type { LobbyData, Result, Roster, SavedRoster, Summary } from "@repo/duo-protocol/party";
 import { notify } from "../../shell/notifications";
 import type { Match } from "../match";
@@ -168,7 +167,7 @@ export abstract class RoomSocket extends Network {
   private hidden = document.hidden;
   protected get suspended() {
     const game = this.roster?.selected;
-    return !!(this.hidden && game && !isTable(game));
+    return !!(this.hidden && game && !this.usesTable(game));
   }
   visibility(hidden: boolean) {
     const was = this.suspended;
@@ -188,7 +187,7 @@ export abstract class RoomSocket extends Network {
     );
   }
   override get connected() {
-    return this.available && (isTable(this.roster?.selected) || super.connected);
+    return this.available && (this.usesTable(this.roster?.selected) || super.connected);
   }
   protected checkRequest() {
     const key = seats(this.room).find((k) => k.secret === this.secret && k.joining !== undefined);

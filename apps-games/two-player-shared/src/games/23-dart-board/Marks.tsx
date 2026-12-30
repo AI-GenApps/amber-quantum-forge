@@ -12,7 +12,7 @@ export function StuckDart({
   still,
   voided,
 }: {
-  dart: Throw;
+  dart: Pick<Throw, "index" | "seat" | "x" | "y" | "value" | "sudden">;
   fresh: boolean;
   still: boolean;
   voided: boolean;

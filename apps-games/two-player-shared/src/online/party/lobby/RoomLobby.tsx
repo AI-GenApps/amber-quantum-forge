@@ -1,4 +1,4 @@
-import { pairGames, tables } from "@repo/duo-protocol/games";
+import { isContest, pairGames, tables } from "@repo/duo-protocol/games";
 import { type Choice, choice, manifest, type Roster } from "@repo/duo-protocol/party";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useServices } from "../../../shell/services";
@@ -202,9 +202,11 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                       {main.slug === data.lastGame
                         ? " again"
                         : " · " +
-                          (group && main.slug !== "poker" && main.slug !== manifest.game
-                            ? 2
-                            : count) +
+                          (isContest(main.slug)
+                            ? r.members.filter((m) => m.online).length
+                            : group && main.slug !== "poker" && main.slug !== manifest.game
+                              ? 2
+                              : count) +
                           " players"}
                     </button>
                   )

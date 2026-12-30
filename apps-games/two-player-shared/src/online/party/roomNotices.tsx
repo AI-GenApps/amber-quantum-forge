@@ -33,8 +33,9 @@ export function departure(room: SavedRoom, remove?: string, member?: string) {
     !remove && roster?.ownerId === roster?.you && next
       ? ` ${displayName(next)} will own the room.`
       : "";
+  const players = roster?.participants ?? roster?.lineup?.players;
   const game =
-    roster?.matchId && (!roster.lineup || roster.lineup.players.includes(member ?? roster.you))
+    roster?.matchId && (!players || players.includes(member ?? roster.you))
       ? " The current game will end for everyone."
       : "";
   const reason = remove ? `Remove ${remove}?` : "Leave this room?";

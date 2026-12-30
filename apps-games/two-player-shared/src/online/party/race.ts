@@ -1,3 +1,4 @@
+import { isContest, isTable } from "@repo/duo-protocol/games";
 import { type Board, type Frame, manifest, type Roster } from "@repo/duo-protocol/party";
 import { partyRoll } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { makeGameRng, newMatchSeed } from "../../loop";
@@ -17,9 +18,14 @@ export abstract class Race {
   get me() {
     return this.roster?.members.find((m) => m.id === this.roster?.you);
   }
+  usesTable(game: unknown): boolean {
+    return isTable(game) || (!!this.savedRoom && isContest(game));
+  }
   get players() {
     const r = this.roster;
-    const ids = r?.selected && this.savedRoom?.roster?.lineup?.players;
+    const ids =
+      r?.selected &&
+      (this.savedRoom?.roster?.participants ?? this.savedRoom?.roster?.lineup?.players);
     return ids && r ? ids.map((id) => r.members.find((m) => m.id === id)!) : (r?.members ?? []);
   }
   get watching() {

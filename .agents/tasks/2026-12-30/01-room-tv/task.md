@@ -1,6 +1,6 @@
 # Room TV
 
-Status: approved 2026-12-30, steps 1 and 1b implemented, step 2 awaiting review. Screens: [screens.html](screens.html).
+Status: approved 2026-12-30, steps 1 and 2 implemented, step 3 reviewed. Screens: [screens.html](screens.html).
 
 A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
 
@@ -15,8 +15,9 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 ## Steps
 1. Pick two players while the rest watch, with winner stays or take turns. TV connect, lobby, score view for all games, Chess and Checkers.
 2. Poker and Snakes & Ladders on TV. Snakes & Ladders runs between phones, so this step adds the phone-to-TV feed.
-3. Bowling, Darts and Dice Sheet for 2-5 players. Their rules are two-seat (`p1`/`p2`) today.
-4. Android TV app.
+3. Bowling, Darts and Dice Sheet for 2-5 players. Keep one-device and bot play unchanged.
+4. Android TV app. The owner will test on Android TV.
+   - 4b. Cast button, only after the app is finished. Built in its own worktree and delivered as a PR, not pushed to main.
 5. New games: Ludo (2-4), Housie (2-5), Crazy Eights (2-5).
 6. New games: Quiz Night (2-5), Sketch & Guess (3-5).
 7. Full TV layouts for the remaining groups, most played first.
@@ -24,10 +25,10 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 ## All 104 current games
 | Group | Count | Games | TV treatment |
 |---|---|---|---|
-| Everyone plays | 2 | poker, snakes-ladders | Full layout, step 2 |
-| Server board and dice | 10 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layout. Chess and Checkers step 1, Dice Sheet step 3, rest step 7 |
+| Everyone plays | 5 | poker, snakes-ladders, ten-pin-bowling, dart-board, dice-sheet | Full layouts in steps 2 and 3 |
+| Server board and dice | 9 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layout. Chess and Checkers step 1, rest step 7 |
 | Phone-to-phone board | 7 | tic-tac-toe, four-in-a-row, super-tic-tac-toe, reversi, mancala, dots-and-boxes, bubble-nim | Full layout, step 7 |
-| Turn-based aiming | 17 | snow-fight, putt-shot, cup-toss, bullseye-bow, critter-stack, dart-board, cannon-duel, flick-soccer, pool-8, bamboo-slice, bag-toss, sling-puck, mini-golf, ten-pin-bowling, carrom, wobble-stack, power-kick-golf | Full layout. Bowling and Darts step 3, rest step 7 |
+| Turn-based aiming | 15 | snow-fight, putt-shot, cup-toss, bullseye-bow, critter-stack, cannon-duel, flick-soccer, pool-8, bamboo-slice, bag-toss, sling-puck, mini-golf, carrom, wobble-stack, power-kick-golf | Full layout, step 7 |
 | Secret choices | 7 | fleet-hunt, mystery-faces, animal-quiz, rock-paper-scissors, spot-kicks, hammer-strike, topping-memory | Public view, reveal at the end, step 7 |
 | Side-by-side races | 16 | track-racers, flip-runner, mole-pop, fish-dash, timber-tap, block-hop, cab-dash, wheelie, reel-race, castle-smash, spike-flap, flow-hoops, hoop-flap, road-dodge, stampede, beat-match | Both lanes side by side for the audience, step 7 |
 | Shared arena | 29 | air-hockey, court-hop, spinner-bowl, circuit-cars, tank-duel, shield-fleet, crab-volley, cop-and-robber, rocket-barrage, frog-flies, beetle-ball, crown-chase, rag-kick, cracking-ice, flip-wrestle, splat-race, cheese-dash, spike-grid, car-clash, brick-rally, table-tennis, bumper-arena, pinball-duel, star-catcher, mini-soccer, beach-ball, hoops-duel, blade-toss, ice-waddle | Audience view, step 7, Mini Soccer and Circuit Cars first |
@@ -36,6 +37,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 ## Owner decisions (2026-12-30)
 - Keep all five new games. Ludo is built inside Thumbfoolery rooms and its wins count in the room's scores.
 - When only two can play, the winner stays and the next person in line comes in. The room owner can choose the two players instead.
+- Finish the Android TV app first, then add Cast through a PR from a worktree.
 - No users yet: no compatibility, migration or rollback work.
 
 ## Step 1 parts
@@ -77,3 +79,27 @@ Verification covered 215 Worker tests, 12 TV browser cases and 22 local browser 
 - [x] Verified pilot, party, theme and dummy production builds, theme isolation, 30 theme captures, both static checks and both Worker dry runs. Inspected real room captures at 1280×720 and 1920×1080 in `/tmp/room-tv-2/`. Production cold Chess loaded 101,260 compressed JS bytes against the 102,400-byte limit.
 
 Root check, typecheck and Knip passed. Unit tests passed for Worker (219), protocol (15), selected core (407), Snakes (39), web (2,178), mobile (18), inventory (1) and themes (4). Browser passes included local (22), reconnect (10), loss/settings (8), TV (16 twice), themed (1), invitation/settings (2), production theme (1) and production scenarios (25). Paired shards recorded 61 and 62 passes and 14 and 4 skips. One older Worker admission timeout passed on isolated retry. All 17 gated party/group cases passed with party enabled. TURN relay remains unverified without RELAY_SECRET. Physical TV hardware remains untested.
+
+## Step 3 implementation notes
+
+Saved rooms seat the two to five online members at selection. The opener rotates with the match generation. Someone away at selection can watch on return and join when the game is selected again. An enrolled player keeps their seat through a disconnect and the room waits on their turn. A seated player’s permanent departure follows Poker. It cancels the active match without credit, transfers ownership to an eligible successor when needed and unpairs a TV linked by the departing member.
+
+The Worker checks membership, turn, revision, match and sequence before applying a bounded action. It persists each accepted position and uses table results for room standings and By game. Phones and TV load their play screens on demand. The acting phone starts playback on release. Other screens replay the accepted throw from the public frame. Reloads restore the position without replaying old throws.
+
+- Bowling uses the existing lane simulation and four-frame scorecard for each seat. Tied leaders get up to three roll-offs. Saved rooms wait for input without a bowling timeout.
+- Darts uses the existing sight, sway and release rules. The phone sends drag and timing measurements, and the Worker supplies the phase and scores the landing. Each player gets up to three darts. Bust restores the start of the turn. Complete the round after an exact checkout, compare final darts and give tied leaders up to three closest-to-bull attempts. Without a checkout the lowest remaining score after round 12 wins.
+- Dice Sheet uses the classic 13 rows and the 35-point upper bonus at 63. Only the Worker rolls dice. The TV displays holds, row previews, the latest choice and all totals. Equal high scores draw.
+
+### Step 3 review on 30 December
+
+Returning spectators now see live play without player controls or change requests. Leaving or removing a spectator keeps play running. Play again keeps the original seats and waits for disconnected players. Selecting the game again seats everyone online. Bowling now calls ten pins after a gutter a spare on phones and TV. Added coverage for spectator exits, rematch seats and credit, bowling bonuses, round 12 and equal Dice Sheets.
+
+Review checks passed for all 70 typecheck tasks, root check with warnings, Knip, Worker (233), protocol (16), core room (16), the bowling display test and TV (23). A Worker probe returned 404 during a pilot rebuild. All 233 passed after the build finished. Both bowling cases and the expanded spectator exit test passed again. Production cold Chess loaded 101,283 compressed JS bytes.
+
+### Step 3 verification on 30 December
+
+- Root check passed with warnings, all 70 typecheck tasks passed and Knip passed. Unit passes included protocol 16, selected core 641 including 14 room cases, Snakes 39, Worker 232, web 2,178, mobile 18, theme inventory 1 and theme checks 4.
+- Browser passes included local modes 22, reconnect 10, loss/settings 8, TV 22, party/group 17, five-theme rooms 3, themed group 1, invitation/settings 2, production theme 1 and production scenarios 25. Paired shards passed 62 each and skipped 14 and 4 respectively. The 17 party/group cases passed with the gate enabled. The local TURN case still needs RELAY_SECRET and a relay.
+- The six new TV cases passed twice with three or five phones, a phone reload, a TV reload and three TV sizes. Earlier runs exposed a gesture timing issue and a race between receiving a frame and sending the next move. Theme isolation caught unscoped selectors and the live theme checks caught Rush tile overflow. The corrected runs passed. A repeat web run missed a Carrom tap sound once. All 20 Carrom tests passed separately and all 2,178 web tests passed again.
+- Pilot, party, theme and dummy production builds passed, along with theme isolation, 90 theme captures, offline report validation, both static checks and both Worker dry runs. The final production Chess route loaded 101,277 compressed JS bytes against the 102,400-byte limit. No live deployment or physical TV checks.
+- Inspected screenshots in `/tmp/room-tv-3/`. Each game slug has `-mid.png` and `-result.png` for five players at 1280×720 and `-{acting,waiting}-{320,390}.png` at 320×568 and 390×844. The `looks/` folder includes the 30 additional themed phone captures.

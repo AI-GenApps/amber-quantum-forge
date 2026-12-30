@@ -1,5 +1,5 @@
-import type { TableGame } from "@repo/duo-protocol/games";
-import { type Move, tableView } from "@repo/duo-protocol/table";
+import { type ContestGame, isContest, type TableGame } from "@repo/duo-protocol/games";
+import { contestAction, type Move, tableView } from "@repo/duo-protocol/table";
 import { createRng } from "@web-games/kit/rng";
 import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
 import { core as faces } from "@web-games/two-player-core/games/2-mystery-faces";
@@ -16,6 +16,7 @@ import { core as fleet } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz";
 import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
 import type { GameCore } from "@web-games/two-player-core/match";
+import { type Contest, newContest, playContest } from "@web-games/two-player-core/room";
 
 export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
   "wall-dash": g6,
@@ -52,13 +53,23 @@ function generator() {
   return { ...createRng(random(2 ** 32)), shuffle };
 }
 export type Round = { seq: number; seats: number[]; winner: number | null; turn: number | null } & (
+  | { game: ContestGame; state: Contest; contest: true }
   | { game: "poker"; state: Table }
   | { game: Exclude<TableGame, "poker">; state: unknown }
 );
-export function start(game: TableGame, seats: number[], generation: number): Round {
+export function start(
+  game: TableGame | ContestGame,
+  seats: number[],
+  generation: number,
+  saved = false,
+): Round {
   const rng = generator();
   const first = (generation - 1) % seats.length;
   const base = { seq: 0, seats, winner: null, turn: seats[first]! };
+  if (isContest(game) && (saved || game !== "dice-sheet")) {
+    const order = seats.slice(first).concat(seats.slice(0, first));
+    return { ...base, game, seats: order, state: newContest(game, order, rng), contest: true };
+  }
   if (game === "poker") {
     const order = seats.slice(first).concat(seats.slice(0, first));
     const state = deal(order.map(String), rng, false, 0, 1);
@@ -83,7 +94,12 @@ export function advance(t: Round, seat: number, c: Move) {
   const rng = generator();
   const a = c.action;
   if (typeof a === "object" && "type" in a && a.type === "shut") a.tiles.sort((a, b) => a - b);
-  if (t.game === "poker") {
+  if ("contest" in t) {
+    const action = contestAction.safeParse(a).data;
+    if (!action || !playContest(t.state, action, rng)) return false;
+    t.turn = t.state.turn;
+    t.winner = t.state.winner;
+  } else if (t.game === "poker") {
     if (typeof a === "number") {
       const bet = limits(t.state);
       if (!bet.canRaise || a < bet.min || a > bet.max) return false;
@@ -127,6 +143,7 @@ export function project(t: Round, seat: number) {
   if (!t.seats.includes(seat)) throw Error("Not seated");
   const { game, turn, winner, seq } = t;
   const base = { game, turn, winner, seq };
+  if ("contest" in t) return tableView.parse({ ...base, view: t.state });
   if (t.game !== "poker") {
     if (t.game === "chess") {
       const { position, keys, hashes, ...rest } = g74.view(

@@ -56,6 +56,7 @@ export function recover(s: Saved) {
     ...s,
     active: null,
     pair: undefined,
+    participants: undefined,
     table: undefined,
     selected: null,
     afterMatchId: null,

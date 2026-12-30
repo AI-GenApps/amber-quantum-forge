@@ -1,5 +1,5 @@
 import type { Profile } from "@repo/duo-protocol";
-import { type Choice, grace, manifest } from "@repo/duo-protocol/party";
+import { type Choice, grace } from "@repo/duo-protocol/party";
 import { savedRoster } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
 import { duel, lineup, order, playing, publicScore } from "./lineup";
@@ -7,7 +7,6 @@ import { member, reset, rosterFor, type State } from "./party-state";
 import type { Permit } from "./saved-exit";
 import { project } from "./table";
 import { screen } from "./tv-view";
-
 export const day = 86400000;
 type Member = State["members"][number] & {
   displaySeat: number;
@@ -51,6 +50,7 @@ export interface Saved extends State {
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;
   line?: string[];
   pair?: string[];
+  participants?: string[];
   schema: 2;
   codec: 1;
   createdAt: number;
@@ -72,7 +72,6 @@ export interface Saved extends State {
     temporary?: boolean;
   })[];
 }
-
 export function participant(
   hash: string,
   seat: number,
@@ -129,6 +128,7 @@ export function played(s: Saved, now: number) {
 }
 export function clearGame(s: Saved) {
   delete s.pair;
+  delete s.participants;
   s.active = null;
   s.afterMatchId = null;
   s.selected = null;
@@ -175,7 +175,7 @@ export function depart(s: Saved, id: string) {
   if (s.tv?.by === id) delete s.tv;
   s.members = s.members.filter((m) => m.id !== id);
   s.line = order(s);
-  const watching = s.pair && !s.pair.includes(id);
+  const watching = (s.pair ?? s.participants)?.includes(id) === false;
   if (!watching) clearGame(s);
   s.invite = "";
   s.inviteUntil = 0;
@@ -257,6 +257,11 @@ export function projection(s: Saved, you: string, final?: State["table"]) {
   const base = rosterFor(s, you, true, true);
   return savedRoster.parse({
     ...base,
+    participants: s.participants,
+    table:
+      !base.table && s.participants && s.table && "contest" in s.table && seat
+        ? project(s.table, s.table.seats[0]!)
+        : base.table,
     tv: s.tv ? { id: s.tv.id, canDisconnect: you === s.ownerId || you === s.tv.by } : undefined,
     screen:
       s.pair && !s.pair.includes(you)
@@ -292,9 +297,4 @@ export function defer(s: Saved) {
     p.waiting = true;
     p.until = p.requestedAt + 900000;
   }
-}
-export function waiting(s: Saved) {
-  return (
-    !duel(s.selected) && (s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game))
-  );
 }

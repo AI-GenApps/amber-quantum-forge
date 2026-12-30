@@ -1,3 +1,4 @@
+import { isContest } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
 import { lazy, Suspense } from "preact/compat";
 import { useContext, useEffect, useReducer, useState } from "preact/hooks";
@@ -92,7 +93,13 @@ export function Party(props: Routes["party"]) {
   const r = s.roster;
   useAddress(!!r || (!!s.savedRoom && !!s.code), hasMatch(s) ? r?.selected : null);
   useEffect(() => {
-    if (!r?.selected || r.selected === "poker" || r.selected === manifest.game) return;
+    if (
+      !r?.selected ||
+      isContest(r.selected) ||
+      r.selected === "poker" ||
+      r.selected === manifest.game
+    )
+      return;
     void games
       .find((g) => g.slug === r.selected)
       ?.load()
@@ -131,7 +138,7 @@ export function Party(props: Routes["party"]) {
     games.some((g) => g.slug === r.selected) &&
     (r.members.length > 1 || hasMatch(s) || r.ended)
   )
-    return s.watching ? (
+    return s.watching && !s.savedRoom?.roster?.participants ? (
       <Suspense fallback={<StatusView full label="Opening room…" />}>
         <Watcher session={s} leave={leave} />
       </Suspense>

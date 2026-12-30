@@ -1,5 +1,5 @@
 import { profile } from "@repo/duo-protocol";
-import { isPairGame, isTable } from "@repo/duo-protocol/games";
+import { isContest, isPairGame, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { choice, grace, manifest } from "@repo/duo-protocol/party";
 import { roomStyle } from "@repo/duo-protocol/saved-party";
 import { duel, playing } from "./lineup";
@@ -126,6 +126,16 @@ function match(s: Saved) {
   )
     return false;
   if (duel(selected) && !s.pair && s.members.length !== 2) return false;
+  if (
+    s.participants &&
+    (!isContest(selected) ||
+      !Array.isArray(s.participants) ||
+      !unique(s.participants) ||
+      s.participants.length < 2 ||
+      playing(s).length !== s.participants.length)
+  )
+    return false;
+  if (t && isContest(selected) && !("contest" in t)) return false;
   if (phase === "lobby") return a === null && t === undefined && s.afterMatchId === null;
   if (!selected || s.members.length < 2 || !s.generation || isTable(selected) !== (t !== undefined))
     return false;
@@ -155,7 +165,8 @@ function match(s: Saved) {
       : selected !== manifest.game || phase === "playing"
   )
     return false;
-  if (isPairGame(selected) && (phase === "starting" || a.matchId !== s.afterMatchId)) return false;
+  if (!t && isPairGame(selected) && (phase === "starting" || a.matchId !== s.afterMatchId))
+    return false;
   if (t && phase === "paused") return false;
   if (
     !Array.isArray(a.playerIds) ||

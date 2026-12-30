@@ -1,3 +1,4 @@
+import { isContest } from "@repo/duo-protocol/games";
 import type { Routes } from "../../shell/routes";
 import { useServices } from "../../shell/services";
 import { Editor } from "../Options";
@@ -23,8 +24,8 @@ export function CreateRoom({
       </h1>
       <Editor room={undefined} />
       <p>
-        {game && game !== "poker" && game !== "snakes-ladders" ? "2" : "2–5"} players · One phone
-        each
+        {game && !isContest(game) && game !== "poker" && game !== "snakes-ladders" ? "2" : "2–5"}{" "}
+        players · One phone each
       </p>
       <p>
         Play with people you trust. Private games run on our server. Your phones may share network

@@ -1,3 +1,4 @@
+import { isContest } from "@repo/duo-protocol/games";
 import { manifest, type Roster } from "@repo/duo-protocol/party";
 import { useEffect, useState } from "preact/hooks";
 import { dismissNotification, notify } from "../../shell/notifications";
@@ -13,7 +14,11 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
   const request = r?.pending[0];
   const count = r?.pending.length ?? 0;
   const canWatch =
-    !!s.savedRoom && !!r?.selected && r.selected !== manifest.game && r.selected !== "poker";
+    !!s.savedRoom &&
+    !!r?.selected &&
+    r.selected !== manifest.game &&
+    !isContest(r.selected) &&
+    r.selected !== "poker";
   const ready = canWatch || (r?.phase === "lobby" && (!r.selected || r.selected === manifest.game));
   const review =
     (canWatch && (menu || s.browsing || s.watching)) ||

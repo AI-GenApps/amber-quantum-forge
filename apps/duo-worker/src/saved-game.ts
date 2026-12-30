@@ -1,4 +1,4 @@
-import { isTable } from "@repo/duo-protocol/games";
+import { isContest, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
@@ -18,7 +18,7 @@ function begin(s: Saved, now: number, pair: boolean) {
     s.generation++;
     const players = playing(s);
     const seats = players.map((m) => m.seat);
-    if (isTable(game)) s.table = start(game, seats, s.generation);
+    if (isTable(game)) s.table = start(game, seats, s.generation, true);
     const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
       game,
@@ -118,6 +118,7 @@ export function gameCommand(
     if (
       s.phase !== "playing" ||
       !seated ||
+      !m.online ||
       !s.table ||
       a?.matchId !== c.matchId ||
       !advance(s.table, m.seat, c)
@@ -142,6 +143,11 @@ export function gameCommand(
       return false;
     if (!host && c.type === "suggest") s.suggestion = c.game;
     else if (host && c.type === "select") {
+      if (isContest(c.game)) {
+        const online = s.members.filter((p) => p.online);
+        if (online.length < 2) return false;
+        s.participants = online.map((p) => p.id);
+      }
       if (duel(c.game)) {
         if (s.members.length > 2) s.pair = lineup(s).players;
         if (s.pair && !s.pair.every((id) => s.members.some((p) => p.id === id && p.online))) {

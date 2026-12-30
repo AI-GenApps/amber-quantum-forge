@@ -92,3 +92,65 @@ it("limits public feeds to complete, public race positions", () => {
     expect(publicFeed.safeParse({ ...feed, board: { ...board, ...extra } }).success).toBe(false);
   }
 });
+
+it("allow-lists contest seats, dice and score entries on live and final screens", () => {
+  const view = {
+    game: "dice-sheet",
+    sheetId: "classic",
+    order: [1, 3],
+    turn: 1,
+    winner: null,
+    seats: [1, 3],
+    attempt: 0,
+    rows: [1, 3].map((seat) => ({ seat, entries: Array(13).fill(null) })),
+    hand: {
+      values: [1, 1, 1, 2, 6],
+      held: [true, false, true, false, false],
+      rollsLeft: 1,
+      sides: 6,
+    },
+    choice: null,
+  };
+  const base = {
+    title: "Room",
+    members: [],
+    players: view.seats,
+    waiting: [],
+    live: true,
+    paused: false,
+    game: view.game,
+    turn: 1,
+  };
+  const contest = { seq: 3, view };
+  expect(tvFrame.safeParse({ ...base, contest }).success).toBe(true);
+  for (const patch of [
+    { seats: [1, 1] },
+    { order: [4, 3] },
+    { turn: 2 },
+    { hand: { ...view.hand, values: [0, 1, 1, 2, 7] } },
+    { rows: view.rows.map((p) => ({ ...p, hash: "private" })) },
+  ]) {
+    expect(
+      tvFrame.safeParse({ ...base, contest: { ...contest, view: { ...view, ...patch } } }).success,
+    ).toBe(false);
+  }
+  const last = {
+    game: view.game,
+    winner: "Sun",
+    remaining: 19999,
+    players: view.seats,
+    contest: { seq: 125, view: { ...view, order: [1], turn: null, winner: 1 } },
+  };
+  expect(tvFrame.safeParse({ ...base, game: null, live: false, turn: null, last }).success).toBe(
+    true,
+  );
+  expect(
+    tvFrame.safeParse({
+      ...base,
+      game: null,
+      live: false,
+      turn: null,
+      last: { ...last, contest: { ...last.contest, secret: "private" } },
+    }).success,
+  ).toBe(false);
+});

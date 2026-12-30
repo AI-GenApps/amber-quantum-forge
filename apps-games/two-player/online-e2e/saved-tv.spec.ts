@@ -1,3 +1,4 @@
+import "./tv-contests";
 import "./tv-games";
 import "./tv-display";
 import { expect, type Page, test } from "@playwright/test";

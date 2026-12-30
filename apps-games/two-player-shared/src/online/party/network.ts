@@ -1,4 +1,3 @@
-import { isTable } from "@repo/duo-protocol/games";
 import { manifest, type Roster } from "@repo/duo-protocol/party";
 import type { Group } from "./group";
 import { Link } from "./link";
@@ -62,14 +61,14 @@ export abstract class Network extends Race {
     ws: WebSocket,
     load: () => Promise<RTCIceServer[]>,
   ) {
-    if (!r.selected || r.ended || isTable(r.selected)) {
+    if (!r.selected || r.ended || this.usesTable(r.selected)) {
       this.recovery.reset();
       this.unavailable = typeof RTCPeerConnection === "undefined";
     }
     if (this.exhausted) return;
     const peers =
       this.watching ||
-      (this.savedRoom && r.members.length > 2 && (!r.selected || isTable(r.selected)))
+      (this.savedRoom && r.members.length > 2 && (!r.selected || this.usesTable(r.selected)))
         ? []
         : this.players.filter(
             (m) => m.online && m.id !== r.you && (this.leader || m === this.players[0]),
@@ -83,7 +82,8 @@ export abstract class Network extends Race {
     for (const p of peers) {
       const current = this.links.get(p.id);
       if (current) {
-        if (current.closed && !this.leader && r.selected && !isTable(r.selected)) this.restart(ws);
+        if (current.closed && !this.leader && r.selected && !this.usesTable(r.selected))
+          this.restart(ws);
         continue;
       }
       if (this.peerUnavailable) continue;
@@ -98,7 +98,7 @@ export abstract class Network extends Race {
       try {
         this.attach(p.id, (this.leader ? p : me).epoch, ws, this.servers);
       } catch {
-        if (r.selected && !r.ended && !isTable(r.selected)) {
+        if (r.selected && !r.ended && !this.usesTable(r.selected)) {
           this.restart(ws);
           return;
         }
@@ -119,7 +119,8 @@ export abstract class Network extends Race {
       () => this.ready(),
       (f) => this.receive(id, f),
       () => {
-        if (!this.roster?.selected || this.roster.ended || isTable(this.roster.selected)) return;
+        if (!this.roster?.selected || this.roster.ended || this.usesTable(this.roster.selected))
+          return;
         this.recovery.lost(true);
         if (this.leader) {
           this.group.pair?.listener.interrupted();
@@ -130,7 +131,7 @@ export abstract class Network extends Race {
             if (
               this.links.get(id) === link &&
               this.roster?.selected &&
-              !isTable(this.roster.selected)
+              !this.usesTable(this.roster.selected)
             )
               this.restart(ws);
           },

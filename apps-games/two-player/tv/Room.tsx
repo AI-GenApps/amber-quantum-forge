@@ -1,5 +1,6 @@
 import type { TvFrame } from "@repo/duo-protocol/tv";
 import { CATALOG } from "@web-games/two-player-shared/catalog";
+import { lazy, Suspense } from "preact/compat";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
 import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
@@ -8,6 +9,7 @@ import "../../two-player-shared/src/online/party/tv-fonts.css";
 import { Poker } from "./Poker";
 import { Race } from "./Race";
 
+const Contest = lazy(() => import("./Contest").then((m) => ({ default: m.Contest })));
 const title = (slug: string | null) =>
   slug === "poker" ? "Poker" : (CATALOG.find((g) => g.slug === slug)?.name ?? "Choosing a game");
 function Avatar({ name, seat }: { name: string; seat: number }) {
@@ -82,6 +84,15 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       {f.live ? "Watching" : "In line"} · {names(f.waiting).join(", ")}
     </div>
   );
+  const contest = final ? last.contest : f.contest;
+  if (contest)
+    return (
+      <Suspense fallback={<p>Loading game…</p>}>
+        <Contest frame={f} {...contest} result={final ? result : null}>
+          {quit}
+        </Contest>
+      </Suspense>
+    );
   const poker = final && showdown ? last.poker : f.poker;
   if (poker)
     return (

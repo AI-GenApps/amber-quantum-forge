@@ -1,0 +1,99 @@
+import { z } from "zod";
+
+const n = z.int().nonnegative(),
+  seat = n.min(1).max(5),
+  pin = n.max(10),
+  rack = z.array(z.boolean()).length(10);
+const offset = z.number().min(-4096).max(4096);
+const swipe = z.strictObject({
+  type: z.literal("roll"),
+  x: z.number().min(-15).max(15),
+  dx: offset,
+  dy: offset.negative(),
+  curve: z.number().min(-1).max(1),
+  speed: z.number().min(250).max(400000),
+});
+const dart = z.strictObject({
+  type: z.literal("dart"),
+  dx: offset,
+  dy: offset,
+  travel: z.number().min(6).max(6000),
+  held: n.max(480),
+  age: n.max(5184000),
+});
+const roll = z.strictObject({ type: z.literal("roll") });
+export const contestAction = z.union([
+  swipe,
+  dart,
+  roll,
+  z.strictObject({ type: z.literal("hold"), die: n.max(4) }),
+  z.strictObject({ type: z.literal("score"), row: n.max(12) }),
+]);
+const seats = z.array(seat).min(2).max(5);
+const base = {
+  seats,
+  turn: seat.nullable(),
+  winner: seat.nullable(),
+  attempt: n.max(3),
+  order: z.array(seat).min(1).max(5),
+};
+const rows = <T extends z.ZodType>(v: T) => z.array(v).min(2).max(5);
+const held = z.array(z.boolean()).length(5),
+  dice = z.array(n.max(6)).length(5);
+const spot = z.number().min(-55).max(55);
+export const contest = z
+  .discriminatedUnion("game", [
+    z.strictObject({
+      ...base,
+      game: z.literal("ten-pin-bowling"),
+      rows: rows(z.strictObject({ seat, rolls: z.array(pin).max(9), tie: pin.nullable() })),
+      standing: rack,
+      last: z.strictObject({ seat, before: rack, swipe, pins: pin }).nullable(),
+    }),
+    z.strictObject({
+      ...base,
+      game: z.literal("dart-board"),
+      rows: rows(
+        z.strictObject({
+          seat,
+          left: n.max(301),
+          finish: n.max(60).nullable(),
+          tie: z.number().min(0).max(56).nullable(),
+        }),
+      ),
+      round: n.min(1).max(12),
+      start: n.max(301),
+      phase: z.strictObject({ x: spot, y: spot }),
+      thrower: seat,
+      darts: z
+        .array(
+          z.strictObject({
+            x: spot,
+            y: spot,
+            value: n.max(60),
+            bust: z.boolean(),
+            finish: z.boolean(),
+          }),
+        )
+        .max(3),
+    }),
+    z.strictObject({
+      ...base,
+      game: z.literal("dice-sheet"),
+      sheetId: z.literal("classic"),
+      rows: rows(z.strictObject({ seat, entries: z.array(n.max(50).nullable()).length(13) })),
+      hand: z.strictObject({ values: dice, held, rollsLeft: n.max(3), sides: z.literal(6) }),
+      choice: z.strictObject({ seat, row: n.max(12), points: n.max(50), dice, held }).nullable(),
+    }),
+  ])
+  .refine(
+    (c) =>
+      new Set(c.seats).size === c.seats.length &&
+      c.rows.map((p) => p.seat).join() === c.seats.join() &&
+      new Set(c.order).size === c.order.length &&
+      c.order.every((v) => c.seats.includes(v)) &&
+      (c.turn === null
+        ? c.winner === (c.order.length === 1 ? c.order[0] : null)
+        : c.order.includes(c.turn) && c.winner === null),
+  );
+export type ContestView = z.infer<typeof contest>;

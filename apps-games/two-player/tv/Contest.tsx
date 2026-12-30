@@ -1,0 +1,130 @@
+import type { TvFrame } from "@repo/duo-protocol/tv";
+import { bonusSubtotal, CLASSIC_SHEET } from "@web-games/two-player-core/games/10-dice-sheet";
+import { scoreCard } from "@web-games/two-player-core/games/79-ten-pin-bowling";
+import type { ComponentChildren } from "preact";
+import { rollMarks } from "../../two-player-shared/src/games/79-ten-pin-bowling/marks";
+import { Bowl } from "../../two-player-shared/src/online/party/contest/Bowl";
+import { Darts } from "../../two-player-shared/src/online/party/contest/Darts";
+import { Dice } from "../../two-player-shared/src/online/party/contest/Dice";
+import { detail, points, recent } from "../../two-player-shared/src/online/party/contest/display";
+import "../../two-player-shared/src/online/party/contest/contest.css";
+import "./contest.css";
+
+const titles = {
+  "dart-board": "Dart Board",
+  "ten-pin-bowling": "Ten Pin Bowling",
+  "dice-sheet": "Dice Sheet",
+};
+type Props = NonNullable<TvFrame["contest"]> & {
+  frame: TvFrame;
+  result: ComponentChildren;
+  children: ComponentChildren;
+};
+export function Contest({ view: v, seq, frame: f, result, children }: Props) {
+  const member = (seat: number) => f.members.find((p) => p.seat === seat);
+  const name = (seat: number) => member(seat)?.name ?? "Former player";
+  const waiting = f.paused || !!(v.turn && !member(v.turn)?.online);
+  const dice = v.game === "dice-sheet";
+  const bowl = v.game === "ten-pin-bowling";
+  const sheetSeat =
+    dice && v.hand.rollsLeft === 3 && v.choice ? (v.winner ?? v.choice.seat) : v.turn;
+  const active = v.rows.find((r) => r.seat === sheetSeat);
+  return (
+    <div class="tv-contest" data-game={v.game} data-turn={v.turn} data-seq={seq}>
+      <div class="tv-play">
+        {bowl ? (
+          <Bowl view={v} seq={seq} />
+        ) : dice ? (
+          <>
+            <Dice view={v} seq={seq} tv />
+            <b class="tv-cut">{sheetSeat ? name(sheetSeat) + "’s sheet" : "Score sheet"}</b>
+            <div class="tv-options">
+              {CLASSIC_SHEET.rows.map(({ name, score }, i) => {
+                const filled = active && "entries" in active ? active.entries[i] : undefined;
+                return (
+                  <span
+                    data-taken={v.turn !== null && filled != null}
+                    data-chosen={
+                      v.choice?.seat === sheetSeat && v.choice.row === i && v.hand.rollsLeft === 3
+                    }
+                  >
+                    {name} <b>{filled ?? (v.hand.rollsLeft < 3 ? score(v.hand.values) : "–")}</b>
+                  </span>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <Darts view={v} seq={seq} />
+        )}
+      </div>
+      <div class="tv-panel">
+        <header>
+          <b>{titles[v.game]}</b>
+          {children}
+        </header>
+        {result ? (
+          <div class="tv-card tv-yellow tv-win">{result}</div>
+        ) : (
+          <div class="tv-current">
+            <b class="tv-cut">
+              {waiting ? "Waiting for " : ""}
+              {v.turn ? name(v.turn) : ""}
+            </b>
+            <span>{waiting ? "Away" : detail(v)}</span>
+          </div>
+        )}
+        <div class="tv-cut">{recent(v, name)}</div>
+        <div class="tv-board-label">
+          {bowl ? (
+            <>
+              <span>Player</span>
+              {[1, 2, 3, 4].map((n) => (
+                <b>F{n}</b>
+              ))}
+              <span>Total</span>
+            </>
+          ) : (
+            <>
+              <span>Player</span>
+              {dice && <span>Bonus</span>}
+              <span>{dice ? "Total" : "Left"}</span>
+            </>
+          )}
+        </div>
+        {v.rows.map((p) => (
+          <div
+            key={p.seat}
+            data-seat={p.seat}
+            class={
+              "tv-card tv-standing" + (v.turn === p.seat || v.winner === p.seat ? " tv-yellow" : "")
+            }
+          >
+            <div>
+              <span class="tv-avatar" data-seat={p.seat}>
+                {Array.from(name(p.seat))[0]}
+              </span>
+              <b class="tv-cut">{name(p.seat)}</b>
+            </div>
+            {"rolls" in p &&
+              scoreCard(p.rolls).map((r) => (
+                <div class="tv-frame">
+                  <span>{rollMarks(r.rolls).join(" ") || "·"}</span>
+                  <b>{r.total ?? "–"}</b>
+                </div>
+              ))}
+            {"entries" in p && (
+              <span>
+                {bonusSubtotal(CLASSIC_SHEET, p.entries) >= 63
+                  ? "+35"
+                  : bonusSubtotal(CLASSIC_SHEET, p.entries) + "/63"}
+              </span>
+            )}
+            {"left" in p && p.finish !== null && <span>Out · {p.finish}</span>}
+            <strong>{points(p)}</strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

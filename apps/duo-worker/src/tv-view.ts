@@ -1,5 +1,5 @@
 import { publicBoard, tvFrame } from "@repo/duo-protocol/tv";
-import { duel, lineup, publicScore } from "./lineup";
+import { duel, lineup, playing, publicScore } from "./lineup";
 import type { Results } from "./results";
 import type { Saved } from "./saved-state";
 import { project, type Round } from "./table";
@@ -20,7 +20,7 @@ export function frame(s: Saved, db: Results, now: number) {
     data.players.find((m) => m.id === id)?.profile.name ?? "Former player";
   const game = s.phase === "result" ? null : (s.selected ?? null);
   const line =
-    game && !duel(game) ? { players: s.members.map((m) => m.id), waiting: [] } : lineup(s);
+    game && !duel(game) ? { players: playing(s).map((m) => m.id), waiting: [] } : lineup(s);
   const t = s.active ? s.table : undefined;
   const last = data.recent.find((r) => r.status === "saved");
   const remaining =
@@ -39,6 +39,7 @@ export function frame(s: Saved, db: Results, now: number) {
     paused: s.phase === "paused",
     turn: race?.turn ?? t?.turn ?? null,
     race,
+    contest: t && "contest" in t ? { seq: t.seq, view: t.state } : undefined,
     poker: publicPoker(t),
     scores:
       t?.game === "poker"
@@ -51,6 +52,10 @@ export function frame(s: Saved, db: Results, now: number) {
           winner: last.winnerId ? name(last.winnerId) : null,
           players: last.playerIds.map((id) => data.players.find((p) => p.id === id)?.seat ?? null),
           remaining,
+          contest:
+            remaining && s.table && "contest" in s.table
+              ? { seq: s.table.seq, view: s.table.state }
+              : undefined,
           poker: remaining ? s.finished?.poker : undefined,
           race: remaining && s.finished?.race?.winner ? s.finished.race : undefined,
           board: remaining && last.matchId === s.finished?.matchId ? s.finished.board : undefined,

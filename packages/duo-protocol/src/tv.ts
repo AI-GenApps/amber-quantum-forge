@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { boards } from "./boards";
+import { contest } from "./contest";
 import { board, choice } from "./party-v2";
 
 export const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -66,6 +67,7 @@ export const tvFrame = z.strictObject({
   paused: z.boolean(),
   turn: seat.nullable(),
   poker: poker.refine((p) => p.players.every((m) => !m.reveal && !m.won)).optional(),
+  contest: z.strictObject({ seq: amount, view: contest }).optional(),
   race: board.optional(),
   scores: z.array(z.number()).optional(),
   board: publicBoard.optional(),
@@ -85,6 +87,7 @@ export const tvFrame = z.strictObject({
           );
         })
         .optional(),
+      contest: z.strictObject({ seq: amount, view: contest }).optional(),
       race: board.optional(),
       board: publicBoard.optional(),
     })

@@ -128,6 +128,7 @@ const receipt = z.strictObject({
 });
 export type Receipt = z.infer<typeof receipt>;
 export const savedRoster = roster.safeExtend({
+  participants: z.array(id).min(2).max(5).optional(),
   finalTable: tableView.optional(),
   screen: publicBoard.optional(),
   tv: z.strictObject({ id, canDisconnect: z.boolean() }).optional(),

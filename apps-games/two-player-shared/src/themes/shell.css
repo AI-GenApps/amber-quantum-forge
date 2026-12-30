@@ -38,3 +38,7 @@
 [data-duo-theme=club] .room-stage[data-paint=chess]{--mark-one:#fff0c1;--mark-two:#4c3021}
 [data-duo-theme=club] .room-stage[data-paint=chess] .stage-player:not([data-seat="1"]) .stage-avatar{color:#fff0c1}
 [data-duo-theme] .upright-hint{border-radius:var(--radius);background:var(--duo-ink-raised);color:var(--duo-paper)}
+[data-duo-theme=rush] .contest-totals>div{font-style:italic}
+[data-duo-theme=club] .contest-totals>div{border:1px solid #cbad6d}
+[data-duo-theme=puff] .contest-totals>div{box-shadow:inset 0 3px 2px #fff3,0 3px 4px #0003}
+[data-duo-theme=byte] .contest-totals>div{border-radius:0;box-shadow:2px 2px currentColor}

@@ -65,7 +65,15 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
     typeof t.state !== "object"
   )
     return false;
-  if (t.game === "poker") {
+  if ("contest" in t) {
+    if (
+      t.state.game !== t.game ||
+      t.state.seats.join() !== t.seats.join() ||
+      t.state.turn !== t.turn ||
+      t.state.winner !== t.winner
+    )
+      return false;
+  } else if (t.game === "poker") {
     if (!validPoker(t)) return false;
   } else {
     if (t.seats.length !== 2 || t.seats[0] !== seats[0]) return false;
@@ -187,6 +195,7 @@ function validView(v: ReturnType<typeof project>["view"]) {
       v.pawns.p1 !== v.pawns.p2 &&
       v.walls.length + v.wallsLeft.p1 + v.wallsLeft.p2 === 14
     );
+  if ("game" in v) return true;
   if ("sheetId" in v)
     return (
       v.dice.length === 5 &&

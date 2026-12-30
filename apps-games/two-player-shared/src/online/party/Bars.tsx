@@ -20,17 +20,20 @@ export function playerName(p: Pick<Player, "profile" | "seat">) {
 }
 export function Bars({
   people,
+  title,
   open,
   attention,
   snakes = false,
 }: {
   people: Player[];
+  title?: string | undefined;
   open?: () => void;
   attention?: boolean;
   snakes?: boolean;
 }) {
   return (
     <div class="stage-bar" data-many={people.length > 1}>
+      {title && <b class="contest-title">{title}</b>}
       {people.map((p) => {
         const { seat, mine, profile, turn, status, score, away } = p;
         const name = playerName(p);

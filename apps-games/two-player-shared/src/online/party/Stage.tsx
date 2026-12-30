@@ -1,4 +1,3 @@
-import { isTable } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
 import { lazy, Suspense } from "preact/compat";
 import { useLayoutEffect, useState } from "preact/hooks";
@@ -42,7 +41,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   if (!r?.selected) return null;
   const game = games.find((g) => g.slug === r.selected);
   const race = r.selected === manifest.game,
-    peer = !race && !isTable(r.selected);
+    peer = !race && !s.usesTable(r.selected);
   const ended = s.error || l?.error || (r.ended ? "This match is no longer available." : "");
   const pairing = l?.status === "pairing";
   const reconnect = !!(s.retrying || offline || pairing || (!r.table && !s.connected));
@@ -108,7 +107,9 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       status,
     };
   });
-  const compact = people.length > 2 || (people.length === 1 && (race || r.table?.game === "poker"));
+  const contest = r.table && "game" in r.table.view;
+  const compact =
+    contest || people.length > 2 || (people.length === 1 && (race || r.table?.game === "poker"));
   const friend = people.filter((p) => !p.mine);
   const rival = friend[0] && playerName(friend[0]);
   const mine = people.filter((p) => p.mine);
@@ -145,7 +146,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   return (
     <section
       class="duo-online party room-stage"
-      style={stageStyle(r.selected, people.length)}
+      style={contest ? { "--stage-height": "100%" } : stageStyle(r.selected, people.length)}
       data-shape={shapes[r.selected]}
       data-live={live}
       data-game-id={r.selected}
@@ -153,7 +154,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     >
       {(!result || menu) && <RoomNotice room={s.savedRoom} />}
       <Bars
-        people={compact ? people : friend}
+        people={contest ? [] : compact ? people : friend}
+        title={contest ? game?.name : undefined}
         snakes={race}
         open={open}
         attention={offer || r.pending.length > 0}
