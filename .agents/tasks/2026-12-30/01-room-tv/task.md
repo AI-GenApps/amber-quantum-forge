@@ -17,7 +17,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 2. Poker and Snakes & Ladders on TV. Snakes & Ladders runs between phones, so this step adds the phone-to-TV feed.
 3. Bowling, Darts and Dice Sheet for 2-5 players. Keep one-device and bot play unchanged.
 4. Android TV app. The owner will test on Android TV.
-   - 4b. Cast button, only after the app is finished. Built in its own worktree and delivered as a PR, not pushed to main.
+   - 4b. Google Cast implemented on two-player-cast for owner review. Chrome and the Android phone app use the room TV pairing action. Registration and physical device testing remain with the owner. See [setup](../../../../docs-internal/setup/thumbfoolery-cast.md) and [simulated screens](../../../../apps-games/two-player-docs/cast/README.md).
 5. New games: Ludo (2-4), Housie (2-5), Crazy Eights (2-5).
 6. New games: Quiz Night (2-5), Sketch & Guess (3-5).
 7. Full TV layouts for the remaining groups, most played first.

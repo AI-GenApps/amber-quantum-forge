@@ -28,6 +28,7 @@
               "setup/11-release",
               "setup/12-flutter-app",
               "setup/13-flutter-plugins",
+              "setup/thumbfoolery-cast",
               "setup/relay-runbook"
             ]
           }
