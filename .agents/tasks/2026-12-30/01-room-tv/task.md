@@ -1,6 +1,6 @@
 # Room TV
 
-Status: approved 2026-12-30, steps 1 and 2 implemented, step 3 reviewed. Screens: [screens.html](screens.html).
+Status: approved 2026-12-30. Steps 1 to 3 are live and checked. Step 4 passed on an Android TV emulator and awaits a real TV. Step 5 is being built, Ludo first. Screens: [screens.html](screens.html).
 
 A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
 
@@ -103,3 +103,7 @@ Review checks passed for all 70 typecheck tasks, root check with warnings, Knip,
 - The six new TV cases passed twice with three or five phones, a phone reload, a TV reload and three TV sizes. Earlier runs exposed a gesture timing issue and a race between receiving a frame and sending the next move. Theme isolation caught unscoped selectors and the live theme checks caught Rush tile overflow. The corrected runs passed. A repeat web run missed a Carrom tap sound once. All 20 Carrom tests passed separately and all 2,178 web tests passed again.
 - Pilot, party, theme and dummy production builds passed, along with theme isolation, 90 theme captures, offline report validation, both static checks and both Worker dry runs. The final production Chess route loaded 101,277 compressed JS bytes against the 102,400-byte limit. No live deployment or physical TV checks.
 - Inspected screenshots in `/tmp/room-tv-3/`. Each game slug has `-mid.png` and `-result.png` for five players at 1280×720 and `-{acting,waiting}-{320,390}.png` at 320×568 and 390×844. The `looks/` folder includes the 30 additional themed phone captures.
+
+## Step 4 notes
+
+`apps-games/two-player-tv/` is a native Android WebView app for `/tv`, with separate live and staging builds. The manual **Thumbfoolery TV** workflow tests the staging build on an Android TV emulator: remote, live staging room, Chess, restart, background and network loss. Screens are in `apps-games/two-player-docs/android-tv/`. Still open: a real TV, a signed release build and the Play listing.

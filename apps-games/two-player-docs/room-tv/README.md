@@ -4,9 +4,9 @@ Captured 30 December 2026. A TV opens `/tv`, joins one room of 2 to 5 players an
 
 | Screens | Taken from |
 |---|---|
-| Connect, lobby, Chess, Poker table and showdown, Snakes & Ladders mid-game | Live site |
+| Connect, lobby, Chess, Poker table and showdown, Snakes & Ladders, Bowling, Darts and Dice Sheet while playing, phone Bowling turn | Live site |
 | Checkers, Poker result, Snakes & Ladders result, score view, leave confirmation, phone Chess and Show on TV | Automated tests |
-| Bowling, Darts, Dice Sheet | Automated tests, before release and still under review |
+| Bowling, Darts and Dice Sheet results and their other phone screens | Automated tests |
 
 To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-player` with `TV_SHOTS` set to an output folder.
 
