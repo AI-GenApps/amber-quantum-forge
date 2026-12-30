@@ -55,6 +55,7 @@ export function recover(s: Saved) {
   const copy = {
     ...s,
     active: null,
+    pair: undefined,
     table: undefined,
     selected: null,
     afterMatchId: null,

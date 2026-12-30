@@ -1,11 +1,13 @@
 import { isTable } from "@repo/duo-protocol/games";
-import type { Roster, SavedRoster } from "@repo/duo-protocol/party";
+import type { Result, Roster, SavedRoster } from "@repo/duo-protocol/party";
 import { notify } from "../../shell/notifications";
+import type { Match } from "../match";
 import { Network } from "./network";
 import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
 import { openRoom } from "./socket";
 export abstract class RoomSocket extends Network {
+  final?: { result: Result; match: Match | null; table: SavedRoster["finalTable"] };
   protected stopped = false;
   protected room = "";
   protected secret = "";
@@ -46,6 +48,18 @@ export abstract class RoomSocket extends Network {
         ) {
           this.savedRoom?.receive(msg);
           if (msg.type === "standings" && this.savedRoom && roster?.sequence === msg.sequence) {
+            const prior = this.savedRoom.roster;
+            const result = msg.recent.find(
+              (v) => v.matchId === (prior?.matchId ?? prior?.afterMatchId),
+            );
+            if (roster.selected) delete this.final;
+            else if (prior?.lineup && prior.members.length > 2 && result) {
+              this.final = {
+                result,
+                match: this.group.pair?.match ?? null,
+                table: roster.finalTable,
+              };
+            }
             this.group.summary = this.savedRoom.summary(msg);
             this.sync(roster, ws);
             roster = undefined;
@@ -149,10 +163,7 @@ export abstract class RoomSocket extends Network {
   }
   get available() {
     return (
-      !this.suspended &&
-      !this.exhausted &&
-      this.signalled &&
-      this.roster?.members.every((m) => m.online)
+      !this.suspended && !this.exhausted && this.signalled && this.players.every((m) => m.online)
     );
   }
   override get connected() {

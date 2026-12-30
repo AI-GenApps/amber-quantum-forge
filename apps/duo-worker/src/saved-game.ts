@@ -2,6 +2,7 @@ import { isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
+import { duel, lineup, order, playing } from "./lineup";
 import { reset } from "./party-state";
 import type { Results } from "./results";
 import { clearGame, defer, played, type Saved } from "./saved-state";
@@ -12,9 +13,10 @@ function begin(s: Saved, now: number, pair: boolean) {
   if (!game) throw Error("Cannot start without a selection");
   if (!s.active) {
     s.generation++;
-    const seats = s.members.map((m) => m.seat);
+    const players = playing(s);
+    const seats = players.map((m) => m.seat);
     if (isTable(game)) s.table = start(game, seats, s.generation);
-    const seatToId = new Map(s.members.map((m) => [m.seat, m.id]));
+    const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
       game,
       generation: s.generation,
@@ -75,8 +77,25 @@ export function gameCommand(
     ("generation" in c && s.generation !== c.generation)
   )
     return false;
+  if (c.type === "pickPlayers") {
+    if (
+      !host ||
+      s.phase !== "lobby" ||
+      s.selected ||
+      s.members.length < 3 ||
+      c.players[0] === c.players[1] ||
+      !c.players.every((id) => s.members.some((p) => p.id === id && p.online))
+    )
+      return false;
+    const ids = order(s);
+    s.line = [...c.players, ...ids.filter((id) => !c.players.includes(id))];
+    reset(s);
+    return true;
+  }
+  const players = playing(s);
+  const seated = players.includes(m);
   if (c.type === "askChange" || c.type === "keepPlaying") {
-    if (!a || a.matchId !== c.matchId || !a.playerIds.includes(m.id)) return false;
+    if (!a || a.matchId !== c.matchId || (!host && !a.playerIds.includes(m.id))) return false;
     if (c.type === "askChange") {
       if (
         host ||
@@ -95,6 +114,7 @@ export function gameCommand(
   if (c.type === "move") {
     if (
       s.phase !== "playing" ||
+      !seated ||
       !s.table ||
       a?.matchId !== c.matchId ||
       !advance(s.table, m.seat, c)
@@ -108,11 +128,18 @@ export function gameCommand(
     if (
       s.phase !== "lobby" ||
       s.selected ||
-      (c.game !== manifest.game && c.game !== "poker" && s.members.length !== 2)
+      (c.game !== manifest.game && c.game !== "poker" && s.members.length < 2)
     )
       return false;
     if (!host && c.type === "suggest") s.suggestion = c.game;
     else if (host && c.type === "select") {
+      if (duel(c.game)) {
+        if (s.members.length > 2) s.pair = lineup(s).players;
+        if (s.pair && !s.pair.every((id) => s.members.some((p) => p.id === id && p.online))) {
+          delete s.pair;
+          return false;
+        }
+      }
       s.selected = c.game;
       reset(s);
       if (c.game !== manifest.game) defer(s);
@@ -127,6 +154,7 @@ export function gameCommand(
     clearGame(s);
     return true;
   }
+  if (!seated && c.type !== "reset") return false;
   if (c.type === "reset" || c.type === "abort") {
     if ((a && s.table) || (!host && c.type === "reset")) return false;
     clearGame(s);
@@ -139,7 +167,7 @@ export function gameCommand(
   }
   if (c.type === "ack" && s.phase === "starting") {
     m.ack = true;
-    if (s.members.every((p) => p.online && p.ack)) {
+    if (players.every((p) => p.online && p.ack)) {
       if (a && !a.started) {
         a.started = true;
         a.startedAt = now;
@@ -154,9 +182,10 @@ export function gameCommand(
   if (
     !["lobby", "paused", "result"].includes(s.phase) ||
     s.members.length < 2 ||
-    !s.members.every((p) => p.online)
+    !players.every((p) => p.online)
   )
     return false;
+  if (s.pair && s.members.length > 2 && s.phase === "result") return false;
   if (game === manifest.game && s.phase === "paused" && host && c.type === "start" && a) {
     begin(s, now, false);
     return true;
@@ -168,7 +197,7 @@ export function gameCommand(
   } else if (c.type === "ready") m.ready = true;
   else if (!host || c.type !== "start") return false;
   if (
-    s.members.every((p) => p.ready) &&
+    players.every((p) => p.ready) &&
     (pair || c.type === "start" || (isTable(game) && game !== "poker"))
   ) {
     if (!a && db.full()) return "capacity";

@@ -77,7 +77,7 @@ export function Waiting({
             if (
               confirm(
                 s.savedRoom
-                  ? departure(s.savedRoom, label ?? "this player")
+                  ? departure(s.savedRoom, label ?? "this player", absent.id)
                   : "Remove this player and end the match?",
               )
             ) {
@@ -111,6 +111,8 @@ export function MatchVote({
   const r = s.roster,
     l = s.group.pair;
   if (!r) return null;
+  if (result && s.savedRoom?.roster?.lineup && r.members.length > 2)
+    return <small>Waiting for confirmation…</small>;
   const race = r.selected === manifest.game;
   const legacy = r.phase === "paused" && r.coordinated === undefined;
   const ready = peer ? l?.mine || s.savedRoom?.awaiting : s.me?.ready;

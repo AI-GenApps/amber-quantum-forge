@@ -32,3 +32,9 @@
 .race-tools{flex-direction:column}
 .race .party-grid{width:min(96cqh,calc(100cqw - 132px),620px)}
 }
+.room-watch>header{padding:10px 12px}
+.room-watching{overflow-wrap:anywhere}
+.room-watching>*{max-width:90%}
+.room-watching .catalog__thumb,.room-watching>img,.room-watching>picture{width:min(35vw,20dvh);height:auto}
+.room-watching>strong{font-size:1.2rem}
+.room-finish{display:grid;justify-items:center;gap:8px;padding:12px;text-align:center;overflow-wrap:anywhere}

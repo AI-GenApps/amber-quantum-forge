@@ -14,7 +14,7 @@ import {
   support,
   version,
 } from "./party-v2";
-import { move } from "./table";
+import { move, tableView } from "./table";
 
 const { profile } = introduction.shape;
 
@@ -127,6 +127,15 @@ const receipt = z.strictObject({
 });
 export type Receipt = z.infer<typeof receipt>;
 export const savedRoster = roster.safeExtend({
+  finalTable: tableView.optional(),
+  lineup: z
+    .strictObject({
+      players: z.tuple([id, id]),
+      waiting: z.array(id).max(3),
+      turn: seat.nullable(),
+      scores: z.tuple([z.number(), z.number()]).optional(),
+    })
+    .optional(),
   successorId: id.nullable().optional(),
   ...identity,
   matchId: id.nullable(),
@@ -136,6 +145,7 @@ export const savedRoster = roster.safeExtend({
 export type SavedRoster = z.infer<typeof savedRoster>;
 export const savedCommand = z.discriminatedUnion("type", [
   signal,
+  z.strictObject({ type: z.literal("pickPlayers"), players: z.tuple([id, id]), ...rev }),
   z.strictObject({
     type: z.literal("editRoom"),
     patch: roomStyle,

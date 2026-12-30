@@ -84,7 +84,6 @@ export class SavedRoom {
   private lastFinish = "";
   private waitingSince = 0;
   private key?: RoomKey;
-
   prepare(room: string, secret: string, host: boolean, invite?: string) {
     const { durable, previous } = prepareKey(room, secret, host, invite);
     this.remembered = durable;
@@ -267,14 +266,15 @@ export class SavedRoom {
       this.send({ type: "progress", move, matchId });
     }
   }
-  finish(matchId: string, game: Choice, seat: number | null) {
+  finish(matchId: string, game: Choice, seat: number | string | null) {
     if (
       this.lastFinish === matchId ||
       (this.receipts.has(matchId) && this.receipts.get(matchId) !== "pending")
     )
       return;
 
-    const winner = seat === null ? null : this.roster?.members.find((m) => m.seat === seat)?.id;
+    const winner =
+      typeof seat !== "number" ? seat : this.roster?.members.find((m) => m.seat === seat)?.id;
     if (winner === undefined) return;
     this.lastFinish = matchId;
     this.waitingSince = Date.now();

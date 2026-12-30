@@ -40,7 +40,12 @@ export function reset(s: State, phase: State["phase"] = "lobby") {
   delete s.ended;
   s.phase = phase;
   s.suggestion = null;
-  if (s.members.length !== 2 && s.selected !== "snakes-ladders" && s.selected !== "poker")
+  if (
+    !("schema" in s) &&
+    s.members.length !== 2 &&
+    s.selected !== "snakes-ladders" &&
+    s.selected !== "poker"
+  )
     s.selected = null;
   s.revision++;
   s.deadline = 0;
@@ -85,7 +90,7 @@ export function rosterFor(s: State, you: string, lifecycle = false, profiles = f
   return {
     ...(lifecycle && s.pausedBy ? { pausedBy: s.pausedBy } : {}),
     ...(lifecycle && s.ended ? { ended: s.ended } : {}),
-    ...(m && s.table && (lifecycle || ["playing", "result"].includes(phase))
+    ...(m && s.table?.seats.includes(m.seat) && (lifecycle || ["playing", "result"].includes(phase))
       ? { table: project(s.table, m.seat) }
       : {}),
     type: "roster",

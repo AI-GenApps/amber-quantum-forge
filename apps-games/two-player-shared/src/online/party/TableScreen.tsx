@@ -20,7 +20,15 @@ function Cards({ cards }: { cards: number[] }) {
     </span>
   );
 }
-export function TableScreen({ session: s, table: t }: { session: Session; table: TableView }) {
+export function TableScreen({
+  session: s,
+  table: t,
+  first = s.players[0]?.seat,
+}: {
+  session: Session;
+  table: TableView;
+  first?: number;
+}) {
   const { games } = useServices();
   const [module, set] = useState<GameModule>();
   const [failed, fail] = useState(false);
@@ -110,7 +118,7 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
           frozen={s.retrying || !!s.error || s.roster?.phase !== "playing"}
           match={{
             game: module,
-            seat: seat === 1 ? "p1" : "p2",
+            seat: seat === first ? "p1" : "p2",
             slug: t.game,
             submit: (a) => s.move(a),
             state: {
@@ -118,7 +126,10 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
               scores:
                 "pairs" in v
                   ? v.pairs
-                  : { p1: Number(t.winner === 1), p2: Number(!!t.winner && t.winner !== 1) },
+                  : {
+                      p1: Number(t.winner === first),
+                      p2: Number(!!t.winner && t.winner !== first),
+                    },
               countdown: 0,
               view:
                 "position" in v

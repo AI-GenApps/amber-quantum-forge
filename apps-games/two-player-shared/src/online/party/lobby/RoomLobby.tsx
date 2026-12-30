@@ -10,6 +10,7 @@ import { Requests } from "../Requests";
 import { RoomNotice, roomDate } from "../roomNotices";
 import type { Session } from "../session";
 import { displayName, lobbySeats, peerLobby, roomStatus, roomTitle } from "./data";
+import { Lineup } from "./Lineup";
 import { Picker } from "./Picker";
 import { Actions, RoomSheet } from "./RoomSheet";
 import { SavedHistory } from "./SavedHistory";
@@ -29,10 +30,20 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   const saved = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const data = saved ?? peerLobby(r, s.group.summary);
   const count = data.players.length;
+  const group = !!saved && count > 2;
   const solo = count === 1;
   const available = useMemo(
-    () => games.filter((g) => compatible(g, Math.max(2, count), common)),
-    [games, count],
+    () =>
+      games.filter(
+        (g) =>
+          compatible(g, group ? 2 : Math.max(2, count), common) &&
+          !(
+            group &&
+            r.members.some((m) => !m.online) &&
+            (g.slug === "poker" || g.slug === manifest.game)
+          ),
+      ),
+    [games, count, group, r.members],
   );
   const main = available.find((g) => g.slug === (r.selected ?? selected ?? data.lastGame));
   const title = roomTitle(data, r.you);
@@ -46,7 +57,11 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   const close = () => show(null);
   const previous = useRef(count);
   const canInvite = s.host && count < r.limit && !s.error;
-  const blocked = s.error || s.retrying || s.exhausted || !!missing?.length;
+  const blocked =
+    s.error ||
+    s.retrying ||
+    s.exhausted ||
+    (group ? r.members.filter((m) => m.online).length < 2 : !!missing?.length);
   const choose = useCallback(
     (game: Choice) => {
       if (solo) {
@@ -70,7 +85,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       disabled={!!blocked}
       games={available}
       host={s.host}
-      count={count}
+      count={group ? 0 : count}
       choose={choose}
       suggestion={r.suggestion}
     />
@@ -150,6 +165,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               </>
             ) : (
               <>
+                {group && <Lineup session={s} />}
                 <ScoreCard data={data} you={r.you} history={() => show("history")} />
                 {s.browsing && r.selected ? (
                   <>
@@ -183,7 +199,13 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                       onClick={() => choose(choice.parse(main.slug))}
                     >
                       {s.host ? "Play" : "Suggest"} {main.name}
-                      {main.slug === data.lastGame ? " again" : " · " + count + " players"}
+                      {main.slug === data.lastGame
+                        ? " again"
+                        : " · " +
+                          (group && main.slug !== "poker" && main.slug !== manifest.game
+                            ? 2
+                            : count) +
+                          " players"}
                     </button>
                   )
                 )}

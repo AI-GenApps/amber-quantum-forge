@@ -42,7 +42,6 @@ concurrency:
 
 jobs:
   verify:
-    needs: party
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -77,9 +76,6 @@ jobs:
           bun run typecheck
           bun run test
           bunx wrangler deploy --env staging --dry-run
-      - name: Pair independent browser sessions
-        working-directory: apps-games/two-player
-        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts|saved(-loss|-settings)?\.spec\.ts|@fresh-worker|invitation text and placeholder'
       - name: Verify reconnect and reload recovery with a fresh local Worker budget
         working-directory: apps-games/two-player
         run: |
@@ -145,7 +141,7 @@ jobs:
           retention-days: 1
 
   staging:
-    needs: verify
+    needs: [verify, pairs, party]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -198,7 +194,7 @@ jobs:
           exit 1
 
   production:
-    needs: verify
+    needs: [verify, pairs, party]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -257,6 +253,42 @@ jobs:
             sleep 5
           done
           exit 1
+
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - name: Build the room site
+        working-directory: apps-games/two-player
+        run: |
+          bunx playwright install --with-deps chromium
+          bun run build:pilot
+      - name: Pair independent browser sessions
+        working-directory: apps-games/two-player
+        run: bun run e2e:pilot --shard=${{ matrix.shard }}/2 --grep-invert 'room\.spec\.ts|saved(-loss|-settings)?\.spec\.ts|@fresh-worker|invitation text and placeholder'
+      - *redact-room-errors
+      - name: Upload local room failure context
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-pairs-errors-${{ matrix.shard }}
+          path: pilot-errors/*/error-context.md
+          if-no-files-found: ignore
+          retention-days: 2
 
   party:
     runs-on: ubuntu-latest

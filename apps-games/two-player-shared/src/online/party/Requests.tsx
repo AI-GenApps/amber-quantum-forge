@@ -12,8 +12,11 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
   const r = s.roster;
   const request = r?.pending[0];
   const count = r?.pending.length ?? 0;
-  const ready = r?.phase === "lobby" && (!r.selected || r.selected === manifest.game);
+  const canWatch =
+    !!s.savedRoom && !!r?.selected && r.selected !== manifest.game && r.selected !== "poker";
+  const ready = canWatch || (r?.phase === "lobby" && (!r.selected || r.selected === manifest.game));
   const review =
+    (canWatch && (menu || s.browsing || s.watching)) ||
     (r?.phase === "lobby" && !hasMatch(s)) ||
     r?.phase === "result" ||
     !!s.group.pair?.result ||
@@ -22,9 +25,9 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
   useEffect(() => {
     if (!count || review) return;
     const id = "duo-waiting";
-    notify({ id, text: count + " waiting for the next game" });
+    notify({ id, text: count + (canWatch ? " waiting to watch" : " waiting for the next game") });
     return () => dismissNotification(id);
-  }, [count, review]);
+  }, [count, review, canWatch]);
   useEffect(() => {
     if (!menu || !review) defer("");
   }, [menu, review]);

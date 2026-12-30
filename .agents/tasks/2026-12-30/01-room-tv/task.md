@@ -1,0 +1,52 @@
+# Room TV
+
+Status: approved 2026-12-30, step 1 in progress. Screens: [screens.html](screens.html).
+
+A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
+
+## Rules
+- The server builds a separate public view for the TV. Hands, fleets, secret picks and blind choices are never sent to it.
+- Every game has at least a score view (names, score, whose turn), so the TV is never blank.
+- Players of fast games look at their phones. The TV is for the audience.
+
+## Found while planning
+Rooms refuse every game except Poker and Snakes & Ladders unless exactly two people are in the room (`apps/duo-worker/src/saved-game.ts:111`, `party-state.ts:43`, `saved-validation.ts:111`). "Two play, the rest watch" must be built before Chess on TV is useful in a room of 3-5.
+
+## Steps
+1. Pick two players while the rest watch, with winner stays or take turns. TV connect, lobby, score view for all games, Chess and Checkers.
+2. Poker and Snakes & Ladders on TV. Snakes & Ladders runs between phones, so this step adds the phone-to-TV feed.
+3. Bowling, Darts and Dice Sheet for 2-5 players. Their rules are two-seat (`p1`/`p2`) today.
+4. Android TV app.
+5. New games: Ludo (2-4), Housie (2-5), Crazy Eights (2-5).
+6. New games: Quiz Night (2-5), Sketch & Guess (3-5).
+7. Full TV layouts for the remaining groups, most played first.
+
+## All 104 current games
+| Group | Count | Games | TV treatment |
+|---|---|---|---|
+| Everyone plays | 2 | poker, snakes-ladders | Full layout, step 2 |
+| Server board and dice | 10 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layout. Chess and Checkers step 1, Dice Sheet step 3, rest step 7 |
+| Phone-to-phone board | 7 | tic-tac-toe, four-in-a-row, super-tic-tac-toe, reversi, mancala, dots-and-boxes, bubble-nim | Full layout, step 7 |
+| Turn-based aiming | 17 | snow-fight, putt-shot, cup-toss, bullseye-bow, critter-stack, dart-board, cannon-duel, flick-soccer, pool-8, bamboo-slice, bag-toss, sling-puck, mini-golf, ten-pin-bowling, carrom, wobble-stack, power-kick-golf | Full layout. Bowling and Darts step 3, rest step 7 |
+| Secret choices | 7 | fleet-hunt, mystery-faces, animal-quiz, rock-paper-scissors, spot-kicks, hammer-strike, topping-memory | Public view, reveal at the end, step 7 |
+| Side-by-side races | 16 | track-racers, flip-runner, mole-pop, fish-dash, timber-tap, block-hop, cab-dash, wheelie, reel-race, castle-smash, spike-flap, flow-hoops, hoop-flap, road-dodge, stampede, beat-match | Both lanes side by side for the audience, step 7 |
+| Shared arena | 29 | air-hockey, court-hop, spinner-bowl, circuit-cars, tank-duel, shield-fleet, crab-volley, cop-and-robber, rocket-barrage, frog-flies, beetle-ball, crown-chase, rag-kick, cracking-ice, flip-wrestle, splat-race, cheese-dash, spike-grid, car-clash, brick-rally, table-tennis, bumper-arena, pinball-duel, star-catcher, mini-soccer, beach-ball, hoops-duel, blade-toss, ice-waddle | Audience view, step 7, Mini Soccer and Circuit Cars first |
+| Quick reflex | 16 | palm-slap, shape-snap, tri-match, common-symbol, quick-shot, knife-toss, tug-of-war, sushi-snatch, gem-snatch, bow-rush, quick-math, gobble-gators, sumo-tap, hot-potato, cash-grab, fruit-slash | Score view only |
+
+## Owner decisions (2026-12-30)
+- Keep all five new games. Ludo is built inside Thumbfoolery rooms and its wins count in the room's scores.
+- When only two can play, the winner stays and the next person in line comes in. The room owner can choose the two players instead.
+- No users yet: no compatibility, migration or rollback work.
+
+## Step 1 parts
+- [x] 1a. Two play, the rest watch (rooms, queue, phones). Reviewed. Commit /49.
+- [ ] 1b. TV connect, TV lobby, score view for every game, Chess and Checkers boards. Ship on its own.
+
+## 1a implementation notes
+Saved rooms keep an ordered list of member IDs. The first two online members play. Selecting a game freezes those two IDs until the game ends. The first player runs phone games, even when the owner watches. After a confirmed result, everyone returns to the lobby with the winner first and the other player last. On a draw the first player goes last. Choosing players puts them at the front in tap order and preserves everyone else's order.
+
+The saved roster exposes the two IDs, the waiting order and public turn and score when available. Only players get a table view. Poker and Snakes & Ladders still use the full room. No TV connection in this part.
+
+1a reviewed on 30 December. The final board stays up until each person taps on. Disputed results free the room without a score. Worker 180, protocol 11, web 2,178 and saved-room browser 61 tests passed.
+
+The release checks now run as parallel jobs (`verify`, `party`, two `pairs` shards) with every test kept.

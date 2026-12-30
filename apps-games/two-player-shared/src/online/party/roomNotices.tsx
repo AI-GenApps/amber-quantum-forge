@@ -25,7 +25,7 @@ export function RoomNotice({ room }: { room: SavedRoom | undefined }) {
     );
   return null;
 }
-export function departure(room: SavedRoom, remove?: string) {
+export function departure(room: SavedRoom, remove?: string, member?: string) {
   const data = room.current && lobbySeats(room.current);
   const roster = room.roster;
   const next = data?.players.find((p) => p.id === roster?.successorId);
@@ -33,7 +33,10 @@ export function departure(room: SavedRoom, remove?: string) {
     !remove && roster?.ownerId === roster?.you && next
       ? ` ${displayName(next)} will own the room.`
       : "";
-  const game = roster?.matchId ? " The current game will end for everyone." : "";
+  const game =
+    roster?.matchId && (!roster.lineup || roster.lineup.players.includes(member ?? roster.you))
+      ? " The current game will end for everyone."
+      : "";
   const reason = remove ? `Remove ${remove}?` : "Leave this room?";
   const future = remove
     ? "They’ll need a new invitation to return."

@@ -120,7 +120,7 @@ export class Group {
       if (r.selected) s.metrics?.switch(r.selected);
     }
     const game = r.selected;
-    if (!game) return;
+    if (!game || s.watching) return;
     if (r.ended) {
       this.stop(true);
       return;
@@ -155,7 +155,7 @@ export class Group {
     this.current = link;
     this.result = this.restored?.result ? this.restored.generation : 0;
     this.pair = new Lobby(
-      { room, secret, seat: s.host ? "p1" : "p2", game, games: [game], expires: r.expires },
+      { room, secret, seat: s.leader ? "p1" : "p2", game, games: [game], expires: r.expires },
       () => {
         const pair = this.pair;
         if (pair?.match) this.restored = undefined;
@@ -174,12 +174,12 @@ export class Group {
       this.restored?.game === game ? this.restored : undefined,
       !!r.coordinated,
       () => {
-        if (s.roster?.coordinated !== undefined && (s.roster.members[0]?.epoch ?? 0) > 1)
-          s.act("abort");
+        if (s.roster?.coordinated !== undefined && (s.players[0]?.epoch ?? 0) > 1) s.act("abort");
       },
     );
     if (s.savedRoom) {
       const saved = s.savedRoom;
+      const players = s.players;
       let matchId = saved.roster?.matchId;
       this.pair.authorize = () => {
         if (!saved.authorize()) return false;
@@ -192,7 +192,7 @@ export class Group {
           saved.finish(
             id,
             game,
-            winner === "p1" ? 1 : winner === "p2" ? (r.members[1]?.seat ?? null) : null,
+            winner === "draw" || !winner ? null : players[winner === "p1" ? 0 : 1]!.id,
           );
       };
       if (r.phase === "paused" && !s.me?.ready) s.savedRoom.authorize();

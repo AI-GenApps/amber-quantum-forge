@@ -29,10 +29,10 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const r = s.roster,
     l = s.group.pair;
   const [menu, show] = useState(false);
-  const offline = r?.members.find((m) => !m.online);
+  const offline = s.players.find((m) => !m.online);
   const absent =
     offline ??
-    (l?.status === "pairing" && !s.retrying ? r?.members.find((m) => m.id !== r.you) : undefined);
+    (l?.status === "pairing" && !s.retrying ? s.players.find((m) => m.id !== r?.you) : undefined);
   const { offer, dismiss } = useWaiting(absent?.id);
   const count = l?.countdown || s.raceCountdown;
   useLayoutEffect(() => {
@@ -51,7 +51,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     r.pausedBy ||
     (legacy ? -1 : undefined) ||
     (l?.paused && !l.coordinated && !l.pausedBy ? -1 : undefined) ||
-    (l?.pausedBy === "p1" ? 1 : l?.pausedBy === "p2" ? r.members[1]?.seat : undefined);
+    (l?.pausedBy ? s.players[l.pausedBy === "p1" ? 0 : 1]?.seat : undefined);
   const result = peer && l?.match ? !!l.result : r.phase === "result" || !!l?.result;
   const restored = s.group.restored;
   const mod = cachedGame(restored?.game ?? null);
@@ -62,7 +62,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           slug: restored.game,
           state: restored.state,
           game: mod,
-          seat: s.host ? ("p1" as const) : ("p2" as const),
+          seat: s.leader ? ("p1" as const) : ("p2" as const),
           submit: () => false,
         }
       : null);
@@ -77,15 +77,15 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       : race
         ? s.board?.turn
         : match?.state?.phase === "playing" && info.turn
-          ? r.members[info.turn === "p1" ? 0 : 1]?.seat
+          ? s.players[info.turn === "p1" ? 0 : 1]?.seat
           : null;
-  const people = r.members.map((m) => {
+  const people = s.players.map((m, index) => {
     const mine = m.id === r.you;
-    const side = m.seat === 1 ? "p1" : "p2";
+    const side = index === 0 ? "p1" : "p2";
     const ready = peer ? (mine ? l?.mine : l?.theirs) : m.ready;
     const away = !ended && (mine ? s.retrying : !m.online || absent?.id === m.id);
     const status = away
-      ? r.members.length > 2 || (s.savedRoom && !m.until)
+      ? s.players.length > 2 || (s.savedRoom && !m.until)
         ? "Away"
         : offer
           ? "Away · See menu"
@@ -98,6 +98,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             ? "Square " + (s.board.positions[s.board.seats.indexOf(m.seat)] ?? 0)
             : undefined;
     return {
+      role: s.savedRoom?.roster?.lineup ? index + 1 : m.seat,
       seat: m.seat,
       mine,
       away,
@@ -205,7 +206,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <>
               <strong>
                 {l?.result
-                  ? matchResult(match?.state, s.host ? "p1" : "p2", rival)
+                  ? matchResult(match?.state, s.leader ? "p1" : "p2", rival)
                   : outcome(winnerName && { mine: winnerName.mine, name: playerName(winnerName) })}
               </strong>
               <RoomNotice room={s.savedRoom} />

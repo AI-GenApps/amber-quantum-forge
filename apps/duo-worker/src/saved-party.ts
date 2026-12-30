@@ -89,6 +89,7 @@ export class SavedParty {
       const changed =
         alive && (pruneSaved(s, now, (id) => sockets.has(id)) || previous !== s.revision);
       const expired = alive ? this.db.cleanup(s, arrival ?? now) : [];
+      const table = s.pair && s.active ? s.table : undefined;
       const op = alive ? action?.(s, now, (f) => effects.push(f)) : "delete";
       if (op === "delete") {
         storage.sql.exec(
@@ -108,7 +109,8 @@ export class SavedParty {
         );
         storage.kv.put(key, s);
       }
-      return { deleted: false as const, s, publish, expired };
+      const finalTable = table?.turn === null && !s.selected ? table : undefined;
+      return { deleted: false as const, s, publish, expired, finalTable };
     });
     if (!state) return false;
     if (state.expiry !== undefined) {

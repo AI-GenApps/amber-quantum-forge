@@ -1,6 +1,7 @@
 import type { Choice, Result } from "@repo/duo-protocol/party";
 import { pairKey as pair } from "./game-scores";
-import { played, type Saved } from "./saved-state";
+import { rotate } from "./lineup";
+import { clearGame, played, type Saved } from "./saved-state";
 export type Row = {
   ordinal: number;
   match_id: string;
@@ -50,6 +51,10 @@ last_break=MAX(last_break,excluded.last_break)`,
           r.ordinal,
         );
       }
+  }
+  if (s.pair && s.members.length > 2 && s.phase === "result" && s.afterMatchId === r.match_id) {
+    rotate(s, r.winner);
+    clearGame(s);
   }
   played(s, now);
 }

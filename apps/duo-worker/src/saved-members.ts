@@ -1,8 +1,9 @@
 import type { Profile } from "@repo/duo-protocol";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
+import { duel, order } from "./lineup";
 import { reset } from "./party-state";
-import { admit, depart, participant, type Saved, waiting } from "./saved-state";
+import { admit, clearGame, depart, participant, type Saved, waiting } from "./saved-state";
 
 export function authenticate(
   s: Saved,
@@ -72,6 +73,9 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
     const displaySeat = [1, 2, 3, 4, 5].find((i) => !s.members.some((t) => t.displaySeat === i));
     if (!seat || !displaySeat || waiting(s) || s.members.length >= s.limit || p.until <= now)
       return false;
+    if (duel(s.selected) && s.members.length === 2 && s.phase === "result") clearGame(s);
+    if (duel(s.selected)) s.pair ??= s.members.map((m) => m.id);
+    s.line = [...order(s), p.id];
     s.members.push({
       ...participant(p.hash, seat, p.profile, now, p.connection, p.id),
       displaySeat,
@@ -79,7 +83,7 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
       temporary: !!p.temporary,
     });
     s.members.sort((a, b) => a.seat - b.seat);
-    reset(s);
+    if (!s.pair) reset(s);
     if (s.members.length === s.limit) s.pending = [];
   }
   s.pending = s.pending.filter((t) => t.id !== c.id);

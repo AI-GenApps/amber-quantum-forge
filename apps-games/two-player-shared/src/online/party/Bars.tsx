@@ -4,6 +4,7 @@ import { colors, players } from "@repo/duo-protocol/party";
 import "./stage.css";
 
 export interface Player {
+  role?: number;
   seat: number;
   profile?: Profile | undefined;
   status?: string | undefined;
@@ -35,7 +36,7 @@ export function Bars({
         const name = playerName(p);
         const color = snakes
           ? colors[seat - 1]
-          : seat === 1
+          : (p.role ?? seat) === 1
             ? "var(--mark-one,var(--duo-red))"
             : people.length === 1 || seat === 2
               ? "var(--mark-two,var(--duo-blue))"

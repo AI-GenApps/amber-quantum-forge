@@ -116,3 +116,5 @@
 .game-sheet.lobby-sheet{--ink:var(--wg-color-text);background:var(--wg-color-surface);color:var(--ink);overflow:auto;font-family:var(--wg-font-body)}
 .room-sheet-body{grid-template-columns:minmax(0,1fr)}
 .room-title .phone-avatar,.room-settings .phone-avatar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid #191629;color:#191629}
+.room-line{overflow-wrap:anywhere;line-height:1.55;padding:10px}
+.room-line .duo-link{min-height:44px;font-weight:bold}

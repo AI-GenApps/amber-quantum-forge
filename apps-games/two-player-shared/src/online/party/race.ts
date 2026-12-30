@@ -17,12 +17,23 @@ export abstract class Race {
   get me() {
     return this.roster?.members.find((m) => m.id === this.roster?.you);
   }
+  get players() {
+    const r = this.roster;
+    const ids = r?.selected && this.savedRoom?.roster?.lineup?.players;
+    return ids && r ? ids.map((id) => r.members.find((m) => m.id === id)!) : (r?.members ?? []);
+  }
+  get watching() {
+    return !!this.roster?.selected && !this.players.some((m) => m.id === this.roster?.you);
+  }
+  get leader() {
+    return this.players[0]?.id === this.roster?.you;
+  }
   get connected() {
     const r = this.roster;
     return (
       r &&
-      r.members.every((m) => m.online) &&
-      this.links.size === (this.host ? r.members.length - 1 : 1) &&
+      this.players.every((m) => m.online) &&
+      this.links.size === (this.leader ? this.players.length - 1 : 1) &&
       [...this.links.values()].every((l) => l.ready && l.channels.ready)
     );
   }

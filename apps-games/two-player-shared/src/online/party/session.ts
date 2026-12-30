@@ -10,7 +10,6 @@ import { decodeCheckpoint, encodeCheckpoint } from "./checkpoint";
 import { Group } from "./group";
 import { RoomSocket } from "./roomSocket";
 import { SavedRoom } from "./savedRoom";
-
 export class Session extends RoomSocket {
   readonly group = new Group(this);
   metrics: ReturnType<typeof observe>;
@@ -18,7 +17,6 @@ export class Session extends RoomSocket {
   error = "";
   busy = false;
   browsing = false;
-
   private loaded = false;
   private generation = 0;
   refresh: () => void;
@@ -127,9 +125,11 @@ export class Session extends RoomSocket {
       const host = current.hostId === current.you;
       if (host !== this.host) {
         this.host = host;
-        this.clear();
-        this.group.stop();
-        this.group.restored = undefined;
+        if (!current.lineup || !current.selected) {
+          this.clear();
+          this.group.stop();
+          this.group.restored = undefined;
+        }
         this.link = "";
       }
       this.savedRoom.admit(this.room, this.secret, current, this.retrying);
@@ -159,7 +159,7 @@ export class Session extends RoomSocket {
     }
     const game = r.selected;
     const missing =
-      this.host &&
+      this.leader &&
       this.retryingResume &&
       (!this.savedRoom || !!this.savedRoom.roster?.matchId) &&
       game &&
@@ -252,7 +252,7 @@ export class Session extends RoomSocket {
     if (type === "reset" && this.savedRoom) {
       const matchId = this.savedRoom.roster?.matchId;
       return this.send(
-        matchId && this.roster?.table
+        matchId && isTable(this.roster?.selected)
           ? { type: "abandon", matchId, ...this.stamp() }
           : { type, ...this.stamp() },
       );
@@ -281,7 +281,8 @@ export class Session extends RoomSocket {
   }
   back(leave: () => void) {
     if (this.group.pair?.status === "playing") this.group.pair.pause();
-    else if (this.roster?.phase === "playing" && !this.roster.table) this.act("pause");
+    else if (!this.watching && this.roster?.phase === "playing" && !this.roster.table)
+      this.act("pause");
     else leave();
   }
   leave() {

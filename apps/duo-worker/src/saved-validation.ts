@@ -2,6 +2,7 @@ import { profile } from "@repo/duo-protocol";
 import { isPairGame, isTable } from "@repo/duo-protocol/games";
 import { choice, grace, manifest } from "@repo/duo-protocol/party";
 import { roomStyle } from "@repo/duo-protocol/saved-party";
+import { duel, playing } from "./lineup";
 import { validRound } from "./saved-round";
 import type { Saved } from "./saved-state";
 
@@ -108,12 +109,27 @@ function match(s: Saved) {
     (s.afterMatchId !== null && !id(s.afterMatchId))
   )
     return false;
-  if (selected && selected !== manifest.game && selected !== "poker" && s.members.length !== 2)
+  if (
+    s.line &&
+    (!Array.isArray(s.line) ||
+      !unique(s.line) ||
+      !s.line.every((id) => s.members.some((m) => m.id === id)))
+  )
     return false;
+  if (
+    s.pair &&
+    (!duel(selected) ||
+      !Array.isArray(s.pair) ||
+      s.pair.length !== 2 ||
+      !unique(s.pair) ||
+      !s.pair.every((id) => s.members.some((m) => m.id === id)))
+  )
+    return false;
+  if (duel(selected) && !s.pair && s.members.length !== 2) return false;
   if (phase === "lobby") return a === null && t === undefined && s.afterMatchId === null;
   if (!selected || s.members.length < 2 || !s.generation || isTable(selected) !== (t !== undefined))
     return false;
-  const seats = s.members.map((m) => m.seat);
+  const seats = playing(s).map((m) => m.seat);
   if (t !== undefined && (t.game !== selected || !validRound(t, seats, phase === "result")))
     return false;
   if (phase === "result") return a === null && selected === s.lastGame && id(s.afterMatchId);
@@ -149,7 +165,7 @@ function match(s: Saved) {
     typeof a.seatToId !== "object" ||
     Array.isArray(a.seatToId) ||
     Object.keys(a.seatToId).length !== seats.length ||
-    !s.members.every((m) => a.seatToId[m.seat] === m.id) ||
+    !playing(s).every((m) => a.seatToId[m.seat] === m.id) ||
     !(t?.seats ?? seats).every((seat, i) => a.seatToId[seat] === a.playerIds[i])
   )
     return false;

@@ -1,5 +1,6 @@
 import { lobbyData, type Receipt, type SavedEvent } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
+import { playing } from "./lineup";
 import type { Results } from "./results";
 import { projection, type Saved } from "./saved-state";
 
@@ -50,7 +51,15 @@ export function publish(
   effects: Array<() => void>,
   db: Results,
   now: number,
-  state: { deleted: true } | { deleted: false; s: Saved; publish: boolean; expired: Receipt[] },
+  state:
+    | { deleted: true }
+    | {
+        deleted: false;
+        s: Saved;
+        publish: boolean;
+        expired: Receipt[];
+        finalTable?: Saved["table"];
+      },
 ) {
   for (const effect of effects) deliver(effect);
   const auth: number[] = [];
@@ -74,7 +83,7 @@ export function publish(
       const m = s.members.find((p) => p.connection === connection);
       if (m) {
         if (standings) {
-          send(ws, projection(s, m.id));
+          send(ws, projection(s, m.id, state.finalTable));
           send(ws, standings);
 
           const tools = {
@@ -115,11 +124,13 @@ export function relay(
   c: Extract<SavedEvent, { type: "signal" }>,
   after: (fn: () => void) => void,
 ): undefined {
-  const host = m.id === s.hostId;
-  const target = s.members.find((t) => t.id === c.peer && t.online);
+  const players = playing(s);
+  if (!players.includes(m)) return;
+  const host = m === players[0];
+  const target = players.find((t) => t.id === c.peer && t.online);
   if (
     !target ||
-    host === (target.id === s.hostId) ||
+    host === (target === players[0]) ||
     host !== (c.kind === "offer") ||
     c.epoch !== (host ? target : m).epoch
   )

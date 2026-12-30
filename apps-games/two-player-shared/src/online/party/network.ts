@@ -24,14 +24,14 @@ export abstract class Network extends Race {
       !r.ended &&
       !r.pausedBy &&
       r.selected === manifest.game &&
-      this.host &&
+      this.leader &&
       this.connected &&
       this.ack !== key
     ) {
       this.ack = key;
       this.act(this.savedRoom ? "start" : "ready");
     }
-    if (r.phase === "starting" && this.connected && this.ack !== "start" + key) {
+    if (!this.watching && r.phase === "starting" && this.connected && this.ack !== "start" + key) {
       this.ack = "start" + key;
       const delay = r.selected === manifest.game ? 3000 : 1000;
       this.countUntil = Date.now() + delay;
@@ -67,11 +67,15 @@ export abstract class Network extends Race {
       this.unavailable = typeof RTCPeerConnection === "undefined";
     }
     if (this.exhausted) return;
-    const peers = r.members.filter(
-      (m) => m.online && m.id !== r.you && (this.host || m.seat === 1),
-    );
+    const peers =
+      this.watching ||
+      (this.savedRoom && r.members.length > 2 && (!r.selected || isTable(r.selected)))
+        ? []
+        : this.players.filter(
+            (m) => m.online && m.id !== r.you && (this.leader || m === this.players[0]),
+          );
     for (const [id, link] of this.links) {
-      if (!peers.some((p) => p.id === id && (this.host ? p : me).epoch === link.epoch)) {
+      if (!peers.some((p) => p.id === id && (this.leader ? p : me).epoch === link.epoch)) {
         link.close();
         this.links.delete(id);
       }
@@ -79,7 +83,7 @@ export abstract class Network extends Race {
     for (const p of peers) {
       const current = this.links.get(p.id);
       if (current) {
-        if (current.closed && !this.host && r.selected && !isTable(r.selected)) this.restart(ws);
+        if (current.closed && !this.leader && r.selected && !isTable(r.selected)) this.restart(ws);
         continue;
       }
       if (this.peerUnavailable) continue;
@@ -92,7 +96,7 @@ export abstract class Network extends Race {
         return [];
       });
       try {
-        this.attach(p.id, (this.host ? p : me).epoch, ws, this.servers);
+        this.attach(p.id, (this.leader ? p : me).epoch, ws, this.servers);
       } catch {
         if (r.selected && !r.ended && !isTable(r.selected)) {
           this.restart(ws);
@@ -117,7 +121,7 @@ export abstract class Network extends Race {
       () => {
         if (!this.roster?.selected || this.roster.ended || isTable(this.roster.selected)) return;
         this.recovery.lost(true);
-        if (this.host) {
+        if (this.leader) {
           this.group.pair?.listener.interrupted();
           this.refresh();
         }
@@ -130,12 +134,12 @@ export abstract class Network extends Race {
             )
               this.restart(ws);
           },
-          this.host ? 1500 : 350,
+          this.leader ? 1500 : 350,
         );
       },
     );
     this.links.set(id, link);
     this.group.attach(id, link, () => this.ready());
-    if (this.host) void link.negotiate();
+    if (this.leader) void link.negotiate();
   }
 }

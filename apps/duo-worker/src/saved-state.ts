@@ -2,8 +2,10 @@ import type { Profile } from "@repo/duo-protocol";
 import { type Choice, grace, manifest } from "@repo/duo-protocol/party";
 import { savedRoster } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
+import { duel, lineup, order, playing, publicScore } from "./lineup";
 import { member, reset, rosterFor, type State } from "./party-state";
 import type { Permit } from "./saved-exit";
+import { project } from "./table";
 
 export const day = 86400000;
 type Member = State["members"][number] & {
@@ -38,6 +40,8 @@ export type Active = {
 };
 export interface Saved extends State {
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;
+  line?: string[];
+  pair?: string[];
   schema: 2;
   codec: 1;
   createdAt: number;
@@ -115,6 +119,7 @@ export function played(s: Saved, now: number) {
   s.expires = now + 90 * day;
 }
 export function clearGame(s: Saved) {
+  delete s.pair;
   s.active = null;
   s.afterMatchId = null;
   s.selected = null;
@@ -137,7 +142,7 @@ export function disconnect(s: Saved, m: Member, now: number) {
   m.waitUntil = now + grace;
   m.ready = false;
   m.ack = false;
-  if (s.active && !s.table && s.phase !== "paused") reset(s, "paused");
+  if (s.active?.playerIds.includes(m.id) && !s.table && s.phase !== "paused") reset(s, "paused");
 }
 export function admit(s: Saved, m: Member, connection: string, profile: Profile, now: number) {
   if (m.online) disconnect(s, m, now);
@@ -147,7 +152,7 @@ export function admit(s: Saved, m: Member, connection: string, profile: Profile,
   m.profile = m.customProfile ?? profile;
   m.awaySince = m.waitUntil = null;
   m.epoch++;
-  if (m.id === s.hostId) for (const guest of s.members) if (guest !== m) guest.epoch++;
+  if (m === playing(s)[0]) for (const guest of playing(s)) if (guest !== m) guest.epoch++;
 }
 export function successor(s: Saved, leaving = s.ownerId) {
   if (leaving !== s.ownerId) return;
@@ -159,7 +164,9 @@ export function successor(s: Saved, leaving = s.ownerId) {
 }
 export function depart(s: Saved, id: string) {
   s.members = s.members.filter((m) => m.id !== id);
-  clearGame(s);
+  s.line = order(s);
+  const watching = s.pair && !s.pair.includes(id);
+  if (!watching) clearGame(s);
   s.invite = "";
   s.inviteUntil = 0;
   s.pending = [];
@@ -168,9 +175,24 @@ export function depart(s: Saved, id: string) {
   if (!next) throw Error("Missing successor");
   s.ownerId = s.hostId = next.id;
   s.authorityEpoch++;
+  if (watching) {
+    if (s.active) {
+      s.active.authorityEpoch = s.authorityEpoch;
+      if (s.active.seatToId[next.seat]) {
+        delete s.active.seatToId[next.seat];
+        s.active.seatToId[1] = next.id;
+      }
+    }
+    if (s.table) {
+      s.table.seats = s.table.seats.map((v) => (v === next.seat ? 1 : v));
+      if (s.table.turn === next.seat) s.table.turn = 1;
+      if (s.table.winner === next.seat) s.table.winner = 1;
+    }
+    if (s.pausedBy === next.seat) s.pausedBy = 1;
+  }
   next.seat = 1;
   s.members.sort((a, b) => a.seat - b.seat);
-  for (const m of s.members) m.epoch++;
+  if (!watching) for (const m of s.members) m.epoch++;
 }
 export function pruneSaved(s: Saved, now: number, connected: (connection: string) => boolean) {
   let changed = false;
@@ -186,7 +208,7 @@ export function pruneSaved(s: Saved, now: number, connected: (connection: string
     }
     if (m.waitUntil !== null && m.waitUntil <= now) {
       m.waitUntil = null;
-      if (s.active && !s.table) clearGame(s);
+      if (s.active?.playerIds.includes(m.id) && !s.table) clearGame(s);
       changed = true;
     }
   }
@@ -220,10 +242,16 @@ export function schedule(s: Saved, auth: number[], cleanup: number) {
     ].filter(Boolean),
   );
 }
-export function projection(s: Saved, you: string) {
+export function projection(s: Saved, you: string, final?: State["table"]) {
+  const seat = s.members.find((m) => m.id === you)?.seat;
   const base = rosterFor(s, you, true, true);
   return savedRoster.parse({
     ...base,
+    finalTable: final && seat && final.seats.includes(seat) ? project(final, seat) : undefined,
+    lineup:
+      (s.members.length > 2 || s.pair) && (!s.selected || duel(s.selected))
+        ? { ...lineup(s), turn: s.table?.turn ?? null, scores: publicScore(s.table) }
+        : undefined,
     coordinated: true,
     sequence: s.sequence,
     ownerId: s.ownerId,
@@ -249,5 +277,7 @@ export function defer(s: Saved) {
   }
 }
 export function waiting(s: Saved) {
-  return s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game);
+  return (
+    !duel(s.selected) && (s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game))
+  );
 }

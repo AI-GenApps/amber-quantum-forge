@@ -11,7 +11,7 @@ import { gameScores, pairKey as pair } from "./game-scores";
 import { reset } from "./party-state";
 import { type Row, score } from "./result-score";
 import { currentSchema, schema } from "./saved-sql";
-import { type Active, day, type Saved } from "./saved-state";
+import { type Active, clearGame, day, type Saved } from "./saved-state";
 
 type History = Extract<SavedCommand, { type: "history" }>;
 
@@ -269,6 +269,8 @@ export class Results {
       )
       .one();
     if (source === "confirmed") score(this.sql, s, updated, now);
+    if (source === "disputed" && s.pair && s.phase === "result" && s.afterMatchId === c.matchId)
+      clearGame(s);
     return pending && c.type === "noReport" ? undefined : receipt(updated);
   }
 }

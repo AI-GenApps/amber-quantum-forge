@@ -13,12 +13,15 @@ import { hasMatch } from "./matchExists";
 import { recall } from "./remembered";
 
 import { ExitStatus } from "./SavedActions";
+
 import { Stage } from "./Stage";
 import { Session } from "./session";
 import { usePartyAlerts } from "./usePartyAlerts";
 import "../online.css";
 import "./party.css";
 
+const Final = lazy(() => import("./Final").then((m) => ({ default: m.Final })));
+const Watcher = lazy(() => import("./Watcher").then((m) => ({ default: m.Watcher })));
 const RoomLobby = lazy(() => import("./lobby/RoomLobby").then((m) => ({ default: m.RoomLobby })));
 export function Party(props: Routes["party"]) {
   const { invite, snakes, game, resume: restoring } = props;
@@ -116,13 +119,25 @@ export function Party(props: Routes["party"]) {
     if (r?.selected) setPreferred(undefined);
   }, [r?.selected]);
   if (s.savedRoom?.exiting) return <ExitStatus session={s} />;
+  if (s.final && !s.error)
+    return (
+      <Suspense fallback={<StatusView full label="Opening result…" />}>
+        <Final session={s} final={s.final} />
+      </Suspense>
+    );
   if (
     (!s.browsing || (s.host && s.savedRoom?.change && !s.savedRoom.change.declined)) &&
     r?.selected &&
     games.some((g) => g.slug === r.selected) &&
     (r.members.length > 1 || hasMatch(s) || r.ended)
   )
-    return <Stage key={r.selected} session={s} leave={leave} />;
+    return s.watching ? (
+      <Suspense fallback={<StatusView full label="Opening room…" />}>
+        <Watcher session={s} leave={leave} />
+      </Suspense>
+    ) : (
+      <Stage key={r.selected} session={s} leave={leave} />
+    );
   if (r && s.savedRoom && !s.savedRoom.current && !s.error)
     return <StatusView full label="Opening room…" />;
   if (r && (!r.selected || games.some((g) => g.slug === r.selected)))

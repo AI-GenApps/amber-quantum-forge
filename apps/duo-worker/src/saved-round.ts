@@ -68,7 +68,7 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
   if (t.game === "poker") {
     if (!validPoker(t)) return false;
   } else {
-    if (t.seats.length !== 2 || t.seats[0] !== 1) return false;
+    if (t.seats.length !== 2 || t.seats[0] !== seats[0]) return false;
     const core = cores[t.game];
     const outcome = core.outcome(t.state);
     if (
@@ -78,7 +78,7 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
     )
       return false;
     if (!terminal) {
-      const who = t.turn === 1 ? "p1" : "p2";
+      const who = t.turn === t.seats[0] ? "p1" : "p2";
       if (core.actor(t.state) !== who) return false;
       const moves = core.legalActions?.(t.state, who);
       if (

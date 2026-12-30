@@ -174,7 +174,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                   data-remove={p.seat}
                   class="duo-button"
                   onClick={() => {
-                    if (confirm(departure(room, displayName(p)))) {
+                    if (confirm(departure(room, displayName(p), p.id))) {
                       s.act("remove", p.id);
                       close();
                     }

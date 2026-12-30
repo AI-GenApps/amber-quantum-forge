@@ -97,7 +97,7 @@ export function GameMenu({
         </button>
       ) : away ? (
         <p role="status">The host is away. Only the host can change the game.</p>
-      ) : !room?.tools?.hostReady || !active ? (
+      ) : !room?.tools?.hostReady || !active || s.watching ? (
         <p>Only the host can change the game</p>
       ) : pending ? (
         <p role="status">
