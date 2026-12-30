@@ -1,0 +1,12 @@
+<resources>
+    <style name="TvTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#14162B</item>
+        <item name="android:colorAccent">#FFDC76</item>
+    </style>
+    <string name="loading">Connecting to Thumbfoolery…</string>
+    <string name="offline">No internet connection.\nCheck your TV’s network settings.</string>
+    <string name="failed">Couldn’t load the TV screen.\nTry connecting again.</string>
+    <string name="outdated">Update Android System WebView or Chrome\nin the Play Store, then try again.</string>
+    <string name="retry">Try again</string>
+</resources>

@@ -1,0 +1,40 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#14162B"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <ImageView
+            android:layout_width="224dp"
+            android:layout_height="126dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/banner" />
+
+        <TextView
+            android:id="@+id/message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="22dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:text="@string/loading"
+            android:textColor="#FFF6D8"
+            android:textSize="22sp" />
+
+        <Button
+            android:id="@+id/retry"
+            android:layout_width="168dp"
+            android:layout_height="52dp"
+            android:background="@drawable/retry"
+            android:text="@string/retry"
+            android:textAllCaps="false"
+            android:textColor="#14162B"
+            android:textSize="19sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</merge>
