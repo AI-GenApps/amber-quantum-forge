@@ -220,10 +220,10 @@ export class Outbox {
     this.recoverable = admitted || hasSeat(key);
     this.reports = pruneReports(key).slice(this.recoverable ? 0 : -16);
   }
-  queue(matchId: string, game: Choice, winnerId: string | null) {
+  queue(matchId: string, game: Choice, winnerId: string | null, feed?: unknown) {
     if (this.reports.some((r) => r.finish.matchId === matchId)) return;
     const report: Report = {
-      finish: { type: "finish", game, matchId, winnerId },
+      finish: { type: "finish", game, matchId, winnerId, feed },
       until: Date.now() + 86400000,
       retained: this.recoverable,
     };

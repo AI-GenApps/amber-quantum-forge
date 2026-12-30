@@ -1,4 +1,5 @@
-import { isTable } from "@repo/duo-protocol/games";
+import { views } from "@repo/duo-protocol";
+import { isPhoneBoard, isTable } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
 import { preloadGame } from "../loader";
 import { Lobby } from "../lobby";
@@ -163,10 +164,12 @@ export class Group {
     }
     this.current = link;
     this.result = this.restored?.result ? this.restored.generation : 0;
+    let progress: (() => void) | undefined;
     this.pair = new Lobby(
       { room, secret, seat: s.leader ? "p1" : "p2", game, games: [game], expires: r.expires },
       () => {
         const pair = this.pair;
+        progress?.();
         if (pair?.match) this.restored = undefined;
         if (!s.savedRoom && pair?.result && pair.generation !== this.result) {
           this.result = pair.generation;
@@ -195,6 +198,47 @@ export class Group {
         matchId = saved.roster?.matchId;
         return true;
       };
+      const pair = this.pair;
+      let cells: unknown[] = [];
+      let lastCell: number | undefined;
+      const feed = () => {
+        const state = pair.match?.state;
+        if (
+          !state ||
+          !isPhoneBoard(game) ||
+          !s.leader ||
+          !state.view ||
+          typeof state.view !== "object" ||
+          !("you" in state.view)
+        )
+          return;
+        const { you: _, ...view } = state.view;
+        const { round, scores, revision } = state;
+        if (game === "tic-tac-toe") {
+          const next = views[game].parse(state.view).board.cells;
+          const changed = next.flatMap((v, i) => (v && v !== cells[i] ? [i] : []));
+          if (!next.some(Boolean)) lastCell = undefined;
+          else if (changed.length === 1) lastCell = changed[0];
+          cells = next;
+        }
+        return {
+          game,
+          board: {
+            lastCell,
+            seats: players.map((p) => p.seat),
+            round,
+            scores,
+            move: revision + round - 1,
+            view,
+          },
+        };
+      };
+      if (isPhoneBoard(game))
+        progress = () => {
+          const state = pair.match?.state;
+          if (matchId && state && state.phase !== "match-end" && pair.status === "playing")
+            saved.progress(matchId, state.revision + state.round - 1, feed());
+        };
       this.pair.finished = (winner) => {
         const id = matchId ?? saved.roster?.afterMatchId;
         if (id)
@@ -202,6 +246,7 @@ export class Group {
             id,
             game,
             winner === "draw" || !winner ? null : players[winner === "p1" ? 0 : 1]!.id,
+            feed(),
           );
       };
       if (r.phase === "paused" && !s.me?.ready) s.savedRoom.authorize();

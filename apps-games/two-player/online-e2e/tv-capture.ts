@@ -22,3 +22,27 @@ export async function connect(tv: Page, p: Page) {
   await button(p, "Done").last().click();
   await button(p, "Done").click();
 }
+
+export async function picture(tv: Page, slug: string) {
+  for (const width of [1920, 1280]) {
+    await tv.setViewportSize({ width, height: (width * 9) / 16 });
+    await tv.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(document.getAnimations().map((a) => a.finished));
+    });
+    expect(
+      await tv.locator(".tv-phone>svg,.tv-panel,.tv-who,.tv button").evaluateAll((els) =>
+        els.every((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.left >= innerWidth * 0.05 &&
+            r.right <= innerWidth * 0.95 &&
+            r.top >= innerHeight * 0.05 &&
+            r.bottom <= innerHeight * 0.95
+          );
+        }),
+      ),
+    ).toBe(true);
+    if (width === 1280) await capture(tv, slug);
+  }
+}

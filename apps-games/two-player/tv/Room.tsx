@@ -7,8 +7,10 @@ import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
 
 import { Poker } from "./Poker";
+import { detail, note, tally } from "./phoneLabels";
 import { Race } from "./Race";
 
+const PhoneBoard = lazy(() => import("./PhoneBoard").then((m) => ({ default: m.PhoneBoard })));
 const Contest = lazy(() => import("./Contest").then((m) => ({ default: m.Contest })));
 const title = (slug: string | null) =>
   slug === "poker" ? "Poker" : (ROOM_GAMES.find((g) => g.slug === slug)?.name ?? "Choosing a game");
@@ -108,6 +110,9 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       </Race>
     );
   if (f.live || final) {
+    const phone = final ? last.phone : f.phone;
+    const score = phone && tally(phone);
+    const hint = phone && (f.paused ? "Paused" : note(phone));
     const slug = final ? last.game : game;
     const art = slug && thumbnailFor(slug);
     const check = board && "position" in board && board.status.kind === "check";
@@ -118,7 +123,11 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       : f.players.map(member);
     return (
       <div class="tv-split" data-final={final} data-game={slug}>
-        {board ? (
+        {phone ? (
+          <Suspense fallback={<p>Loading board…</p>}>
+            <PhoneBoard position={phone} lastCell={final ? last.lastCell : f.lastCell} />
+          </Suspense>
+        ) : board ? (
           <PublicBoard board={board} />
         ) : (
           <div class="tv-art">
@@ -128,35 +137,40 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
         )}
         <div class="tv-panel">
           <header>
-            <b>{board ? title(slug) : f.paused ? "Paused" : final ? "Game over" : "Playing"}</b>
+            <b>
+              {board || phone ? title(slug) : f.paused ? "Paused" : final ? "Game over" : "Playing"}
+            </b>
             {quit}
           </header>
           {final && <div class="tv-card tv-yellow tv-win tv-cut">{result}</div>}
           <div class="tv-caption">
             <span class="tv-cut">{f.title}</span>
-            <span>Room wins</span>
+            <span>{score?.label ?? "Room wins"}</span>
           </div>
           <div class="tv-people" data-many={players.length > 3}>
             {players.map((m, i) => (
               <div class={"tv-card tv-who" + (!final && f.turn === m.seat ? " tv-yellow" : "")}>
-                <Avatar name={m.name} seat={board ? i + 1 : m.seat} />
+                <Avatar name={m.name} seat={board || phone ? i + 1 : m.seat} />
                 <div>
                   <b class="tv-cut">{m.name}</b>
                   <small>
-                    {board
-                      ? i
-                        ? "Blue"
-                        : "Red"
-                      : f.scores?.[i] !== undefined
-                        ? f.scores[i] + (slug === "poker" ? " chips" : " points")
-                        : ""}
+                    {phone
+                      ? detail(phone, i)
+                      : board
+                        ? i
+                          ? "Blue"
+                          : "Red"
+                        : f.scores?.[i] !== undefined
+                          ? f.scores[i] + (slug === "poker" ? " chips" : " points")
+                          : ""}
                     {!final && f.turn === m.seat ? (check ? " · In check" : " · To play") : ""}
                   </small>
                 </div>
-                <strong>{m.wins}</strong>
+                <strong>{score?.values[i ? "p2" : "p1"] ?? m.wins}</strong>
               </div>
             ))}
           </div>
+          {hint && !final && <b class="tv-board-note">{hint}</b>}
           {final
             ? slug !== "poker" &&
               slug !== "snakes-ladders" && (

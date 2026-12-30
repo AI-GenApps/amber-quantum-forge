@@ -6,6 +6,7 @@ import { duel, lineup, order, playing, publicScore } from "./lineup";
 import { member, reset, rosterFor, type State } from "./party-state";
 import type { Permit } from "./saved-exit";
 import { project, promoteSeat } from "./table";
+import type { Finished } from "./tv-games";
 import { screen } from "./tv-view";
 export const day = 86400000;
 type Member = State["members"][number] & {
@@ -35,7 +36,9 @@ export type Active = {
   playerIds: string[];
   seatToId: Record<number, string>;
   change?: { requestId: string; from: string; declined: boolean };
-  feed?: { value: import("@repo/duo-protocol/tv").PublicFeed; next: number };
+  blueStarts?: boolean;
+  lastCell?: number | undefined;
+  feed?: { value: import("@repo/duo-protocol/tv").PublicFeed; next: number; pending?: number };
   progress: number;
   votes: Record<string, number>;
 };
@@ -43,12 +46,7 @@ export interface Saved extends State {
   sketch?: { used: string[]; games: number };
   quizUsed?: string[];
   tv?: { hash: string; id: string; by: string };
-  finished?: {
-    matchId: string;
-    board?: import("@repo/duo-protocol/tv").PublicBoard;
-    poker?: import("@repo/duo-protocol/tv").TvFrame["poker"];
-    race?: import("@repo/duo-protocol/party").Board | undefined;
-  };
+  finished?: Finished;
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;
   line?: string[];
   pair?: string[];
@@ -241,6 +239,7 @@ export function schedule(s: Saved, auth: number[], cleanup: number) {
     ...[
       s.expires,
       s.table && "contest" in s.table ? (s.table.autoAt ?? 0) : 0,
+      s.active?.feed?.pending ?? 0,
       s.deadline,
       s.inviteUntil,
       cleanup,

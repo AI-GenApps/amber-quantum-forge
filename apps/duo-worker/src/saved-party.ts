@@ -105,7 +105,14 @@ export class SavedParty {
         finishRoll(s, this.db, now, this.env) || changed || op === "write" || expired.length > 0;
       if (canvas && canvas !== canvasKey(s)) storage.sql.exec("DELETE FROM ink");
       if (publish) s.sequence++;
-      if (publish || op === "silent" || op === "feed") {
+      const queued = s.active?.feed;
+      const due = queued?.pending !== undefined && queued.pending <= now;
+      if (due) {
+        delete queued.pending;
+        queued.next = Math.max(queued.next, now) + 100;
+      }
+      const feed = op === "feed" || due;
+      if (publish || op === "silent" || feed) {
         if (!supported(s)) throw Error("Invalid saved room transition");
         storage.sql.exec(
           "UPDATE saved_meta SET played=? WHERE played IS NOT ?",
@@ -115,7 +122,7 @@ export class SavedParty {
         storage.kv.put(key, s);
       }
       const finalTable = table?.turn === null && !s.selected ? table : undefined;
-      return { deleted: false as const, s, publish, feed: op === "feed", expired, finalTable };
+      return { deleted: false as const, s, publish, feed, expired, finalTable };
     });
     if (!state) return false;
     if (state.expiry !== undefined) {
@@ -245,8 +252,10 @@ export class SavedParty {
         if (c.type === "signal") return relay(this.ctx, s, m, c, after);
         if (c.type === "finish" || c.type === "noReport") {
           const r = this.db.report(s, m.id, c, now, arrival);
-          if (r?.status === "disputed" && s.finished?.matchId === c.matchId) delete s.finished.race;
-          else if (r && c.type === "finish") acceptFeed(s, m.id, c, now);
+          if (r?.status === "disputed" && s.finished?.matchId === c.matchId) {
+            delete s.finished.race;
+            delete s.finished.phone;
+          } else if (r && c.type === "finish") acceptFeed(s, m.id, c, now);
           if (!r) {
             if (c.type === "finish" && this.db.obsolete(s, c.matchId))
               after(() => send(ws, { type: "receipt", matchId: c.matchId, status: "unconfirmed" }));

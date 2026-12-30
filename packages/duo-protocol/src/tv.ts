@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { boards } from "./boards";
 import { contest } from "./contest";
+import { scores, views } from "./index";
 import { board, choice } from "./party-v2";
 
 export const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -35,7 +36,49 @@ const poker = z.strictObject({
     .min(2)
     .max(5),
 });
+const pair = {
+  seats: z.tuple([seat, seat]).refine(([a, b]) => a !== b),
+  move: amount,
+  round: amount.min(1).max(5),
+  scores,
+};
+export const phoneBoard = z.discriminatedUnion("game", [
+  z.strictObject({
+    game: z.literal("tic-tac-toe"),
+    board: z.strictObject({
+      ...pair,
+      lastCell: amount.max(8).optional(),
+      view: views["tic-tac-toe"].omit({ you: true }),
+    }),
+  }),
+  z.strictObject({
+    game: z.literal("four-in-a-row"),
+    board: z.strictObject({ ...pair, view: views["four-in-a-row"].omit({ you: true }) }),
+  }),
+  z.strictObject({
+    game: z.literal("super-tic-tac-toe"),
+    board: z.strictObject({ ...pair, view: views["super-tic-tac-toe"].omit({ you: true }) }),
+  }),
+  z.strictObject({
+    game: z.literal("reversi"),
+    board: z.strictObject({ ...pair, view: views["reversi"].omit({ you: true }) }),
+  }),
+  z.strictObject({
+    game: z.literal("mancala"),
+    board: z.strictObject({ ...pair, view: views["mancala"].omit({ you: true }) }),
+  }),
+  z.strictObject({
+    game: z.literal("dots-and-boxes"),
+    board: z.strictObject({ ...pair, view: views["dots-and-boxes"].omit({ you: true }) }),
+  }),
+  z.strictObject({
+    game: z.literal("bubble-nim"),
+    board: z.strictObject({ ...pair, view: views["bubble-nim"].omit({ you: true }) }),
+  }),
+]);
+export type PhoneBoard = z.infer<typeof phoneBoard>;
 export const publicFeed = z.discriminatedUnion("game", [
+  ...phoneBoard.options,
   z.strictObject({
     game: z.literal("snakes-ladders"),
     board: board.refine(
@@ -81,6 +124,8 @@ export const tvFrame = z.strictObject({
   poker: poker.refine((p) => p.players.every((m) => !m.reveal && !m.won)).optional(),
   contest: publicContest.optional(),
   race: board.optional(),
+  phone: phoneBoard.optional(),
+  lastCell: amount.max(8).optional(),
   scores: z.array(z.number()).optional(),
   board: publicBoard.optional(),
   last: z
@@ -101,6 +146,8 @@ export const tvFrame = z.strictObject({
         .optional(),
       contest: publicContest.optional(),
       race: board.optional(),
+      phone: phoneBoard.optional(),
+      lastCell: amount.max(8).optional(),
       board: publicBoard.optional(),
     })
     .optional(),

@@ -254,3 +254,39 @@ it("checks disk and memory before answering a pending receipt, even during backo
   c.receive({ ...pending, matchId: room });
   expect(send).toHaveBeenLastCalledWith({ type: "noReport", matchId: room });
 });
+it("resends only the newest progress after reconnect and pause, never across matches", () => {
+  const send = vi.fn(),
+    c = new SavedRoom(send);
+  const playing = { ...roster, phase: "playing" as const };
+  c.admit(room, secret, playing, false);
+  c.progress(matchId, 1, { move: 1 });
+  c.progress(matchId, 3, { move: 3 });
+  send.mockClear();
+  c.admit(room, secret, { ...playing, phase: "paused" }, true);
+  expect(send).not.toHaveBeenCalled();
+  c.admit(room, secret, playing, false);
+  c.admit(room, secret, playing, false);
+  c.admit(room, secret, { ...playing, matchId: secret }, true);
+  expect(send).toHaveBeenCalledExactlyOnceWith({
+    type: "progress",
+    matchId,
+    move: 3,
+    feed: { move: 3 },
+  });
+});
+it("retains the final public position when a dropped finish is retried after reload", () => {
+  const send = vi.fn(),
+    c = new SavedRoom(send);
+  c.admit(room, secret, roster, false);
+  const feed = { game: "tic-tac-toe", board: { move: 18 } };
+  c.finish(matchId, "tic-tac-toe", you, feed);
+  send.mockClear();
+  new SavedRoom(send).admit(room, secret, roster, true);
+  expect(send).toHaveBeenCalledExactlyOnceWith({
+    type: "finish",
+    matchId,
+    game: "tic-tac-toe",
+    winnerId: you,
+    feed,
+  });
+});

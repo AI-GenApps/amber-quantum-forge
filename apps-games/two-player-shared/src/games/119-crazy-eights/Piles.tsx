@@ -8,7 +8,7 @@ export function Piles({ view: v }: { view: EightsView }) {
         <Card id={v.top} />
         <b>Top card</b>
       </div>
-      <div class="ce-suit">
+      <div class="ce-suit" data-suit={v.suit}>
         <strong>{"♠♥♦♣"[v.suit]}</strong>
         <b>{suits[v.suit]}</b>
       </div>

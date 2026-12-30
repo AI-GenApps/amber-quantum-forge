@@ -87,3 +87,14 @@ test("watchers see a stack as one counted piece, and the star yields to a shared
   expect(labels()).toEqual(["A×2", "C1"]);
   expect(stars()).toBe(7);
 });
+test("waiting phones keep the player letter and count separate on every stack", () => {
+  const c = newContest("ludo", [1, 2, 3, 4], createRng(1));
+  if (c.game !== "ludo") throw Error("Wrong game");
+  for (const n of [2, 3, 4]) {
+    for (const row of c.rows) row.pieces = Array.from({ length: 4 }, (_, i) => (i < n ? 1 : -1));
+    render(<Board view={c} seq={n} />, root);
+    expect([...root.querySelectorAll(".ludo-stack")].map((el) => el.textContent)).toEqual(
+      ["A", "B", "C", "D"].map((letter) => letter + "×" + n),
+    );
+  }
+});

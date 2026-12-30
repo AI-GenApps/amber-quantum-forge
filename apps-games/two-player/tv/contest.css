@@ -36,3 +36,4 @@
 .tv-play .ce-piles>div>b{font-size:4.5vh}
 .tv-play .ce-piles .ce-suit>b{font-size:7vh}
 .tv-contest[data-game=crazy-eights] .tv-standing>div{min-width:0}
+.tv-play .ce-suit:is([data-suit="1"],[data-suit="2"]) strong{color:#c42943}

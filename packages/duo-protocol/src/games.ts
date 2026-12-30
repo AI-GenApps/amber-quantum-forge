@@ -1,3 +1,15 @@
+export const phoneBoards = [
+  "tic-tac-toe",
+  "four-in-a-row",
+  "super-tic-tac-toe",
+  "reversi",
+  "mancala",
+  "dots-and-boxes",
+  "bubble-nim",
+] as const;
+export function isPhoneBoard(game: string): game is (typeof phoneBoards)[number] {
+  return phoneBoards.some((slug) => slug === game);
+}
 export const pilots = [
   "tic-tac-toe",
   "palm-slap",

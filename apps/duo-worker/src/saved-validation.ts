@@ -1,5 +1,10 @@
 import { profile } from "@repo/duo-protocol";
-import { isContest, isPairGame, isRoomTable as isTable } from "@repo/duo-protocol/games";
+import {
+  isContest,
+  isPairGame,
+  isPhoneBoard,
+  isRoomTable as isTable,
+} from "@repo/duo-protocol/games";
 import { choice, grace, manifest } from "@repo/duo-protocol/party";
 import { roomStyle } from "@repo/duo-protocol/saved-party";
 import { duel, playing } from "./lineup";
@@ -155,7 +160,7 @@ function match(s: Saved) {
     !count(a.startedAt) ||
     a.startedAt < s.createdAt ||
     (phase === "starting" && s.deadline <= a.startedAt) ||
-    (a.game !== manifest.game && a.progress !== 0) ||
+    (a.game !== manifest.game && !isPhoneBoard(a.game) && a.progress !== 0) ||
     (!a.started && (a.progress !== 0 || Object.keys(a.votes).length !== 0)) ||
     !count(a.progress)
   )
@@ -187,7 +192,7 @@ function match(s: Saved) {
     !Array.isArray(a.votes) &&
     Object.entries(a.votes).every(
       ([member, move]) =>
-        selected === manifest.game &&
+        (selected === manifest.game || isPhoneBoard(selected)) &&
         a.playerIds.includes(member) &&
         positive(move) &&
         move >= a.progress,

@@ -1,4 +1,4 @@
-import { isContest, isRoomTable as isTable } from "@repo/duo-protocol/games";
+import { isContest, isPhoneBoard, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { ludoMoves } from "@web-games/two-player-core/room";
@@ -17,6 +17,7 @@ function begin(s: Saved, now: number, pair: boolean) {
   const game = s.selected;
   if (!game) throw Error("Cannot start without a selection");
   if (!s.active) {
+    const blueStarts = !!s.finished && !s.finished.blueStarts && isPhoneBoard(game);
     delete s.finished;
     s.generation++;
     const players = playing(s);
@@ -41,6 +42,7 @@ function begin(s: Saved, now: number, pair: boolean) {
         if (!id) throw Error("Missing participant");
         return id;
       }),
+      ...(blueStarts ? { blueStarts } : {}),
       progress: 0,
       votes: {},
     };
@@ -70,7 +72,8 @@ export function gameCommand(
       !a ||
       s.phase !== "playing" ||
       a.matchId !== c.matchId ||
-      a.game !== manifest.game ||
+      (a.game !== manifest.game && !isPhoneBoard(a.game)) ||
+      !a.playerIds.includes(m.id) ||
       c.move <= a.progress ||
       c.move <= (a.votes[m.id] ?? 0)
     )

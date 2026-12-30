@@ -4,7 +4,7 @@ import { type ReversiView, reversiBot } from "./bot";
 import { type ReversiAction, type ReversiState, reversiSpecBase } from "./rules";
 
 export { REVERSI_LEVELS, type ReversiView, reversiBot } from "./bot";
-export type { ReversiAction, ReversiState } from "./rules";
+export { legalCells, type ReversiAction, type ReversiState } from "./rules";
 
 /** Catalog metadata for game 90. */
 export const metadata = {

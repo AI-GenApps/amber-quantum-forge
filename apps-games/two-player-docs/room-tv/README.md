@@ -130,11 +130,15 @@ To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-playe
 
 Two to four players race to bring all four pieces home. A fifth person can watch. The letters match each player to a yard. The last shared square leads into six separate private squares before home. The numbers distinguish pieces, and the buttons below the board let players choose between pieces on the same square. On the TV and on waiting phones, one player's stacked pieces show as a single piece with a count, such as D×3.
 
-These captures come from local browser tests with a 1280×720 TV and 390×844 phones.
+These captures come from local browser tests with a 1280×720 TV and 390×844 phones. The stacked pieces use a staged position with two pieces together for each player.
 
 ![Playing Ludo on TV](tv/ludo-playing.png)
 
 ![A capture earns another roll](tv/ludo-capture.png)
+
+Each stack shows the player’s letter above the count, here A×2, B×2, C×2 and D×2.
+
+![Two stacked pieces shown as A×2](tv/ludo-stack.png)
 
 ![Four pieces home and the winner](tv/ludo-result.png)
 
@@ -178,7 +182,7 @@ Revision 1 pairs a marked ticket with a numbered ball. The original vectors in `
 
 Two to five players join a saved room. Each phone shows its own cards sorted by suit. Raised cards are playable. Match the top card by rank or suit, or play an eight to choose the next suit. Draw one to try that card alone or pass. Empty your hand to win. If the stock and spare discards run out and everyone passes, the lowest hand wins. Tied lowest hands draw.
 
-The watch-only TV shows the top card, suit in force, stock count, last move and turn order. A draw changes the counts without showing the card. On the phone, Back cancels suit selection. If a move cannot be sent, the player sees a retry prompt. Large hands scroll vertically, with 44 px targets checked through 25 cards at 320 px. The following captures use five local browser players with synthetic names.
+The watch-only TV shows the top card, suit in force, stock count, last move and turn order. A draw changes the counts without showing the card. On the phone, Back cancels suit selection. If a move cannot be sent, the player sees a retry prompt. Large hands scroll vertically, with 44 px targets checked through 25 cards at 320 px. The phone pictures and first TV picture come from a five-player game on the live site, using test names. The TV suit and result pictures are local captures from a separate five-player game. Hearts and Diamonds appear in red on TV.
 
 ![Crazy Eights in play](tv/crazy-eights-playing.png)
 
@@ -220,6 +224,8 @@ Revision 1 uses an original question mark in a speech bubble. The editable vecto
 
 **Score view**
 
+This earlier capture shows the layout for games that still use room scores. Tic Tac Toe now has a [live board](#tic-tac-toe).
+
 ![Score view](tv/score-view.png)
 
 ## Sketch & Guess
@@ -245,3 +251,49 @@ The phone and TV share a white square with a 1,024-unit grid. Choose a colour, b
 ### Artwork
 
 Revision 1 uses an original pencil and looping stroke drawn in `scripts/themes/sketch.ts` with the project studio and the game’s licensing terms. Pop folds the paper corner, Rush angles the sheet, Club frames a straight page, Puff uses a round pad and Byte steps the edges. Named colours, brush sizes, the white paper and the solved check mark stay consistent across appearances. Human review is pending.
+
+## Two players and a TV
+
+These are local 1280×720 captures from two phones playing in a saved room. Up to three more people can watch. The yellow player card shows whose turn it is. The large numbers count rounds won, small boards won, discs, seeds stored or boxes. Room wins appear in the line-up. After a connection drops, the TV can catch up from the latest position.
+
+### Tic Tac Toe
+
+Gold outlines the last square. A line crosses the [winning three](tv/tic-tac-toe-result.png). The final board stays for up to 20 seconds, even after reloading the TV. The scores count rounds won, up to three wins or five rounds.
+
+![Tic Tac Toe with four marks](tv/tic-tac-toe.png)
+
+### Four in a Row
+
+Red discs have dots and blue discs have rings. The latest drop has a gold rim. The winning run lights up at the end of each round.
+
+![Four in a Row after ten drops](tv/four-in-a-row.png)
+
+### Super Tic Tac Toe
+
+A small gold outline marks the last move. The large gold frame and the words beside the board tell you where to play next. A large X or O marks a won board.
+
+![Super Tic Tac Toe with a won board and the next board marked](tv/super-tic-tac-toe.png)
+
+### Reversi
+
+The gold square marks the new disc. Lighter outlines show which discs flipped. The player cards count discs.
+
+![Reversi with the last move and flipped discs](tv/reversi.png)
+
+### Mancala
+
+Each pit shows seeds and a number. The stores sit at the ends. Gold marks the pit just emptied, and the TV calls out an extra turn.
+
+![Mancala after a move that earns another turn](tv/mancala.png)
+
+### Dots and Boxes
+
+The newest line glows. An X or O identifies each completed box, and the player cards show the totals.
+
+![Dots and Boxes with boxes claimed by both players](tv/dots-and-boxes.png)
+
+### Bubble Nim
+
+Gold rings show the bubbles just taken. The TV counts how many are left. Whoever takes the last bubble loses the round.
+
+![Bubble Nim with the latest bubble marked](tv/bubble-nim.png)

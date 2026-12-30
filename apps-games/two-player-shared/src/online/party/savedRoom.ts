@@ -80,7 +80,7 @@ export class SavedRoom {
     return this.key?.room ?? "";
   }
   private requested = false;
-  private raceMove = "";
+  private latest?: { matchId: string; move: number; feed: unknown };
   private lastFinish = "";
   private waitingSince = 0;
   private key?: RoomKey;
@@ -147,7 +147,11 @@ export class SavedRoom {
       this.next = undefined;
     }
     const initial = !this.roster;
+    const resume = reconnecting || this.roster?.phase !== "playing";
     this.roster = r;
+    if (this.latest && this.latest.matchId !== r.matchId) delete this.latest;
+    if (resume && r.phase === "playing" && this.latest && !this.saving)
+      this.send({ type: "progress", ...this.latest });
     if (initial || this.key?.room !== room || this.key.member !== r.you) {
       invalidate(room, r.you);
       this.key = { room, secret, member: r.you };
@@ -263,34 +267,27 @@ export class SavedRoom {
     if (!matchId) return;
     const feed = r.hostId === r.you ? { game: r.selected, board } : undefined;
     if (winner !== null) this.finish(matchId, r.selected, winner, feed);
-    else if (move > 0 && this.raceMove !== matchId + move) {
-      this.raceMove = matchId + move;
+    else this.progress(matchId, move, feed);
+  }
+  progress(matchId: string, move: number, feed: unknown) {
+    if (move > 0 && (this.latest?.matchId !== matchId || move > this.latest.move)) {
+      this.latest = { matchId, move, feed };
       this.send({ type: "progress", move, matchId, feed });
     }
   }
-  finish(
-    matchId: string,
-    game: Choice,
-    seat: number | string | null,
-    feed?: import("@repo/duo-protocol/tv").PublicFeed,
-  ) {
+  finish(matchId: string, game: Choice, seat: number | string | null, feed?: unknown) {
     if (
       this.lastFinish === matchId ||
       (this.receipts.has(matchId) && this.receipts.get(matchId) !== "pending")
     )
       return;
-
     const winner =
       typeof seat !== "number" ? seat : this.roster?.members.find((m) => m.seat === seat)?.id;
     if (winner === undefined) return;
     this.lastFinish = matchId;
     this.waitingSince = Date.now();
-    this.outbox.queue(matchId, game, winner);
-    this.outbox.flush(
-      (f) => this.send(feed && f.matchId === matchId ? { ...f, feed } : f),
-      true,
-      matchId,
-    );
+    this.outbox.queue(matchId, game, winner, feed);
+    this.outbox.flush(this.send, true, matchId);
   }
   retry() {
     if (this.exiting) return;

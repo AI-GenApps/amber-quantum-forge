@@ -116,6 +116,7 @@ export function FourBoard({
             transform={`translate(${c.x} ${c.y})`}
             data-testid={`${testId}-disc-${x}-${y}`}
             data-seat={seat}
+            data-last={last?.x === x && last.y === y}
           >
             <g
               class={`${falling ? "fiar-fall" : ""}${winning ? " fiar-win" : ""}`}

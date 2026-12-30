@@ -1,0 +1,22 @@
+.tv-phone{width:88vh;height:88vh;position:relative;display:grid;place-items:center}
+.tv-phone>svg{position:static;width:100%;height:100%}
+.tv-phone .sttt-board{width:96%;height:96%}
+.tv-phone .sttt-frame--forced .sttt-frame__outer{stroke:#ffcd35;stroke-width:6}
+.tv-phone .sttt-small--dim{opacity:.94}
+.tv-phone .sttt-aim{fill-opacity:.12;stroke:#ffdc54;stroke-width:3}
+.tv-phone .sttt-tile{fill:#29294c}
+.tv-phone .sttt-small[data-forced=true] .sttt-tile{fill:#494379}
+.tv-phone .dab-line--fresh{filter:drop-shadow(0 0 2px #ffd166) drop-shadow(0 0 2px #ffd166);stroke-width:12}
+.tv-phone .dab-track{stroke:#727fc8}
+.tv-phone .mancala-pit__count{font-size:16px;transform:translateY(4px)}
+.tv-phone [data-testid*="-pit-rival-"] .mancala-pit__count{transform:translateY(-2px)}
+.tv-phone .mancala-store__count{font-size:19px}
+.tv-phone .mancala-pit--hot .mancala-pit__dish{stroke:#ffdc54}
+.tv-phone .fiar-board [data-last=true] .fiar-disc{stroke:#ffcd35;stroke-width:8}
+.tv-phone .fiar-win .fiar-disc{stroke:#ffcd35;stroke-width:6}
+.tv-phone :is(.sttt-mark,.sttt-big,.sttt-sweep,.dab-line,.dab-claim,.fiar-win){animation:none}
+.tv-phone .sttt-small{transition:none}
+.tv-phone .bn-halo{stroke:#ffcd35;stroke-width:4}
+.tv-board-note{font-size:3.7vh;line-height:1.15}
+.tv-split:has(.tv-phone) header b{font-size:5.1vh;line-height:1.05}
+@media(prefers-reduced-motion:reduce){.tv-phone *{animation:none!important;transition:none!important}}

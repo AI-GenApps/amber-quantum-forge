@@ -4,6 +4,7 @@ import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { best } from "@web-games/two-player-core/games/116-poker";
 import type { Saved } from "./saved-state";
 import type { Round } from "./table";
+import { acceptPhone } from "./tv-phone";
 
 export function publicPoker(t?: Round): TvFrame["poker"] {
   if (t?.game !== "poker") return;
@@ -30,13 +31,12 @@ const labels = ["SB", "BB", "Bet", "Raise", "Call", "Check", "All in"] as const;
 
 export function raceBoard(s: Saved) {
   if (s.active?.game !== "snakes-ladders") return;
-  return (
-    s.active.feed?.value.board ??
-    startParty(
-      s.members.map((m) => m.seat),
-      s.generation,
-    )
-  );
+  return s.active.feed?.value.game === "snakes-ladders"
+    ? s.active.feed.value.board
+    : startParty(
+        s.members.map((m) => m.seat),
+        s.generation,
+      );
 }
 
 export function acceptFeed(
@@ -45,9 +45,11 @@ export function acceptFeed(
   c: Extract<SavedCommand, { type: "progress" | "finish" }>,
   now: number,
 ) {
-  if (!c.feed || member !== s.hostId || member !== s.members[0]?.id) return false;
+  if (!c.feed) return false;
   const feed = publicFeed.safeParse(c.feed).data;
-  if (!feed || feed.game !== s.selected) return false;
+  if (!feed) return false;
+  if (feed.game !== "snakes-ladders") return acceptPhone(s, member, c, feed, now);
+  if (feed.game !== s.selected || member !== s.hostId || member !== s.members[0]?.id) return false;
   const { board: b } = feed;
   const { seats, move, winner } = b;
   if (
@@ -83,3 +85,14 @@ export function acceptFeed(
   a.feed = { value: feed, next: Math.max(now, a.feed?.next ?? 0) + 100 };
   return true;
 }
+
+export type Finished = {
+  matchId: string;
+  board?: import("@repo/duo-protocol/tv").PublicBoard;
+  poker?: import("@repo/duo-protocol/tv").TvFrame["poker"];
+  phone?: import("@repo/duo-protocol/tv").PhoneBoard | undefined;
+  players?: string[];
+  blueStarts?: boolean | undefined;
+  lastCell?: number | undefined;
+  race?: import("@repo/duo-protocol/party").Board | undefined;
+};

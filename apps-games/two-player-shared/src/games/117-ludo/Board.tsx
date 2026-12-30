@@ -183,21 +183,48 @@ export function Board({
                 (last?.seat === t.seat && last.piece === t.i && last.captured.length > 0)) && (
                 <circle r="23" stroke={ink} stroke-width="2" fill="white" />
               )}
-              <rect
-                class="ludo-token"
-                x="-17"
-                y="-17"
-                width="34"
-                height="34"
-                rx="17"
-                stroke={ink}
-                stroke-width="3"
-                fill={colors[t.corner]}
-              />
-              <text y="6" fill={ink} font-size={t.count > 1 ? 16 : 18}>
-                {mark(t.corner)}
-                {t.count > 1 ? "×" + t.count : t.i + 1}
-              </text>
+              {t.count > 1 ? (
+                <>
+                  <rect
+                    class="ludo-token"
+                    x="-18"
+                    y="-18"
+                    width="36"
+                    height="36"
+                    rx="7"
+                    stroke={ink}
+                    stroke-width="2"
+                    fill={colors[t.corner]}
+                  />
+                  <g class="ludo-stack">
+                    <rect x="-17" y="-17" width="34" height="15" rx="5" fill={ink} />
+                    <text y="-4" font-size="15" fill="white">
+                      {mark(t.corner)}
+                    </text>
+                    <text y="14" font-size="19" fill={ink}>
+                      {"×" + t.count}
+                    </text>
+                  </g>
+                </>
+              ) : (
+                <>
+                  <rect
+                    class="ludo-token"
+                    x="-17"
+                    y="-17"
+                    width="34"
+                    height="34"
+                    rx="17"
+                    stroke={ink}
+                    stroke-width="3"
+                    fill={colors[t.corner]}
+                  />
+                  <text y="6" fill={ink} font-size="18">
+                    {mark(t.corner)}
+                    {t.i + 1}
+                  </text>
+                </>
+              )}
               {choose && t.eligible && (
                 <foreignObject x="-20" y="-20" width="40" height="40">
                   <button

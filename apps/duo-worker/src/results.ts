@@ -198,8 +198,16 @@ export class Results {
       )
       .toArray()[0];
     if (row) {
-      if (s.finished?.matchId !== a.matchId)
-        s.finished = { matchId: a.matchId, race: a.feed?.value.board };
+      if (s.finished?.matchId !== a.matchId) {
+        const v = a.feed?.value;
+        s.finished = {
+          matchId: a.matchId,
+          players: a.playerIds,
+          blueStarts: a.blueStarts,
+          lastCell: a.lastCell,
+          ...(v?.game === "snakes-ladders" ? { race: v.board } : { phone: v }),
+        };
+      }
       s.nextOrdinal++;
       s.afterMatchId = a.matchId;
       s.active = null;

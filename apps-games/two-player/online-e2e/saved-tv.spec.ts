@@ -1,3 +1,4 @@
+import "./tv-phone";
 import "./tv-sketch";
 import "./tv-quiz";
 import "./tv-eights";
@@ -60,7 +61,11 @@ test("TV follows a saved room, checkmate, rotation and a phone game", async ({
   await capture(tv, "result");
   for (const p of [host, second, third]) await button(p, "Room lobby").click();
   await start(second, third, "tic-tac-toe", host);
-  await expect(tv.locator(".tv-art")).toBeVisible();
+  await expect(tv.locator(".tv-phone")).toHaveAttribute("data-move", "0");
+  await expect(second.getByText("Your turn")).toBeVisible({ timeout: 12000 });
+  await second.getByTestId("board-p1-tap-1-1").dispatchEvent("click");
+  await expect(tv.locator(".tv-phone .ttt-mark--p1")).toHaveCount(1);
+  await expect(tv.locator(".tv-who.tv-yellow")).toContainText("Moon");
   await capture(tv, "score");
   await button(host, "Game menu").click();
   await button(host, "Room settings").click();

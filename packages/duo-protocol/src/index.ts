@@ -169,7 +169,7 @@ export const views = {
     cells: z.array(seat.nullable()).length(81),
     owners: z.array(z.union([seat, z.literal("none")]).nullable()).length(9),
     forced: small.nullable(),
-    line: z.array(small).length(3).nullable(),
+    line: z.tuple([small, small, small]).nullable(),
     last: mark.nullable(),
     moves: count.max(81),
   }),

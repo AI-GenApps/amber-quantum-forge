@@ -105,6 +105,11 @@ test("Crazy Eights five private hands, wild suit, phone and TV reload, result an
       if (!wild) {
         await expect(screen).toHaveAttribute("data-seq", String(seq + 1));
         await expect(screen.locator(".ce-suit")).toContainText("Hearts");
+        await expect(screen.locator(".ce-suit strong")).toHaveCSS("color", "rgb(196, 41, 67)");
+        await expect(p.locator(".ce-suit strong")).toHaveCSS(
+          "color",
+          await p.locator(".ce-suit").evaluate((el) => getComputedStyle(el).color),
+        );
         await tvSizes(tv, game + "-suit");
         wild = true;
       }

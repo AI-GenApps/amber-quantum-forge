@@ -110,3 +110,75 @@ test("Ludo full match with four players, watcher, phone and TV reloads", async (
   await capture(tv, "ludo-rematch");
   await Promise.all([...phones.slice(1), tv].map((p) => p.close()));
 });
+
+test("Ludo shows every stack count and owner inside the piece", async ({ page }) => {
+  const seats = [1, 2, 3, 4];
+  const members = seats.map((seat, i) => ({
+    seat,
+    name: ["Sun", "Star", "Moon", "Heart"][i],
+    online: true,
+    ready: true,
+    wins: 0,
+  }));
+  let show: (n: number) => void;
+  await page.routeWebSocket("**/parties/tv", (socket) =>
+    socket.send(JSON.stringify({ room: "a".repeat(64), secret: "b".repeat(64) })),
+  );
+  await page.routeWebSocket(/\/signal\?version=/, (socket) =>
+    socket.onMessage(() => {
+      show = (n) => {
+        const view = {
+          game: "ludo",
+          seats,
+          turn: 1,
+          winner: null,
+          attempt: 1,
+          order: seats,
+          pending: false,
+          last: { seat: 1, die: 6, piece: 1, from: -1, captured: [], triple: false },
+          rows: seats.map((seat, corner) => ({
+            seat,
+            corner,
+            pieces: Array.from({ length: 4 }, (_, i) => (i < n ? corner * 2 : i === 3 ? -1 : 12)),
+          })),
+        };
+        socket.send(
+          JSON.stringify({
+            members,
+            title: "Ludo",
+            game: view.game,
+            live: true,
+            paused: false,
+            players: seats,
+            waiting: [],
+            turn: 1,
+            contest: { seq: n * 2, view },
+          }),
+        );
+      };
+      show(2);
+    }),
+  );
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/tv");
+  const stacks = page.locator(".ludo-stack");
+  await expect(stacks).toHaveCount(4);
+  for (const count of [2, 3, 4]) {
+    show!(count);
+    await expect(stacks).toHaveText(["A", "B", "C", "D"].map((letter) => letter + "×" + count));
+    for (const width of [1280, 1920]) {
+      await page.setViewportSize({ width, height: (width * 9) / 16 });
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await stacks.locator("text").evaluateAll((els) =>
+          els.every((el) => {
+            const box = el.getBoundingClientRect(),
+              rim = el.parentElement!.previousElementSibling!.getBoundingClientRect();
+            return box.left > rim.left && box.right < rim.right && box.height > 14;
+          }),
+        ),
+      ).toBe(true);
+      if (width === 1280 && count === 2) await capture(page, "ludo-stack");
+    }
+  }
+});

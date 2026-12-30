@@ -27,7 +27,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 |---|---|---|---|
 | Everyone plays | 5 | poker, snakes-ladders, ten-pin-bowling, dart-board, dice-sheet | Full layouts in steps 2 and 3 |
 | Server board and dice | 9 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layout. Chess and Checkers step 1, rest step 7 |
-| Phone-to-phone board | 7 | tic-tac-toe, four-in-a-row, super-tic-tac-toe, reversi, mancala, dots-and-boxes, bubble-nim | Full layout, step 7 |
+| Phone-to-phone board | 7 | tic-tac-toe, four-in-a-row, super-tic-tac-toe, reversi, mancala, dots-and-boxes, bubble-nim | Full layouts in step 7a |
 | Turn-based aiming | 15 | snow-fight, putt-shot, cup-toss, bullseye-bow, critter-stack, cannon-duel, flick-soccer, pool-8, bamboo-slice, bag-toss, sling-puck, mini-golf, carrom, wobble-stack, power-kick-golf | Full layout, step 7 |
 | Secret choices | 7 | fleet-hunt, mystery-faces, animal-quiz, rock-paper-scissors, spot-kicks, hammer-strike, topping-memory | Public view, reveal at the end, step 7 |
 | Side-by-side races | 16 | track-racers, flip-runner, mole-pop, fish-dash, timber-tap, block-hop, cab-dash, wheelie, reel-race, castle-smash, spike-flap, flow-hoops, hoop-flap, road-dodge, stampede, beat-match | Both lanes side by side for the audience, step 7 |
@@ -161,3 +161,15 @@ The TV and phones replay numbered drawing batches. A separate room SQL log suppl
 Review found that a missing acknowledgement or reconnect could erase queued edits. The phone now reconciles them against the server sequence and stops an active stroke when the canvas moves or resizes. Larger themed clues and a steady red countdown appear on both screens. All 481 accepted spellings map to a single clue each.
 
 Local checks passed 6,018 core, 275 Worker, 17 protocol, 2,195 web and 18 mobile tests. The TV and party run passed 53 of 54 cases. The legacy Tic Tac Toe menu timed out once and passed three consecutive reruns unchanged. The three themed Sketch & Guess cases passed. Production cold Chess loaded 100,531 compressed JS bytes. Human theme review, live and physical device checks remain pending.
+
+## Step 7a · Two-player boards
+
+Tic Tac Toe, Four in a Row, Super Tic Tac Toe, Reversi, Mancala, Dots and Boxes and Bubble Nim now show the [live board and last move](../../../../apps-games/two-player-docs/room-tv/README.md#two-players-and-a-tv) beside the players, scores and turn. Two people play and up to three watch. The TV shows the starting position, follows the rounds and keeps the final board for the usual 20 seconds before the line-up.
+
+All seven games have public positions. The first player in the pair sends the board with the progress vote or finish report. The Worker checks the connection, pair, match and game. It checks consecutive moves against the game rules. After a gap it checks the new position, round, scores and winner without reconstructing the missed moves. A bad board leaves the vote alone. Only viewers receive the updates. During a burst the room keeps the newest accepted position for the next update. Reloads and missed TV frames show the current board without replaying moves.
+
+The TV also shows red Hearts and Diamonds in Crazy Eights. Ludo stacks show the player letter above the count. The local browser checks cover all four letters and stacks of two to four.
+
+Review fixed missed leader updates, including a lost finish. On reconnect or resume the phone resends the latest progress for that match. Finish retries retain the board across reloads. Snakes & Ladders shares both fixes and already accepted gaps. The four single-round games show their own totals beside each player. Super Tic Tac Toe outlines the last square separately from the next board.
+
+Local checks passed 6,018 core, 288 Worker, 17 protocol and 2,198 web tests. The full browser runs passed 43 saved-TV, 10 party and 9 group cases. These include two moves during a room connection interruption, catch-up without a tap, reloading the winning board, rematch, long names, a pass and a draw. Across 59 local moves the median delay from phone tap to TV update was 34 ms and the longest was 191 ms. Production cold Chess loaded 100,599 compressed JS bytes. All seven games passed automated checks across five themes. Human theme approval, live and physical device checks remain pending.

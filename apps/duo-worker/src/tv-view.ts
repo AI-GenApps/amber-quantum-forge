@@ -4,6 +4,7 @@ import type { Results } from "./results";
 import type { Saved } from "./saved-state";
 import { contestView, project, type Round } from "./table";
 import { publicPoker, raceBoard } from "./tv-games";
+import { currentPhone, finalPhone } from "./tv-phone";
 
 export function screen(t?: Round) {
   if (!t || (t.game !== "chess" && t.game !== "checkers")) return;
@@ -34,15 +35,22 @@ export function frame(s: Saved, db: Results, now: number) {
       : 0;
   const pending = s.phase === "result" && s.finished?.matchId !== last?.matchId;
   const race = pending ? s.finished?.race : raceBoard(s);
+  const phone = pending ? s.finished?.phone : currentPhone(s);
   return tvFrame.parse({
     title: s.style?.name || members.map((m) => m.name).join(" & "),
     members,
     players: line.players.map(seat),
     waiting: line.waiting.map(seat),
-    game,
-    live: !!s.active,
+    game: phone?.game ?? game,
+    live: !!s.active || !!(pending && phone),
     paused: s.phase === "paused",
-    turn: race?.turn ?? t?.turn ?? null,
+    turn: phone
+      ? phone.board.view.winner
+        ? null
+        : phone.board.seats[phone.board.view.turn === "p1" ? 0 : 1]
+      : (race?.turn ?? t?.turn ?? null),
+    phone,
+    lastCell: pending ? s.finished?.lastCell : s.active?.lastCell,
     race,
     contest: t && "contest" in t ? { seq: t.seq, view: contestView(t) } : undefined,
     poker: publicPoker(t),
@@ -62,6 +70,8 @@ export function frame(s: Saved, db: Results, now: number) {
               ? { seq: s.table.seq, view: contestView(s.table) }
               : undefined,
           poker: remaining ? s.finished?.poker : undefined,
+          phone: remaining ? finalPhone(s, last.winnerId) : undefined,
+          lastCell: remaining ? s.finished?.lastCell : undefined,
           race: remaining && s.finished?.race?.winner ? s.finished.race : undefined,
           board: remaining && last.matchId === s.finished?.matchId ? s.finished.board : undefined,
         }
