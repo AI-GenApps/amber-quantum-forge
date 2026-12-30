@@ -13,6 +13,8 @@ import com.google.android.gms.cast.framework.CastContext;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.SessionManager;
 import com.google.android.gms.cast.framework.SessionManagerListener;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import java.io.IOException;
 
 @CapacitorPlugin(name = "RoomCast")
@@ -21,6 +23,7 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
     private MediaRouter router;
     private MediaRouteSelector selector;
     private PluginCall pending;
+    private MediaRouteChooserDialog dialog;
     private String namespace;
     private CastSession bound;
 
@@ -40,23 +43,37 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
         return value;
     }
 
-    private void changed() { notifyListeners("device", device()); }
+    private void changed() {
+        if (sessions != null) notifyListeners("device", device());
+    }
 
     @PluginMethod public void discover(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             try {
-                RoomOptions.id = call.getString("id");
+                release();
+                String id = call.getString("id");
+                if (id == null || id.isEmpty() || call.getString("namespace") == null ||
+                    GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(getActivity())
+                        != ConnectionResult.SUCCESS) {
+                    call.reject("Cast unavailable");
+                    return;
+                }
+                RoomOptions.id = id;
                 namespace = call.getString("namespace");
                 selector = new MediaRouteSelector.Builder()
                     .addControlCategory(CastMediaControlIntent.categoryForCast(RoomOptions.id)).build();
                 router = MediaRouter.getInstance(getActivity());
-                sessions = CastContext.getSharedInstance(getActivity()).getSessionManager();
+                CastContext context = CastContext.getSharedInstance(getActivity());
+                if (!id.equals(context.getCastOptions().getReceiverApplicationId()))
+                    context.setReceiverApplicationId(id);
+                sessions = context.getSessionManager();
                 sessions.addSessionManagerListener(this, CastSession.class);
                 router.addCallback(selector, routes, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY);
                 CastSession session = sessions.getCurrentCastSession();
                 if (session != null && session.isConnected()) bind(session);
                 call.resolve(device());
             } catch (RuntimeException error) {
+                release();
                 call.reject("Cast unavailable", error);
             }
         });
@@ -65,10 +82,16 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
     @PluginMethod public void choose(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             try {
+                if (sessions == null || pending != null || bound != null) {
+                    call.reject("Cast picker unavailable");
+                    return;
+                }
                 pending = call;
-                MediaRouteChooserDialog dialog = new MediaRouteChooserDialog(getActivity());
+                dialog = new MediaRouteChooserDialog(getActivity());
                 dialog.setRouteSelector(selector);
-                dialog.setOnCancelListener(ignored -> fail("cancel"));
+                dialog.setOnCancelListener(ignored -> {
+                    if (pending == call) fail("cancel");
+                });
                 dialog.show();
             } catch (RuntimeException error) {
                 pending = null;
@@ -83,6 +106,7 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
     }
 
     private void bind(CastSession session) {
+        if (sessions == null) return;
         try {
             session.setMessageReceivedCallbacks(namespace, (device, channel, data) -> {
                 JSObject event = new JSObject();
@@ -119,7 +143,12 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
     @PluginMethod public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             try {
-                sessions.endCurrentSession(true);
+                CastContext context = CastContext.getSharedInstance();
+                if (context == null) {
+                    call.reject("Cast unavailable");
+                    return;
+                }
+                context.getSessionManager().endCurrentSession(true);
                 call.resolve();
             } catch (RuntimeException error) {
                 call.reject("Could not stop casting", error);
@@ -129,12 +158,17 @@ public final class RoomCast extends Plugin implements SessionManagerListener<Cas
 
     private void release() {
         fail("cancel");
+        if (dialog != null) dialog.dismiss();
+        dialog = null;
         if (router != null) router.removeCallback(routes);
         if (sessions != null) sessions.removeSessionManagerListener(this, CastSession.class);
+        sessions = null;
+        router = null;
+        selector = null;
         if (bound != null) {
             try {
                 bound.removeMessageReceivedCallbacks(namespace);
-            } catch (IOException error) {
+            } catch (IOException | RuntimeException error) {
                 android.util.Log.w("RoomCast", "Channel already closed", error);
             }
             bound = null;

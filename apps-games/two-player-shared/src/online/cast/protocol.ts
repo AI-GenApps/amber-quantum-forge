@@ -20,6 +20,7 @@ export function response(raw: string, id: string, now: number) {
   if (raw.length > 200) return;
   try {
     const value = JSON.parse(raw);
+    if (request(value) === id) return null;
     if (
       value?.request === id &&
       Object.keys(value).length === 3 &&

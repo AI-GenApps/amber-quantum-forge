@@ -107,3 +107,9 @@ Review checks passed for all 70 typecheck tasks, root check with warnings, Knip,
 ## Step 4 notes
 
 `apps-games/two-player-tv/` is a native Android WebView app for `/tv`, with separate live and staging builds. The manual **Thumbfoolery TV** workflow tests the staging build on an Android TV emulator: remote, live staging room, Chess, restart, background and network loss. Screens are in `apps-games/two-player-docs/android-tv/`. Still open: a real TV, a signed release build and the Play listing.
+
+## Step 4b review
+
+A new Cast navigation clears the previous viewer. Reloading recovers it. A second sender receives only its request ID while the screen is occupied. Updated Android discovery and picker cleanup, same-tab Chrome session recovery, the setup guide, privacy text and screenshots.
+
+Local verification passed 23 TV cases, one Cast-disabled case, four simulated Cast cases, five Cast unit tests, 18 mobile tests, 70 typecheck tasks, root check with warnings, Knip and the staging Android debug build. Cold production Chess loaded 101,457 compressed JS bytes. Four sound assertions failed in the broad web run with 2,180 passes. All 66 tests in those four files passed on a serial rerun. Physical registration, discovery and remote controls still need hardware.

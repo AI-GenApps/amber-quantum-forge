@@ -51,6 +51,15 @@ function Connect({
     },
     [],
   );
+  useEffect(() => {
+    if (casting && replace && !cast.name && !busy && !cast.connecting) {
+      awaitingDecision.current = false;
+      track(false);
+      confirm(undefined);
+      set("");
+      say("Casting stopped.");
+    }
+  }, [casting, replace, cast.name, busy, cast.connecting]);
   const locked = busy || cast.connecting;
   async function cancelCast() {
     awaitingDecision.current = false;
@@ -59,7 +68,7 @@ function Connect({
     await cast.stop();
   }
   async function send(remove = false, pairing = code, fromCast = casting) {
-    awaitingDecision.current = false;
+    awaitingDecision.current = fromCast;
     wait(true);
     try {
       const res = await fetch(serviceOrigin + root + "/" + access.room + "/tv", {
@@ -76,13 +85,13 @@ function Connect({
           say("The TV changed. Try again.");
           return;
         }
-        awaitingDecision.current = fromCast;
         confirm(current);
         say("This room is already on a TV. Replace it?");
         return;
       }
       confirm(undefined);
       if (res.ok) {
+        awaitingDecision.current = false;
         if (fromCast) cast.paired();
         set("");
         track(false);

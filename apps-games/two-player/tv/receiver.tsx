@@ -44,6 +44,10 @@ function start() {
   );
   context.addCustomMessageListener(namespace, ({ senderId, data }) => {
     const id = request(data);
+    if (id && state.frame) {
+      context.sendCustomMessage(namespace, senderId, { request: id });
+      return;
+    }
     if (id && state.code && state.until && state.until > Date.now())
       context.sendCustomMessage(namespace, senderId, {
         request: id,
@@ -60,7 +64,7 @@ function start() {
     customNamespaces: { [namespace]: system.MessageType.JSON },
   });
 }
-if (castId && Number(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]) >= 110) {
+if (castId && Number(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]) >= 94) {
   render(<p>Starting Thumbfoolery…</p>, root);
   const script = document.createElement("script");
   script.src = "https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js";

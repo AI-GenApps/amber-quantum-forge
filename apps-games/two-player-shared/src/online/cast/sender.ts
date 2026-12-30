@@ -10,12 +10,12 @@ let receive: ((raw: string) => void) | undefined;
 export const message = (raw: string) => receive?.(raw);
 export function pairingCode(sender: Sender, signal: AbortSignal) {
   const request = crypto.randomUUID();
-  return new Promise<string>((resolve, reject) => {
-    const done = (code?: string) => {
+  return new Promise<string | null>((resolve, reject) => {
+    const done = (code?: string | null) => {
       clearInterval(timer);
       signal.removeEventListener("abort", cancel);
       receive = undefined;
-      if (code) resolve(code);
+      if (code !== undefined) resolve(code);
       else reject(Error("Cast pairing interrupted"));
     };
     const cancel = () => done();
@@ -27,7 +27,7 @@ export function pairingCode(sender: Sender, signal: AbortSignal) {
     const timer = setInterval(poll, 750);
     receive = (raw) => {
       const code = response(raw, request, Date.now());
-      if (code) done(code);
+      if (code !== undefined) done(code);
     };
     signal.addEventListener("abort", cancel);
     poll();

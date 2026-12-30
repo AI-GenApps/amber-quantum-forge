@@ -39,8 +39,8 @@ export function useCast(
       .catch(() => console.warn("Cast unavailable"));
     return () => {
       disposed = true;
-      off?.();
       pending.current?.abort();
+      off?.();
     };
   }, [room]);
   async function stop() {
@@ -52,7 +52,7 @@ export function useCast(
   }
   async function start() {
     const value = sender.current;
-    if (!value) return;
+    if (!value || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     set(true);
@@ -62,6 +62,10 @@ export function useCast(
       await value.choose();
       chosen = true;
       const code = await pairingCode(value, controller.signal);
+      if (code === null) {
+        say("This screen is already showing a room.");
+        return;
+      }
       await pair(code);
     } catch (error) {
       if (chosen) await stop();

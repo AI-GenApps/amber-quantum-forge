@@ -12,6 +12,11 @@ export type Display = {
 export function connect(update: (d: Display) => void, endCast?: () => void) {
   let access: Access | null = null;
   try {
+    if (endCast) {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (!(navigation instanceof PerformanceNavigationTiming && navigation.type === "reload"))
+        sessionStorage.removeItem(key);
+    }
     access = credentials
       .omit({ invite: true })
       .nullable()
@@ -19,6 +24,7 @@ export function connect(update: (d: Display) => void, endCast?: () => void) {
   } catch {
     console.warn("TV storage unavailable");
   }
+  let ended = false;
   let ws: WebSocket | undefined;
   let timer = 0,
     heartbeat = 0,
@@ -46,6 +52,7 @@ export function connect(update: (d: Display) => void, endCast?: () => void) {
     old?.close();
   }
   function open() {
+    if (ended) return;
     stop();
     if (!access) show({});
     else show({ frame: state.frame, retry: true });
@@ -140,6 +147,7 @@ export function connect(update: (d: Display) => void, endCast?: () => void) {
     if (access && ws?.readyState === 1) ws.send("leave");
     remember(null);
     if (endCast) {
+      ended = true;
       stop();
       endCast();
       return;

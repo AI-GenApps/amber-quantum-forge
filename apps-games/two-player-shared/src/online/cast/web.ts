@@ -18,6 +18,7 @@ interface Context {
   addEventListener(event: string, cb: () => void): void;
   removeEventListener(event: string, cb: () => void): void;
 }
+declare const chrome: { cast: { AutoJoinPolicy: { TAB_AND_ORIGIN_SCOPED: string } } };
 declare const cast: {
   framework: {
     CastContext: { getInstance(): Context };
@@ -27,7 +28,10 @@ declare const cast: {
 function web(): Sender {
   const context = cast.framework.CastContext.getInstance();
   const events = cast.framework.CastContextEventType;
-  context.setOptions({ receiverApplicationId: castId, autoJoinPolicy: "page_scoped" });
+  context.setOptions({
+    receiverApplicationId: castId,
+    autoJoinPolicy: chrome.cast.AutoJoinPolicy.TAB_AND_ORIGIN_SCOPED,
+  });
   return {
     watch(fn) {
       let current: Session | null = null;
