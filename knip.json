@@ -2,10 +2,12 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      "ignoreDependencies": ["vercel"],
+      "ignoreDependencies": ["vercel", "playwright-core"],
+      "ignoreBinaries": ["adb"],
       "entry": [
         "scripts/**/*.test.ts",
         "scripts/ci-affected.ts",
+        "apps-games/two-player-tv/smoke/run.mjs",
         "scripts/portals/package.ts",
         "scripts/games/playables-server.ts",
         "apps-roblox/*/src/**/*.client.ts",
