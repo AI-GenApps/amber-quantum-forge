@@ -46,6 +46,7 @@ document.body.append(room);
 async function surface(slug: StageGame, n: number, other: boolean) {
   const session = {
     me: { seat: n },
+    players: [{ seat: 1 }, { seat: 2 }],
     connected: true,
     roster: { phase: "playing" },
     group: { summary: { cards: [] } },
