@@ -78,6 +78,8 @@ jobs:
           "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
       - run: cd ../.. && bun install --frozen-lockfile
       - name: Build and verify staging assets
+        env:
+          VITE_DUO_CAST_STAGING: ${{ vars.VITE_DUO_CAST_STAGING }}
         run: |
           bun run build:staging
           node scripts/verify.mjs dist staging

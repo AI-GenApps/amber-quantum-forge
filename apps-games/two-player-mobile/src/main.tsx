@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import {
   createAudioManager,
   createDefaultAdapter,
@@ -12,11 +13,14 @@ import { render } from "preact";
 import { installSfx } from "../../two-player-shared/src/feel";
 import { newMatchSeed } from "../../two-player-shared/src/loop/rng";
 import { hidden } from "../../two-player-shared/src/online/capabilities";
+import { mobileRooms } from "../../two-player-shared/src/online/origin";
 import { bootServices } from "../../two-player-shared/src/shell/boot";
 import { installTheme, PALETTE } from "../../two-player-shared/src/theme";
 import { register } from "./launch";
 import { Root } from "./Root";
 
+if (Capacitor.getPlatform() === "android")
+  mobileRooms.cast = async () => (await import("./cast")).load();
 void register().catch(() => console.warn("Could not register phone actions"));
 injectKitStyles();
 installTheme();
