@@ -7,6 +7,7 @@ import { reset } from "./party-state";
 import type { Results } from "./results";
 import { clearGame, defer, played, type Saved } from "./saved-state";
 import { advance, start } from "./table";
+import { publicPoker } from "./tv-games";
 import { screen } from "./tv-view";
 
 function begin(s: Saved, now: number, pair: boolean) {
@@ -126,6 +127,8 @@ export function gameCommand(
     if (s.table.turn === null) {
       const board = screen(s.table);
       if (board) s.finished = { board, matchId: a.matchId };
+      if (s.table.game === "poker")
+        s.finished = { poker: publicPoker(s.table), matchId: a.matchId };
       db.table(s, now);
     }
     return true;

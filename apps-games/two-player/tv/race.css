@@ -1,0 +1,19 @@
+.tv-race{grid-template-columns:80vh 1fr;gap:7vh}
+.tv-race svg{display:block;width:100%;fill:var(--ink);font-family:"Lilita One",sans-serif}
+.tv-race header b{font-size:4.7vh;line-height:1}
+.tv-race .tv-panel{gap:2.2vh}
+.tv-race .tv-who{height:11vh}
+.tv-race .tv-who strong{flex:none;font-size:5.4vh}
+.tv-race .tv-who small{display:block;font-weight:700;font-size:2.9vh}
+.tv-roll{display:flex;align-items:center;gap:2vh}
+.tv-roll svg{width:12vh;flex:none}
+.tv-roll-name{display:flex;gap:1vh;white-space:nowrap;font-size:5vh}
+.tv-race .sl-cell--cream{fill:#fffdf5}
+.tv-race .sl-cell--sand{fill:#f4d396}
+.tv-race .sl-cell--finish{fill:var(--yellow)}
+.tv-race .sl-num{font-size:3.35px;fill:#503821;stroke:#fff8df;stroke-width:.45;paint-order:stroke;stroke-linejoin:round}
+.tv-race .sl-ladder{stroke-linecap:round;stroke:#0a7567;stroke-width:.85}
+.tv-race .sl-ladder__rung{stroke-width:.6}
+.tv-race .sl-snake__body{stroke:#201a3588;stroke-width:.35;stroke-linejoin:round}
+.tv-race .sl-snake__eye{fill:white}
+.tv-race .sl-snake__tongue{stroke:#d92d2d;stroke-width:.5;fill:none;stroke-linecap:round}

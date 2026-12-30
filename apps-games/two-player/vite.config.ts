@@ -13,8 +13,8 @@ export default defineConfig({
     outDir: "dist",
     target: "es2022",
     modulePreload: {
-      resolveDependencies: (_, dependencies, { hostId }) =>
-        hostId.startsWith("assets/catalog-")
+      resolveDependencies: (chunk, dependencies, { hostId }) =>
+        hostId.startsWith("assets/catalog-") || chunk.startsWith("assets/start-")
           ? dependencies.filter((path) => !path.endsWith(".js"))
           : dependencies,
     },

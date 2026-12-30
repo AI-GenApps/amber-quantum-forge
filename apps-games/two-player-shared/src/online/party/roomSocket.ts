@@ -1,11 +1,23 @@
 import { isTable } from "@repo/duo-protocol/games";
-import type { Result, Roster, SavedRoster } from "@repo/duo-protocol/party";
+import type { LobbyData, Result, Roster, SavedRoster, Summary } from "@repo/duo-protocol/party";
 import { notify } from "../../shell/notifications";
 import type { Match } from "../match";
 import { Network } from "./network";
 import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
 import { openRoom } from "./socket";
+
+function summary(data: LobbyData): Summary {
+  return {
+    cards: data.players.map(({ seat, profile, totals }) => ({ seat, profile, ...totals })),
+    recent: data.recent
+      .filter((r) => r.source === "confirmed" || r.source === "table")
+      .map((r) => ({
+        game: r.game,
+        winner: data.players.find((p) => p.id === r.winnerId)?.seat ?? null,
+      })),
+  };
+}
 export abstract class RoomSocket extends Network {
   final?: {
     result: Result;
@@ -66,7 +78,7 @@ export abstract class RoomSocket extends Network {
                 screen: roster.screen,
               };
             }
-            this.group.summary = this.savedRoom.summary(msg);
+            this.group.summary = summary(msg);
             this.sync(roster, ws);
             roster = undefined;
           }

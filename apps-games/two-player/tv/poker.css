@@ -1,0 +1,28 @@
+.tv-poker{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:0;isolation:isolate}
+.tv-poker:before{content:"";position:absolute;inset:-6vh -6vw;background:#201a35;z-index:-2}
+.tv-poker header{width:100%;color:#fffdf5}
+.tv-poker header>b{flex:none}
+.tv-poker header span{margin-left:auto}
+.tv-poker button{color:var(--ink)}
+.tv-poker button:focus{outline-color:var(--yellow)}
+.tv-felt{position:absolute;inset:23% 4% 11%;border-radius:36vh;background:#17765a;border:1.6vh solid #0c4635;z-index:-1;box-shadow:inset 0 0 0 .4vh #ffffff40}
+.tv-seats,.tv-seat,.tv-middle>div,.tv-pocket{display:flex;align-items:center;justify-content:center;gap:2.5vh}
+.tv-seats{width:100%}
+.tv-seat{width:31.8%;height:18.5vh;gap:1.4vh;padding:1.4vh;border-color:#100d1c;box-shadow:.6vh .6vh #100d1c}
+.tv-seat[data-fold=true]{background:#b3abbc}
+.tv-seat>div:first-of-type{flex:1;font-size:3vh}
+.tv-seat .tv-avatar{position:relative}
+.tv-seat .tv-avatar b{position:absolute;right:-1vh;bottom:-1.3vh;background:white;color:var(--ink);border:.4vh solid;border-radius:50%;width:3.9vh;text-align:center;font-size:2.6vh}
+.tv-seat .tv-cut{font-size:4.2vh}
+.tv-seat strong{display:block;font-size:3.2vh;text-align:left;white-space:nowrap}
+.tv-pocket{gap:.4vh;position:relative;flex:none}
+.tv-pocket[data-open=true]{margin-bottom:3.6vh}
+.tv-pocket>b:last-child{position:absolute;top:106%;font-size:2.45vh;white-space:nowrap}
+.tv-pocket i{width:5.7vh;height:8vh;background:repeating-linear-gradient(45deg,#4058da 0 .55vh,#7693ff .55vh .9vh);border:.38vh solid var(--ink);border-radius:1vh;box-shadow:inset 0 0 0 .4vh white}
+.tv-middle{text-align:center;color:var(--yellow);font-size:5.9vh}
+.tv-middle>div{gap:1.6vh;margin-bottom:1vh}
+.tv-face,.tv-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;width:15.5vh;height:21vh;background:#fffdf5;border-radius:1.9vh;color:var(--ink);line-height:1;font-size:9vh;box-shadow:0 .6vh #0c4635}
+.tv-face span{font:700 .94em/1 sans-serif}
+.tv-face[data-red=true]{color:#ce2636}
+.tv-slot{background:#ffffff12;border:.55vh dashed #ffffff70;box-shadow:none}
+.tv-pocket .tv-face{font-size:4.3vh;width:7.5vh;height:10.1vh;border:.35vh solid var(--ink);border-radius:1vh;box-shadow:none}

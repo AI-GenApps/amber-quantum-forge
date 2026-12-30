@@ -28,7 +28,7 @@ const SQUARES = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, i) => i + 1)
 
 const line = (a: Pt, b: Pt) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
 
-function Cells() {
+export function Cells({ labels = true }: { labels?: boolean }) {
   return (
     <g data-testid="cells">
       {SQUARES.map((square) => {
@@ -51,9 +51,11 @@ function Cells() {
                     : "sl-cell sl-cell--sand"
               }
             />
-            <text x={x + 0.8} y={y + 4.6} class="sl-num">
-              {square}
-            </text>
+            {labels && (
+              <text x={x + 0.8} y={y + 4.6} class="sl-num">
+                {square}
+              </text>
+            )}
           </g>
         );
       })}
@@ -61,7 +63,7 @@ function Cells() {
   );
 }
 
-function Ladders() {
+export function Ladders() {
   return (
     <g data-testid="ladders">
       {JUMP_ART.filter(({ jump }) => jump.kind === "ladder").map(({ jump }) => {
@@ -81,7 +83,7 @@ function Ladders() {
   );
 }
 
-function Snakes() {
+export function Snakes() {
   const shapes = useMemo(
     () =>
       JUMP_ART.filter(({ jump }) => jump.kind === "snake").map(({ jump, index }) => ({

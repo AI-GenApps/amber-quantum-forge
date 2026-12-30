@@ -42,7 +42,7 @@ export abstract class Race {
     const r = this.roster;
     if (!r || !this.board) return;
     const key = r.generation + "." + r.revision;
-    if (this.savedRoom) this.savedRoom.race(this.board.move, this.board.winner);
+    if (this.savedRoom) this.savedRoom.race(this.board);
     else if (this.host && this.board.winner && r.phase === "playing" && this.submitted !== key) {
       this.submitted = key;
       this.act("result");
@@ -98,7 +98,7 @@ export abstract class Race {
         return;
       }
       this.board = f.board;
-      this.savedRoom?.race(f.board.move, f.board.winner);
+      this.savedRoom?.race(f.board);
     } else if (f.type === "roll" && this.board && r.phase === "playing" && this.connected) {
       const previous = this.board;
       this.board = partyRoll(previous, player.seat, f.move, this.rng);

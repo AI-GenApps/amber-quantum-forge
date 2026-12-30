@@ -3,6 +3,7 @@ import { duel, lineup, publicScore } from "./lineup";
 import type { Results } from "./results";
 import type { Saved } from "./saved-state";
 import { project, type Round } from "./table";
+import { publicPoker, raceBoard } from "./tv-games";
 
 export function screen(t?: Round) {
   if (!t || (t.game !== "chess" && t.game !== "checkers")) return;
@@ -26,6 +27,8 @@ export function frame(s: Saved, db: Results, now: number) {
     last && last.matchId === s.finished?.matchId && !s.active && !game
       ? Math.max(0, last.finishedAt + 20000 - now)
       : 0;
+  const pending = s.phase === "result" && s.finished?.matchId !== last?.matchId;
+  const race = pending ? s.finished?.race : raceBoard(s);
   return tvFrame.parse({
     title: s.style?.name || members.map((m) => m.name).join(" & "),
     members,
@@ -34,7 +37,9 @@ export function frame(s: Saved, db: Results, now: number) {
     game,
     live: !!s.active,
     paused: s.phase === "paused",
-    turn: t?.turn ?? null,
+    turn: race?.turn ?? t?.turn ?? null,
+    race,
+    poker: publicPoker(t),
     scores:
       t?.game === "poker"
         ? line.players.map((id) => t.state.players[t.seats.indexOf(seat(id))]!.chips)
@@ -46,6 +51,8 @@ export function frame(s: Saved, db: Results, now: number) {
           winner: last.winnerId ? name(last.winnerId) : null,
           players: last.playerIds.map((id) => data.players.find((p) => p.id === id)?.seat ?? null),
           remaining,
+          poker: remaining ? s.finished?.poker : undefined,
+          race: remaining && s.finished?.race?.winner ? s.finished.race : undefined,
           board: remaining && last.matchId === s.finished?.matchId ? s.finished.board : undefined,
         }
       : undefined,

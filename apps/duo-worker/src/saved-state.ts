@@ -36,12 +36,18 @@ export type Active = {
   playerIds: string[];
   seatToId: Record<number, string>;
   change?: { requestId: string; from: string; declined: boolean };
+  feed?: { value: import("@repo/duo-protocol/tv").PublicFeed; next: number };
   progress: number;
   votes: Record<string, number>;
 };
 export interface Saved extends State {
   tv?: { hash: string; id: string; by: string };
-  finished?: { matchId: string; board?: import("@repo/duo-protocol/tv").PublicBoard };
+  finished?: {
+    matchId: string;
+    board?: import("@repo/duo-protocol/tv").PublicBoard;
+    poker?: import("@repo/duo-protocol/tv").TvFrame["poker"];
+    race?: import("@repo/duo-protocol/party").Board | undefined;
+  };
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;
   line?: string[];
   pair?: string[];

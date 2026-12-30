@@ -1,10 +1,10 @@
 import type {
+  Board,
   Choice,
   LobbyData,
   Result,
   SavedEvent,
   SavedRoster,
-  Summary,
 } from "@repo/duo-protocol/party";
 import { nextChangeId } from "@repo/duo-protocol/party";
 import { prepareKey, random } from "./access";
@@ -255,18 +255,25 @@ export class SavedRoom {
   get awaiting() {
     return this.requested;
   }
-  race(move: number, winner: number | null) {
+  race(board: Board) {
+    const { move, winner } = board;
     const r = this.roster;
     if (r?.selected !== "snakes-ladders") return;
     const matchId = r.matchId ?? r.afterMatchId;
     if (!matchId) return;
-    if (winner !== null) this.finish(matchId, r.selected, winner);
+    const feed = r.hostId === r.you ? { game: r.selected, board } : undefined;
+    if (winner !== null) this.finish(matchId, r.selected, winner, feed);
     else if (move > 0 && this.raceMove !== matchId + move) {
       this.raceMove = matchId + move;
-      this.send({ type: "progress", move, matchId });
+      this.send({ type: "progress", move, matchId, feed });
     }
   }
-  finish(matchId: string, game: Choice, seat: number | string | null) {
+  finish(
+    matchId: string,
+    game: Choice,
+    seat: number | string | null,
+    feed?: import("@repo/duo-protocol/tv").PublicFeed,
+  ) {
     if (
       this.lastFinish === matchId ||
       (this.receipts.has(matchId) && this.receipts.get(matchId) !== "pending")
@@ -279,22 +286,15 @@ export class SavedRoom {
     this.lastFinish = matchId;
     this.waitingSince = Date.now();
     this.outbox.queue(matchId, game, winner);
-    this.outbox.flush(this.send, true, matchId);
+    this.outbox.flush(
+      (f) => this.send(feed && f.matchId === matchId ? { ...f, feed } : f),
+      true,
+      matchId,
+    );
   }
   retry() {
     if (this.exiting) return;
     if (this.next && !this.saving) this.proceed();
     this.outbox.flush(this.send, false, this.roster?.matchId);
-  }
-  summary(data: LobbyData): Summary {
-    return {
-      cards: data.players.map(({ seat, profile, totals }) => ({ seat, profile, ...totals })),
-      recent: data.recent
-        .filter((r) => r.source === "confirmed" || r.source === "table")
-        .map((r) => ({
-          game: r.game,
-          winner: data.players.find((p) => p.id === r.winnerId)?.seat ?? null,
-        })),
-    };
   }
 }

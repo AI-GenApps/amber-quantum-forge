@@ -13,12 +13,13 @@ import type { Saved } from "./saved-state";
 import { createState, projection, pruneSaved, schedule, supported } from "./saved-state";
 import { summary } from "./saved-summary";
 import { viewer } from "./tv";
+import { acceptFeed } from "./tv-games";
 
 type Action = (
   s: Saved,
   now: number,
   after: (fn: () => void) => void,
-) => "delete" | "write" | "silent" | undefined;
+) => "delete" | "write" | "silent" | "feed" | undefined;
 const key = "savedParty";
 export class SavedParty {
   private db: Results;
@@ -100,7 +101,7 @@ export class SavedParty {
       }
       const publish = changed || op === "write" || expired.length > 0;
       if (publish) s.sequence++;
-      if (publish || op === "silent") {
+      if (publish || op === "silent" || op === "feed") {
         if (!supported(s)) throw Error("Invalid saved room transition");
         storage.sql.exec(
           "UPDATE saved_meta SET played=? WHERE played IS NOT ?",
@@ -110,7 +111,7 @@ export class SavedParty {
         storage.kv.put(key, s);
       }
       const finalTable = table?.turn === null && !s.selected ? table : undefined;
-      return { deleted: false as const, s, publish, expired, finalTable };
+      return { deleted: false as const, s, publish, feed: op === "feed", expired, finalTable };
     });
     if (!state) return false;
     if (state.expiry !== undefined) {
@@ -263,6 +264,8 @@ export class SavedParty {
         if (c.type === "signal") return relay(this.ctx, s, m, c, after);
         if (c.type === "finish" || c.type === "noReport") {
           const r = this.db.report(s, m.id, c, now, arrival);
+          if (r?.status === "disputed" && s.finished?.matchId === c.matchId) delete s.finished.race;
+          else if (r && c.type === "finish") acceptFeed(s, m.id, c, now);
           if (!r) {
             if (c.type === "finish" && this.db.obsolete(s, c.matchId))
               after(() => send(ws, { type: "receipt", matchId: c.matchId, status: "unconfirmed" }));
@@ -283,7 +286,9 @@ export class SavedParty {
         }
         const change = gameCommand(s, m, c, this.db, now);
         if (change === "capacity") after(() => send(ws, { type: "capacity" }));
-        else if (change) return c.type === "progress" ? "silent" : "write";
+        else if (change && c.type === "progress")
+          return acceptFeed(s, m.id, c, now) ? "feed" : "silent";
+        else if (change) return "write";
         else if (c.type === "pairReady") after(() => send(ws, projection(s, m.id)));
       };
       return this.apply(action, undefined, arrival);

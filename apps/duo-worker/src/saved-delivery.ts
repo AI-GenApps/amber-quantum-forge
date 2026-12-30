@@ -59,6 +59,7 @@ export function publish(
         deleted: false;
         s: Saved;
         publish: boolean;
+        feed?: boolean;
         expired: Receipt[];
         finalTable?: Saved["table"];
       },
@@ -78,7 +79,7 @@ export function publish(
       const meta = info(ws);
       if (meta.viewer) {
         if (meta.viewer !== s.tv?.id) return ws.close(4001);
-        if (standings) ws.send(JSON.stringify(frame(s, db, now)));
+        if (standings || state.feed) ws.send(JSON.stringify(frame(s, db, now)));
         return;
       }
       const { until } = meta;

@@ -1,9 +1,12 @@
 import type { TvFrame } from "@repo/duo-protocol/tv";
 import { CATALOG } from "@web-games/two-player-shared/catalog";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
 import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
+
+import { Poker } from "./Poker";
+import { Race } from "./Race";
 
 const title = (slug: string | null) =>
   slug === "poker" ? "Poker" : (CATALOG.find((g) => g.slug === slug)?.name ?? "Choosing a game");
@@ -17,11 +20,17 @@ function Avatar({ name, seat }: { name: string; seat: number }) {
 export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void }) {
   const { members, game, last } = f;
   const [ended, set] = useState(false);
-  useEffect(() => {
+  const [showdown, show] = useState(false);
+  useLayoutEffect(() => {
     set(false);
+    show(!!last?.poker && last.remaining > 14000);
     if (!last?.remaining) return;
     const timer = setTimeout(() => set(true), last.remaining);
-    return () => clearTimeout(timer);
+    const endHand = setTimeout(() => show(false), Math.max(0, last.remaining - 14000));
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(endHand);
+    };
   }, [last]);
   const final = !!last?.remaining && !ended;
   const board = final ? last.board : f.board;
@@ -55,7 +64,13 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       Leave TV
     </button>
   );
-  const result = last?.winner ? last.winner + " wins" : "Draw";
+  const result = last?.winner ? (
+    <span class="tv-winner">
+      <span class="tv-cut">{last.winner}</span> wins
+    </span>
+  ) : (
+    "Draw"
+  );
   const opponent =
     last?.players.length === 2 && last.winner
       ? last.players
@@ -67,6 +82,20 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       {f.live ? "Watching" : "In line"} · {names(f.waiting).join(", ")}
     </div>
   );
+  const poker = final && showdown ? last.poker : f.poker;
+  if (poker)
+    return (
+      <Poker frame={f} table={poker}>
+        {quit}
+      </Poker>
+    );
+  const race = final ? last.race : f.race;
+  if (race)
+    return (
+      <Race frame={f} board={race} result={final ? result : null}>
+        {quit}
+      </Race>
+    );
   if (f.live || final) {
     const slug = final ? last.game : game;
     const art = slug && thumbnailFor(slug);
@@ -117,7 +146,12 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
               </div>
             ))}
           </div>
-          {final ? <div class="tv-cut">Up next · {names(f.players).join(" vs ")}</div> : waiting}
+          {final
+            ? slug !== "poker" &&
+              slug !== "snakes-ladders" && (
+                <div class="tv-cut">Up next · {names(f.players).join(" vs ")}</div>
+              )
+            : waiting}
         </div>
       </div>
     );
@@ -179,7 +213,13 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
             Last game
             <b class="tv-cut">
               {last
-                ? title(last.game) + " · " + (opponent ? last.winner + " beat " + opponent : result)
+                ? title(last.game) +
+                  " · " +
+                  (opponent
+                    ? last.winner + " beat " + opponent
+                    : last.winner
+                      ? last.winner + " wins"
+                      : "Draw")
                 : "No games yet"}
             </b>
           </div>

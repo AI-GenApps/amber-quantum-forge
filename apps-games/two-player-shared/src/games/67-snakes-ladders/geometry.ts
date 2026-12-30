@@ -15,7 +15,7 @@ export const CELL = 10;
 export const BOARD_VIEW = { width: 100, height: 108 } as const;
 
 /** Centre of a board square (1 to 100). */
-const squareCentre = (square: number): Pt => {
+export const squareCentre = (square: number): Pt => {
   const { col, row } = squareCell(square);
   return { x: col * CELL + CELL / 2, y: (BOARD_SIZE - 1 - row) * CELL + CELL / 2 };
 };
@@ -65,6 +65,7 @@ export const ladderShape = (from: number, to: number): LadderShape => {
 };
 
 export interface SnakeShape {
+  readonly centre: readonly Pt[];
   /** Closed outline of the tapered body. */
   readonly outline: string;
   /** Centres of the diamond pattern with their size. */
@@ -109,6 +110,7 @@ export const snakeShape = (head: number, tail: number, index: number): SnakeShap
     .map(({ at, size }) => ({ at, size }));
   return {
     outline,
+    centre,
     diamonds,
     head: centre[0] ?? a,
     headAngle: (Math.atan2(-d.y, -d.x) * 180) / Math.PI,

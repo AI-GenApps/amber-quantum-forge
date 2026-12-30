@@ -1,0 +1,85 @@
+import type { SavedCommand } from "@repo/duo-protocol/saved-party";
+import { publicFeed, type TvFrame } from "@repo/duo-protocol/tv";
+import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { best } from "@web-games/two-player-core/games/116-poker";
+import type { Saved } from "./saved-state";
+import type { Round } from "./table";
+
+export function publicPoker(t?: Round): TvFrame["poker"] {
+  if (t?.game !== "poker") return;
+  const { board, players, dealer, settled } = t.state;
+  const show = settled && players.filter((p) => !p.folded).length > 1;
+  return {
+    dealer: t.seats[dealer]!,
+    community: board,
+    pot: players.reduce((sum, p) => sum + p.paid, 0),
+    players: players.map((p, i) => ({
+      seat: t.seats[i]!,
+      chips: p.chips,
+      stake: p.bet,
+      won: p.won,
+      last: p.folded ? "Fold" : (labels.find((label) => label === p.last) ?? ""),
+      reveal:
+        show && !p.folded
+          ? { pair: [p.cards[0]!, p.cards[1]!], label: best([...board, ...p.cards]).label! }
+          : undefined,
+    })),
+  };
+}
+const labels = ["SB", "BB", "Bet", "Raise", "Call", "Check", "All in"] as const;
+
+export function raceBoard(s: Saved) {
+  if (s.active?.game !== "snakes-ladders") return;
+  return (
+    s.active.feed?.value.board ??
+    startParty(
+      s.members.map((m) => m.seat),
+      s.generation,
+    )
+  );
+}
+
+export function acceptFeed(
+  s: Saved,
+  member: string,
+  c: Extract<SavedCommand, { type: "progress" | "finish" }>,
+  now: number,
+) {
+  if (!c.feed || member !== s.hostId || member !== s.members[0]?.id) return false;
+  const feed = publicFeed.safeParse(c.feed).data;
+  if (!feed || feed.game !== s.selected) return false;
+  const { board: b } = feed;
+  const { seats, move, winner } = b;
+  if (
+    seats.join() !== s.members.map((m) => m.seat).join() ||
+    b.turn !== seats[(s.generation - 1 + move - Number(winner !== null)) % seats.length]
+  )
+    return false;
+  const a = s.active;
+  if (c.type === "finish") {
+    if (
+      !winner ||
+      c.game !== feed.game ||
+      c.winnerId !== s.members.find((m) => m.seat === winner)?.id ||
+      s.finished?.matchId !== c.matchId ||
+      s.finished.race?.winner ||
+      move <= (s.finished.race?.move ?? 0)
+    )
+      return false;
+    s.finished.race = b;
+    return true;
+  }
+  if (
+    !a ||
+    a.matchId !== c.matchId ||
+    a.game !== feed.game ||
+    a.playerIds[0] !== member ||
+    s.phase !== "playing" ||
+    winner !== null ||
+    move !== c.move ||
+    (a.feed && (move <= a.feed.value.board.move || a.feed.next > now + 300))
+  )
+    return false;
+  a.feed = { value: feed, next: Math.max(now, a.feed?.next ?? 0) + 100 };
+  return true;
+}

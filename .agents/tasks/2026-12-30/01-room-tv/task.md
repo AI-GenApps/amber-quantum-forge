@@ -1,6 +1,6 @@
 # Room TV
 
-Status: approved 2026-12-30, step 1 implemented, 1b awaiting review. Screens: [screens.html](screens.html).
+Status: approved 2026-12-30, steps 1 and 1b implemented, step 2 awaiting review. Screens: [screens.html](screens.html).
 
 A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
 
@@ -68,3 +68,12 @@ Browser coverage lives in `saved-tv.spec.ts` in the pilot workflow’s verify jo
 The TV now waits for the code server to resolve a renewal, retries a new grant for up to three backoff intervals and asks for confirmation before leaving. Playing colors follow the pair after rotation. Choosing another game clears the result display. An authenticated viewer is excluded from the room socket count.
 
 Verification covered 215 Worker tests, 12 TV browser cases and 22 local browser cases. The production Chess route loaded 101,328 compressed JS bytes after removing JavaScript preload lists from the game catalog. Its CSS preloads remain in place. The bundle targets ES2022. Tests simulated missing dynamic viewport units and AbortSignal.timeout on current Chromium. A Chromium 90 device still needs a direct check. Screenshots and run logs are in `/tmp/room-tv-1b-review/`.
+
+## Step 2 implementation notes
+
+- [x] Poker. The Worker builds a public table directly from the game state. Live frames contain community cards, pot, dealer, seats, chips, street stakes and public actions. Only a contested showdown includes the remaining players’ pairs and hand labels. A fold win shows no cards. Saved rooms play one hand per match. The first six seconds of the 20-second result window show the settled hand and payouts. Play again starts a fresh deal.
+- [x] Snakes & Ladders. The leader attaches a game-specific public board to the existing progress vote or finish report. The optional payload is validated separately so an invalid board cannot reject a valid vote. The Worker checks the connection, leader, match, game, seats, move, turn and winner. It allows a burst of four updates and replenishes one every 100 ms. The latest accepted board rides the existing room write, survives sleep and is available on viewer authentication. Only viewers receive live board updates. Before the first roll, the Worker derives the starting positions from the seats and round. The phones retain control of the rules and result confirmation.
+- [x] TV layouts reuse the room type, colors, remote controls and safe area. Poker uses the dark felt layout from screen 4. Snakes & Ladders reuses the local SVG board and follows its snake curves. Numbered pieces match the phone seat colors. Reduced motion, reloads and missed frames snap to the current positions.
+- [x] Verified pilot, party, theme and dummy production builds, theme isolation, 30 theme captures, both static checks and both Worker dry runs. Inspected real room captures at 1280×720 and 1920×1080 in `/tmp/room-tv-2/`. Production cold Chess loaded 101,260 compressed JS bytes against the 102,400-byte limit.
+
+Root check, typecheck and Knip passed. Unit tests passed for Worker (219), protocol (15), selected core (407), Snakes (39), web (2,178), mobile (18), inventory (1) and themes (4). Browser passes included local (22), reconnect (10), loss/settings (8), TV (16 twice), themed (1), invitation/settings (2), production theme (1) and production scenarios (25). Paired shards recorded 61 and 62 passes and 14 and 4 skips. One older Worker admission timeout passed on isolated retry. All 17 gated party/group cases passed with party enabled. TURN relay remains unverified without RELAY_SECRET. Physical TV hardware remains untested.

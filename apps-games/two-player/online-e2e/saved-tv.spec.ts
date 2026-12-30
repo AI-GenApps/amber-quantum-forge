@@ -1,27 +1,11 @@
+import "./tv-games";
 import "./tv-display";
 import { expect, type Page, test } from "@playwright/test";
 import jsQR from "jsqr";
 import { button, create, enter, tile } from "./group-helpers";
 
-import { capture } from "./tv-capture";
+import { capture, connect } from "./tv-capture";
 
-async function connect(tv: Page, p: Page) {
-  await tv.setViewportSize({ width: 1280, height: 720 });
-  await tv.goto("/tv");
-  await expect(tv.locator(".tv-qr img")).toBeVisible();
-  await capture(tv, "connect");
-  await button(p, "Room menu").click();
-  await button(p, "Show on TV").click();
-  await expect(p.getByLabel("TV code", { exact: true })).toBeVisible();
-  await capture(p, "sheet");
-  await p
-    .getByLabel("TV code", { exact: true })
-    .fill((await tv.locator(".tv-qr b").innerText()).toLowerCase());
-  await button(p, "Connect TV").click();
-  await expect(tv.locator(".tv-list")).toBeVisible();
-  await button(p, "Done").last().click();
-  await button(p, "Done").click();
-}
 async function start(p: Page, q: Page, game: string, host = p) {
   await tile(host, game).click();
   for (const phone of [p, q]) await button(phone, "Ready").click({ timeout: 15000 });

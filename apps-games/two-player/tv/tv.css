@@ -51,3 +51,4 @@
 .tv-art h1{font-size:7.8vh;overflow-wrap:anywhere}
 .tv-split[data-final=true] .tv-people[data-many=true] .tv-who{padding:.2vh 1.5vh}
 .tv-row>span,.tv-row strong,.tv-who strong{flex:none}
+.tv-winner{display:flex;justify-content:center;gap:1vh}
