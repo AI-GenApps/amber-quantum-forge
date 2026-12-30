@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.content.pm.PackageInfo;
 import android.net.ConnectivityManager;
 import android.net.Network;
-import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -37,11 +36,15 @@ public final class TvActivity extends Activity {
     private ConnectivityManager connectivity;
     private WebView browser;
     private final Recovery recovery = new Recovery();
+    private boolean started;
+    private final Runnable offline = () -> {
+        if (!online()) fail(R.string.offline);
+    };
     private final Runnable timeout = () -> fail(R.string.failed);
 
     private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
-        @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities caps) {
-            refreshNetwork(caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
+        @Override public void onAvailable(Network n) {
+            refreshNetwork(true);
         }
 
         @Override public void onLost(Network n) {
@@ -66,22 +69,33 @@ public final class TvActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
         connectivity = getSystemService(ConnectivityManager.class);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        started = true;
         connectivity.registerDefaultNetworkCallback(network, handler);
         load();
     }
 
     private boolean online() {
-        NetworkCapabilities caps = connectivity.getNetworkCapabilities(connectivity.getActiveNetwork());
-        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        return connectivity.getActiveNetwork() != null;
     }
 
     private void refreshNetwork(boolean available) {
-        if (isDestroyed() || isFinishing()) return;
-        if (!available) fail(R.string.offline);
-        else if (recovery.isOffline()) load();
+        if (!started || isFinishing()) return;
+        handler.removeCallbacks(offline);
+        if (available) {
+            if (recovery.isOffline()) load();
+        } else if (browser != null && status.getVisibility() == View.GONE) {
+            handler.postDelayed(offline, 15000);
+        } else {
+            fail(R.string.offline);
+        }
     }
 
     private void discard() {
+        handler.removeCallbacks(offline);
         handler.removeCallbacks(timeout);
         WebView old = browser;
         browser = null;
@@ -211,9 +225,10 @@ public final class TvActivity extends Activity {
         });
     }
 
-    @Override protected void onDestroy() {
+    @Override protected void onStop() {
+        started = false;
         connectivity.unregisterNetworkCallback(network);
         discard();
-        super.onDestroy();
+        super.onStop();
     }
 }
