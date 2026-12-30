@@ -22,6 +22,7 @@ for (const slug of ["critter-stack", "wobble-stack", "animal-quiz", "dot-bloom",
         [host, "Wolf"],
         [guest, "Bear"],
       ] as const) {
+        await expect(p.locator(".aq")).toHaveAttribute("data-enabled", "true");
         const card = await p.locator(`.aq-card[data-animal="${name}" i]`).boundingBox();
         if (!card) throw Error(name);
         await p.touchscreen.tap(card.x + card.width / 2, card.y + card.height / 2);

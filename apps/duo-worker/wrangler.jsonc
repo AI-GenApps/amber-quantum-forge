@@ -58,7 +58,7 @@
           "name": "BUDGET",
           "namespace_id": "3400",
           "simple": {
-            "limit": 60,
+            "limit": 600,
             "period": 60
           }
         }
