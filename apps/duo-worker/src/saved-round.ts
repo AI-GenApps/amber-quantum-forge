@@ -1,6 +1,12 @@
 import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/1-card-chase";
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
-import { ludoMoves, validEights, validHousie, validQuiz } from "@web-games/two-player-core/room";
+import {
+  ludoMoves,
+  validEights,
+  validHousie,
+  validQuiz,
+  validSketch,
+} from "@web-games/two-player-core/room";
 import { cores, project, type Round } from "./table";
 
 const cardsKey = (cards: Card[]) => cards.map(cardKey).sort().join(",");
@@ -60,15 +66,24 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
     !t.seats.every((v) => seats.includes(v)) ||
     !Number.isSafeInteger(t.seq) ||
     t.seq < 0 ||
-    (t.game !== "quiz-night" && t.game !== "housie" && (t.turn === null) !== terminal) ||
-    (t.game !== "quiz-night" && t.game !== "housie" && !terminal && !seats.includes(t.turn ?? 0)) ||
+    (t.game !== "sketch-guess" &&
+      t.game !== "quiz-night" &&
+      t.game !== "housie" &&
+      (t.turn === null) !== terminal) ||
+    (t.game !== "sketch-guess" &&
+      t.game !== "quiz-night" &&
+      t.game !== "housie" &&
+      !terminal &&
+      !seats.includes(t.turn ?? 0)) ||
     !t.state ||
     typeof t.state !== "object"
   )
     return false;
   if ("contest" in t) {
     if (t.state.game === "crazy-eights" && !validEights(t.state)) return false;
-    if (t.state.game === "quiz-night") {
+    if (t.state.game === "sketch-guess") {
+      if (!validSketch(t.state, terminal) || !!t.autoAt !== !!t.state.deadline) return false;
+    } else if (t.state.game === "quiz-night") {
       if (
         t.turn !== null ||
         !validQuiz(t.state, terminal) ||

@@ -1,17 +1,18 @@
 import { parse } from "@repo/duo-protocol/party";
-import { savedAuth, savedCommand, savedSupport } from "@repo/duo-protocol/saved-party";
+import { savedCommand, savedSupport } from "@repo/duo-protocol/saved-party";
 import { digest, type Env, fail, json, random } from "./http";
 import { partyKind } from "./party-storage";
 import { Results } from "./results";
+import { login } from "./saved-auth";
 import { accept, charge, hostReady, info, publish, relay, send } from "./saved-delivery";
 import { exitCommand } from "./saved-exit";
 import { finishRoll, gameCommand, refusedQuestion } from "./saved-game";
 import { admission, issueIce, queue, recover, retryAlarm, trustedClock } from "./saved-maintenance";
-import { authenticate, editSettings, manage } from "./saved-members";
-import { invitation } from "./saved-sql";
+import { editSettings, manage } from "./saved-members";
 import type { Saved } from "./saved-state";
 import { createState, projection, pruneSaved, schedule, supported } from "./saved-state";
 import { summary } from "./saved-summary";
+import { canvasKey, sketchCommand, snapshot } from "./sketch";
 import { viewer } from "./tv";
 import { acceptFeed } from "./tv-games";
 
@@ -84,6 +85,7 @@ export class SavedParty {
     const state = storage.transactionSync(() => {
       const s = storage.kv.get<Saved>(key);
       if (!s || !trustedClock(storage.sql, s, now)) return;
+      const canvas = canvasKey(s);
       const previous = s.revision;
       if (s.expires > now && (!recover(s) || !this.db.supported(s))) return { expiry: s.expires };
       const alive = s.expires > now;
@@ -94,13 +96,14 @@ export class SavedParty {
       const op = alive ? action?.(s, now, (f) => effects.push(f)) : "delete";
       if (op === "delete") {
         storage.sql.exec(
-          "DROP TABLE results; DROP TABLE totals; DROP TABLE saved_meta; DROP TABLE budgets; DROP TABLE invitations",
+          "DROP TABLE ink; DROP TABLE results; DROP TABLE totals; DROP TABLE saved_meta; DROP TABLE budgets; DROP TABLE invitations",
         );
         storage.kv.delete(key);
         return { deleted: true as const };
       }
       const publish =
         finishRoll(s, this.db, now, this.env) || changed || op === "write" || expired.length > 0;
+      if (canvas && canvas !== canvasKey(s)) storage.sql.exec("DELETE FROM ink");
       if (publish) s.sequence++;
       if (publish || op === "silent" || op === "feed") {
         if (!supported(s)) throw Error("Invalid saved room transition");
@@ -164,37 +167,13 @@ export class SavedParty {
   async message(ws: WebSocket, raw: string | ArrayBuffer) {
     const arrival = Date.now();
     const meta = info(ws);
+    if (raw === "ink" && !meta.until && meta.modern) {
+      if (!charge(ws, meta, false)) return ws.close(4003);
+      return this.run((s, _, after) => snapshot(this.ctx.storage.sql, s, ws, after));
+    }
     if (await viewer(this, ws, raw, this.db)) return;
     if (!meta.modern && !meta.until) return ws.close(4003);
-    if (meta.until) {
-      const a = parse(savedAuth, raw);
-      if (!a) return ws.close(4003);
-      const hash = await digest(a.secret),
-        invite = a.invite ? await digest(a.invite) : "";
-      return this.run((s, now, after) => {
-        if (ws.readyState !== 1 || !info(ws).until) return;
-        if (meta.until <= now) {
-          after(() => ws.close(4008));
-          return;
-        }
-        if (invitation(this.ctx.storage.sql, hash)) {
-          after(() => ws.close(4003));
-          return;
-        }
-        const p = authenticate(s, meta.connection, a.profile, hash, invite, now, a.durable);
-        if (typeof p === "number") {
-          after(() => ws.close(p));
-          return;
-        }
-        if (!("code" in p) && p.exit?.permit !== a.resumePermit) delete p.exit;
-        after(() => {
-          ws.serializeAttachment({ ...info(ws), modern: true, until: 0 });
-          if ("code" in p) send(ws, { type: "pending", code: p.code, waiting: p.waiting });
-          else for (const r of this.db.outstanding(p.id)) send(ws, r);
-        });
-        return "write";
-      });
-    }
+    if (meta.until) return login(this, this.ctx, this.db, ws, raw);
     const c = parse(savedCommand, raw, 50000);
     if (!c || (c.type !== "finish" && !charge(ws, meta, c.type === "progress")))
       return ws.close(4003);
@@ -223,6 +202,7 @@ export class SavedParty {
           if (ws.readyState === 1) after(() => ws.close(4003));
           return;
         }
+        if (c.type === "sketch") return sketchCommand(this.ctx, s, m.seat, c, ws, arrival, after);
         const host = m.id === s.hostId;
         if (c.type === "askChange" && !hostReady(s, this.ctx.getWebSockets())) return;
         if (c.type === "gameScores") {

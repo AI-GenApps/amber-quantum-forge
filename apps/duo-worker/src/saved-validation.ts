@@ -131,7 +131,7 @@ function match(s: Saved) {
     (!isContest(selected) ||
       !Array.isArray(s.participants) ||
       !unique(s.participants) ||
-      s.participants.length < 2 ||
+      s.participants.length < (selected === "sketch-guess" ? 3 : 2) ||
       (selected === "ludo" && s.participants.length > 4) ||
       playing(s).length !== s.participants.length)
   )

@@ -144,7 +144,7 @@ export const turnContests = [
   "dart-board",
   "dice-sheet",
 ] as const;
-export const contests = [...turnContests, "quiz-night", "housie"] as const;
+export const contests = [...turnContests, "sketch-guess", "quiz-night", "housie"] as const;
 export type ContestGame = (typeof contests)[number];
 export function isContest(value: unknown): value is ContestGame {
   return contests.some((g) => g === value);

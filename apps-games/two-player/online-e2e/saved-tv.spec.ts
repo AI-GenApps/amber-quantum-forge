@@ -1,3 +1,4 @@
+import "./tv-sketch";
 import "./tv-quiz";
 import "./tv-eights";
 import "./tv-housie";

@@ -1,6 +1,7 @@
 import type { Saved } from "./saved-state";
 
 export const schema = `CREATE TABLE saved_meta(version INTEGER PRIMARY KEY,created INTEGER,played INTEGER,failures INTEGER DEFAULT 0);
+CREATE TABLE ink(seq INTEGER PRIMARY KEY,ops TEXT);
 CREATE TABLE invitations(hash TEXT PRIMARY KEY);
 CREATE TABLE budgets(id TEXT,operation TEXT,window INTEGER,used INTEGER,PRIMARY KEY(id,operation));
 CREATE TABLE results(ordinal INTEGER PRIMARY KEY,match_id TEXT UNIQUE,game TEXT,finished_at INTEGER,

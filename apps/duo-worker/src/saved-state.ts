@@ -40,6 +40,7 @@ export type Active = {
   votes: Record<string, number>;
 };
 export interface Saved extends State {
+  sketch?: { used: string[]; games: number };
   quizUsed?: string[];
   tv?: { hash: string; id: string; by: string };
   finished?: {
@@ -194,9 +195,7 @@ export function depart(s: Saved, id: string) {
         s.active.seatToId[1] = next.id;
       }
     }
-    if (s.table) {
-      promoteSeat(s.table, next.seat);
-    }
+    if (s.table) promoteSeat(s.table, next.seat);
     if (s.pausedBy === next.seat) s.pausedBy = 1;
   }
   next.seat = 1;

@@ -49,6 +49,22 @@ const held = z.array(z.boolean()).length(5),
 const spot = z.number().min(-55).max(55);
 export const contest = z
   .discriminatedUnion("game", [
+    z.strictObject({
+      ...base,
+      game: z.literal("sketch-guess"),
+      turn: z.null(),
+      round: n.min(1).max(10),
+      drawer: seat,
+      phase: z.enum(["waiting", "pick", "draw", "reveal", "result"]),
+      remaining: n,
+      choices: z.array(z.string().max(18)).max(3),
+      word: z.string().max(18).nullable(),
+      mask: z.string().max(18),
+      skipped: z.boolean(),
+      rows: rows(
+        z.strictObject({ seat, points: n.max(10000), gain: n.max(1000), solved: z.boolean() }),
+      ),
+    }),
     z
       .strictObject({
         ...base,

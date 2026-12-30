@@ -29,7 +29,11 @@ export default defineConfig(({ mode }) => {
     .filter(
       (g) =>
         !release.excluded.includes(g) &&
-        ((g !== "quiz-night" && g !== "crazy-eights" && g !== "housie" && g !== "ludo") ||
+        ((g !== "sketch-guess" &&
+          g !== "quiz-night" &&
+          g !== "crazy-eights" &&
+          g !== "housie" &&
+          g !== "ludo") ||
           !!origin),
     )
     .sort();
@@ -38,6 +42,7 @@ export default defineConfig(({ mode }) => {
     ? [
         ...quick,
         ...tables,
+        "sketch-guess",
         "quiz-night",
         "crazy-eights",
         "housie",
@@ -46,8 +51,8 @@ export default defineConfig(({ mode }) => {
       ].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 107 : 103) ||
-    new Set(games).size !== (origin ? 107 : 103) ||
+    games.length !== (origin ? 108 : 103) ||
+    new Set(games).size !== (origin ? 108 : 103) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -87,7 +92,10 @@ export default defineConfig(({ mode }) => {
         },
         generateBundle(_, bundle) {
           for (const id of this.getModuleIds())
-            if (id.includes("/duo-worker/src/questions.generated.json"))
+            if (
+              id.includes("/duo-worker/src/questions.generated.json") ||
+              id.includes("/duo-worker/src/sketch-words")
+            )
               throw Error("Worker questions in mobile bundle");
           const modules = Object.values(bundle).flatMap((f) =>
             f.type === "chunk" ? Object.keys(f.modules) : [],
@@ -99,6 +107,7 @@ export default defineConfig(({ mode }) => {
           );
           const missing = games.filter(
             (g) =>
+              g !== "sketch-guess" &&
               g !== "quiz-night" &&
               g !== "crazy-eights" &&
               g !== "housie" &&

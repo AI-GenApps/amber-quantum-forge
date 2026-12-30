@@ -1,0 +1,14 @@
+.tv-contest.tv-sketch{grid-template-columns:min(49%,88vh) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4vh}
+.tv-sketch .sk-paper{container-type:size;display:grid;place-items:center}
+.tv-sketch canvas{width:min(100cqw,100cqh);height:auto;background:white;border-radius:2vh}
+.tv-sketch .tv-panel{min-width:0;gap:1.35vh}
+.tv-sketch .tv-play{font:6vh/1.1 var(--wg-font-display);overflow-wrap:anywhere}
+.tv-sketch .sk-caption{display:flex;justify-content:space-between;font-size:3.7vh;gap:2vh}
+.tv-sketch .tv-standing b,.tv-sketch .sk-caption span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-sketch .sk-answer{--sk-size:9.5vh;flex:none;color:#281b49}
+.tv-sketch .tv-standing{height:9vh}
+.tv-sketch .tv-standing b{font-size:3.6vh}
+.tv-sketch .tv-standing span{font-size:3vh}
+.tv-sketch .tv-standing strong{font-size:4.7vh;min-width:11vh;text-align:right}
+.tv-sketch [data-hit=true]{background:#98efc6}
+.tv-sketch .sk-top{font-size:4vh}

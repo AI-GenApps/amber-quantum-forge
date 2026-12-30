@@ -1,0 +1,36 @@
+.room-stage[data-game-id=sketch-guess]{height:var(--sk-height,100dvh);overscroll-behavior:none}
+.room-field[data-table=sketch-guess]{container-type:size}
+.sketch{--sk-radius:14px;--sk-accent:var(--duo-butter);--sk-surface:#fff6e3;gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.sketch header,.sketch .sk-scores>div,.sketch form,.sketch .sk-tools,.sketch .sk-colors{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sketch header,.sketch .sk-word,.sketch .sk-toolbox,.sketch .sk-scores{flex:none}
+.sketch :is(header,.sk-scores) span,.sketch small,.sketch [role=status]:not(.sk-scores){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sketch .sk-time{font:1.3em var(--wg-font-display);color:var(--sk-accent)}
+.sketch .sk-word{--sk-size:min(44px,9cqh);color:inherit}
+.sketch .sk-paper{container-type:size;display:grid;place-items:center;flex:1;width:100%;touch-action:none}
+.sketch canvas{display:block;width:min(100cqw,100cqh);height:auto;background:white;border-radius:var(--sk-radius);touch-action:none;-webkit-touch-callout:none}
+.sketch .sk-toolbox,.sketch .sk-pick,.sketch .sk-scores{display:grid;gap:6px;text-align:center;min-width:0}
+.sketch .sk-toolbox{grid-template-columns:minmax(0,1fr)}
+.sketch .sk-pick{font-size:1.35em;gap:14px}
+.sketch .sk-scores>div{background:var(--duo-ink-raised);border-radius:var(--sk-radius);padding:5px 10px}
+.sketch .sk-scores span{flex:1;text-align:left}
+.sketch .sk-scores b{color:var(--sk-accent)}
+.sketch .sk-scores strong{min-width:4em}
+.duo-online .sketch button,.sketch input{background:var(--sk-surface);border:0;min-width:0;min-height:40px;padding:4px 8px;font:inherit;color:#17132b;border-radius:var(--sk-radius)}
+.sketch input{font-size:16px;flex:1;user-select:text;-webkit-user-select:text}
+.sketch .sk-pick button{min-height:54px}
+.sketch .sk-tools button,.sketch .sk-colors button{flex:1;padding:2px;min-height:36px;font-size:clamp(12px,3.8cqw,16px)}
+.sketch .sk-tools button:nth-child(n+4){flex:1.55}
+.sketch i{display:block;aspect-ratio:1;border-radius:50%;margin:auto;background:currentColor}
+.sketch button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #201934,inset 0 0 0 5px white;outline:2px solid currentColor}
+.sketch .sk-colors button{border:2px solid white;border-radius:50%;min-height:0;aspect-ratio:1}
+.sketch .sk-colors button[aria-pressed=true]::after{content:"✓";color:white;font-weight:900;text-shadow:0 1px 3px black}
+@container (min-aspect-ratio: 6/5){
+.sketch:is([data-phase=draw],[data-phase=reveal]){display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,1fr);grid-template-rows:auto auto 1fr;gap:4px 10px}
+.sketch .sk-paper{grid-column:1;grid-row:1/4;height:100%}
+.sketch .sk-word{--sk-size:min(34px,11cqh)}
+.sketch .sk-toolbox,.sketch .sk-scores{font-size:14px;gap:3px}
+.sketch .sk-scores>div{padding:2px}
+.sketch .sk-tools button{font-size:12px}
+}
+.duo-online .sketch header{box-sizing:border-box;padding:0}
+.sketch input::placeholder{color:currentColor;opacity:.82}

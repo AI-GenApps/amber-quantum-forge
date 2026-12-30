@@ -127,6 +127,7 @@ export class Group {
     }
     if (
       game === manifest.game ||
+      game === "sketch-guess" ||
       game === "quiz-night" ||
       game === "crazy-eights" ||
       game === "housie" ||

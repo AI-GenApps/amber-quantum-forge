@@ -14,6 +14,7 @@ export const hidden = new Set([
   "animal-quiz",
   "fleet-hunt",
   "housie",
+  "sketch-guess",
   "quiz-night",
   "crazy-eights",
   "poker",
@@ -32,7 +33,7 @@ export function capabilities(entry: GameEntry, flags?: string) {
     bot: entry.hasBot,
     privateInformation,
     multiple,
-    minPlayers: 2,
+    minPlayers: entry.slug === "sketch-guess" ? 3 : 2,
     maxPlayers: entry.roomOnly ? entry.maxPlayers : group ? 5 : 2,
     kind: entry.slug === "ludo" || turns.has(entry.slug) ? "turn" : "realtime",
   };

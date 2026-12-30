@@ -148,6 +148,19 @@ export const savedRoster = roster.safeExtend({
 });
 export type SavedRoster = z.infer<typeof savedRoster>;
 export const savedCommand = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("sketch"),
+    matchId: z.string().length(64),
+    round: z.int().min(1).max(10),
+    action: z.union([
+      z.strictObject({ pick: z.int().min(0).max(2) }),
+      z.strictObject({ guess: z.string().min(1).max(40) }),
+      z.strictObject({
+        base: z.int().nonnegative(),
+        ops: z.array(z.int().min(-29).max(1048575)).min(1).max(32),
+      }),
+    ]),
+  }),
   signal,
   z.strictObject({ type: z.literal("pickPlayers"), players: z.tuple([id, id]), ...rev }),
   z.strictObject({
@@ -203,7 +216,18 @@ export const savedCommand = z.discriminatedUnion("type", [
   }),
 ]);
 export type SavedCommand = z.infer<typeof savedCommand>;
+export const inkFrame = z.strictObject({
+  type: z.literal("ink"),
+  round: z.int(),
+  matchId: z.string(),
+  seq: z.int(),
+  ops: z.array(z.int()).max(6000),
+  snapshot: z.boolean(),
+  feedback: z.enum(["Very close!", "Try again", "Slow down"]).optional(),
+});
+export type InkFrame = z.infer<typeof inkFrame>;
 export const savedEvent = z.union([
+  inkFrame,
   savedRoster,
   lobbyData,
   z.strictObject({ type: z.literal("settingsResult"), requestId, ok: z.boolean() }),

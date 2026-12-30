@@ -151,3 +151,13 @@ The room alarm gives a three-second preview, up to 15 seconds to answer and five
 Local verification passed 6,010 core, 265 Worker, 17 protocol, 2,190 web and 18 mobile tests. All 50 TV and party cases passed. All three Quiz Night cases passed again across five themes after improving contrast on Pop and Puff. Production cold Chess loaded 100,334 compressed JS bytes. No live or physical device tests.
 
 Independent review added mid-game admission for watchers, retry after an unconfirmed tap loses its connection, a stable countdown on repeated frames, larger TV prompts, aligned options and spoken reveal feedback. Refreshed all six captures. All 6,010 core, 266 Worker, 17 protocol, 2,190 web and 18 mobile tests passed. The browser run passed 50 of 51 cases. Housie timed out before creating a room and passed on a six-case Housie and Quiz Night rerun. All four themed Quiz Night cases passed. Production cold Chess loaded 100,333 compressed JS bytes. Human theme approval and physical device checks remain pending.
+
+## Step 6 · Sketch & Guess
+
+Three to five seated players draw twice each, with a rotating opener. The Worker deals three mixed-difficulty choices per turn from 300 words. It handles the 10-second choice, 60-second drawing, two hints, private guesses, speed scoring and five-second reveal. A drawer offline for ten seconds voids the turn. The next waits for two players online.
+
+The TV and phones replay numbered drawing batches. A separate room SQL log supplies snapshots after reload, missed batches and Worker restarts. The log clears after reveal. See the [phone and TV captures](../../../../apps-games/two-player-docs/room-tv/README.md#sketch--guess).
+
+Review found that a missing acknowledgement or reconnect could erase queued edits. The phone now reconciles them against the server sequence and stops an active stroke when the canvas moves or resizes. Larger themed clues and a steady red countdown appear on both screens. All 481 accepted spellings map to a single clue each.
+
+Local checks passed 6,018 core, 275 Worker, 17 protocol, 2,195 web and 18 mobile tests. The TV and party run passed 53 of 54 cases. The legacy Tic Tac Toe menu timed out once and passed three consecutive reruns unchanged. The three themed Sketch & Guess cases passed. Production cold Chess loaded 100,531 compressed JS bytes. Human theme review, live and physical device checks remain pending.

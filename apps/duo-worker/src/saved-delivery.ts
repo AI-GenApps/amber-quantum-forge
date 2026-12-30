@@ -14,6 +14,7 @@ type Meta = {
   start: number;
   count: number;
   progress?: number;
+  guessAt?: number;
 };
 export const info = (ws: WebSocket): Meta => ws.deserializeAttachment();
 

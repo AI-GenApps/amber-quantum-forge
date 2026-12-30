@@ -84,7 +84,7 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
       temporary: !!p.temporary,
     });
     s.members.sort((a, b) => a.seat - b.seat);
-    if (!s.pair && s.selected !== "quiz-night") reset(s);
+    if (!s.pair && s.selected !== "sketch-guess" && s.selected !== "quiz-night") reset(s);
     if (s.members.length === s.limit) s.pending = [];
   }
   s.pending = s.pending.filter((t) => t.id !== c.id);
@@ -107,7 +107,7 @@ export function editSettings(
 }
 
 function waiting(s: Saved) {
-  if (s.selected === "quiz-night") return false;
+  if (s.selected === "sketch-guess" || s.selected === "quiz-night") return false;
   return (
     !duel(s.selected) && (s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game))
   );

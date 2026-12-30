@@ -91,5 +91,19 @@ export const ROOM_GAMES: readonly GameEntry[] = buildCatalog([
     rules:
       "Answer 10 questions together. Tap once in 15 seconds to lock your choice. Correct answers earn 500 points plus up to 500 for speed. Most points wins. Tied leaders draw.",
   },
+  {
+    id: 121,
+    slug: "sketch-guess",
+    name: "Sketch & Guess",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 12,
+    roomOnly: true,
+    maxPlayers: 5,
+    blurb: "3–5 players · One phone each",
+    rules:
+      "Draw twice each. Pick a word in 10 seconds, then draw for 60. Guess quickly for 500–1,000 points. The artist earns the average including misses. Most points wins. Tied leaders draw.",
+  },
 ]);
 export const appGames = import.meta.env?.VITE_DUO_PARTY === "true" ? ROOM_GAMES : CATALOG;

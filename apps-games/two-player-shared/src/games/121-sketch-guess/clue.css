@@ -1,0 +1,8 @@
+.sk-word.sk-answer{display:block;container-type:inline-size;text-align:center;min-width:0;white-space:pre}
+.sk-word .sk-letters{display:block;font:normal min(var(--sk-size),var(--sk-scale))/1.12 var(--wg-font-display);color:inherit;word-spacing:.18em}
+.sk-word .sk-letters[data-masked=true]{display:flex;justify-content:center;align-items:center;gap:.12em}
+.sk-letters em{font-style:normal;width:.66em;text-align:center}
+.sk-letters em[data-space=true]{width:.48em}
+.sk-time{display:inline-block;flex:none;font-variant-numeric:tabular-nums;padding:0 .35em;border-radius:.32em}
+.sk-time[data-urgent=true]{color:white!important;background:#b51c38;box-shadow:0 0 0 2px #fff3da}
+.sk-letters em[data-blank=true]{-webkit-text-fill-color:transparent;transform:translateY(-.22em);box-shadow:inset 0 -.105em currentColor}

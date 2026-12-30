@@ -24,11 +24,13 @@ import {
   housieView,
   newContest,
   newQuiz,
+  newSketch,
   playContest,
   quizView,
+  sketchView,
 } from "@web-games/two-player-core/room";
-
 import questions from "./questions.generated.json";
+import words from "./sketch-words.generated.json";
 export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
   "wall-dash": g6,
   "dice-sheet": g10,
@@ -82,11 +84,16 @@ export function start(
     const order = seats.slice(first).concat(seats.slice(0, first));
     return {
       ...base,
-      turn: game === "quiz-night" || game === "housie" ? null : base.turn,
+      turn:
+        game === "sketch-guess" || game === "quiz-night" || game === "housie" ? null : base.turn,
       game,
       seats: order,
       state:
-        game === "quiz-night" ? newQuiz(order, rng, questions, used) : newContest(game, order, rng),
+        game === "sketch-guess"
+          ? newSketch(order, rng, words, used)
+          : game === "quiz-night"
+            ? newQuiz(order, rng, questions, used)
+            : newContest(game, order, rng),
       contest: true,
     };
   }
@@ -186,6 +193,7 @@ export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
   return true;
 }
 export function contestView(t: Extract<Round, { contest: true }>, seat?: number) {
+  if (t.state.game === "sketch-guess") return sketchView(t.state, seat);
   if (t.state.game === "quiz-night") return quizView(t.state, t.autoAt, seat);
   if (t.state.game === "crazy-eights") return eightsView(t.state, seat);
   return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
@@ -259,13 +267,18 @@ export function promoteSeat(t: Round, prior: number) {
   c.seats = t.seats;
   c.order = c.order.map(replace);
   if (c.game === "housie") c.prizes = c.prizes.map((n) => (n === null ? null : replace(n)));
-  else if (c.game !== "quiz-night") c.turn = t.turn;
+  else if (c.game !== "sketch-guess" && c.game !== "quiz-night") c.turn = t.turn;
   c.winner = t.winner;
   for (const row of c.rows) row.seat = replace(row.seat);
   if (c.game === "dart-board") c.thrower = replace(c.thrower);
   else if (c.game === "dice-sheet") {
     if (c.choice) c.choice.seat = replace(c.choice.seat);
-  } else if (c.game !== "quiz-night" && c.game !== "housie" && c.last) {
+  } else if (
+    c.game !== "sketch-guess" &&
+    c.game !== "quiz-night" &&
+    c.game !== "housie" &&
+    c.last
+  ) {
     c.last.seat = replace(c.last.seat);
     if (c.game === "ludo") c.last.captured = c.last.captured.map(replace);
   }

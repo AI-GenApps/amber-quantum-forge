@@ -22,7 +22,10 @@ function begin(s: Saved, now: number, pair: boolean) {
     const players = playing(s);
     const seats = players.map((m) => m.seat);
     if (game === "quiz-night") s.quizUsed ??= [];
-    if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
+    if (game === "sketch-guess") {
+      s.sketch ??= { used: [], games: 0 };
+      s.table = start(game, seats, ++s.sketch.games, true, s.sketch.used);
+    } else if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
     const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
       game,
@@ -167,7 +170,7 @@ export function gameCommand(
     else if (host && c.type === "select") {
       if (isContest(c.game)) {
         const online = s.members.filter((p) => p.online);
-        if (online.length < 2) return false;
+        if (online.length < (c.game === "sketch-guess" ? 3 : 2)) return false;
         s.participants =
           c.game === "ludo"
             ? order(s)

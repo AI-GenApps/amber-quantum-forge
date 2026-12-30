@@ -50,11 +50,13 @@ export type PublicFeed = z.infer<typeof publicFeed>;
 const publicContest = z.strictObject({
   seq: amount,
   view: contest.refine((v) =>
-    v.game === "quiz-night"
-      ? v.mine === null
-      : v.game === "crazy-eights"
-        ? v.hand === null && v.drawn === null
-        : v.game !== "housie" || v.ticket === null,
+    v.game === "sketch-guess"
+      ? !v.choices.length && (v.phase === "reveal" || v.phase === "result" || v.word === null)
+      : v.game === "quiz-night"
+        ? v.mine === null
+        : v.game === "crazy-eights"
+          ? v.hand === null && v.drawn === null
+          : v.game !== "housie" || v.ticket === null,
   ),
 });
 export const tvFrame = z.strictObject({

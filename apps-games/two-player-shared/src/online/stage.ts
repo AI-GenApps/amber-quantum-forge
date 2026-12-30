@@ -4,6 +4,7 @@ import type { PerSeat, Seat } from "@web-games/two-player-core";
 export type StageGame =
   | PairGame
   | TableGame
+  | "sketch-guess"
   | "quiz-night"
   | "crazy-eights"
   | "housie"

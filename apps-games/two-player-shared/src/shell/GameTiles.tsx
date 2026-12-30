@@ -79,7 +79,12 @@ export function GameGrid({ games, testId, choose, available, hearts = true }: Ga
             <Thumbnail game={game} />
             <span class="catalog__name">
               {game.name}
-              {game.roomOnly && <small> · 2–{game.maxPlayers}</small>}
+              {game.roomOnly && (
+                <small>
+                  {" "}
+                  · {game.slug === "sketch-guess" ? 3 : 2}–{game.maxPlayers}
+                </small>
+              )}
               {available && !available(game) && <small> · One phone only</small>}
             </span>
           </button>

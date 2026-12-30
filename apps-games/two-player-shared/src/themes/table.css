@@ -98,3 +98,8 @@
 [data-duo-theme=club] .quiz-night{--qn-radius:6px;--qn-accent:#efba62;--qn-paper:#f8e6bf}
 [data-duo-theme=puff] .quiz-night{--qn-radius:22px;--qn-accent:#773259;--qn-paper:#fffaff}
 [data-duo-theme=byte] .quiz-night{--qn-radius:0px;--qn-accent:#42f9dc;--qn-paper:#fff2b0}
+[data-duo-theme=pop] .sketch{--sk-accent:#563791;--sk-radius:14px}
+[data-duo-theme=rush] .sketch{--sk-radius:4px;--sk-accent:#c4ff24;--sk-surface:#ebffcf}
+[data-duo-theme=club] .sketch{--sk-radius:8px;--sk-accent:#edbc75;--sk-surface:#ffedc8}
+[data-duo-theme=puff] .sketch{--sk-radius:24px;--sk-accent:#80305e;--sk-surface:#fff4fb}
+[data-duo-theme=byte] .sketch{--sk-radius:0px;--sk-accent:#42f9dc;--sk-surface:#ffefb0}

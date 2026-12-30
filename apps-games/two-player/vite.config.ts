@@ -6,7 +6,10 @@ export default defineConfig({
       name: "exclude-worker-questions",
       generateBundle() {
         for (const id of this.getModuleIds())
-          if (id.includes("/duo-worker/src/questions.generated.json"))
+          if (
+            id.includes("/duo-worker/src/questions.generated.json") ||
+            id.includes("/duo-worker/src/sketch-words")
+          )
             throw Error("Worker questions in web bundle");
       },
     },

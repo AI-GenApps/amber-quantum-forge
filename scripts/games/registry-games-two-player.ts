@@ -13,7 +13,7 @@ export const TWO_PLAYER_REGISTRATION: GameRegistration = {
   id: "two_player",
   canonicalName: "Thumbfoolery",
   publicTitle: "Thumbfoolery",
-  subtitle: "108 games to play on one phone or in a room",
+  subtitle: "109 games to play on one phone or in a room",
   engine: "web",
   lifecycle: "concept",
   paths: {

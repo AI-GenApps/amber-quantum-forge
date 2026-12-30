@@ -82,6 +82,7 @@ export abstract class RoomSocket extends Network {
             roster = undefined;
           }
         }
+        if (msg.type === "ink") return;
         if (msg.type === "answerClosed")
           return notify({
             id: "quiz-closed",
@@ -152,6 +153,9 @@ export abstract class RoomSocket extends Network {
       this.savedRoom?.exits.resumePermit,
       this.savedRoom?.remembered,
     );
+  }
+  get sketchSocket() {
+    return this.retrying ? undefined : this.ws;
   }
   get tvKey() {
     return { room: this.room, secret: this.secret };

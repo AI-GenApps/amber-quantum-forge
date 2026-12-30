@@ -4,6 +4,7 @@ import { pairGames, tables } from "./games";
 const game = z.enum([
   ...pairGames,
   ...tables,
+  "sketch-guess",
   "quiz-night",
   "crazy-eights",
   "housie",

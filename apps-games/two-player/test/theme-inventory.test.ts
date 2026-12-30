@@ -54,6 +54,7 @@ it("inventories each loaded game and its current renderer", async () => {
         !mod ? "room" : mod.FullTable ? "full" : mod.Table ? "seat+table" : "seat",
         !mod ? "room" : mod.FullTable ? "shared" : "opposed",
         !!mod?.core.passDevice ||
+          slug === "sketch-guess" ||
           slug === "quiz-night" ||
           slug === "crazy-eights" ||
           slug === "housie" ||

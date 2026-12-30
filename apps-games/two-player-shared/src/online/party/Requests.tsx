@@ -17,7 +17,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
     !!s.savedRoom &&
     !!r?.selected &&
     r.selected !== manifest.game &&
-    (r.selected === "quiz-night" || !isContest(r.selected)) &&
+    (r.selected === "sketch-guess" || r.selected === "quiz-night" || !isContest(r.selected)) &&
     r.selected !== "poker";
   const ready = canWatch || (r?.phase === "lobby" && (!r.selected || r.selected === manifest.game));
   const review =
@@ -44,7 +44,10 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
         Review requests ({count})
       </button>
     );
-  const Dialog = menu && r?.selected === "quiz-night" ? JoinBody : JoinDialog;
+  const Dialog =
+    menu && (r?.selected === "sketch-guess" || r?.selected === "quiz-night")
+      ? JoinBody
+      : JoinDialog;
   return (
     <Dialog
       key={request.id}

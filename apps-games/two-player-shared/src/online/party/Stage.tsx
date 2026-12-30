@@ -138,7 +138,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       {s.error ? "Back" : s.savedRoom ? "Back to games" : s.host ? "Close room" : "Leave room"}
     </button>
   );
-  const quizMenu = menu && r.selected === "quiz-night";
+  const watchMenu = menu && (r.selected === "sketch-guess" || r.selected === "quiz-night");
   const pending = r.pending.length;
   const request = s.savedRoom?.change;
   const prompt = s.host && request && !request.declined && !result && !ended;
@@ -280,8 +280,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             )}
             {s.host && (
               <>
-                {quizMenu && <Requests session={s} menu />}
-                {!quizMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
+                {watchMenu && <Requests session={s} menu />}
+                {!watchMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
                 {r.members.length < r.limit && (
                   <details>
                     <summary>Invite players</summary>
@@ -294,7 +294,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           </GameMenu>
         </Suspense>
       )}
-      {!quizMenu && pending > 0 && <Requests session={s} menu={menu} />}
+      {!watchMenu && pending > 0 && <Requests session={s} menu={menu} />}
     </section>
   );
 }

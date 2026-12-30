@@ -102,7 +102,12 @@ function phase(rng: Rng) {
   return { x: rng.float(0, 2 * Math.PI), y: rng.float(0, 2 * Math.PI) };
 }
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-export type Contest = Mutable<ReturnType<typeof newContest>> | ReturnType<typeof newQuiz>;
+
+export * from "./sketch";
+export type Contest =
+  | ReturnType<typeof import("./sketch").newSketch>
+  | Mutable<ReturnType<typeof newContest>>
+  | ReturnType<typeof newQuiz>;
 type Bowling = Extract<Contest, { game: "ten-pin-bowling" }>;
 type Darts = Extract<Contest, { game: "dart-board" }>;
 type Dice = Extract<Contest, { game: "dice-sheet" }>;
@@ -268,3 +273,4 @@ export function playContest(
   recordPins(c, pins, standingAfter(sim));
   return true;
 }
+export { applyInk, clear, fullCanvas, undo } from "./ink";

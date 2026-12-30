@@ -221,3 +221,27 @@ Revision 1 uses an original question mark in a speech bubble. The editable vecto
 **Score view**
 
 ![Score view](tv/score-view.png)
+
+## Sketch & Guess
+
+Three to five players join a saved room. Everyone draws twice, with a different opener on replay. The artist has ten seconds to pick one of three words. The first is selected on timeout. Guessers have a minute and unlimited tries. The room reveals up to two letters at 30 and 15 seconds remaining for words with at least five letters. Wrong guesses and near misses stay private. A steady red timer marks the last ten seconds of drawing. Each blank stands for one letter. A wider gap separates words.
+
+The 300 clues accept 481 spellings and names, including “cycle” for bicycle, “matka” for water pot and “signal” for traffic light. Case, accents, punctuation, spaces, hyphens and simple plurals do not affect scoring. For answers of five letters or more, a single insertion, deletion or substitution earns a private “Very close!” and no points.
+
+A correct guess earns 500 points plus up to 500 for speed. The artist gets the average across all guessers, including misses, rounded to ten. The reveal lasts five seconds. If the artist disconnects for ten seconds the turn scores zero. The next turn waits for at least two players online. Tied leaders draw.
+
+The phone and TV share a white square with a 1,024-unit grid. Choose a colour, brush or eraser, and use Undo to reverse a stroke or Clear. Each batch is stored separately from the room and discarded after reveal. Rejoining phones and the watch-only TV request the current drawing. The artist’s phone keeps queued strokes and edits during a brief reconnect while the drawing screen stays open. Reloading restores only what reached the room. The captures use five local browsers and a sample boat clue for the sailboat illustration.
+
+![Sketch & Guess drawing and standings](tv/sketch-guess-drawing.png)
+
+![Word and points at reveal](tv/sketch-guess-reveal.png)
+
+![Tied leaders and final standings](tv/sketch-guess-result.png)
+
+| Artist | Guesser | Reveal |
+|---|---|---|
+| ![Drawing tools](phone/sketch-guess-drawer.png) | ![Private guess input](phone/sketch-guess-guesser.png) | ![Points per player](phone/sketch-guess-reveal.png) |
+
+### Artwork
+
+Revision 1 uses an original pencil and looping stroke drawn in `scripts/themes/sketch.ts` with the project studio and the game’s licensing terms. Pop folds the paper corner, Rush angles the sheet, Club frames a straight page, Puff uses a round pad and Byte steps the edges. Named colours, brush sizes, the white paper and the solved check mark stay consistent across appearances. Human review is pending.

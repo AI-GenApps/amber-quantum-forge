@@ -1,4 +1,4 @@
-import { callNumber, resolveLudo, tickQuiz } from "@web-games/two-player-core/room";
+import { callNumber, resolveLudo, tickQuiz, tickSketch } from "@web-games/two-player-core/room";
 import type { Env } from "./http";
 import { playing } from "./lineup";
 import type { Results } from "./results";
@@ -9,6 +9,29 @@ export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
   const t = s.table;
   const fast =
     env?.ICE === "local" && typeof HOUSIE_TEST_MS !== "undefined" && HOUSIE_TEST_MS === 250;
+  if (t && "contest" in t && t.state.game === "sketch-guess" && s.phase === "playing") {
+    const c = t.state,
+      phase = c.phase,
+      offline = c.offlineAt;
+    const next = tickSketch(
+      c,
+      playing(s)
+        .filter((m) => m.online)
+        .map((m) => m.seat),
+      now,
+      fast,
+    );
+    if (phase === c.phase && next === t.autoAt && offline === c.offlineAt) return false;
+    if (next) t.autoAt = next;
+    else delete t.autoAt;
+    t.seq++;
+    played(s, now);
+    if (c.phase === "result") {
+      t.winner = c.winner;
+      db.table(s, now);
+    }
+    return true;
+  }
   if (t && "contest" in t && t.state.game === "quiz-night" && s.phase === "playing") {
     const phase = t.state.phase;
     const next = tickQuiz(

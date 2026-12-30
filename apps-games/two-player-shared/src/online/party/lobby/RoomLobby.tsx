@@ -1,4 +1,4 @@
-import { isContest, pairGames, tables } from "@repo/duo-protocol/games";
+import { contests, isContest, pairGames, tables } from "@repo/duo-protocol/games";
 import { type Choice, choice, manifest, type Roster } from "@repo/duo-protocol/party";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useServices } from "../../../shell/services";
@@ -18,15 +18,7 @@ import { History, ScoreCard } from "./ScoreCard";
 import { Settings } from "./Settings";
 import "./lobby.css";
 
-const common = [
-  ...pairGames,
-  manifest.game,
-  ...tables,
-  "quiz-night",
-  "crazy-eights",
-  "housie",
-  "ludo",
-];
+const common = [...pairGames, manifest.game, ...tables, ...contests];
 type Props = { session: Session; roster: Roster; preferred: Choice | undefined; leave: () => void };
 type Panel = "history" | "actions" | "invite" | "picker";
 export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
@@ -46,7 +38,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       games.filter(
         (g) =>
           (!g.roomOnly || persistent) &&
-          compatible(g, group ? 2 : Math.max(2, count), common) &&
+          compatible(g, g.slug === "sketch-guess" ? 3 : group ? 2 : Math.max(2, count), common) &&
           !(
             group &&
             r.members.some((m) => !m.online) &&
@@ -72,15 +64,16 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
     s.retrying ||
     s.exhausted ||
     (group ? r.members.filter((m) => m.online).length < 2 : !!missing?.length);
+  const needThree = r.members.filter((m) => m.online).length < 3;
   const choose = useCallback(
     (game: Choice) => {
-      if (solo) {
+      if (solo || (game === "sketch-guess" && needThree)) {
         select(game);
         if (r.selected) s.act("reset");
         show(null);
       } else s.choose(game);
     },
-    [s, solo, r.selected],
+    [s, solo, r.selected, needThree],
   );
   useEffect(() => {
     if (
@@ -160,6 +153,9 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             ) : status ? (
               <div role="status">{status}</div>
             ) : null}
+            {main?.slug === "sketch-guess" && needThree && (
+              <div role="status">Sketch &amp; Guess needs at least 3 players online.</div>
+            )}
             <RoomNotice room={s.savedRoom} />
             {!s.canResume && !s.savedRoom && !s.error && (
               <small>Keep this tab open to stay in the game.</small>
@@ -205,22 +201,24 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                     <button
                       type="button"
                       class="duo-button duo-button--primary room-replay"
-                      disabled={!!blocked}
+                      disabled={!!blocked || (main.slug === "sketch-guess" && needThree)}
                       onClick={() => choose(choice.parse(main.slug))}
                     >
                       {s.host ? "Play" : "Suggest"} {main.name}
-                      {main.slug === data.lastGame
-                        ? " again"
-                        : " · " +
-                          (isContest(main.slug)
-                            ? Math.min(
-                                main.roomOnly ? main.maxPlayers : 5,
-                                r.members.filter((m) => m.online).length,
-                              )
-                            : group && main.slug !== "poker" && main.slug !== manifest.game
-                              ? 2
-                              : count) +
-                          " players"}
+                      {main.slug === "sketch-guess" && needThree
+                        ? " · 3–5 players"
+                        : main.slug === data.lastGame
+                          ? " again"
+                          : " · " +
+                            (isContest(main.slug)
+                              ? Math.min(
+                                  main.roomOnly ? main.maxPlayers : 5,
+                                  r.members.filter((m) => m.online).length,
+                                )
+                              : group && main.slug !== "poker" && main.slug !== manifest.game
+                                ? 2
+                                : count) +
+                            " players"}
                     </button>
                   )
                 )}
