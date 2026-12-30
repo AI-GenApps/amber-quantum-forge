@@ -112,15 +112,15 @@ async function mixedCatalog() {
   await button(mobile, "Join room").click();
   await button(mobile, "Ask to join").click();
   await button(web, "Let them in").click();
-  await web.getByText("105 games for 2").waitFor();
-  await mobile.getByText("104 games for 2").waitFor();
+  await web.getByText("106 games for 2").waitFor();
+  await mobile.getByText("105 games for 2").waitFor();
   assert.equal(await mobile.locator('[data-game="poker"]').count(), 0);
   await web.locator('[data-game="poker"] button.catalog__open').click();
   await mobile.getByText(/This game is unavailable/).waitFor();
   assert.equal(await button(mobile, "Ready").count(), 0);
   await button(web, "Game menu").click();
   await button(web, "Choose another game").click();
-  await mobile.getByText("104 games for 2").waitFor();
+  await mobile.getByText("105 games for 2").waitFor();
   await web.locator('[data-game="pair-flip"] button.catalog__open').click();
   for (const p of [web, mobile]) await button(p, "Ready").click();
   for (const p of [web, mobile])

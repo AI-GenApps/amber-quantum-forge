@@ -2,6 +2,7 @@ import type { TvFrame } from "@repo/duo-protocol/tv";
 import { bonusSubtotal, CLASSIC_SHEET } from "@web-games/two-player-core/games/10-dice-sheet";
 import { scoreCard } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import type { ComponentChildren } from "preact";
+import { lazy } from "preact/compat";
 import { rollMarks } from "../../two-player-shared/src/games/79-ten-pin-bowling/marks";
 import { colors, Board as Ludo, mark } from "../../two-player-shared/src/games/117-ludo/Board";
 import { DieFace } from "../../two-player-shared/src/kits/card/DieFace";
@@ -12,6 +13,7 @@ import { detail, points, recent } from "../../two-player-shared/src/online/party
 import "../../two-player-shared/src/online/party/contest/contest.css";
 import "./contest.css";
 
+const Housie = lazy(() => import("./Housie").then((m) => ({ default: m.Housie })));
 const titles = {
   ludo: "Ludo",
   "dart-board": "Dart Board",
@@ -26,6 +28,18 @@ type Props = NonNullable<TvFrame["contest"]> & {
 export function Contest({ view: v, seq, frame: f, result, children }: Props) {
   const member = (seat: number) => f.members.find((p) => p.seat === seat);
   const name = (seat: number) => member(seat)?.name ?? "Former player";
+  if (v.game === "housie")
+    return (
+      <Housie
+        view={v}
+        name={name}
+        seq={seq}
+        result={result}
+        waiting={!v.ended && !v.seats.some((n) => member(n)?.online)}
+      >
+        {children}
+      </Housie>
+    );
   const waiting = f.paused || !!(v.turn && !member(v.turn)?.online);
   const dice = v.game === "dice-sheet";
   const bowl = v.game === "ten-pin-bowling";

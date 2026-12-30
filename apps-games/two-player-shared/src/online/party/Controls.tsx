@@ -10,6 +10,26 @@ import { departure } from "./roomNotices";
 import type { Session } from "./session";
 
 type Props = { session: Session };
+export function HousieResult({ session: s }: Props) {
+  const view = s.roster?.table?.view;
+  if (!view || !("game" in view) || view.game !== "housie") return null;
+  const seat = view.prizes[4];
+  if (!seat)
+    return (
+      <small>
+        <br />
+        Time’s up · No Full House
+      </small>
+    );
+  const profile = s.group.summary.cards.find((c) => c.seat === seat)?.profile;
+  return (
+    <small>
+      <br />
+      {seat === s.me?.seat ? "You" : playerName({ seat, profile })} claimed Full House
+    </small>
+  );
+}
+
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;

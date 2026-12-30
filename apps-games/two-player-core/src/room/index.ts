@@ -1,3 +1,7 @@
+import { newHousie } from "./housie";
+
+export { callNumber, claim, eligible, housieView, validHousie } from "./housie";
+
 import { newLudo, resolveLudo, rollLudo } from "./ludo";
 
 export { ludoMoves, resolveLudo } from "./ludo";
@@ -39,8 +43,9 @@ type DartInput = {
 type Dart = { x: number; y: number; value: number; bust: boolean; finish: boolean };
 type Shot = { seat: number; before: boolean[]; swipe: RollAction; pins: number };
 type Choice = { seat: number; row: number; points: number; dice: number[]; held: boolean[] };
-type Game = "ludo" | "ten-pin-bowling" | "dart-board" | "dice-sheet";
+type Game = "housie" | "ludo" | "ten-pin-bowling" | "dart-board" | "dice-sheet";
 export function newContest(game: Game, seats: number[], rng: Rng) {
+  if (game === "housie") return newHousie(seats, rng);
   if (game === "ludo") return newLudo(seats);
   const common = {
     seats,

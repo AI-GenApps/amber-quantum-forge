@@ -220,7 +220,7 @@ export class Session extends RoomSocket {
       this.retrying ||
       !t ||
       this.roster?.phase !== "playing" ||
-      t.turn !== this.me?.seat ||
+      (t.game === "housie" ? this.watching : t.turn !== this.me?.seat) ||
       this.ws?.readyState !== 1
     )
       return false;

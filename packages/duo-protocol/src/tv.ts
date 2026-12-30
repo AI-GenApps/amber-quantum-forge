@@ -67,7 +67,12 @@ export const tvFrame = z.strictObject({
   paused: z.boolean(),
   turn: seat.nullable(),
   poker: poker.refine((p) => p.players.every((m) => !m.reveal && !m.won)).optional(),
-  contest: z.strictObject({ seq: amount, view: contest }).optional(),
+  contest: z
+    .strictObject({
+      seq: amount,
+      view: contest.refine((v) => v.game !== "housie" || v.ticket === null),
+    })
+    .optional(),
   race: board.optional(),
   scores: z.array(z.number()).optional(),
   board: publicBoard.optional(),
@@ -87,7 +92,12 @@ export const tvFrame = z.strictObject({
           );
         })
         .optional(),
-      contest: z.strictObject({ seq: amount, view: contest }).optional(),
+      contest: z
+        .strictObject({
+          seq: amount,
+          view: contest.refine((v) => v.game !== "housie" || v.ticket === null),
+        })
+        .optional(),
       race: board.optional(),
       board: publicBoard.optional(),
     })

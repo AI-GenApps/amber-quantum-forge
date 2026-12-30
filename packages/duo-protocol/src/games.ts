@@ -137,7 +137,8 @@ export type TableGame = (typeof tables)[number];
 export function isTable(value: unknown): value is TableGame {
   return tables.some((g) => g === value);
 }
-export const contests = ["ludo", "ten-pin-bowling", "dart-board", "dice-sheet"] as const;
+export const turnContests = ["ludo", "ten-pin-bowling", "dart-board", "dice-sheet"] as const;
+export const contests = [...turnContests, "housie"] as const;
 export type ContestGame = (typeof contests)[number];
 export function isContest(value: unknown): value is ContestGame {
   return contests.some((g) => g === value);

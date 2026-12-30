@@ -152,6 +152,28 @@ Revision 1 uses original project vectors in `scripts/themes/ludo.ts` under the s
 
 For the five-theme report, build with `bun run build:themes` and run the TV test with `THEME_ROOMS=1` and `TV_SHOTS` set to an absolute directory. Use that directory as `THEME_ROOM_SHOTS` when running `GAME=ludo bun run themes:verify` to include the actual 360 and 390 wide boards.
 
+## Housie
+
+Two to five players each get a private ticket. Tap a called number to mark it. A dark stripe under a number means it was called and is still unmarked. You can still claim the prize. The first valid claim for Early Five or a completed line earns one point. Full House earns three points and ends the game. Highest score wins, with Full House breaking a tie.
+
+These local browser captures use synthetic players, five phones and a watch-only TV. The TV shows the current number in gold, the previous five calls, all 90 squares, prize owners and the number of hits on each ticket.
+
+![Five players following the calls](tv/housie-playing.png)
+
+![Early Five claimed](tv/housie-claim.png)
+
+![Final scores after Full House](tv/housie-result.png)
+
+The phone confirms a successful claim or tells you another player got there first. The result names the Full House holder separately from the winner. If nobody claims Full House within 20 seconds of the last call, points decide the result and tied leaders draw.
+
+| Private ticket | Prize claimed | Final result |
+|---|---|---|
+| ![Marking called numbers](phone/housie-playing.png) | ![Early Five awarded to this phone](phone/housie-claim.png) | ![Full House and unclaimed prizes](phone/housie-result.png) |
+
+### Artwork
+
+Revision 1 pairs a marked ticket with a numbered ball. The original vectors in `scripts/themes/housie.ts` use the project studio and share the game’s licensing terms. Pop uses a sticker, Rush a tilted card, Club a brass ball, Puff a soft rounded card and Byte a stepped ball. Each keeps the nine columns, marked numbers, available claims and prize owners in the same positions. Review covers the deal, calls, claims, reload, watching and final scores. Human visual approval is pending.
+
 ## Games without their own TV screen yet
 
 **Score view**

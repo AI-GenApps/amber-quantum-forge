@@ -114,7 +114,7 @@ Ludo is the first room-only entry. The web room catalogue has 105 games. Connect
 
 The first four online members in line play. A fifth can watch. Play again keeps those seats and rotates the opener. The Worker rolls, sends the roll, then resolves a forced move or pass after 800 ms using the saved room alarm. The deadline stays on the server. With multiple legal moves the player can tap a token or a numbered button, including when several pieces share a square. The first player to bring four pieces home wins. Room standings and By game use the existing table result.
 
-The public position includes the last move and captures. Phones and TV advance one square at a time for consecutive frames, snapping on reload, a gap or reduced motion. The core parity test runs Classic dice and moves through both engines until the first finisher for two, three and four seats. Housie and Crazy Eights remain open.
+The public position includes the last move and captures. Phones and TV advance one square at a time for consecutive frames, snapping on reload, a gap or reduced motion. The core parity test runs Classic dice and moves through both engines until the first finisher for two, three and four seats. Crazy Eights remains open.
 
 ### Ludo verification on 30 December
 
@@ -123,3 +123,11 @@ The public position includes the last move and captures. Phones and TV advance o
 - Passed 25 TV, 17 party, 10 reconnect, 8 loss/settings and 25 production browser cases. The additional pilot run passed 124 with 18 skips. The party run covered 17 skips. Local TURN still requires a relay and credentials.
 - Cold production Chess loaded 101,574 compressed JS bytes against a 102,400-byte limit. No live or staging traffic or physical device tests. Screenshots are in `apps-games/two-player-docs/room-tv/`.
 - Both Ludo cases passed again with a direct board tap and numbered moves. The test spaces each phone's taps by at least 200 ms to stay below the Worker command limit. Theme checks passed 4, themed group and production theme passed 1 each, invitation/settings passed 2. Offline report validation decoded 550 images and all five covers.
+
+## Step 5 · Housie
+
+Two to five online members play together in a saved room. The Worker deals private 3×9 tickets and keeps the remaining balls in room storage. It calls after three seconds and every five seconds thereafter while any seated phone is connected. Reconnection restarts the interval. The last call opens a fixed 20-second window.
+
+Phones keep marks for the current match across reloads. Claims use the server’s calls and can cross a new draw. Early Five and each line score one point. Full House scores three and ends play. The highest score wins, with Full House breaking a tie. The TV and spectators receive calls, prizes, scores and hit counts only. See the [room captures](../../../../apps-games/two-player-docs/room-tv/README.md#housie).
+
+Review added claim feedback, clearer missed-call marks, a closed prize list at game over and a local build flag for fast draws. Verification passed 5,993 core, 250 Worker, 17 protocol, 2,184 web and 18 mobile tests. All 44 TV and party browser cases passed. The two Housie cases passed again with the five themes after fixing ticket width at 320 px. Production cold Chess loaded 101,733 compressed JS bytes. No live or physical device tests.

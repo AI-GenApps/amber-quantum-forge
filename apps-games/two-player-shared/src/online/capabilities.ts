@@ -13,6 +13,7 @@ export const hidden = new Set([
   "mystery-faces",
   "animal-quiz",
   "fleet-hunt",
+  "housie",
   "poker",
 ]);
 export function capabilities(entry: GameEntry, flags?: string) {
@@ -22,6 +23,7 @@ export function capabilities(entry: GameEntry, flags?: string) {
     import.meta.env.VITE_DUO_PARTY === "true";
   const multiple =
     (isTable(entry.slug) && import.meta.env.VITE_DUO_PARTY === "true") ||
+    (entry.roomOnly && group) ||
     (!privateInformation && (group || enabled(entry.slug, flags)));
   return {
     local: !entry.roomOnly,
@@ -30,7 +32,7 @@ export function capabilities(entry: GameEntry, flags?: string) {
     multiple,
     minPlayers: 2,
     maxPlayers: entry.roomOnly ? entry.maxPlayers : group ? 5 : 2,
-    kind: entry.roomOnly || turns.has(entry.slug) ? "turn" : "realtime",
+    kind: entry.slug === "ludo" || turns.has(entry.slug) ? "turn" : "realtime",
   };
 }
 export function compatible(entry: GameEntry, players: number, common: readonly string[]) {

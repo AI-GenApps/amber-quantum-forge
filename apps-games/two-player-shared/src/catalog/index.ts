@@ -49,5 +49,19 @@ export const ROOM_GAMES: readonly GameEntry[] = buildCatalog([
     rules:
       "Roll six to leave the yard. Stars and starts are safe. Roll again on a six, capture or home finish. Three sixes end your turn. Land exactly to bring all four home first.",
   },
+  {
+    id: 118,
+    slug: "housie",
+    name: "Housie",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 12,
+    roomOnly: true,
+    maxPlayers: 5,
+    blurb: "2–5 players · One phone each",
+    rules:
+      "Tap called numbers. Claim five hits or a completed line for 1 point each. Full House earns 3 and ends play. Most points wins. Full House breaks a tie.",
+  },
 ]);
 export const appGames = import.meta.env?.VITE_DUO_PARTY === "true" ? ROOM_GAMES : CATALOG;

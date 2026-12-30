@@ -1,0 +1,18 @@
+.tv-contest.tv-housie{grid-template-columns:88vh minmax(0,1fr);gap:5vh}
+.tv-housie .tv-panel{gap:1.5vh}
+.tv-housie .tv-standing{height:8vh}
+.tv-housie .tv-standing strong{font-size:4vh}
+.tv-housie .tv-standing b{font-size:3.6vh}
+.tv-housie .tv-standing .tv-avatar{width:5.5vh;height:5.5vh}
+.hs-board{display:grid;grid-template-columns:repeat(10,1fr);padding:1.5vh;gap:.45vh}
+.hs-board b{font:4.2vh/6.1vh var(--wg-font-display);background:#f3ebdd;color:#71687a;border-radius:1vh}
+.hs-board [data-called=true]{background:var(--ink);color:#fffdf5}
+.hs-board [data-current=true]{background:var(--yellow);color:var(--ink)}
+.hs-now,.hs-now>div>div,.hs-awards>div{display:flex;align-items:center;justify-content:space-between}
+.hs-now{justify-content:center;gap:5vh}
+.tv-housie .hs-now strong,.hs-now span{text-align:center;border-radius:50%;background:var(--yellow);border:var(--edge);font:14vh/20vh var(--wg-font-display);width:21vh;box-shadow:.6vh .7vh var(--ink)}
+.hs-now span{background:#fffdf5;font-size:4.8vh;line-height:8vh;width:9vh}
+.hs-now>div>div{gap:1.3vh;margin-top:1.5vh}
+.hs-now b{font-size:4vh}
+.hs-awards>div{gap:2vh;border-bottom:.25vh solid #201a3540;line-height:5vh;font-size:3.3vh}
+.hs-awards span{flex:none}

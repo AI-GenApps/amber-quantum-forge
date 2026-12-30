@@ -1,8 +1,8 @@
 import { isContest, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
-import { ludoMoves, resolveLudo } from "@web-games/two-player-core/room";
-import { random } from "./http";
+import { callNumber, ludoMoves, resolveLudo } from "@web-games/two-player-core/room";
+import { type Env, random } from "./http";
 import { duel, lineup, order, playing } from "./lineup";
 import { reset } from "./party-state";
 import type { Results } from "./results";
@@ -10,6 +10,8 @@ import { clearGame, defer, played, type Saved } from "./saved-state";
 import { advance, start } from "./table";
 import { publicPoker } from "./tv-games";
 import { screen } from "./tv-view";
+
+declare const HOUSIE_TEST_MS: number;
 
 function begin(s: Saved, now: number, pair: boolean) {
   const game = s.selected;
@@ -122,6 +124,11 @@ export function gameCommand(
       !m.online ||
       !s.table ||
       a?.matchId !== c.matchId ||
+      (s.table.game === "housie" &&
+        "contest" in s.table &&
+        s.table.state.game === "housie" &&
+        !s.table.state.deck.length &&
+        now >= (s.table.autoAt ?? 0)) ||
       !advance(s.table, m.seat, c)
     )
       return false;
@@ -133,7 +140,11 @@ export function gameCommand(
       ludoMoves(s.table.state).length < 2
     )
       s.table.autoAt = now + 800;
-    if (s.table.turn === null) {
+    if (
+      "contest" in s.table && s.table.state.game === "housie"
+        ? s.table.state.ended
+        : s.table.turn === null
+    ) {
       const board = screen(s.table);
       if (board) s.finished = { board, matchId: a.matchId };
       if (s.table.game === "poker")
@@ -234,8 +245,34 @@ export function gameCommand(
   }
   return true;
 }
-export function finishRoll(s: Saved, db: Results, now: number) {
+export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
   const t = s.table;
+  if (t && "contest" in t && t.state.game === "housie" && s.phase === "playing") {
+    const interval =
+      env?.ICE === "local" && typeof HOUSIE_TEST_MS !== "undefined" && HOUSIE_TEST_MS === 250
+        ? 250
+        : 5000;
+    const c = t.state;
+    if (c.deck.length && !playing(s).some((m) => m.online)) {
+      if (!t.autoAt) return false;
+      delete t.autoAt;
+      return true;
+    }
+    if (!t.autoAt) {
+      t.autoAt = now + (c.calls.length ? interval : 3000);
+      return true;
+    }
+    if (now < t.autoAt) return false;
+    callNumber(c);
+    t.seq++;
+    played(s, now);
+    if (c.ended) {
+      delete t.autoAt;
+      t.winner = c.winner;
+      db.table(s, now);
+    } else t.autoAt = now + (c.deck.length ? interval : 20000);
+    return true;
+  }
   if (!t || !("contest" in t) || !t.autoAt || now < t.autoAt || t.state.game !== "ludo")
     return false;
   if (!resolveLudo(t.state)) throw Error("Invalid automatic Ludo move");

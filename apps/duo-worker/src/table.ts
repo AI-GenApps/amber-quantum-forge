@@ -16,7 +16,13 @@ import { core as fleet } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz";
 import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
 import type { GameCore } from "@web-games/two-player-core/match";
-import { type Contest, newContest, playContest } from "@web-games/two-player-core/room";
+import {
+  type Contest,
+  claim,
+  housieView,
+  newContest,
+  playContest,
+} from "@web-games/two-player-core/room";
 
 export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
   "wall-dash": g6,
@@ -68,7 +74,14 @@ export function start(
   const base = { seq: 0, seats, winner: null, turn: seats[first]! };
   if (isContest(game) && (saved || game !== "dice-sheet")) {
     const order = seats.slice(first).concat(seats.slice(0, first));
-    return { ...base, game, seats: order, state: newContest(game, order, rng), contest: true };
+    return {
+      ...base,
+      turn: game === "housie" ? null : base.turn,
+      game,
+      seats: order,
+      state: newContest(game, order, rng),
+      contest: true,
+    };
   }
   if (game === "poker") {
     const order = seats.slice(first).concat(seats.slice(0, first));
@@ -90,13 +103,21 @@ function boundedFlip(state: unknown) {
   return { ...flipState, history: flipState.history.slice(-128) };
 }
 export function advance(t: Round, seat: number, c: Move) {
+  if ("contest" in t && t.state.game === "housie") {
+    const a = contestAction.safeParse(c.action).data;
+    if (a?.type !== "claim" || c.seq > t.seq || !claim(t.state, seat, a.prize)) return false;
+    t.winner = t.state.winner;
+    if (t.state.ended) delete t.autoAt;
+    t.seq++;
+    return true;
+  }
   if (t.turn !== seat || c.seq !== t.seq) return false;
   const rng = generator();
   const a = c.action;
   if (typeof a === "object" && "type" in a && a.type === "shut") a.tiles.sort((a, b) => a - b);
   if ("contest" in t) {
     const action = contestAction.safeParse(a).data;
-    if (!action || !playContest(t.state, action, rng)) return false;
+    if (!action || action.type === "claim" || !playContest(t.state, action, rng)) return false;
     t.turn = t.state.turn;
     t.winner = t.state.winner;
   } else if (t.game === "poker") {
@@ -139,11 +160,23 @@ export function advance(t: Round, seat: number, c: Move) {
   t.seq++;
   return true;
 }
-export function project(t: Round, seat: number) {
+export function contestView(t: Extract<Round, { contest: true }>, seat?: number) {
+  return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
+}
+export function project(t: Round, seat?: number) {
+  if ("contest" in t && seat === undefined)
+    return tableView.parse({
+      game: t.game,
+      turn: t.turn,
+      winner: t.winner,
+      seq: t.seq,
+      view: contestView(t),
+    });
+  if (!seat) throw Error("Not seated");
   if (!t.seats.includes(seat)) throw Error("Not seated");
   const { game, turn, winner, seq } = t;
   const base = { game, turn, winner, seq };
-  if ("contest" in t) return tableView.parse({ ...base, view: t.state });
+  if ("contest" in t) return tableView.parse({ ...base, view: contestView(t, seat) });
   if (t.game !== "poker") {
     if (t.game === "chess") {
       const { position, keys, hashes, ...rest } = g74.view(
@@ -198,13 +231,14 @@ export function promoteSeat(t: Round, prior: number) {
   const c = t.state;
   c.seats = t.seats;
   c.order = c.order.map(replace);
-  c.turn = t.turn;
+  if (c.game === "housie") c.prizes = c.prizes.map((n) => (n === null ? null : replace(n)));
+  else c.turn = t.turn;
   c.winner = t.winner;
   for (const row of c.rows) row.seat = replace(row.seat);
   if (c.game === "dart-board") c.thrower = replace(c.thrower);
   else if (c.game === "dice-sheet") {
     if (c.choice) c.choice.seat = replace(c.choice.seat);
-  } else if (c.last) {
+  } else if (c.game !== "housie" && c.last) {
     c.last.seat = replace(c.last.seat);
     if (c.game === "ludo") c.last.captured = c.last.captured.map(replace);
   }

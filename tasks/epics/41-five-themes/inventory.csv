@@ -84,7 +84,7 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 92,shut-the-box,CD,true,seat,opposed,false,room,dom+svg+font,14,16,04-01,unassigned,ready+active+pause+result
 93,stampede,RT,true,seat,opposed,false,pair+room,dom+svg+canvas+font,37,3,06-06,unassigned,ready+active+pause+result
 96,fleet-hunt,GT,true,seat,opposed,true,room,dom+svg+font,47,27,03-01,unassigned,ready+active+pause+result
-97,animal-quiz,OT,true,seat,opposed,true,room,dom+svg+canvas+font,196,2,08-01,unassigned,ready+active+pause+result
+97,animal-quiz,OT,true,seat,opposed,true,room,dom+svg+canvas+font,198,2,08-01,unassigned,ready+active+pause+result
 98,car-clash,RP,true,seat,opposed,false,pair+room,dom+svg+font,42,0,05-04,unassigned,ready+active+pause+result
 99,wobble-stack,RP,true,seat,opposed,false,pair+room,dom+svg,29,0,05-05,unassigned,ready+active+pause+result
 100,power-kick-golf,AS,true,seat,opposed,false,pair+room,dom+svg,28,3,07-04,unassigned,ready+active+pause+result
@@ -104,3 +104,4 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 115,ice-waddle,RP,true,seat,opposed,false,pair+room,dom+svg,36,0,05-07,unassigned,ready+active+pause+result
 116,poker,CD,true,full,shared,true,room,dom+svg+font,72,2,04-01,unassigned,ready+active+pause+result
 117,ludo,CD,false,room,room,false,room,dom+svg+font,7,0,04-02,unassigned,ready+active+pause+result
+118,housie,CD,false,room,room,true,room,dom+font,5,4,04-03,unassigned,ready+active+pause+result

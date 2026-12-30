@@ -82,3 +82,9 @@
 [data-duo-theme=club] .ludo-token{stroke:#55381b;stroke-width:4px}
 [data-duo-theme=puff] .ludo-token{rx:12px;stroke:white;stroke-width:3px}
 [data-duo-theme=byte] .ludo-board rect{rx:0}
+[data-duo-theme=pop] .contest.housie{--ball:#ffcf42;--curve:16px}
+[data-duo-theme=rush] .contest.housie{--curve:4px;--hit:#55c7ff;--ball:#c4ff24}
+[data-duo-theme=club] .contest.housie{--curve:6px;--paper:#f8e6bf;--ball:#efba62;--hit:#92dfb3;--type:#2b201a}
+[data-duo-theme=puff] .contest.housie{--curve:20px;--paper:#fffaff;--ball:#ffb7d4;--type:#392f56;--hit:#91ddff}
+[data-duo-theme=byte] .contest.housie{--curve:0px;--ball:#ff91ba;--hit:#42f9dc;--type:#120d2b}
+[data-duo-theme=byte] .hs-draw :is(b,strong){border-radius:12%}

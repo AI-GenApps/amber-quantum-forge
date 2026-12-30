@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { contests } from "@repo/duo-protocol/games";
+import { turnContests as contests } from "@repo/duo-protocol/games";
 import { move } from "@repo/duo-protocol/table";
 import { tvFrame } from "@repo/duo-protocol/tv";
 import { ludoMoves } from "@web-games/two-player-core/room";

@@ -100,7 +100,7 @@ export class SavedParty {
         return { deleted: true as const };
       }
       const publish =
-        finishRoll(s, this.db, now) || changed || op === "write" || expired.length > 0;
+        finishRoll(s, this.db, now, this.env) || changed || op === "write" || expired.length > 0;
       if (publish) s.sequence++;
       if (publish || op === "silent" || op === "feed") {
         if (!supported(s)) throw Error("Invalid saved room transition");

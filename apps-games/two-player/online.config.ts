@@ -27,7 +27,7 @@ export default defineConfig({
     {
       command:
         worker +
-        " --port 8794 --inspector-port 9235 --persist-to ../../node_modules/.cache/duo-saved",
+        " --port 8794 --define HOUSIE_TEST_MS:250 --inspector-port 9235 --persist-to ../../node_modules/.cache/duo-saved",
       url: savedURL,
       timeout: 45000,
     },

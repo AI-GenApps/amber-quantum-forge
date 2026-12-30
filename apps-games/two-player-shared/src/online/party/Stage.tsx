@@ -12,7 +12,7 @@ import { stageInfo } from "../stage";
 import { UprightHint } from "../UprightHint";
 import { Bars, playerName } from "./Bars";
 import { Race } from "./Board";
-import { MatchVote, PeerWait, RetryConnection, Scores, Waiting } from "./Controls";
+import { HousieResult, MatchVote, PeerWait, RetryConnection, Scores, Waiting } from "./Controls";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
 import { Requests } from "./Requests";
@@ -210,6 +210,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                 {l?.result
                   ? matchResult(match?.state, s.leader ? "p1" : "p2", rival)
                   : outcome(winnerName && { mine: winnerName.mine, name: playerName(winnerName) })}
+                <HousieResult session={s} />
               </strong>
               <RoomNotice room={s.savedRoom} />
               {vote}

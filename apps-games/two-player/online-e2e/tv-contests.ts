@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { contests } from "@repo/duo-protocol/games";
+import { turnContests as contests } from "@repo/duo-protocol/games";
 import { button, create, enter, tile } from "./group-helpers";
 import { connect } from "./tv-capture";
 import { inspectLooks, phonesAtSizes, selectLook, tvSizes } from "./tv-layout";

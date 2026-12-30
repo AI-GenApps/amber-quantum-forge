@@ -1,0 +1,23 @@
+.contest.housie{--ball:var(--duo-butter);--hit:#72efc1;--paper:#fff8e4;--type:#201a35;--curve:12px;padding:4px 5px;gap:clamp(6px,2.4cqh,20px)}
+.housie .hs-draw,.hs-draw>div>div{display:flex;align-items:center;justify-content:center;gap:4cqw}
+.hs-draw strong,.hs-draw b{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;background:var(--ball);color:var(--type);font:clamp(40px,min(15cqw,10cqh),72px)/1 var(--wg-font-display);width:1.75em;box-shadow:inset 0 -5px #0002,inset 0 0 0 4px #ffffff42}
+.hs-draw b{background:var(--paper);font-size:clamp(16px,5.4cqw,24px);box-shadow:none}
+.hs-draw>div>div{gap:1cqw;margin-top:6px}
+.hs-draw span{letter-spacing:.06em;text-transform:uppercase;font-size:.86em}
+.housie .contest-totals>div{border-radius:var(--curve)}
+.housie .contest-totals b{font-size:clamp(16px,5cqw,22px)}
+.housie .hs-ticket{box-sizing:border-box;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(3,1fr);background:var(--type);border:2px solid var(--type);border-radius:var(--curve);overflow:hidden;height:clamp(120px,24cqh,180px);gap:1px}
+.hs-ticket i{background:color-mix(in srgb,var(--paper) 18%,var(--type))}
+.hs-ticket button,.hs-prizes button{border:0;padding:0;min-width:0;cursor:pointer;background:var(--paper);color:var(--type);font:clamp(18px,5.6cqw,26px)/1 var(--wg-font-display);touch-action:manipulation}
+.hs-ticket button[data-called=true]{box-shadow:inset 0 -4px currentColor}
+.hs-ticket button[aria-pressed=true]{background:var(--hit);box-shadow:none;text-decoration:line-through;text-decoration-thickness:2px}
+.housie .hs-notice{font-size:.92em;min-height:1.2em}
+.hs-prizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.hs-prizes button{display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:var(--curve);height:clamp(44px,9cqh,64px);font:inherit;background:var(--duo-ink-raised);color:inherit;border:1px solid var(--wg-color-border)}
+.hs-prizes button:last-child{grid-column:span 2;flex-direction:row;gap:12px}
+.hs-prizes span{max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--duo-butter)}
+.hs-prizes button[data-ready=true]{background:var(--ball);color:var(--type)}
+.hs-prizes button[data-ready=true] span{color:inherit}
+.hs-prizes button[data-taken=true] span{color:var(--duo-paper)}
+.housie button:disabled{opacity:1;cursor:default}
+@container(max-height:400px){.contest.housie{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:4px}.housie .hs-ticket{grid-row:2/4;height:100%}.housie .hs-prizes{grid-column:2;grid-row:2/4}.housie .hs-notice{position:absolute;bottom:2px;font-size:12px}.contest.housie{padding-bottom:22px}.hs-draw b{font-size:14px}.hs-draw strong{font-size:32px}}

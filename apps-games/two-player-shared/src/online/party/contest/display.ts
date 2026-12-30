@@ -8,6 +8,7 @@ export type PlayProps<T extends ContestView = ContestView> = {
   seq: number;
 };
 export function points(row: ContestView["rows"][number]) {
+  if ("points" in row) return row.points;
   if ("pieces" in row) return row.pieces.filter((p) => p === 57).length + "/4";
   return "left" in row
     ? row.left
@@ -15,7 +16,8 @@ export function points(row: ContestView["rows"][number]) {
       ? totalOf(row.rolls)
       : sheetScore(CLASSIC_SHEET, row.entries);
 }
-export function detail(v: ContestView) {
+type TurnView = Exclude<ContestView, { game: "housie" }>;
+export function detail(v: TurnView) {
   if (v.game === "ludo")
     return v.winner
       ? "All home"
@@ -45,7 +47,7 @@ export function detail(v: ContestView) {
           (v.turn === v.thrower ? Math.min(3, v.darts.length + 1) : 1);
   return "Rolls left · " + v.hand.rollsLeft;
 }
-export function recent(v: ContestView, name: (n: number) => string) {
+export function recent(v: TurnView, name: (n: number) => string) {
   if (v.game === "ludo") {
     const p = v.last;
     if (!p) return "Roll 6 to start · Stars are safe";

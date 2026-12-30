@@ -53,7 +53,7 @@ it("inventories each loaded game and its current renderer", async () => {
         hasBot,
         !mod ? "room" : mod.FullTable ? "full" : mod.Table ? "seat+table" : "seat",
         !mod ? "room" : mod.FullTable ? "shared" : "opposed",
-        !!mod?.core.passDevice || slug === "poker",
+        !!mod?.core.passDevice || slug === "housie" || slug === "poker",
         room,
         ["dom", ...refs.filter(([, rx]) => rx.test(text)).map(([k]) => k)].join("+"),
         text.match(/#[a-f0-9]{3,8}\b|fillStyle|strokeStyle/gi)?.length ?? 0,

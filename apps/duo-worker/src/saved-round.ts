@@ -1,6 +1,6 @@
 import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/1-card-chase";
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
-import { ludoMoves } from "@web-games/two-player-core/room";
+import { ludoMoves, validHousie } from "@web-games/two-player-core/room";
 import { cores, project, type Round } from "./table";
 
 const cardsKey = (cards: Card[]) => cards.map(cardKey).sort().join(",");
@@ -60,14 +60,26 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
     !t.seats.every((v) => seats.includes(v)) ||
     !Number.isSafeInteger(t.seq) ||
     t.seq < 0 ||
-    (t.turn === null) !== terminal ||
-    (!terminal && !seats.includes(t.turn ?? 0)) ||
+    (t.game !== "housie" && (t.turn === null) !== terminal) ||
+    (t.game !== "housie" && !terminal && !seats.includes(t.turn ?? 0)) ||
     !t.state ||
     typeof t.state !== "object"
   )
     return false;
   if ("contest" in t) {
-    if (t.state.game === "ludo") {
+    if (t.state.game === "housie") {
+      if (
+        t.turn !== null ||
+        t.state.ended !== terminal ||
+        !validHousie(t.state) ||
+        t.seq !==
+          t.state.calls.length +
+            t.state.prizes.filter(Boolean).length +
+            Number(terminal && !t.state.prizes[4]) ||
+        (t.autoAt !== undefined && (terminal || !Number.isSafeInteger(t.autoAt) || t.autoAt <= 0))
+      )
+        return false;
+    } else if (t.state.game === "ludo") {
       const c = t.state;
       const forced = c.pending && ludoMoves(c).length < 2;
       if (

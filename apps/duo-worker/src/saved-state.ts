@@ -259,7 +259,7 @@ export function projection(s: Saved, you: string, final?: State["table"]) {
     participants: s.participants,
     table:
       !base.table && s.participants && s.table && "contest" in s.table && seat
-        ? project(s.table, s.table.seats[0]!)
+        ? project(s.table)
         : base.table,
     tv: s.tv ? { id: s.tv.id, canDisconnect: you === s.ownerId || you === s.tv.by } : undefined,
     screen:

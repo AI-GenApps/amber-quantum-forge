@@ -26,15 +26,15 @@ export default defineConfig(({ mode }) => {
   const games = readdirSync(new URL("../two-player-shared/src/games/", import.meta.url))
     .filter((f) => /^\d+-/.test(f))
     .map((f) => f.replace(/^\d+-/, ""))
-    .filter((g) => !release.excluded.includes(g) && (g !== "ludo" || !!origin))
+    .filter((g) => !release.excluded.includes(g) && ((g !== "housie" && g !== "ludo") || !!origin))
     .sort();
   const quick = origin ? [...pairGames] : [];
   const group = origin
-    ? [...quick, ...tables, "ludo", "snakes-ladders"].filter((g) => games.includes(g))
+    ? [...quick, ...tables, "housie", "ludo", "snakes-ladders"].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 104 : 103) ||
-    new Set(games).size !== (origin ? 104 : 103) ||
+    games.length !== (origin ? 105 : 103) ||
+    new Set(games).size !== (origin ? 105 : 103) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -81,7 +81,9 @@ export default defineConfig(({ mode }) => {
               (id) => id.match(/\/games\/\d+-([\w-]+)\/index\.tsx?$/)?.slice(1) ?? [],
             ),
           );
-          const missing = games.filter((g) => g !== "ludo" && !gameModules.has(g));
+          const missing = games.filter(
+            (g) => g !== "housie" && g !== "ludo" && !gameModules.has(g),
+          );
           if (
             missing.length ||
             modules.some((id) => id.includes("/116-poker/") || id.includes("posthog-js"))

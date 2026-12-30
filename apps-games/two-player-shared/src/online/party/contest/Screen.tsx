@@ -1,3 +1,4 @@
+import { lazy } from "preact/compat";
 import { colors, Board as Ludo, mark } from "../../../games/117-ludo/Board";
 import { effectiveReducedMotion, useServices } from "../../../shell/services";
 import { playerName } from "../Bars";
@@ -7,6 +8,10 @@ import { Darts } from "./Darts";
 import { Dice } from "./Dice";
 import { detail, type PlayProps, points, recent } from "./display";
 import "./contest.css";
+
+const Phone = lazy(() =>
+  import("../../../games/118-housie/Phone").then((m) => ({ default: m.Phone })),
+);
 export function Screen({ session: s, view: v, seq }: PlayProps & { session: Session }) {
   const services = useServices();
   const actor = s.players.find((m) => m.seat === v.turn);
@@ -18,6 +23,20 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
           seat,
           profile: s.group.summary.cards.find((c) => c.seat === seat)?.profile,
         }) ?? "Player " + seat);
+  if (v.game === "housie")
+    return (
+      <Phone
+        view={v}
+        name={name}
+        seat={s.me?.seat}
+        storageKey={"housie." + s.savedRoom?.roster?.matchId + "." + s.roster?.you}
+        send={
+          !s.retrying && !s.error && s.roster?.phase === "playing"
+            ? (prize) => s.move({ type: "claim", prize })
+            : undefined
+        }
+      />
+    );
   const can =
     mine && actor?.online === true && !s.retrying && !s.error && s.roster?.phase === "playing";
   const props = { seq, ...(can ? { send: (a: unknown) => s.move(a) } : {}) };
