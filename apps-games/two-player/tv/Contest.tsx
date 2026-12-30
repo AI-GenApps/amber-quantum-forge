@@ -3,6 +3,8 @@ import { bonusSubtotal, CLASSIC_SHEET } from "@web-games/two-player-core/games/1
 import { scoreCard } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import type { ComponentChildren } from "preact";
 import { rollMarks } from "../../two-player-shared/src/games/79-ten-pin-bowling/marks";
+import { colors, Board as Ludo, mark } from "../../two-player-shared/src/games/117-ludo/Board";
+import { DieFace } from "../../two-player-shared/src/kits/card/DieFace";
 import { Bowl } from "../../two-player-shared/src/online/party/contest/Bowl";
 import { Darts } from "../../two-player-shared/src/online/party/contest/Darts";
 import { Dice } from "../../two-player-shared/src/online/party/contest/Dice";
@@ -11,6 +13,7 @@ import "../../two-player-shared/src/online/party/contest/contest.css";
 import "./contest.css";
 
 const titles = {
+  ludo: "Ludo",
   "dart-board": "Dart Board",
   "ten-pin-bowling": "Ten Pin Bowling",
   "dice-sheet": "Dice Sheet",
@@ -32,7 +35,9 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
   return (
     <div class="tv-contest" data-game={v.game} data-turn={v.turn} data-seq={seq}>
       <div class="tv-play">
-        {bowl ? (
+        {v.game === "ludo" ? (
+          <Ludo view={v} seq={seq} />
+        ) : bowl ? (
           <Bowl view={v} seq={seq} />
         ) : dice ? (
           <>
@@ -67,6 +72,7 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
           <div class="tv-card tv-yellow tv-win">{result}</div>
         ) : (
           <div class="tv-current">
+            {v.game === "ludo" && <DieFace value={v.last?.die ?? 0} />}
             <b class="tv-cut">
               {waiting ? "Waiting for " : ""}
               {v.turn ? name(v.turn) : ""}
@@ -88,7 +94,7 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
             <>
               <span>Player</span>
               {dice && <span>Bonus</span>}
-              <span>{dice ? "Total" : "Left"}</span>
+              <span>{v.game === "ludo" ? "Home" : dice ? "Total" : "Left"}</span>
             </>
           )}
         </div>
@@ -101,8 +107,14 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
             }
           >
             <div>
-              <span class="tv-avatar" data-seat={p.seat}>
-                {Array.from(name(p.seat))[0]}
+              <span
+                class="tv-avatar"
+                data-seat={p.seat}
+                style={
+                  "corner" in p ? { background: colors[p.corner], color: "var(--ink)" } : undefined
+                }
+              >
+                {"corner" in p ? mark(p.corner) : Array.from(name(p.seat))[0]}
               </span>
               <b class="tv-cut">{name(p.seat)}</b>
             </div>

@@ -18,7 +18,7 @@ import { History, ScoreCard } from "./ScoreCard";
 import { Settings } from "./Settings";
 import "./lobby.css";
 
-const common = [...pairGames, manifest.game, ...tables];
+const common = [...pairGames, manifest.game, ...tables, "ludo"];
 type Props = { session: Session; roster: Roster; preferred: Choice | undefined; leave: () => void };
 type Panel = "history" | "actions" | "invite" | "picker";
 export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
@@ -30,12 +30,14 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   const saved = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const data = saved ?? peerLobby(r, s.group.summary);
   const count = data.players.length;
-  const group = !!saved && count > 2;
+  const persistent = !!saved;
+  const group = persistent && count > 2;
   const solo = count === 1;
   const available = useMemo(
     () =>
       games.filter(
         (g) =>
+          (!g.roomOnly || persistent) &&
           compatible(g, group ? 2 : Math.max(2, count), common) &&
           !(
             group &&
@@ -43,7 +45,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             (g.slug === "poker" || g.slug === manifest.game)
           ),
       ),
-    [games, count, group, r.members],
+    [games, count, group, r.members, persistent],
   );
   const main = available.find((g) => g.slug === (r.selected ?? selected ?? data.lastGame));
   const title = roomTitle(data, r.you);
@@ -203,7 +205,10 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                         ? " again"
                         : " · " +
                           (isContest(main.slug)
-                            ? r.members.filter((m) => m.online).length
+                            ? Math.min(
+                                main.roomOnly ? main.maxPlayers : 5,
+                                r.members.filter((m) => m.online).length,
+                              )
                             : group && main.slug !== "poker" && main.slug !== manifest.game
                               ? 2
                               : count) +

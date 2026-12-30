@@ -31,7 +31,7 @@ export function PlayScreen(params: PlayParams) {
   const [loaded, set] = useState<{ game: GameModule; save?: Save } | string>();
   useEffect(() => {
     const entry = findGame(s.games, params.slug) ?? findGame(s.sandbox, params.slug);
-    if (!entry) {
+    if (!entry || entry.roomOnly) {
       set(`No game called "${params.slug}".`);
       return;
     }

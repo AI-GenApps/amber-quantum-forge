@@ -32,13 +32,14 @@ assert.equal(
   readFileSync("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")[25],
   2,
 );
-assert.equal(new Set(meta.games).size, 103);
-assert.equal(meta.games.length, 103);
+assert.equal(new Set(meta.games).size, meta.origin ? 104 : 103);
+assert.equal(meta.games.length, meta.origin ? 104 : 103);
 assert.equal(meta.quick.length, meta.origin ? 89 : 0);
-assert.equal(meta.group.length, meta.origin ? 103 : 0);
+assert.equal(meta.group.length, meta.origin ? 104 : 0);
 assert(meta.group.every((g) => meta.games.includes(g)));
 assert(meta.quick.every((g) => meta.group.includes(g)));
 assert(!meta.games.includes("poker"));
+assert.equal(meta.games.includes("ludo"), !!meta.origin);
 const files = readdirSync("dist", { recursive: true, withFileTypes: true }).filter((f) =>
   f.isFile(),
 );
@@ -61,4 +62,4 @@ if (target !== "dist") {
   assert.equal(config.server.hostname, "thumbfoolery.localhost");
   assert(!config.server.url);
 }
-console.log(target, mode, files.length, "files match · 103 eligible games");
+console.log(target, mode, files.length, "files match ·", meta.games.length, "eligible games");

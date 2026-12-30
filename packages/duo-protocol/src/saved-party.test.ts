@@ -66,3 +66,10 @@ it("negotiates creation separately from single-version requests", () => {
   for (const version of partyOffer.versions)
     expect(offeredCredentials.parse({ ...credentials, version }).version).toBe(version);
 });
+it("accepts Ludo selection and suggestions only in saved rooms", () => {
+  for (const type of ["select", "suggest"]) {
+    const request = { type, game: "ludo", revision: 1, generation: 0 };
+    expect(savedCommand.safeParse(request).success).toBe(true);
+    expect(command.safeParse(request).success).toBe(false);
+  }
+});

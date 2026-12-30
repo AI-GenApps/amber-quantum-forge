@@ -1,12 +1,14 @@
 import type { ContestView } from "@repo/duo-protocol/table";
 import { CLASSIC_SHEET, sheetScore } from "@web-games/two-player-core/games/10-dice-sheet";
 import { nextRoll, totalOf } from "@web-games/two-player-core/games/79-ten-pin-bowling";
+import { ludoMoves } from "@web-games/two-player-core/room";
 export type PlayProps<T extends ContestView = ContestView> = {
   view: T;
   send?: (a: unknown) => boolean;
   seq: number;
 };
 export function points(row: ContestView["rows"][number]) {
+  if ("pieces" in row) return row.pieces.filter((p) => p === 57).length + "/4";
   return "left" in row
     ? row.left
     : "rolls" in row
@@ -14,6 +16,18 @@ export function points(row: ContestView["rows"][number]) {
       : sheetScore(CLASSIC_SHEET, row.entries);
 }
 export function detail(v: ContestView) {
+  if (v.game === "ludo")
+    return v.winner
+      ? "All home"
+      : v.pending
+        ? ludoMoves(v).length > 1
+          ? "Pick a piece"
+          : ludoMoves(v).length
+            ? "Moving"
+            : "Pass"
+        : v.last?.seat === v.turn
+          ? "Roll again"
+          : "Roll dice";
   if (v.game === "ten-pin-bowling") {
     const next = nextRoll(v.rows.find((p) => p.seat === v.turn)?.rolls ?? []);
     return v.attempt
@@ -32,6 +46,34 @@ export function detail(v: ContestView) {
   return "Rolls left · " + v.hand.rollsLeft;
 }
 export function recent(v: ContestView, name: (n: number) => string) {
+  if (v.game === "ludo") {
+    const p = v.last;
+    if (!p) return "Roll 6 to start · Stars are safe";
+    const who = name(p.seat);
+    return (
+      who +
+      " · " +
+      p.die +
+      " · " +
+      (p.triple
+        ? "Three sixes!"
+        : p.captured.length
+          ? "Captured " +
+            name(p.captured[0]!) +
+            (p.captured.length > 1 ? " ×" + p.captured.length : "")
+          : v.pending
+            ? ludoMoves(v).length
+              ? "Rolled"
+              : "No move"
+            : p.piece === null
+              ? "Passed"
+              : p.from < 0
+                ? "Left the yard"
+                : p.from + p.die === 57
+                  ? "Home!"
+                  : "Moved " + p.die)
+    );
+  }
   if (v.game === "ten-pin-bowling") {
     const p = v.last;
     if (!p) return "Four frames";

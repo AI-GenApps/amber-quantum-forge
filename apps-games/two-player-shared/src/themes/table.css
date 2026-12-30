@@ -78,3 +78,7 @@
 [data-duo-theme] .sb-tile--dim {opacity:.7}
 [data-duo-theme] .sb__button--shut:not(:disabled) {color:#14162b}
 [data-duo-theme] :is(.sb__button,.mf-btn,.fh-btn,.aq-bar__main,.race-tools .duo-button):disabled {background:var(--wg-color-surface);color:var(--wg-color-text-muted);opacity:1;box-shadow:none}
+[data-duo-theme=rush] .ludo-token{rx:6px;stroke-width:4px}
+[data-duo-theme=club] .ludo-token{stroke:#55381b;stroke-width:4px}
+[data-duo-theme=puff] .ludo-token{rx:12px;stroke:white;stroke-width:3px}
+[data-duo-theme=byte] .ludo-board rect{rx:0}

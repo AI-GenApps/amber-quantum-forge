@@ -5,7 +5,7 @@ import { random } from "./http";
 import { duel, lineup, order, playing, publicScore } from "./lineup";
 import { member, reset, rosterFor, type State } from "./party-state";
 import type { Permit } from "./saved-exit";
-import { project } from "./table";
+import { project, promoteSeat } from "./table";
 import { screen } from "./tv-view";
 export const day = 86400000;
 type Member = State["members"][number] & {
@@ -194,9 +194,7 @@ export function depart(s: Saved, id: string) {
       }
     }
     if (s.table) {
-      s.table.seats = s.table.seats.map((v) => (v === next.seat ? 1 : v));
-      if (s.table.turn === next.seat) s.table.turn = 1;
-      if (s.table.winner === next.seat) s.table.winner = 1;
+      promoteSeat(s.table, next.seat);
     }
     if (s.pausedBy === next.seat) s.pausedBy = 1;
   }
@@ -242,6 +240,7 @@ export function schedule(s: Saved, auth: number[], cleanup: number) {
   return Math.min(
     ...[
       s.expires,
+      s.table && "contest" in s.table ? (s.table.autoAt ?? 0) : 0,
       s.deadline,
       s.inviteUntil,
       cleanup,

@@ -7,7 +7,7 @@ import {
   injectKitStyles,
   systemPrefersReducedMotion,
 } from "@web-games/kit";
-import { CATALOG } from "@web-games/two-player-shared/catalog";
+import { appGames } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
 import { lazy, Suspense } from "preact/compat";
 import { App } from "../two-player-shared/src/app";
@@ -55,7 +55,7 @@ if (location.pathname.replace(/\/$/, "") === "/tv") {
       haptics: createHaptics(),
       lifecycle,
       rng: createRng(Date.now()),
-      games: CATALOG,
+      games: appGames,
       sandbox,
       systemReducedMotion: () => systemPrefersReducedMotion(),
     });

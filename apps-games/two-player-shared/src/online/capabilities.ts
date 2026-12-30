@@ -18,19 +18,19 @@ export const hidden = new Set([
 export function capabilities(entry: GameEntry, flags?: string) {
   const privateInformation = hidden.has(entry.slug);
   const group =
-    (entry.slug === "snakes-ladders" || entry.slug === "poker") &&
+    (entry.roomOnly || entry.slug === "snakes-ladders" || entry.slug === "poker") &&
     import.meta.env.VITE_DUO_PARTY === "true";
   const multiple =
     (isTable(entry.slug) && import.meta.env.VITE_DUO_PARTY === "true") ||
     (!privateInformation && (group || enabled(entry.slug, flags)));
   return {
-    local: true,
+    local: !entry.roomOnly,
     bot: entry.hasBot,
     privateInformation,
     multiple,
     minPlayers: 2,
-    maxPlayers: group ? 5 : 2,
-    kind: turns.has(entry.slug) ? "turn" : "realtime",
+    maxPlayers: entry.roomOnly ? entry.maxPlayers : group ? 5 : 2,
+    kind: entry.roomOnly || turns.has(entry.slug) ? "turn" : "realtime",
   };
 }
 export function compatible(entry: GameEntry, players: number, common: readonly string[]) {

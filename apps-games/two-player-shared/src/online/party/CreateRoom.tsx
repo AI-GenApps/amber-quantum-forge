@@ -11,11 +11,12 @@ export function CreateRoom({
   game,
 }: Routes["party"] & { session: Session }) {
   const { games } = useServices();
+  const entry = games.find((g) => g.slug === game);
   return (
     <>
       <h1>
         {game
-          ? games.find((g) => g.slug === game)?.name
+          ? entry?.name
           : snakes
             ? "Snakes & Ladders"
             : s.host
@@ -24,7 +25,11 @@ export function CreateRoom({
       </h1>
       <Editor room={undefined} />
       <p>
-        {game && !isContest(game) && game !== "poker" && game !== "snakes-ladders" ? "2" : "2–5"}{" "}
+        {entry?.roomOnly
+          ? "2–" + entry.maxPlayers
+          : game && !isContest(game) && game !== "poker" && game !== "snakes-ladders"
+            ? "2"
+            : "2–5"}{" "}
         players · One phone each
       </p>
       <p>

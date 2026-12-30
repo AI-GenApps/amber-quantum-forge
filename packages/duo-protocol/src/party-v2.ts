@@ -37,7 +37,7 @@ export const auth = z.strictObject({
   secret: id,
   invite: id.optional(),
 });
-export const choice = z.enum([...pairGames, ...tables, manifest.game]);
+export const choice = z.enum([...pairGames, ...tables, "ludo", manifest.game]);
 export type Choice = z.infer<typeof choice>;
 export const introduction = z.strictObject({ type: z.literal("introduce"), profile });
 const pending = z.strictObject({
@@ -94,7 +94,7 @@ export type Signal = z.infer<typeof signal>;
 export const command = z.discriminatedUnion("type", [
   move,
   signal,
-  z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
+  z.strictObject({ type: z.enum(["select", "suggest"]), game: choice.exclude(["ludo"]), ...rev }),
   z.strictObject({ type: z.enum(["approve", "remove", "deny"]), id }),
   z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "result", "abort"]), ...rev }),
   z.strictObject({ type: z.enum(["leave", "rotate", "lock", "reset"]) }),

@@ -126,6 +126,32 @@ To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-playe
 
 ![Phone: someone else's turn](phone/dice-sheet-waiting.png)
 
+## Ludo
+
+Two to four players race to bring all four pieces home. A fifth person can watch. The letters match each player to a yard. The last shared square leads into six separate private squares before home. The numbers distinguish pieces, and the buttons below the board let players choose between pieces on the same square.
+
+These captures come from local browser tests with a 1280×720 TV and 390×844 phones.
+
+![Playing Ludo on TV](tv/ludo-playing.png)
+
+![A capture earns another roll](tv/ludo-capture.png)
+
+![Four pieces home and the winner](tv/ludo-result.png)
+
+After 20 seconds the TV shows the same four players for a rematch. The opening player rotates. The host can choose Ludo again from the lobby to update the seats.
+
+![Four returning players and one spectator](tv/ludo-rematch.png)
+
+| Choosing a piece | Waiting for the other player |
+|---|---|
+| ![Acting phone](phone/ludo-acting.png) | ![Waiting phone](phone/ludo-waiting.png) |
+
+### Artwork
+
+Revision 1 uses original project vectors in `scripts/themes/ludo.ts` under the same terms as the game. The studio backgrounds frame two pawns, four yards and a die. Pop has tilted stickers, Rush has cut edges, Club has brass rings, Puff has rounded rims and Byte has stepped pawns. All five share the track geometry, marked safe cells, numbered pieces and die face so that phones match the TV. Review covers the initial roll, move choices, stacks, captures, reconnect and finish. Visual approval is pending.
+
+For the five-theme report, build with `bun run build:themes` and run the TV test with `THEME_ROOMS=1` and `TV_SHOTS` set to an absolute directory. Use that directory as `THEME_ROOM_SHOTS` when running `GAME=ludo bun run themes:verify` to include the actual 360 and 390 wide boards.
+
 ## Games without their own TV screen yet
 
 **Score view**

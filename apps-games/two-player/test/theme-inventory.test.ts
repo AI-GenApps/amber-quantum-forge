@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pairGames, tables } from "@repo/duo-protocol/games";
 import { expect, it } from "vitest";
-import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
+import { ROOM_GAMES as CATALOG, loadGame } from "../../two-player-shared/src/catalog";
 
 it("inventories each loaded game and its current renderer", async () => {
   const folder = "../../tasks/epics/41-five-themes/";
@@ -23,8 +23,8 @@ it("inventories each loaded game and its current renderer", async () => {
   for (const entry of CATALOG) {
     const { id, slug, archetype, hasBot } = entry;
     const key = id + "-" + slug;
-    const mod = await loadGame(entry);
-    expect(mod.core.id).toBe(key);
+    const mod = entry.roomOnly ? null : await loadGame(entry);
+    if (mod) expect(mod.core.id).toBe(key);
     const group = batches.get(key);
     if (!group) throw Error(key + " requires five tracker entries");
     expect(group?.length, key).toBe(5);
@@ -42,7 +42,7 @@ it("inventories each loaded game and its current renderer", async () => {
     ] as const;
     const room = pairGames.some((g) => g === slug)
       ? "pair+room"
-      : tables.some((g) => g === slug) || slug === "snakes-ladders"
+      : tables.some((g) => g === slug) || entry.roomOnly || slug === "snakes-ladders"
         ? "room"
         : "local";
     rows.push(
@@ -51,9 +51,9 @@ it("inventories each loaded game and its current renderer", async () => {
         slug,
         archetype,
         hasBot,
-        mod.FullTable ? "full" : mod.Table ? "seat+table" : "seat",
-        mod.FullTable ? "shared" : "opposed",
-        !!mod.core.passDevice || slug === "poker",
+        !mod ? "room" : mod.FullTable ? "full" : mod.Table ? "seat+table" : "seat",
+        !mod ? "room" : mod.FullTable ? "shared" : "opposed",
+        !!mod?.core.passDevice || slug === "poker",
         room,
         ["dom", ...refs.filter(([, rx]) => rx.test(text)).map(([k]) => k)].join("+"),
         text.match(/#[a-f0-9]{3,8}\b|fillStyle|strokeStyle/gi)?.length ?? 0,

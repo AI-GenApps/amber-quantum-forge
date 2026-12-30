@@ -53,7 +53,7 @@ function generator() {
   return { ...createRng(random(2 ** 32)), shuffle };
 }
 export type Round = { seq: number; seats: number[]; winner: number | null; turn: number | null } & (
-  | { game: ContestGame; state: Contest; contest: true }
+  | { game: ContestGame; state: Contest; contest: true; autoAt?: number }
   | { game: "poker"; state: Table }
   | { game: Exclude<TableGame, "poker">; state: unknown }
 );
@@ -188,4 +188,24 @@ export function project(t: Round, seat: number) {
       })),
     },
   });
+}
+export function promoteSeat(t: Round, prior: number) {
+  const replace = (n: number) => (n === prior ? 1 : n);
+  t.seats = t.seats.map(replace);
+  if (t.turn === prior) t.turn = 1;
+  if (t.winner === prior) t.winner = 1;
+  if (!("contest" in t)) return;
+  const c = t.state;
+  c.seats = t.seats;
+  c.order = c.order.map(replace);
+  c.turn = t.turn;
+  c.winner = t.winner;
+  for (const row of c.rows) row.seat = replace(row.seat);
+  if (c.game === "dart-board") c.thrower = replace(c.thrower);
+  else if (c.game === "dice-sheet") {
+    if (c.choice) c.choice.seat = replace(c.choice.seat);
+  } else if (c.last) {
+    c.last.seat = replace(c.last.seat);
+    if (c.game === "ludo") c.last.captured = c.last.captured.map(replace);
+  }
 }

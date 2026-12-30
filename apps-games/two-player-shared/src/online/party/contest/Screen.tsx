@@ -1,3 +1,5 @@
+import { colors, Board as Ludo, mark } from "../../../games/117-ludo/Board";
+import { effectiveReducedMotion, useServices } from "../../../shell/services";
 import { playerName } from "../Bars";
 import type { Session } from "../session";
 import { Bowl } from "./Bowl";
@@ -6,6 +8,7 @@ import { Dice } from "./Dice";
 import { detail, type PlayProps, points, recent } from "./display";
 import "./contest.css";
 export function Screen({ session: s, view: v, seq }: PlayProps & { session: Session }) {
+  const services = useServices();
   const actor = s.players.find((m) => m.seat === v.turn);
   const mine = actor?.id === s.roster?.you;
   const name = (seat: number) =>
@@ -32,14 +35,28 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
           <div key={r.seat} data-current={r.seat === v.turn}>
             <span>{name(r.seat)}</span>
             {s.players.some((m) => m.seat === r.seat && !m.online) && <small>Away</small>}
-            <b>{points(r)}</b>
+            <b>
+              {"corner" in r ? (
+                <i class="ludo-mark" style={{ background: colors[r.corner] }}>
+                  {mark(r.corner)}
+                </i>
+              ) : null}{" "}
+              {points(r)}
+            </b>
           </div>
         ))}
       </div>
       <strong role="status">
-        <span>{message}</span> · {detail(v)}
+        <span>{message}</span>
+        {v.game === "ludo" && v.last ? " · " + v.last.die : ""} · {detail(v)}
       </strong>
-      {v.game === "dice-sheet" ? (
+      {v.game === "ludo" ? (
+        <Ludo
+          view={v}
+          {...props}
+          reduced={effectiveReducedMotion(services, services.settings.get())}
+        />
+      ) : v.game === "dice-sheet" ? (
         <Dice view={v} {...props} />
       ) : (
         <>
@@ -49,7 +66,7 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
           )}
         </>
       )}
-      <small>{recent(v, name)}</small>
+      <small aria-live="polite">{recent(v, name)}</small>
     </div>
   );
 }

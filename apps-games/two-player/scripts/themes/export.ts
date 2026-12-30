@@ -1,7 +1,8 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { arcade } from "./arcade";
 import { grid } from "./grid";
+import { ludo } from "./ludo";
 import { parlour } from "./parlour";
 import { strategy } from "./strategy";
 import { studio } from "./studio";
@@ -60,6 +61,7 @@ for (const theme of themes) {
     ["89-dice-sheet-2", p.sheet],
     ["92-shut-the-box", p.box],
     ["116-poker", p.poker],
+    ["117-ludo", ludo(kit)],
     ["10-dice-sheet", dice],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
@@ -70,3 +72,7 @@ for (const theme of themes) {
     );
   }
 }
+copyFileSync(
+  "../two-player-shared/src/games/117-ludo/artwork/pop/cover.svg",
+  "../two-player-shared/src/assets/thumbs/ludo.svg",
+);

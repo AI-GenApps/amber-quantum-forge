@@ -1,9 +1,11 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { contests } from "@repo/duo-protocol/games";
 import { move } from "@repo/duo-protocol/table";
 import { tvFrame } from "@repo/duo-protocol/tv";
+import { ludoMoves } from "@web-games/two-player-core/room";
 import { gameScores } from "../src/game-scores";
 import { random } from "../src/http";
+import { finishRoll } from "../src/saved-game";
 import { SavedParty } from "../src/saved-party";
 import {
   admit,
@@ -21,7 +23,12 @@ import { setup } from "./saved-runtime";
 const bowl = { type: "roll", x: 0, dx: 0, dy: -180, curve: 0, speed: 1600 };
 const dart = { type: "dart", dx: 0, dy: -50, travel: 50, held: 10, age: 30 };
 for (const game of contests) {
-  const action = game === "dice-sheet" ? { type: "roll" } : game === "dart-board" ? dart : bowl;
+  const action =
+    game === "ludo" || game === "dice-sheet"
+      ? { type: "roll" }
+      : game === "dart-board"
+        ? dart
+        : bowl;
   test(
     game +
       " only seats online members, waits on disconnect, resumes and ends without credit on departure",
@@ -96,25 +103,31 @@ for (const game of contests) {
         for (const i of [0, 1, 2]) expect(cmd(i, type)).toBeTrue();
     };
     start();
-    for (let i = 0; s.table?.turn && i < 200; i++) {
+    for (let i = 0; s.table?.turn && i < (game === "ludo" ? 5000 : 200); i++) {
       const t = s.table;
       if (!("contest" in t)) throw Error();
       const v = t.state;
+      if (finishRoll(s, db, now + 800)) continue;
       const index = s.members.findIndex((p) => p.seat === t.turn);
       const action =
-        v.game === "dice-sheet"
-          ? v.hand.rollsLeft === 3
-            ? { type: "roll" }
-            : { type: "score", row: v.rows[index]!.entries.indexOf(null) }
-          : v.game === "dart-board"
-            ? { ...dart, dy: index ? -90 : -50, travel: 90 }
-            : { ...bowl, dx: index ? 90 : 0 };
+        v.game === "ludo"
+          ? v.pending
+            ? { type: "piece", piece: ludoMoves(v)[0] }
+            : { type: "roll" }
+          : v.game === "dice-sheet"
+            ? v.hand.rollsLeft === 3
+              ? { type: "roll" }
+              : { type: "score", row: v.rows[index]!.entries.indexOf(null) }
+            : v.game === "dart-board"
+              ? { ...dart, dy: index ? -90 : -50, travel: 90 }
+              : { ...bowl, dx: index ? 90 : 0 };
       expect(cmd(index, "move", { seq: t.seq, matchId: s.active!.matchId, action })).toBeTrue();
     }
     expect(s.phase).toBe("result");
     expect(supported(s)).toBeTrue();
     const winner = s.table!.winner;
-    if (game !== "dice-sheet") expect(winner).toBe(1);
+    if (game === "ludo") expect(s.table!.seats).toContain(winner!);
+    else if (game !== "dice-sheet") expect(winner).toBe(1);
     const scores = gameScores(storage, s, {
       type: "gameScores",
       scope: "room",
@@ -130,6 +143,7 @@ for (const game of contests) {
         losses: Number(winner !== null && m.seat !== winner),
       });
     expect(s.table!.state).toEqual(frame(s, db, now).last?.contest?.view);
+    expect(frame(s, db, now + 21000)).toMatchObject({ game, players: [1, 4, 5], waiting: [] });
     start();
     expect(s.table?.turn).toBe(4);
   });
@@ -179,3 +193,104 @@ test("returning watchers get no credit or rematch seat until the owner selects a
   expect(s.participants).toEqual([a.id, b.id, c.id]);
   expect(supported(s)).toBeTrue();
 });
+
+test("Ludo follows the line, rejects unplayable pieces and excludes the watcher", () => {
+  const { s, cmd, a, db } = fixture();
+  clearGame(s);
+  for (const n of [2, 3, 5]) s.members.push(participant(random(), n, a.profile, now, random()));
+  const ids = s.members.map((p) => p.id);
+  expect(cmd(0, "pickPlayers", { players: [ids[4], ids[3]] })).toBeTrue();
+  expect(cmd(0, "select", { game: "ludo" })).toBeTrue();
+  for (const type of ["ready", "ack"])
+    for (const i of [4, 3, 0, 1]) expect(cmd(i, type)).toBeTrue();
+  const t = s.table;
+  if (!t || !("contest" in t) || t.state.game !== "ludo") throw Error("Missing Ludo table");
+  expect(t.seats).toEqual([5, 3, 1, 4]);
+  expect(frame(s, db, now).waiting).toEqual([2]);
+  const matchId = s.active!.matchId;
+  const play = (i: number, piece: number) =>
+    cmd(i, "move", { action: { type: "piece", piece }, seq: 0, matchId });
+  t.state.pending = true;
+  t.state.last = { seat: 5, die: 1, from: -1, piece: null, captured: [], triple: false };
+  t.state.rows[0]!.pieces = [2, 2, -1, 57];
+  expect(play(2, 0)).toBeFalse();
+  expect(play(4, 2)).toBeFalse();
+  expect(play(4, 3)).toBeFalse();
+  expect(play(4, 1)).toBeTrue();
+  expect(t.state.rows[0]!.pieces).toEqual([2, 3, -1, 57]);
+  expect(play(4, 1)).toBeFalse();
+  for (const piece of [-1, 4, 0.5, "0", null])
+    expect(
+      move.safeParse({
+        type: "move",
+        revision: 1,
+        generation: 1,
+        seq: 0,
+        action: { type: "piece", piece },
+      }).success,
+    ).toBeFalse();
+});
+
+test("watching owner leaves during a forced move and the successor keeps their pieces", () => {
+  const { s, a, b, cmd, db } = fixture();
+  clearGame(s);
+  for (const n of [2, 3, 5]) s.members.push(participant(random(), n, a.profile, now + 1, random()));
+  s.line = [b.id, ...s.members.slice(2).map((p) => p.id), a.id];
+  s.members.sort((x, y) => x.seat - y.seat);
+  expect(cmd(0, "select", { game: "ludo" })).toBeTrue();
+  for (const type of ["ready", "ack"])
+    for (const i of [1, 2, 3, 4]) expect(cmd(i, type)).toBeTrue();
+  const t = s.table;
+  if (!t || !("contest" in t) || t.state.game !== "ludo") throw Error("Missing Ludo table");
+  t.state.rows[0]!.pieces = [9, 57, 57, 57];
+  expect(
+    cmd(3, "move", { action: { type: "roll" }, matchId: s.active!.matchId, seq: 0 }),
+  ).toBeTrue();
+  expect(finishRoll(s, db, now + 799)).toBeFalse();
+  expect(supported(s)).toBeTrue();
+  depart(s, a.id);
+  expect(s.ownerId).toBe(b.id);
+  expect(supported(s)).toBeTrue();
+  expect(t.state.last?.seat).toBe(1);
+  expect(finishRoll(s, db, now + 800)).toBeTrue();
+  expect(t.state.rows[0]!.pieces[0]).toBe(9 + t.state.last!.die);
+  expect(finishRoll(s, db, now + 900)).toBeFalse();
+  expect(supported(s)).toBeTrue();
+});
+
+for (const op of [undefined, "silent", "feed"] as const)
+  test("a due Ludo move commits and broadcasts once on " + (op ?? "read"), async () => {
+    const { state, ctx, env, host, guest, send, alarm } = setup();
+    clearGame(state());
+    const clock = spyOn(Date, "now").mockReturnValue(now + 100);
+    try {
+      const act = (ws: WebSocket, type: string, extra = {}) => {
+        const { revision, generation } = state();
+        return send(ws, { type, revision, generation, ...extra });
+      };
+      await act(host, "select", { game: "ludo" });
+      for (const type of ["ready", "ack"]) for (const ws of [host, guest]) await act(ws, type);
+      const t = state().table;
+      if (!t || !("contest" in t) || t.state.game !== "ludo") throw Error("Missing Ludo");
+      t.state.rows[0]!.pieces = [9, 57, 57, 57];
+      await act(guest, "move", {
+        action: { type: "roll" },
+        matchId: state().active!.matchId,
+        seq: 0,
+      });
+      expect(alarm()).toBe(now + 900);
+      const frames: number[] = [];
+      host.send = (raw) => {
+        const msg = JSON.parse(String(raw));
+        if (msg.type === "roster") frames.push(msg.table.seq);
+      };
+      clock.mockReturnValue(now + 900);
+      await new SavedParty(ctx, env).run(() => op);
+      await new SavedParty(ctx, env).run();
+      expect(state().table?.seq).toBe(2);
+      expect(frames).toEqual([2]);
+      expect(alarm()).toBe(state().inviteUntil);
+    } finally {
+      clock.mockRestore();
+    }
+  });

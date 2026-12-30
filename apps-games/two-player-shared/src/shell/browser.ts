@@ -118,6 +118,7 @@ export function startBrowser(s: AppServices) {
     router.push("card", { slug });
     if (parts.length === 4 && parts[3] === "how-to") router.push("card", { slug, how: true });
     if (
+      !game.roomOnly &&
       parts.length === 5 &&
       parts[3] === "play" &&
       (parts[4] === "local" || (parts[4] === "bot" && game.hasBot))

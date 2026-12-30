@@ -1,4 +1,4 @@
-import { defineGame, type GameEntry } from "../../catalog";
+import { defineGame, type LocalEntry as GameEntry } from "../../catalog";
 import { PileSeat } from "./PileView";
 import { pileCore } from "./pile";
 import { TapSeat } from "./TapView";

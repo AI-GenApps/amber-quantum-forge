@@ -1,5 +1,5 @@
 import type { GameModule } from "./module";
-import type { GameEntry } from "./types";
+import type { CatalogEntry as GameEntry } from "./types";
 
 const cache = new Map<number, Promise<GameModule>>();
 
@@ -8,6 +8,7 @@ const cache = new Map<number, Promise<GameModule>>();
  * `entries.ts` fails at launch with a message instead of showing another game.
  */
 export const loadGame = (entry: GameEntry): Promise<GameModule> => {
+  if (entry.roomOnly) throw Error(entry.name + " requires a room");
   const cached = cache.get(entry.id);
   if (cached) return cached;
   const pending = entry.load().then(({ game }) => {

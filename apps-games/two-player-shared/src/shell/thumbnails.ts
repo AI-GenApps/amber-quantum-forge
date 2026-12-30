@@ -3,7 +3,7 @@
  * without one shows a placeholder. They ship as separate files, not inlined into the script, so the
  * grid can load them lazily; the app bundle still carries them, so this works offline.
  */
-const FILES = import.meta.glob<string>("../assets/thumbs/*.webp", {
+const FILES = import.meta.glob<string>("../assets/thumbs/*.{webp,svg}", {
   eager: true,
   query: "?url&no-inline",
   import: "default",

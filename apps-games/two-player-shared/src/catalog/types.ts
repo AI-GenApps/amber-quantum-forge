@@ -1,3 +1,4 @@
+import type { Choice } from "@repo/duo-protocol/party";
 import type { GameModule } from "./module";
 
 export const ARCHETYPES = [
@@ -16,7 +17,7 @@ export type ArchetypeId = (typeof ARCHETYPES)[number]["id"];
  * Everything the home screen and the pre-game card show is data here; the game itself is loaded
  * on demand through `load`.
  */
-export interface GameEntry {
+interface Details {
   /** Number from plan.md, unique and stable. */
   id: number;
   /** Folder name after the number: the game lives in `games/<id>-<slug>`. */
@@ -36,6 +37,12 @@ export interface GameEntry {
    * place of `rules` when present.
    */
   steps?: readonly [string, string, string];
+}
+export type CatalogEntry =
+  | GameEntry
+  | (Details & { roomOnly: true; slug: Choice; maxPlayers: number; hasBot: false; load?: never });
+export interface GameEntry extends Details {
+  roomOnly?: false;
   /** Loads the game: `() => import("./games/<id>-<slug>")`. The module exports `game: GameModule`. */
   load: () => Promise<{ game: GameModule }>;
 }

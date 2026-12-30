@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { CATALOG } from "../../two-player-shared/src/catalog";
+import { ROOM_GAMES as CATALOG } from "../../two-player-shared/src/catalog";
 import { arenaCover, cover, loadTheme } from "../../two-player-shared/src/themes/gallery";
 import type { manifest } from "../../two-player-shared/src/themes/manifest";
 import { themes } from "../../two-player-shared/src/themes/registry";

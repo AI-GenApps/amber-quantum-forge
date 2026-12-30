@@ -125,7 +125,7 @@ export class Group {
       this.stop(true);
       return;
     }
-    if (game === manifest.game || isTable(game) || s.usesTable(game)) {
+    if (game === manifest.game || game === "ludo" || isTable(game) || s.usesTable(game)) {
       if (r.phase === "playing") s.metrics?.start();
       if (r.phase === "result" && this.recorded !== r.generation && (s.board?.winner || r.table)) {
         this.recorded = r.generation;

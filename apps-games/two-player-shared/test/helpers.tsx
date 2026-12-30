@@ -2,7 +2,7 @@ import { createMemoryAdapter, createRng, type StorageAdapter } from "@web-games/
 import { type Clock, createManualClock, type ManualClock } from "@web-games/two-player-core";
 import { render } from "preact";
 import { App } from "../src/app";
-import type { GameEntry } from "../src/catalog";
+import type { LocalEntry as GameEntry } from "../src/catalog";
 import type { FrameScheduler } from "../src/loop";
 import { type BootOptions, bootServices } from "../src/shell/boot";
 import type { AppServices } from "../src/shell/services";

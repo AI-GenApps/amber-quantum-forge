@@ -1,3 +1,7 @@
+import { newLudo, resolveLudo, rollLudo } from "./ludo";
+
+export { ludoMoves, resolveLudo } from "./ludo";
+
 import type { Rng } from "@web-games/kit";
 import { CLASSIC_SHEET, type DiceAction, scoreRow, sheetScore } from "../games/10-dice-sheet";
 import {
@@ -35,8 +39,9 @@ type DartInput = {
 type Dart = { x: number; y: number; value: number; bust: boolean; finish: boolean };
 type Shot = { seat: number; before: boolean[]; swipe: RollAction; pins: number };
 type Choice = { seat: number; row: number; points: number; dice: number[]; held: boolean[] };
-type Game = "ten-pin-bowling" | "dart-board" | "dice-sheet";
+type Game = "ludo" | "ten-pin-bowling" | "dart-board" | "dice-sheet";
 export function newContest(game: Game, seats: number[], rng: Rng) {
+  if (game === "ludo") return newLudo(seats);
   const common = {
     seats,
     turn: seats[0] as number | null,
@@ -217,8 +222,17 @@ function dice(c: Dice, a: DiceAction, rng: Rng) {
   else c.turn = next(c) ?? c.order[0]!;
   return true;
 }
-export function playContest(c: Contest, a: RollAction | DartInput | DiceAction, rng: Rng) {
+export function playContest(
+  c: Contest,
+  a: RollAction | DartInput | DiceAction | { type: "piece"; piece: number },
+  rng: Rng,
+) {
   if (c.turn === null) return false;
+  if (c.game === "ludo")
+    return a.type === "piece"
+      ? resolveLudo(c, a.piece)
+      : a.type === "roll" && !("dx" in a) && !c.pending && rollLudo(c, rng.range(1, 6));
+  if (a.type === "piece") return false;
   if (c.game === "dice-sheet") return a.type !== "dart" && !("dx" in a) && dice(c, a, rng);
   if (c.game === "dart-board") {
     if (

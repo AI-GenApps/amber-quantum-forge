@@ -1,5 +1,6 @@
 import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/1-card-chase";
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { ludoMoves } from "@web-games/two-player-core/room";
 import { cores, project, type Round } from "./table";
 
 const cardsKey = (cards: Card[]) => cards.map(cardKey).sort().join(",");
@@ -66,6 +67,21 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
   )
     return false;
   if ("contest" in t) {
+    if (t.state.game === "ludo") {
+      const c = t.state;
+      const forced = c.pending && ludoMoves(c).length < 2;
+      if (
+        forced !== (t.autoAt !== undefined) ||
+        (forced && (!Number.isSafeInteger(t.autoAt) || t.autoAt! <= 0)) ||
+        (c.pending && (!c.last || c.last.seat !== c.turn || c.last.piece !== null)) ||
+        c.rows.some(
+          (p, i) =>
+            p.corner !== (c.rows.length === 2 ? 2 * i : i) ||
+            p.pieces.every((n) => n === 57) !== (c.winner === p.seat),
+        )
+      )
+        return false;
+    } else if (t.autoAt !== undefined) return false;
     if (
       t.state.game !== t.game ||
       t.state.seats.join() !== t.seats.join() ||

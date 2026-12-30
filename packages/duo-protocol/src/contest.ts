@@ -23,6 +23,7 @@ const dart = z.strictObject({
 });
 const roll = z.strictObject({ type: z.literal("roll") });
 export const contestAction = z.union([
+  z.strictObject({ type: z.literal("piece"), piece: n.max(3) }),
   swipe,
   dart,
   roll,
@@ -43,6 +44,29 @@ const held = z.array(z.boolean()).length(5),
 const spot = z.number().min(-55).max(55);
 export const contest = z
   .discriminatedUnion("game", [
+    z.strictObject({
+      ...base,
+      game: z.literal("ludo"),
+      seats: seats.max(4),
+      pending: z.boolean(),
+      rows: rows(
+        z.strictObject({
+          seat,
+          corner: n.max(3),
+          pieces: z.array(z.int().min(-1).max(57)).length(4),
+        }),
+      ),
+      last: z
+        .strictObject({
+          seat,
+          die: n.min(1).max(6),
+          piece: n.max(3).nullable(),
+          from: z.int().min(-1).max(56),
+          captured: z.array(seat).max(12),
+          triple: z.boolean(),
+        })
+        .nullable(),
+    }),
     z.strictObject({
       ...base,
       game: z.literal("ten-pin-bowling"),

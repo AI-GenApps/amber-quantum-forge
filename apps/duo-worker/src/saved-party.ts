@@ -5,7 +5,7 @@ import { partyKind } from "./party-storage";
 import { Results } from "./results";
 import { accept, charge, hostReady, info, publish, relay, send } from "./saved-delivery";
 import { exitCommand } from "./saved-exit";
-import { gameCommand } from "./saved-game";
+import { finishRoll, gameCommand } from "./saved-game";
 import { admission, issueIce, queue, recover, retryAlarm, trustedClock } from "./saved-maintenance";
 import { authenticate, editSettings, manage } from "./saved-members";
 import { invitation } from "./saved-sql";
@@ -99,7 +99,8 @@ export class SavedParty {
         storage.kv.delete(key);
         return { deleted: true as const };
       }
-      const publish = changed || op === "write" || expired.length > 0;
+      const publish =
+        finishRoll(s, this.db, now) || changed || op === "write" || expired.length > 0;
       if (publish) s.sequence++;
       if (publish || op === "silent" || op === "feed") {
         if (!supported(s)) throw Error("Invalid saved room transition");

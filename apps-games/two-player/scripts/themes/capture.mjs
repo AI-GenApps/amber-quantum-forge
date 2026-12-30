@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { playGrid } from "./grid-moves.mjs";
@@ -135,7 +135,23 @@ async function capture(theme) {
       ),
     );
     await shot("home");
-    for (const [, slug, , , , , , , , , , batch] of targets) {
+    for (const [, slug, , , renderer, , , , , , , batch] of targets) {
+      if (renderer === "room") {
+        await page.goto(origin + "/games/" + slug);
+        await page.getByRole("button", { name: /Create room/ }).waitFor();
+        assert.equal(await page.getByTestId("start").count(), 0);
+        await shot(slug + "-ready");
+        for (const width of [360, 390]) {
+          const screenshots = process.env.THEME_ROOM_SHOTS;
+          if (screenshots)
+            copyFileSync(
+              resolve(screenshots, slug + "-" + theme + "-" + width + ".png"),
+              resolve(out, theme + "-" + slug + "-" + width + ".png"),
+            );
+        }
+        await page.setViewportSize({ width: 360, height: 740 });
+        continue;
+      }
       await page.goto(origin + "/games/" + slug + "/play/local");
       await page.getByTestId("match").waitFor();
       await shot(slug + "-ready");

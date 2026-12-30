@@ -102,7 +102,7 @@ export function Party(props: Routes["party"]) {
       return;
     void games
       .find((g) => g.slug === r.selected)
-      ?.load()
+      ?.load?.()
       .catch(() => undefined);
   }, [games, r?.selected]);
   usePartyAlerts(s, games);

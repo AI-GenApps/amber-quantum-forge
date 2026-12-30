@@ -22,7 +22,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 6. New games: Quiz Night (2-5), Sketch & Guess (3-5).
 7. Full TV layouts for the remaining groups, most played first.
 
-## All 104 current games
+## The original 104 games
 | Group | Count | Games | TV treatment |
 |---|---|---|---|
 | Everyone plays | 5 | poker, snakes-ladders, ten-pin-bowling, dart-board, dice-sheet | Full layouts in steps 2 and 3 |
@@ -107,3 +107,19 @@ Review checks passed for all 70 typecheck tasks, root check with warnings, Knip,
 ## Step 4 notes
 
 `apps-games/two-player-tv/` is a native Android WebView app for `/tv`, with separate live and staging builds. The manual **Thumbfoolery TV** workflow tests the staging build on an Android TV emulator: remote, live staging room, Chess, restart, background and network loss. Screens are in `apps-games/two-player-docs/android-tv/`. Still open: a real TV, a signed release build and the Play listing.
+
+## Step 5 · Ludo
+
+Ludo is the first room-only entry. The web room catalogue has 105 games. Connected mobile builds have 104 because Poker remains excluded. Local catalogues stay at 104 on web and 103 on mobile. Home and search open a rules card with a room action. Only saved rooms offer Ludo in the picker.
+
+The first four online members in line play. A fifth can watch. Play again keeps those seats and rotates the opener. The Worker rolls, sends the roll, then resolves a forced move or pass after 800 ms using the saved room alarm. The deadline stays on the server. With multiple legal moves the player can tap a token or a numbered button, including when several pieces share a square. The first player to bring four pieces home wins. Room standings and By game use the existing table result.
+
+The public position includes the last move and captures. Phones and TV advance one square at a time for consecutive frames, snapping on reload, a gap or reduced motion. The core parity test runs Classic dice and moves through both engines until the first finisher for two, three and four seats. Housie and Crazy Eights remain open.
+
+### Ludo verification on 30 December
+
+- Root check passed with warnings and 70 typecheck tasks passed. Root Knip passed after registering the Android TV smoke scripts.
+- After an independent review fixed three bugs (overlapping home-lane squares, legacy rooms accepting Ludo, wrong TV lineup after a result), passed 17 protocol, 5,984 core, 242 Worker, 2,182 web, 18 mobile and 22 local browser cases. Both mobile builds passed verification and browser smoke checks. Pilot and production passed static checks and pilot passed theme isolation.
+- Passed 25 TV, 17 party, 10 reconnect, 8 loss/settings and 25 production browser cases. The additional pilot run passed 124 with 18 skips. The party run covered 17 skips. Local TURN still requires a relay and credentials.
+- Cold production Chess loaded 101,574 compressed JS bytes against a 102,400-byte limit. No live or staging traffic or physical device tests. Screenshots are in `apps-games/two-player-docs/room-tv/`.
+- Both Ludo cases passed again with a direct board tap and numbered moves. The test spaces each phone's taps by at least 200 ms to stay below the Worker command limit. Theme checks passed 4, themed group and production theme passed 1 each, invitation/settings passed 2. Offline report validation decoded 550 images and all five covers.

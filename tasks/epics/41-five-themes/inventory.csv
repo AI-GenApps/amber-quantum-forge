@@ -103,3 +103,4 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 113,blade-toss,RP,true,seat,opposed,false,pair+room,dom+svg,18,15,05-06,unassigned,ready+active+pause+result
 115,ice-waddle,RP,true,seat,opposed,false,pair+room,dom+svg,36,0,05-07,unassigned,ready+active+pause+result
 116,poker,CD,true,full,shared,true,room,dom+svg+font,72,2,04-01,unassigned,ready+active+pause+result
+117,ludo,CD,false,room,room,false,room,dom+svg+font,7,0,04-02,unassigned,ready+active+pause+result

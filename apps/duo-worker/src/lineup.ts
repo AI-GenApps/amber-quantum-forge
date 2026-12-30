@@ -28,7 +28,7 @@ export function lineup(s: Saved) {
 }
 
 export function playing(s: Saved) {
-  if (s.participants) return s.members.filter((m) => s.participants?.includes(m.id));
+  if (s.participants) return s.participants.flatMap((id) => s.members.filter((m) => m.id === id));
   if (!duel(s.selected)) return s.members;
   return lineup(s).players.map((id) => s.members.find((m) => m.id === id)!);
 }

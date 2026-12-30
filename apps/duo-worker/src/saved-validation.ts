@@ -132,6 +132,7 @@ function match(s: Saved) {
       !Array.isArray(s.participants) ||
       !unique(s.participants) ||
       s.participants.length < 2 ||
+      (selected === "ludo" && s.participants.length > 4) ||
       playing(s).length !== s.participants.length)
   )
     return false;

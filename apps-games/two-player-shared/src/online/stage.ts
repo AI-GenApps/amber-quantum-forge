@@ -1,7 +1,7 @@
 import type { PairGame, TableGame } from "@repo/duo-protocol/games";
 import type { PerSeat, Seat } from "@web-games/two-player-core";
 
-export type StageGame = PairGame | TableGame | "snakes-ladders";
+export type StageGame = PairGame | TableGame | "ludo" | "snakes-ladders";
 export interface StageInfo {
   turn: Seat | null;
   scores: PerSeat<number> | null;

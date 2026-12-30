@@ -1,56 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { contests } from "@repo/duo-protocol/games";
 import { button, create, enter, tile } from "./group-helpers";
-import { capture, connect } from "./tv-capture";
+import { connect } from "./tv-capture";
+import { inspectLooks, phonesAtSizes, selectLook, tvSizes } from "./tv-layout";
 
-async function tvSizes(tv: Page, stage: string) {
-  for (const width of [1280, 1920, 3840]) {
-    await tv.setViewportSize({ width, height: (width * 9) / 16 });
-    await tv.evaluate(() => document.fonts.ready);
-    expect(
-      await tv
-        .locator(".tv-standing,.tv button,.tv-play>svg,.tv-current,.tv-win,.tv-options,.tv header")
-        .evaluateAll((els) =>
-          els.every((el) => {
-            const r = el.getBoundingClientRect();
-            return (
-              r.left >= innerWidth * 0.05 &&
-              r.right <= innerWidth * 0.95 &&
-              r.top >= innerHeight * 0.05 &&
-              r.bottom <= innerHeight * 0.95
-            );
-          }),
-        ),
-    ).toBe(true);
-    if (width === 1280) await capture(tv, stage);
-  }
-  await tv.setViewportSize({ width: 1280, height: 720 });
-}
-async function phonesAtSizes(p: Page, q: Page, game: string) {
-  for (const [role, phone] of [
-    ["acting", p],
-    ["waiting", q],
-  ] as const) {
-    for (const size of [
-      { width: 320, height: 568 },
-      { width: 390, height: 844 },
-    ]) {
-      await phone.setViewportSize(size);
-      await expect(phone.locator(".contest")).toHaveAttribute(
-        "data-acting",
-        String(role === "acting"),
-      );
-      expect(
-        await phone
-          .locator(".contest")
-          .evaluate(
-            (el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
-          ),
-      ).toBe(true);
-      await capture(phone, game + "-" + role + "-" + size.width);
-    }
-  }
-}
 async function swipe(p: Page, bowl: boolean, seat: number) {
   const area = p.locator(bowl ? ".contest-lane" : ".contest-darts");
   if (bowl) await expect(area).toHaveAttribute("data-rolling", "false");
@@ -71,7 +24,7 @@ async function swipe(p: Page, bowl: boolean, seat: number) {
   );
   await p.mouse.up();
 }
-for (const game of contests)
+for (const game of contests.filter((game) => game !== "ludo"))
   for (const size of [3, 5]) {
     test("Room contest " + game + " with " + size + " phones and TV", async ({ page, browser }) => {
       test.setTimeout(240000);
@@ -136,42 +89,6 @@ for (const game of contests)
       await Promise.all([...phones.slice(1), tv].map((p) => p.close()));
     });
   }
-
-const looks = ["pop", "rush", "club", "puff", "byte"];
-async function selectLook(phone: Page, i: number) {
-  const theme = looks[i]!;
-  await phone.goto("/settings/appearance");
-  await phone
-    .locator(".samples button")
-    .filter({ hasText: new RegExp(theme, "i") })
-    .click();
-  await button(phone, "Apply").click();
-  await expect(button(phone, "Apply")).toBeEnabled();
-  await expect(phone.locator("html")).toHaveAttribute("data-duo-theme", theme);
-}
-async function inspectLooks(phones: Page[], game: string) {
-  for (const [i, p] of phones.entries()) {
-    await expect(p.locator("html")).toHaveAttribute("data-duo-theme", looks[i]!);
-    for (const size of [
-      { width: 320, height: 568 },
-      { width: 390, height: 844 },
-    ]) {
-      await p.setViewportSize(size);
-      await p.evaluate(() => document.fonts.ready);
-      await capture(p, game + "-" + looks[i] + "-" + size.width);
-      const overflow = await p
-        .locator(".contest,.contest-sheet button,.contest-totals")
-        .evaluateAll((els) =>
-          els
-            .filter(
-              (el) => el.clientWidth + 1 < el.scrollWidth || el.clientHeight + 1 < el.scrollHeight,
-            )
-            .map((el) => [el.className || el.textContent, el.scrollWidth, el.scrollHeight]),
-        );
-      expect(overflow, looks[i] + " at " + size.width).toEqual([]);
-    }
-  }
-}
 
 test("Returning contest watcher sees live dice without player controls", async ({
   page,

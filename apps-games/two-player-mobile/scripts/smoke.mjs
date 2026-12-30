@@ -36,7 +36,7 @@ try {
     });
     await page.goto("https://thumbfoolery.localhost/");
     const button = (name) => page.getByRole("button", { name }).first().click();
-    await page.getByText("103 games", { exact: false }).waitFor();
+    await page.getByText(manifest.games.length + " games", { exact: false }).waitFor();
     if (process.env.CAPTURE)
       await page.screenshot({
         path: process.env.CAPTURE + "/" + manifest.mode + "-" + reducedMotion + ".png",

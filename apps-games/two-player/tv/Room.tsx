@@ -1,5 +1,5 @@
 import type { TvFrame } from "@repo/duo-protocol/tv";
-import { CATALOG } from "@web-games/two-player-shared/catalog";
+import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import { lazy, Suspense } from "preact/compat";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
@@ -11,7 +11,7 @@ import { Race } from "./Race";
 
 const Contest = lazy(() => import("./Contest").then((m) => ({ default: m.Contest })));
 const title = (slug: string | null) =>
-  slug === "poker" ? "Poker" : (CATALOG.find((g) => g.slug === slug)?.name ?? "Choosing a game");
+  slug === "poker" ? "Poker" : (ROOM_GAMES.find((g) => g.slug === slug)?.name ?? "Choosing a game");
 function Avatar({ name, seat }: { name: string; seat: number }) {
   return (
     <span class="tv-avatar" data-seat={seat}>

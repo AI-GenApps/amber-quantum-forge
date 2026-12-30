@@ -40,7 +40,7 @@ export function TableScreen({
     if (t.game !== "poker" && !("game" in t.view))
       void games
         .find((g) => g.slug === t.game)
-        ?.load()
+        ?.load?.()
         .then((m) => {
           if (live) set(m.game);
         })

@@ -3,7 +3,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
-import type { GameEntry } from "../../catalog";
+import type { LocalEntry as GameEntry } from "../../catalog";
 import { createParticleSystem, createShake } from "../../feel";
 
 type Seat = "p1" | "p2";

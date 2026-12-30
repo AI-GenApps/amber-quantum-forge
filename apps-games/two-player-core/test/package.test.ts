@@ -26,11 +26,12 @@ describe("two-player-core package", () => {
       "./harness": "./src/harness/index.ts",
       "./kits/*": "./src/kits/*/index.ts",
       "./games/*": "./src/games/*/index.ts",
+      "./room": "./src/room/index.ts",
     });
   });
 
   it("has an index.ts in every documented folder", () => {
-    for (const dir of ["", "match", "bot", "input", "loop", "harness"]) {
+    for (const dir of ["", "match", "bot", "input", "loop", "harness", "room"]) {
       expect(existsSync(join(ROOT, "src", dir, "index.ts")), dir).toBe(true);
     }
     for (const kit of ["grid", "card", "physics", "aim", "reaction"]) {

@@ -121,6 +121,14 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
         <button class="duo-button" type="button" onClick={() => services.router.pop()}>
           Got it
         </button>
+      ) : entry.roomOnly ? (
+        <button
+          type="button"
+          class="duo-button duo-button--primary"
+          onClick={() => services.router.push("party", { game: entry.slug })}
+        >
+          Create room · 2–{entry.maxPlayers} players
+        </button>
       ) : (
         <>
           <section aria-label="Opponent">

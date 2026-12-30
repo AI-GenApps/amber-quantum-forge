@@ -18,13 +18,18 @@ export function frame(s: Saved, db: Results, now: number) {
   const seat = (id: string) => s.members.find((m) => m.id === id)!.seat;
   const name = (id: string) =>
     data.players.find((m) => m.id === id)?.profile.name ?? "Former player";
-  const game = s.phase === "result" ? null : (s.selected ?? null);
+  const game = s.phase === "result" && !s.participants ? null : (s.selected ?? null);
   const line =
-    game && !duel(game) ? { players: playing(s).map((m) => m.id), waiting: [] } : lineup(s);
+    game && !duel(game)
+      ? {
+          players: playing(s).map((m) => m.id),
+          waiting: s.members.filter((m) => !playing(s).includes(m)).map((m) => m.id),
+        }
+      : lineup(s);
   const t = s.active ? s.table : undefined;
   const last = data.recent.find((r) => r.status === "saved");
   const remaining =
-    last && last.matchId === s.finished?.matchId && !s.active && !game
+    last && last.matchId === s.finished?.matchId && !s.active && (!game || s.phase === "result")
       ? Math.max(0, last.finishedAt + 20000 - now)
       : 0;
   const pending = s.phase === "result" && s.finished?.matchId !== last?.matchId;

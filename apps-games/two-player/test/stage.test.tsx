@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import { GameHint, GameScore, OnlineHud, TurnPrompt } from "../../two-player-shared/src/layout/Hud";
 import { stageInfo } from "../../two-player-shared/src/online/stage";
 
-it("matches the actor in both seat views for the full room catalog", async () => {
+it("matches the actor in both seat views for the locally playable room catalog", async () => {
   const slugs = [...pairGames, ...tables, manifest.game];
   expect(new Set(slugs).size).toBe(104);
   let scored = 0;

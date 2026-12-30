@@ -27,3 +27,4 @@
 .tv-contest .tv-board-label span:first-child{text-align:left}
 .tv-options [data-chosen=true]{opacity:1}
 .tv-contest .db-number{font-size:20px}
+.tv-contest[data-game=ludo] .tv-current svg{width:8vh;height:8vh;flex:none}

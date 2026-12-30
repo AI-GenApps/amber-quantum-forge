@@ -1,6 +1,7 @@
 import { isContest, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
+import { ludoMoves, resolveLudo } from "@web-games/two-player-core/room";
 import { random } from "./http";
 import { duel, lineup, order, playing } from "./lineup";
 import { reset } from "./party-state";
@@ -125,6 +126,13 @@ export function gameCommand(
     )
       return false;
     played(s, now);
+    if (
+      "contest" in s.table &&
+      s.table.state.game === "ludo" &&
+      s.table.state.pending &&
+      ludoMoves(s.table.state).length < 2
+    )
+      s.table.autoAt = now + 800;
     if (s.table.turn === null) {
       const board = screen(s.table);
       if (board) s.finished = { board, matchId: a.matchId };
@@ -146,7 +154,12 @@ export function gameCommand(
       if (isContest(c.game)) {
         const online = s.members.filter((p) => p.online);
         if (online.length < 2) return false;
-        s.participants = online.map((p) => p.id);
+        s.participants =
+          c.game === "ludo"
+            ? order(s)
+                .filter((id) => online.some((m) => m.id === id))
+                .slice(0, 4)
+            : online.map((p) => p.id);
       }
       if (duel(c.game)) {
         if (s.members.length > 2) s.pair = lineup(s).players;
@@ -219,5 +232,18 @@ export function gameCommand(
     if (!a && db.full()) return "capacity";
     begin(s, now, pair);
   }
+  return true;
+}
+export function finishRoll(s: Saved, db: Results, now: number) {
+  const t = s.table;
+  if (!t || !("contest" in t) || !t.autoAt || now < t.autoAt || t.state.game !== "ludo")
+    return false;
+  if (!resolveLudo(t.state)) throw Error("Invalid automatic Ludo move");
+  delete t.autoAt;
+  t.turn = t.state.turn;
+  t.winner = t.state.winner;
+  t.seq++;
+  played(s, now);
+  if (t.turn === null) db.table(s, now);
   return true;
 }

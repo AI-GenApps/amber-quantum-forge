@@ -290,7 +290,7 @@ for (const game of contests)
       const r = projection(s, m.id);
       expect(r.lineup).toBeUndefined();
       expect(r.table?.game).toBe(game);
-      expect(r.participants).toEqual(s.members.map((p) => p.id));
+      expect(r.participants).toEqual(game === "ludo" ? s.line : s.members.map((p) => p.id));
     }
     expect(supported(s)).toBeTrue();
   });

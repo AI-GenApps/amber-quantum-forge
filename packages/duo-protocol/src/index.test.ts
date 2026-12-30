@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { tables } from "./games";
+import { contests, tables } from "./games";
 import { accepts, decode, type Frame, frame, isMotionAction, pairGames, signal } from "./index";
 
 it("rejects malformed, oversized and cross-channel data", () => {
@@ -52,10 +52,10 @@ it("keeps the shared cell action bounded by game", () => {
   expect(accepts("four-in-a-row", { cell: 1 })).toBe(false);
 });
 
-it("covers all 104 games and distinguishes motion from discrete realtime actions", () => {
+it("covers all 105 games and distinguishes motion from discrete realtime actions", () => {
   expect(pairGames).toHaveLength(89);
   expect(tables).toHaveLength(14);
-  expect(new Set([...pairGames, ...tables, "snakes-ladders"]).size).toBe(104);
+  expect(new Set([...pairGames, ...tables, ...contests, "snakes-ladders"]).size).toBe(105);
   expect(isMotionAction({ type: "move", x: 10, y: 20 })).toBe(true);
   expect(isMotionAction({ type: "steer", x: 0.5, y: -0.5 })).toBe(true);
   expect(isMotionAction({ type: "aim", dx: 12, dy: -8 })).toBe(true);

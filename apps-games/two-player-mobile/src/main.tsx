@@ -7,7 +7,7 @@ import {
   injectKitStyles,
   systemPrefersReducedMotion,
 } from "@web-games/kit";
-import { CATALOG } from "@web-games/two-player-shared/catalog";
+import { appGames, CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
 import { installSfx } from "../../two-player-shared/src/feel";
 import { newMatchSeed } from "../../two-player-shared/src/loop/rng";
@@ -38,7 +38,7 @@ if (root) {
     haptics: createHaptics(),
     lifecycle,
     rng: createRng(Date.now()),
-    games: CATALOG,
+    games: appGames,
 
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
