@@ -3,14 +3,19 @@ import { type TvFrame, tvFrame } from "@repo/duo-protocol/tv";
 
 const key = "duo.tv";
 type Access = { room: string; secret: string };
-export type Display = { code?: string; frame?: TvFrame | undefined; retry?: boolean };
-export function connect(update: (d: Display) => void) {
+export type Display = {
+  code?: string;
+  until?: number;
+  frame?: TvFrame | undefined;
+  retry?: boolean;
+};
+export function connect(update: (d: Display) => void, endCast?: () => void) {
   let access: Access | null = null;
   try {
     access = credentials
       .omit({ invite: true })
       .nullable()
-      .parse(JSON.parse(localStorage.getItem(key) ?? "null"));
+      .parse(JSON.parse((endCast ? sessionStorage : localStorage).getItem(key) ?? "null"));
   } catch {
     console.warn("TV storage unavailable");
   }
@@ -27,8 +32,8 @@ export function connect(update: (d: Display) => void) {
   const remember = (next: Access | null) => {
     access = next;
     try {
-      if (next) localStorage.setItem(key, JSON.stringify(next));
-      else localStorage.removeItem(key);
+      if (next) (endCast ? sessionStorage : localStorage).setItem(key, JSON.stringify(next));
+      else (endCast ? sessionStorage : localStorage).removeItem(key);
     } catch {
       console.warn("TV storage unavailable");
     }
@@ -60,8 +65,8 @@ export function connect(update: (d: Display) => void) {
       clearTimeout(timer);
       attempt = 0;
       if (msg.code) {
-        show({ code: msg.code });
-        timer = window.setTimeout(leave, 180000);
+        show({ code: msg.code, until: msg.until });
+        timer = window.setTimeout(renew, 180000);
       } else if (msg.room) {
         remember({ room: msg.room, secret: msg.secret });
         show({});
@@ -119,8 +124,8 @@ export function connect(update: (d: Display) => void) {
       timer = window.setTimeout(open, Math.min(15000, 500 * 2 ** attempt++));
     };
   }
-  function leave() {
-    if (!access && ws?.readyState === 1) {
+  function renew() {
+    if (ws?.readyState === 1) {
       if (!state.code) return;
       clearTimeout(timer);
       show({});
@@ -128,8 +133,17 @@ export function connect(update: (d: Display) => void) {
       timer = window.setTimeout(open, 6000);
       return;
     }
+    open();
+  }
+  function leave() {
+    if (!access && !endCast) return renew();
     if (access && ws?.readyState === 1) ws.send("leave");
     remember(null);
+    if (endCast) {
+      stop();
+      endCast();
+      return;
+    }
     show({});
     open();
   }

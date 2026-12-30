@@ -2,7 +2,6 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { qrImage } from "../../two-player-shared/src/online/qr";
 import { connect, type Display } from "./connect";
-import "./tv.css";
 import { Room } from "./Room";
 
 function Pair({ code }: { code?: string | undefined }) {
