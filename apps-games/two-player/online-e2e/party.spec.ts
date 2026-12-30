@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { players } from "@repo/duo-protocol/party";
 import jsQR from "jsqr";
+import { create, enter, tile } from "./group-helpers";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires the opt-in party build");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
@@ -152,3 +153,33 @@ for (const size of [5, 2, 3, 4]) {
     },
   );
 }
+
+test("the reloaded host can change games while new script downloads stall", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  await enter(host, guest, await create(host));
+  await tile(host, "tic-tac-toe").click();
+  for (const p of [host, guest]) await button(p, "Ready").click();
+  await expect(host.getByText("Your turn")).toBeVisible();
+  await host.reload();
+  await expect(host.getByText("Your turn")).toBeVisible({ timeout: 15000 });
+  let release!: () => void;
+  const downloads = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await host.route("**/*.js", async (route) => {
+    await downloads;
+    await route.continue();
+  });
+  try {
+    await button(host, "Game menu").click();
+    await expect(button(guest, "Resume")).toBeVisible();
+    await button(host, "Change game").click();
+    await expect(button(host, "Keep playing")).toBeVisible();
+  } finally {
+    release();
+    await guest.close();
+  }
+});

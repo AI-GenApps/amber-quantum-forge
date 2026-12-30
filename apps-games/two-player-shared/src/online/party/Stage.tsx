@@ -1,5 +1,4 @@
 import { manifest } from "@repo/duo-protocol/party";
-import { lazy, Suspense } from "preact/compat";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
@@ -14,6 +13,7 @@ import { UprightHint } from "../UprightHint";
 import { Bars, playerName } from "./Bars";
 import { Race } from "./Board";
 import { HousieResult, MatchVote, PeerWait, RetryConnection, Scores, Waiting } from "./Controls";
+import { GameMenu } from "./GameMenu";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
 import { Requests } from "./Requests";
@@ -23,7 +23,6 @@ import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import { useWaiting } from "./useWaiting";
 
-const GameMenu = lazy(() => import("./GameMenu").then((m) => ({ default: m.GameMenu })));
 export function Stage({ session: s, leave }: { session: Session; leave: () => void }) {
   const { games } = useServices();
   const r = s.roster,
@@ -244,55 +243,53 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       ) : null}
       {!compact && <Bars people={mine} snakes={race} />}
       {(menu || prompt) && (
-        <Suspense fallback={null}>
-          <GameMenu
-            leave={leave}
-            key={r.generation}
-            session={s}
-            title={game?.name ?? "Room"}
-            back={back}
-            active={!!(hasMatch(s) || s.savedRoom?.roster?.matchId) && !result && !ended}
-          >
-            {offer && absent && (
-              <Waiting
-                session={s}
-                absent={absent}
-                keep={() => {
-                  dismiss();
-                  back();
-                }}
-                close={() => show(false)}
-              />
-            )}
-            <RoomRules game={game} />
-            <Scores session={s} />
-            {s.savedRoom && (
-              <button
-                type="button"
-                class="duo-button"
-                onClick={() => {
-                  s.browsing = true;
-                  s.refresh();
-                }}
-              >
-                Room lobby
-              </button>
-            )}
-            {s.host && (
-              <>
-                {watchMenu && <Requests session={s} menu />}
-                {!watchMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
-                {r.members.length < r.limit && (
-                  <details>
-                    <summary>Invite players</summary>
-                    <InvitePanel session={s} />
-                  </details>
-                )}
-              </>
-            )}
-            {exit}
-          </GameMenu>
-        </Suspense>
+        <GameMenu
+          leave={leave}
+          key={r.generation}
+          session={s}
+          title={game?.name ?? "Room"}
+          back={back}
+          active={!!(hasMatch(s) || s.savedRoom?.roster?.matchId) && !result && !ended}
+        >
+          {offer && absent && (
+            <Waiting
+              session={s}
+              absent={absent}
+              keep={() => {
+                dismiss();
+                back();
+              }}
+              close={() => show(false)}
+            />
+          )}
+          <RoomRules game={game} />
+          <Scores session={s} />
+          {s.savedRoom && (
+            <button
+              type="button"
+              class="duo-button"
+              onClick={() => {
+                s.browsing = true;
+                s.refresh();
+              }}
+            >
+              Room lobby
+            </button>
+          )}
+          {s.host && (
+            <>
+              {watchMenu && <Requests session={s} menu />}
+              {!watchMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
+              {r.members.length < r.limit && (
+                <details>
+                  <summary>Invite players</summary>
+                  <InvitePanel session={s} />
+                </details>
+              )}
+            </>
+          )}
+          {exit}
+        </GameMenu>
       )}
       {!watchMenu && pending > 0 && <Requests session={s} menu={menu} />}
     </section>

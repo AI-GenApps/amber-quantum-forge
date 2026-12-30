@@ -200,7 +200,7 @@ Two to five people play in a saved room. Each phone shows the full question and 
 
 To admit someone mid-game, open the game menu and check the number on their phone before choosing **Let them in**. They can watch the current game. **Play again** keeps the original seats. Choose another game and select Quiz Night again to include everyone online.
 
-The game opens with four easy questions, followed by four medium and two hard. Each starts with a three-second category preview. If every seated phone is offline, the next preview waits until someone returns. Answer within 15 seconds for 500 points plus up to 500 more for speed. The reveal starts early when everyone online has answered and lasts five seconds. Tied leaders draw. These local captures use synthetic players and shorter timers. Sun and Gem finish level on 3,880 points, so the TV shows a draw.
+The game opens with four easy questions, followed by four medium and two hard. Each starts with a three-second category preview. If every seated phone is offline, the next preview waits until someone returns. Answer within 15 seconds for 500 points plus up to 500 more for speed. The reveal starts early when everyone online has answered and lasts five seconds. Tied leaders draw. The question, reveal and phone pictures come from a five-player game on the live site. The TV standings picture is a local capture with synthetic players and shorter timers, where Sun and Gem finish level on 3,880 points, so it shows a draw.
 
 ![Quiz Night question on TV](tv/quiz-night-question.png)
 

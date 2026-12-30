@@ -173,11 +173,13 @@ for (const [slug, board] of [
     await expect(guest.locator("[data-live=true]")).toBeVisible({ timeout: 15000 });
     await first();
     await expect(original.locator("html")).not.toHaveAttribute("data-lost", "true");
+    if (pair) await expect(original.locator(board)).toHaveAttribute("data-phase", "playing");
     const copy = await original.evaluate(() =>
       Object.fromEntries(
         Object.entries(sessionStorage).filter(([k]) => k.startsWith("duo.party.resume")),
       ),
     );
+    if (pair) await expect(guest.locator(board)).toHaveAttribute("data-phase", "playing");
     const host = await browser.newPage();
     await host.addInitScript((storage) => {
       for (const [key, value] of Object.entries(storage)) sessionStorage.setItem(key, value);
