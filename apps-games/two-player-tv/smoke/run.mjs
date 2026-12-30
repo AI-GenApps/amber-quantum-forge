@@ -31,6 +31,9 @@ async function game(room) {
   await until("Back cancels", () =>
     evaluate("document.querySelector('button')?.textContent==='Leave TV'"),
   );
+  await checkRoom(room);
+  await sleep(2000);
+  await capture("chess-playing");
   await background();
   start();
   await checkRoom(room);

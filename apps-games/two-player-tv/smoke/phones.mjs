@@ -57,7 +57,6 @@ export async function play(test) {
     await capture("lobby");
     await button(guest, "Ready").click();
     const room = await chess();
-    await capture("chess-playing");
     await test(room);
   } finally {
     try {
