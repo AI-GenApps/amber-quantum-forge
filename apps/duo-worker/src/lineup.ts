@@ -41,7 +41,23 @@ export function rotate(s: Saved, winner: string | null) {
 }
 
 export function publicScore(t?: Round) {
-  if (!t || t.game === "poker" || t.game === "animal-quiz" || t.game === "mystery-faces") return;
+  if (!t) return;
+  switch (t.game) {
+    case "wall-dash":
+    case "dice-sheet":
+    case "dice-sheet-2":
+    case "backgammon":
+    case "checkers":
+    case "dot-bloom":
+    case "chess":
+    case "shut-the-box":
+    case "pair-flip":
+    case "fleet-hunt":
+    case "card-chase":
+      break;
+    default:
+      return;
+  }
   const score = cores[t.game].score?.(t.state);
   if (score) return [score.p1, score.p2];
 }

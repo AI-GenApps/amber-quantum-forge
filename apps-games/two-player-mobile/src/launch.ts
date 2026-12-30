@@ -3,8 +3,9 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Share } from "@capacitor/share";
 import { environmentError, invitation } from "../../two-player-shared/src/online/Scanner";
+import { tvLink } from "../../two-player-shared/src/online/tvLink";
 import { id } from "./notifications/time";
-export type Target = { invite: string } | { slug: string } | { error: string };
+export type Target = { tv: string } | { invite: string } | { slug: string } | { error: string };
 let waiting: Target | undefined;
 let receive: ((t: Target) => void) | undefined;
 let previous = "";
@@ -38,6 +39,8 @@ export async function register() {
   );
   if (!import.meta.env.VITE_DUO_GAMES) return;
   const open = ({ url }: { url: string }) => {
+    const tv = tvLink(url);
+    if (tv) return offer({ tv });
     const invite = invitation(url);
     if (invite) offer({ invite });
     else {

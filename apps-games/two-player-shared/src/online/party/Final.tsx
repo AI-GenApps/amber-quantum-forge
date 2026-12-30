@@ -1,3 +1,4 @@
+import { Suspense } from "preact/compat";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
@@ -6,6 +7,7 @@ import { paint } from "../paint";
 import { shapes, stageStyle } from "../shape";
 import { displayName } from "./lobby/data";
 import { useMenuBack } from "./Sheet";
+import { Spectator } from "./Spectator";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 
@@ -33,7 +35,7 @@ export function Final({
   const first = data?.players.find((m) => m.id === result.playerIds[0]);
   const rival = result.playerIds.find((id) => id !== r?.you);
   const next = r?.lineup?.players ?? r?.members.map((m) => m.id);
-  const board = table || match;
+  const board = table || match || final.screen;
   return (
     <section
       class="duo-online party room-stage"
@@ -58,7 +60,11 @@ export function Final({
         data-move={table?.seq}
       >
         <FriendName.Provider value={rival ? name(rival) : undefined}>
-          {table && first ? (
+          {final.screen ? (
+            <Suspense fallback={null}>
+              <Spectator board={final.screen} />
+            </Suspense>
+          ) : table && first ? (
             <TableScreen session={s} table={table} first={first.seat} />
           ) : match ? (
             <Board match={match} frozen />

@@ -6,6 +6,7 @@ import { duel, lineup, order, playing, publicScore } from "./lineup";
 import { member, reset, rosterFor, type State } from "./party-state";
 import type { Permit } from "./saved-exit";
 import { project } from "./table";
+import { screen } from "./tv-view";
 
 export const day = 86400000;
 type Member = State["members"][number] & {
@@ -39,6 +40,8 @@ export type Active = {
   votes: Record<string, number>;
 };
 export interface Saved extends State {
+  tv?: { hash: string; id: string; by: string };
+  finished?: { matchId: string; board?: import("@repo/duo-protocol/tv").PublicBoard };
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;
   line?: string[];
   pair?: string[];
@@ -163,6 +166,7 @@ export function successor(s: Saved, leaving = s.ownerId) {
     .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id))[0];
 }
 export function depart(s: Saved, id: string) {
+  if (s.tv?.by === id) delete s.tv;
   s.members = s.members.filter((m) => m.id !== id);
   s.line = order(s);
   const watching = s.pair && !s.pair.includes(id);
@@ -247,6 +251,13 @@ export function projection(s: Saved, you: string, final?: State["table"]) {
   const base = rosterFor(s, you, true, true);
   return savedRoster.parse({
     ...base,
+    tv: s.tv ? { id: s.tv.id, canDisconnect: you === s.ownerId || you === s.tv.by } : undefined,
+    screen:
+      s.pair && !s.pair.includes(you)
+        ? screen(s.table)
+        : final && seat && !final.seats.includes(seat)
+          ? screen(final)
+          : undefined,
     finalTable: final && seat && final.seats.includes(seat) ? project(final, seat) : undefined,
     lineup:
       (s.members.length > 2 || s.pair) && (!s.selected || duel(s.selected))

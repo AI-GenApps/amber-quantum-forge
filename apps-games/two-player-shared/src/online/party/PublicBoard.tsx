@@ -1,0 +1,52 @@
+import type { PublicBoard as Position } from "@repo/duo-protocol/tv";
+import type { CheckersView } from "@web-games/two-player-core/games/45-checkers";
+import type { ChessView } from "@web-games/two-player-core/games/74-chess";
+import { Board } from "../../games/45-checkers/Board";
+import { ChessBoard } from "../../games/74-chess/ChessBoard";
+import "../../games/74-chess/chess.css";
+import "../../games/45-checkers/checkers.css";
+import "./public-board.css";
+
+const layout = { width: 416, height: 416, left: 8, boardTop: 8 };
+export function PublicBoard({ board: v }: { board: Position }) {
+  return (
+    <div class="public-board">
+      {"position" in v ? (
+        <ChessBoard
+          layout={{ ...layout, square: 50, headTop: 0 }}
+          seat="p1"
+          bottomWhite={v.white === "p1"}
+          selected={null}
+          targets={[]}
+          captures={new Set()}
+          drag={null}
+          animate={false}
+          view={
+            {
+              ...v,
+              keys: [],
+              hashes: [],
+              position: {
+                ...v.position,
+                board: Uint8Array.from(v.position.board),
+                kings: Int8Array.from(v.position.kings),
+                rooks: Int8Array.from(v.position.rooks),
+              },
+            } as ChessView
+          }
+        />
+      ) : (
+        <Board
+          layout={{ ...layout, cell: 50, statusTop: 0, flip: false }}
+          active={null}
+          targets={[]}
+          movable={new Set()}
+          hover={null}
+          animate={false}
+          testId="public-checkers"
+          view={v as CheckersView}
+        />
+      )}
+    </div>
+  );
+}

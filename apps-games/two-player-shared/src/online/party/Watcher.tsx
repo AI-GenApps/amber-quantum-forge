@@ -1,9 +1,11 @@
+import { Suspense } from "preact/compat";
 import { useState } from "preact/hooks";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
 import { GameMenu } from "./GameMenu";
 import { displayName } from "./lobby/data";
 import { Requests } from "./Requests";
+import { Spectator } from "./Spectator";
 import type { Session } from "./session";
 
 export function Watcher({ session: s, leave }: { session: Session; leave: () => void }) {
@@ -39,7 +41,13 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
         </button>
       </header>
       <main class="room-watching">
-        {game && <Thumbnail game={game} eager />}
+        {r.screen ? (
+          <Suspense fallback={null}>
+            <Spectator board={r.screen} />
+          </Suspense>
+        ) : (
+          game && <Thumbnail game={game} eager />
+        )}
         <h1>{game?.name}</h1>
         <strong>{line.players.map(name).join(" vs ")}</strong>
         {line.scores && <strong>{line.scores.join(" – ")}</strong>}

@@ -132,8 +132,8 @@ export class Results {
   byGame(s: Saved, c: Extract<SavedCommand, { type: "gameScores" }>) {
     return gameScores(this.sql, s, c);
   }
-  standings(s: Saved): LobbyData {
-    const key = pair(ids(s));
+  standings(s: Saved, room = false): LobbyData {
+    const key = room ? null : pair(ids(s));
     const players = s.members.map(({ id, seat, profile, displaySeat }) => {
       const identity = defaults[displaySeat - 1];
       if (profile.name === "Player" && identity) {
@@ -198,6 +198,7 @@ export class Results {
       )
       .toArray()[0];
     if (row) {
+      if (s.finished?.matchId !== a.matchId) s.finished = { matchId: a.matchId };
       s.nextOrdinal++;
       s.afterMatchId = a.matchId;
       s.active = null;

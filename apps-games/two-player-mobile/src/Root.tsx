@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { App } from "../../two-player-shared/src/app";
 import { TabTransition } from "../../two-player-shared/src/motion/TabTransition";
@@ -7,7 +8,14 @@ import { listen, type Target } from "./launch";
 import { Notice } from "./Notice";
 import { Reminder } from "./notifications/Reminder";
 import { Welcome, welcomeKey } from "./onboarding/Welcome";
+
+const ChooseRoom = lazy(() =>
+  import("../../two-player-shared/src/online/party/ShowTv").then((m) => ({
+    default: m.ChooseRoom,
+  })),
+);
 export function Root({ services: s }: { services: AppServices }) {
+  const [tv, screen] = useState<string>();
   const [notice, notify] = useState<{ message: string; url?: string }>();
   const [welcome, show] = useState(
     () => s.router.current.name === "home" && localStorage.getItem(welcomeKey) !== "done",
@@ -24,6 +32,7 @@ export function Root({ services: s }: { services: AppServices }) {
     });
     let pending: Target | undefined;
     const open = (target: Target) => {
+      if ("tv" in target) return screen(target.tv);
       if (["play", "party", "online"].includes(s.router.current.name)) {
         pending = target;
         return;
@@ -73,6 +82,11 @@ export function Root({ services: s }: { services: AppServices }) {
   return (
     <>
       {welcome ? <Welcome services={s} finish={finish} /> : <App services={s} />}
+      {tv && (
+        <Suspense fallback={null}>
+          <ChooseRoom key={tv} code={tv} close={() => screen(undefined)} />
+        </Suspense>
+      )}
       {notice && <Notice {...notice} close={() => notify(undefined)} />}
     </>
   );

@@ -54,13 +54,19 @@ export function scanArea(
     size: guide.width * scale,
   };
 }
-type Props = { join: (invite: string, scanned: boolean) => void; close: (paste: boolean) => void };
-export function Scanner({ join, close }: Props) {
+type Props = {
+  read?: (text: string) => string | null;
+  join: (invite: string, scanned: boolean) => void;
+  close: (paste: boolean) => void;
+};
+export function Scanner({ join, close, read }: Props) {
   const guide = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const exit = useRef<(paste?: boolean, invite?: string) => void>(() => {});
-  const [message, setMessage] = useState("Point at the code on your friend’s phone");
+  const [message, setMessage] = useState(
+    read ? "Point at the TV code" : "Point at the code on your friend’s phone",
+  );
   const [torch, setTorch] = useState<MediaStreamTrack>();
   const [light, setLight] = useState(false);
   useMenuBack(() => exit.current());
@@ -106,9 +112,11 @@ export function Scanner({ join, close }: Props) {
       if (disposed) return;
       setTorch(undefined);
       setMessage(
-        e instanceof DOMException && e.name === "NotAllowedError"
-          ? "Camera blocked. Allow camera access or paste a link."
-          : "Camera unavailable. Paste a link instead.",
+        read
+          ? "Camera unavailable. Enter the TV code instead."
+          : e instanceof DOMException && e.name === "NotAllowedError"
+            ? "Camera blocked. Allow camera access or paste a link."
+            : "Camera unavailable. Paste a link instead.",
       );
     };
     const start = async () => {
@@ -144,11 +152,11 @@ export function Scanner({ join, close }: Props) {
               inversionAttempts: "dontInvert",
             });
             if (result) {
-              const invite = invitation(result.data);
+              const invite = (read ?? invitation)(result.data);
               if (invite) return finish(false, invite);
               setMessage(
                 (import.meta.env.VITE_DUO_MOBILE === "true" && environmentError(result.data)) ||
-                  "Wrong code. Try a game invitation.",
+                  (read ? "Scan the code on the TV." : "Wrong code. Try a game invitation."),
               );
             }
           }
@@ -174,14 +182,14 @@ export function Scanner({ join, close }: Props) {
     <dialog
       class="scanner"
       ref={dialog}
-      aria-label="Scan to join"
+      aria-label={read ? "Scan TV code" : "Scan to join"}
       onCancel={(e) => {
         e.preventDefault();
         exit.current();
       }}
     >
       <div class="scan-top">
-        <strong>Scan to join</strong>
+        <strong>{read ? "Scan TV code" : "Scan to join"}</strong>
         <button
           class="duo-button"
           type="button"
@@ -191,13 +199,13 @@ export function Scanner({ join, close }: Props) {
           ×
         </button>
       </div>
-      <video muted playsInline ref={ref} aria-label="Scan invitation" />
+      <video muted playsInline ref={ref} aria-label={read ? "Scan TV code" : "Scan invitation"} />
       <div ref={guide} class="scan-target" />
       <div class="scan-bottom">
         <div role="status">{message}</div>
         <div class="scan-actions">
           <button type="button" class="duo-button" onClick={() => exit.current(true)}>
-            Paste a link
+            {read ? "Enter code" : "Paste a link"}
           </button>
           {torch && (
             <button

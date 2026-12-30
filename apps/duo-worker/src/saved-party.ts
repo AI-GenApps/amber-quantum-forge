@@ -1,7 +1,6 @@
 import { parse } from "@repo/duo-protocol/party";
 import { savedAuth, savedCommand, savedSupport } from "@repo/duo-protocol/saved-party";
 import { digest, type Env, fail, json, random } from "./http";
-
 import { partyKind } from "./party-storage";
 import { Results } from "./results";
 import { accept, charge, hostReady, info, publish, relay, send } from "./saved-delivery";
@@ -13,6 +12,7 @@ import { invitation } from "./saved-sql";
 import type { Saved } from "./saved-state";
 import { createState, projection, pruneSaved, schedule, supported } from "./saved-state";
 import { summary } from "./saved-summary";
+import { viewer } from "./tv";
 
 type Action = (
   s: Saved,
@@ -149,7 +149,8 @@ export class SavedParty {
     if (url.pathname.endsWith("/ice")) return issueIce(req, this.env, this);
     if (url.searchParams.get("version") !== savedSupport.version) return fail("incompatible", 409);
     return this.ordered(async () => {
-      if (this.ctx.getWebSockets().length >= 16) return fail("limited", 429);
+      if (this.ctx.getWebSockets().filter((ws) => !info(ws).viewer).length >= 16)
+        return fail("limited", 429);
       const pair = accept(this.ctx);
       if (!(await this.apply(undefined, undefined, arrival))) {
         if (pair[1].readyState === 1) pair[1].close(4001);
@@ -161,6 +162,7 @@ export class SavedParty {
   async message(ws: WebSocket, raw: string | ArrayBuffer) {
     const arrival = Date.now();
     const meta = info(ws);
+    if (await viewer(this, ws, raw, this.db)) return;
     if (!meta.modern && !meta.until) return ws.close(4003);
     if (meta.until) {
       const a = parse(savedAuth, raw);

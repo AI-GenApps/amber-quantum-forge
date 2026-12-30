@@ -13,6 +13,7 @@
     "./saved-party": "./src/saved-party.ts",
     "./lobby-fixture": "./src/lobby-fixture.ts",
     "./table": "./src/table.ts",
+    "./tv": "./src/tv.ts",
     "./games": "./src/games.ts"
   },
   "scripts": {

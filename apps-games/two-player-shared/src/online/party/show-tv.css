@@ -1,0 +1,5 @@
+.tv-form{display:grid;gap:14px;text-align:center;overflow-wrap:anywhere}
+.tv-form p{margin:0}
+.tv-form input{display:block;width:100%;box-sizing:border-box;text-align:center;font:700 24px var(--wg-font-body,sans-serif);text-transform:uppercase;letter-spacing:3px;padding:10px;border:2px solid;border-radius:12px;margin-top:8px;color:#201a35;background:#fffdf5}
+.tv-form label{font-weight:700}
+.tv-choose{position:fixed;inset:0}

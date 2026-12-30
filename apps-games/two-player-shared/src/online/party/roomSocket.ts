@@ -7,7 +7,12 @@ import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
 import { openRoom } from "./socket";
 export abstract class RoomSocket extends Network {
-  final?: { result: Result; match: Match | null; table: SavedRoster["finalTable"] };
+  final?: {
+    result: Result;
+    match: Match | null;
+    screen?: SavedRoster["screen"];
+    table: SavedRoster["finalTable"];
+  };
   protected stopped = false;
   protected room = "";
   protected secret = "";
@@ -58,6 +63,7 @@ export abstract class RoomSocket extends Network {
                 result,
                 match: this.group.pair?.match ?? null,
                 table: roster.finalTable,
+                screen: roster.screen,
               };
             }
             this.group.summary = this.savedRoom.summary(msg);
@@ -129,6 +135,9 @@ export abstract class RoomSocket extends Network {
       this.savedRoom?.exits.resumePermit,
       this.savedRoom?.remembered,
     );
+  }
+  get tvKey() {
+    return { room: this.room, secret: this.secret };
   }
   get signalled() {
     return this.ws?.readyState === 1 && !this.retrying;

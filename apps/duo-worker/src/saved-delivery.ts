@@ -3,8 +3,10 @@ import { random } from "./http";
 import { playing } from "./lineup";
 import type { Results } from "./results";
 import { projection, type Saved } from "./saved-state";
+import { frame } from "./tv-view";
 
 type Meta = {
+  viewer?: string;
   modern?: boolean;
   lastTools?: string;
   connection: string;
@@ -74,6 +76,11 @@ export function publish(
       if (state.deleted) return ws.close(4001);
       const { s, expired } = state;
       const meta = info(ws);
+      if (meta.viewer) {
+        if (meta.viewer !== s.tv?.id) return ws.close(4001);
+        if (standings) ws.send(JSON.stringify(frame(s, db, now)));
+        return;
+      }
       const { until } = meta;
       if (until) {
         if (until <= now) ws.close(4008);

@@ -81,6 +81,7 @@ jobs:
         run: |
           bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
           bun run e2e:pilot saved-loss.spec.ts saved-settings.spec.ts --grep-invert 'settings fit small screens'
+          bun run e2e:pilot saved-tv.spec.ts
       - &redact-room-errors
         name: Redact local room diagnostics
         if: failure()
@@ -279,7 +280,7 @@ jobs:
           bun run build:pilot
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot --shard=${{ matrix.shard }}/2 --grep-invert 'room\.spec\.ts|saved(-loss|-settings)?\.spec\.ts|@fresh-worker|invitation text and placeholder'
+        run: bun run e2e:pilot --shard=${{ matrix.shard }}/2 --grep-invert 'room\.spec\.ts|saved(-loss|-settings|-tv)?\.spec\.ts|@fresh-worker|invitation text and placeholder'
       - *redact-room-errors
       - name: Upload local room failure context
         if: failure()

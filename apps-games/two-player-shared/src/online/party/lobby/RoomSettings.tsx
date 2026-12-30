@@ -6,6 +6,7 @@ import { random } from "../access";
 import { InvitePanel } from "../InvitePanel";
 import { departure } from "../roomNotices";
 import { SavedActions } from "../SavedActions";
+import { ShowTv } from "../ShowTv";
 import { displayName, lobbySeats, type RoomPlayer, roomTitle } from "./data";
 import { RoomSheet } from "./RoomSheet";
 import type { SettingsProps } from "./Settings";
@@ -144,6 +145,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
             </button>
           )}
         </div>
+        <ShowTv session={s} />
         <h3>Players</h3>
         {data.players.map((p) => (
           <div key={p.id}>

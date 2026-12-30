@@ -1,0 +1,190 @@
+import type { TvFrame } from "@repo/duo-protocol/tv";
+import { CATALOG } from "@web-games/two-player-shared/catalog";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
+import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
+import "../../two-player-shared/src/online/party/tv-fonts.css";
+
+const title = (slug: string | null) =>
+  slug === "poker" ? "Poker" : (CATALOG.find((g) => g.slug === slug)?.name ?? "Choosing a game");
+function Avatar({ name, seat }: { name: string; seat: number }) {
+  return (
+    <span class="tv-avatar" data-seat={seat}>
+      {Array.from(name)[0]}
+    </span>
+  );
+}
+export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void }) {
+  const { members, game, last } = f;
+  const [ended, set] = useState(false);
+  useEffect(() => {
+    set(false);
+    if (!last?.remaining) return;
+    const timer = setTimeout(() => set(true), last.remaining);
+    return () => clearTimeout(timer);
+  }, [last]);
+  const final = !!last?.remaining && !ended;
+  const board = final ? last.board : f.board;
+  const member = (seat: number) => members.find((m) => m.seat === seat)!;
+  const names = (seats: number[]) => seats.map((n) => member(n).name);
+  const ready = f.players.filter((n) => member(n).ready).length;
+  const [confirming, confirm] = useState(false);
+  const control = useRef<HTMLButtonElement>(null);
+  const focused = useRef(false);
+  useLayoutEffect(() => {
+    if (focused.current) control.current?.focus();
+  }, [confirming]);
+  const quit = confirming ? (
+    <>
+      <button type="button" ref={control} onClick={() => confirm(false)}>
+        Cancel
+      </button>
+      <button type="button" onClick={leave}>
+        Confirm leave
+      </button>
+    </>
+  ) : (
+    <button
+      type="button"
+      ref={control}
+      onClick={() => {
+        focused.current = true;
+        confirm(true);
+      }}
+    >
+      Leave TV
+    </button>
+  );
+  const result = last?.winner ? last.winner + " wins" : "Draw";
+  const opponent =
+    last?.players.length === 2 && last.winner
+      ? last.players
+          .map((n) => (n ? member(n).name : "Former player"))
+          .find((n) => n !== last.winner)
+      : null;
+  const waiting = f.waiting.length > 0 && (
+    <div class="tv-cut">
+      {f.live ? "Watching" : "In line"} · {names(f.waiting).join(", ")}
+    </div>
+  );
+  if (f.live || final) {
+    const slug = final ? last.game : game;
+    const art = slug && thumbnailFor(slug);
+    const check = board && "position" in board && board.status.kind === "check";
+    const players = final
+      ? last.players.map((seat) =>
+          seat ? member(seat) : { name: "Former player", wins: 0, seat: 0 },
+        )
+      : f.players.map(member);
+    return (
+      <div class="tv-split" data-final={final} data-game={slug}>
+        {board ? (
+          <PublicBoard board={board} />
+        ) : (
+          <div class="tv-art">
+            {art && <img src={art} alt="" />}
+            <h1>{title(slug)}</h1>
+          </div>
+        )}
+        <div class="tv-panel">
+          <header>
+            <b>{board ? title(slug) : f.paused ? "Paused" : final ? "Game over" : "Playing"}</b>
+            {quit}
+          </header>
+          {final && <div class="tv-card tv-yellow tv-win tv-cut">{result}</div>}
+          <div class="tv-caption">
+            <span class="tv-cut">{f.title}</span>
+            <span>Room wins</span>
+          </div>
+          <div class="tv-people" data-many={players.length > 3}>
+            {players.map((m, i) => (
+              <div class={"tv-card tv-who" + (!final && f.turn === m.seat ? " tv-yellow" : "")}>
+                <Avatar name={m.name} seat={board ? i + 1 : m.seat} />
+                <div>
+                  <b class="tv-cut">{m.name}</b>
+                  <small>
+                    {board
+                      ? i
+                        ? "Blue"
+                        : "Red"
+                      : f.scores?.[i] !== undefined
+                        ? f.scores[i] + (slug === "poker" ? " chips" : " points")
+                        : ""}
+                    {!final && f.turn === m.seat ? (check ? " · In check" : " · To play") : ""}
+                  </small>
+                </div>
+                <strong>{m.wins}</strong>
+              </div>
+            ))}
+          </div>
+          {final ? <div class="tv-cut">Up next · {names(f.players).join(" vs ")}</div> : waiting}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div class="tv-lobby">
+      <header>
+        <b class="tv-cut">{f.title}</b>
+        <span>
+          {members.length} {members.length === 1 ? "player" : "players"}
+        </span>
+        {quit}
+      </header>
+      <div class="tv-grid">
+        <div class="tv-card tv-list">
+          {members.map((m) => (
+            <div class="tv-row">
+              <Avatar {...m} />
+              <b class="tv-cut">{m.name}</b>
+              <span data-ready={m.ready}>
+                {!m.online
+                  ? "Away"
+                  : m.ready
+                    ? "Ready"
+                    : game && f.players.includes(m.seat)
+                      ? "Not ready"
+                      : "Online"}
+              </span>
+              <strong>{m.wins}</strong>
+            </div>
+          ))}
+          <footer>Wins in this room</footer>
+        </div>
+        <div class="tv-panel">
+          <div class="tv-card tv-yellow tv-next">
+            {members.length === 1 ? (
+              <>
+                <h2>Waiting for others</h2>Invite friends from your phone.
+              </>
+            ) : (
+              <>
+                Up next<h2>{title(game)}</h2>
+                <div class="tv-cut">
+                  {names(f.players).join(f.players.length === 2 ? " vs " : ", ")}
+                </div>
+                {waiting}
+                {game && (
+                  <>
+                    {ready} of {f.players.length} ready
+                    <div class="tv-progress">
+                      <div style={{ width: (100 * ready) / f.players.length + "%" }} />
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+          <div class="tv-card tv-last">
+            Last game
+            <b class="tv-cut">
+              {last
+                ? title(last.game) + " · " + (opponent ? last.winner + " beat " + opponent : result)
+                : "No games yet"}
+            </b>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { roomStyle } from "./room-settings";
+import { publicBoard } from "./tv";
 
 export { type RoomStyle, roomName, roomStyle } from "./room-settings";
 
@@ -128,6 +129,8 @@ const receipt = z.strictObject({
 export type Receipt = z.infer<typeof receipt>;
 export const savedRoster = roster.safeExtend({
   finalTable: tableView.optional(),
+  screen: publicBoard.optional(),
+  tv: z.strictObject({ id, canDisconnect: z.boolean() }).optional(),
   lineup: z
     .strictObject({
       players: z.tuple([id, id]),

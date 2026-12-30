@@ -7,11 +7,13 @@ import { reset } from "./party-state";
 import type { Results } from "./results";
 import { clearGame, defer, played, type Saved } from "./saved-state";
 import { advance, start } from "./table";
+import { screen } from "./tv-view";
 
 function begin(s: Saved, now: number, pair: boolean) {
   const game = s.selected;
   if (!game) throw Error("Cannot start without a selection");
   if (!s.active) {
+    delete s.finished;
     s.generation++;
     const players = playing(s);
     const seats = players.map((m) => m.seat);
@@ -121,7 +123,11 @@ export function gameCommand(
     )
       return false;
     played(s, now);
-    if (s.table.turn === null) db.table(s, now);
+    if (s.table.turn === null) {
+      const board = screen(s.table);
+      if (board) s.finished = { board, matchId: a.matchId };
+      db.table(s, now);
+    }
     return true;
   }
   if (c.type === "suggest" || c.type === "select") {
@@ -140,6 +146,7 @@ export function gameCommand(
           return false;
         }
       }
+      delete s.finished;
       s.selected = c.game;
       reset(s);
       if (c.game !== manifest.game) defer(s);

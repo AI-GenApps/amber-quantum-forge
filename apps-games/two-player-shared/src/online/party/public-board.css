@@ -1,0 +1,7 @@
+.public-board{width:100%;aspect-ratio:1;position:relative}
+.public-board>svg{width:100%;height:100%}
+.public-board :is(.chs-last,.ck-trail){fill:#ffd02a88;stroke:#ffcd35;stroke-width:2}
+.room-watching:has(.public-board){gap:5px;padding:4px;justify-content:center}
+.room-watching:has(.public-board)>:is(strong,p,h1){margin:0;font-size:clamp(14px,2.4dvh,20px);line-height:1.15}
+.room-watching>.public-board{width:min(92vw,calc(100dvh - 273px));flex:none}
+.room-field>.public-board{width:min(96cqw,96cqh);margin:auto}

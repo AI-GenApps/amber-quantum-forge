@@ -11,6 +11,7 @@ import { type Env, fail } from "./http";
 import { LegacyParty } from "./legacy-party";
 import { partyKind } from "./party-storage";
 import { SavedParty } from "./saved-party";
+import { claim, control, expire, pairing } from "./tv";
 
 export class Party extends DurableObject<Env> {
   private get legacy() {
@@ -19,6 +20,9 @@ export class Party extends DurableObject<Env> {
   private readonly saved = new SavedParty(this.ctx, this.env);
   async fetch(req: Request) {
     const url = new URL(req.url);
+    if (url.pathname === "/claim") return claim(this.ctx, req.headers.get("X-Room")!);
+    if (req.headers.has("X-Pair")) return pairing(this.ctx, req.headers.get("X-Pair")!, Date.now());
+    if (url.pathname.endsWith("/tv")) return control(req, this.env, this.ctx.storage, this.saved);
     if (url.pathname.endsWith("/parties")) {
       const raw = await req.text();
       if (partyKind(this.ctx.storage.kv) !== "empty") return fail("incompatible", 409);
@@ -54,12 +58,18 @@ export class Party extends DurableObject<Env> {
     return this.legacy.fetch(req);
   }
   async alarm() {
+    if (this.ctx.storage.kv.get("pairing") !== undefined) return expire(this.ctx);
     const kind = partyKind(this.ctx.storage.kv);
     if (kind === "legacy") await this.legacy.alarm();
     if (kind === "saved") await this.saved.run();
   }
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     const kind = partyKind(this.ctx.storage.kv);
+    if (raw === "renew" && this.ctx.storage.kv.get<number>("pairing")) {
+      this.ctx.storage.kv.put("pairing", 0);
+      ws.close(4008);
+      return;
+    }
     if (kind === "saved") await this.saved.message(ws, raw);
     else if (kind === "legacy") await this.legacy.webSocketMessage(ws, raw);
     else if (ws.readyState === 1) ws.close(4003);

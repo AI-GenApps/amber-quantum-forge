@@ -1,6 +1,6 @@
 # Room TV
 
-Status: approved 2026-12-30, step 1 in progress. Screens: [screens.html](screens.html).
+Status: approved 2026-12-30, step 1 implemented, 1b awaiting review. Screens: [screens.html](screens.html).
 
 A TV joins one room of 2-5 players as a screen. It takes no seat, sends no moves and follows the room when the game changes. Web page first, then an Android TV app around the same page.
 
@@ -40,7 +40,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 
 ## Step 1 parts
 - [x] 1a. Two play, the rest watch (rooms, queue, phones). Reviewed. Commit /49.
-- [ ] 1b. TV connect, TV lobby, score view for every game, Chess and Checkers boards. Ship on its own.
+- [x] 1b. TV connect, TV lobby, score view for every game, Chess and Checkers boards. Ship on its own.
 
 ## 1a implementation notes
 Saved rooms keep an ordered list of member IDs. The first two online members play. Selecting a game freezes those two IDs until the game ends. The first player runs phone games, even when the owner watches. After a confirmed result, everyone returns to the lobby with the winner first and the other player last. On a draw the first player goes last. Choosing players puts them at the front in tap order and preserves everyone else's order.
@@ -50,3 +50,21 @@ The saved roster exposes the two IDs, the waiting order and public turn and scor
 1a reviewed on 30 December. The final board stays up until each person taps on. Disputed results free the room without a score. Worker 180, protocol 11, web 2,178 and saved-room browser 61 tests passed.
 
 The release checks now run as parallel jobs (`verify`, `party`, two `pairs` shards) with every test kept.
+
+## 1b implementation notes
+
+The web entry loads the TV screen separately at `/tv`. A temporary Party object named for a six-character code holds the unpaired socket for three minutes. The QR opens `/join#tv=…` on the same site or the associated phone app. The phone can also scan or type the code under **Room menu → Show on TV**. The room authenticates the member, checks rate limits and asks for confirmation tied to the current TV before replacing it.
+
+The code object sends a fresh viewer secret only to its TV and returns its digest to the room. The TV stores its key locally, authenticates in a WebSocket frame and reconnects on wake or connection loss. The room can revoke it without touching a seat. The owner and the member who paired it can disconnect it. Removing that member also disconnects it.
+
+The Worker sends a separate public frame with names, room wins, availability, lineup, public scores and turn where known. Chess and Checkers share the same public board with phone watchers. The result holds for up to 20 seconds or until another game is chosen. Poker shows chip counts. Phone games show room wins, players and pause state until the next part adds live data.
+
+Browser coverage lives in `saved-tv.spec.ts` in the pilot workflow’s verify job on a fresh Worker. Set `TV_SHOTS` to capture screenshots. The separate theme run also exercises the watcher at both phone widths.
+
+30 December verification passed for all 198 Worker, 13 protocol, 2,178 web and 18 mobile tests. The 90-case combined browser run passed 87 cases. The three timeouts during admission or reload passed on fresh Workers. The final TV suite passed all six cases, the lineup and navigation rerun passed five and the theme run passed four. No skips. Chess loaded 94,348 compressed JS bytes. Screenshots are in `/tmp/room-tv-1b/`. A physical remote, camera, device wake lock and native app link launch still need device checks.
+
+## 1b review on 30 December
+
+The TV now waits for the code server to resolve a renewal, retries a new grant for up to three backoff intervals and asks for confirmation before leaving. Playing colors follow the pair after rotation. Choosing another game clears the result display. An authenticated viewer is excluded from the room socket count.
+
+Verification covered 215 Worker tests, 12 TV browser cases and 22 local browser cases. The production Chess route loaded 101,328 compressed JS bytes after removing JavaScript preload lists from the game catalog. Its CSS preloads remain in place. The bundle targets ES2022. Tests simulated missing dynamic viewport units and AbortSignal.timeout on current Chromium. A Chromium 90 device still needs a direct check. Screenshots and run logs are in `/tmp/room-tv-1b-review/`.
