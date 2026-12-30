@@ -84,8 +84,8 @@ export function start() {
       "android.intent.action.MAIN",
       "-c",
       "android.intent.category.LEANBACK_LAUNCHER",
-      "-p",
-      app,
+      "-n",
+      `${app}/app.w3dev.twoplayer.tv.TvActivity`,
     ),
   );
 }

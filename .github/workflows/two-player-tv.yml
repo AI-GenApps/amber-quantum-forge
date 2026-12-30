@@ -81,7 +81,7 @@ jobs:
           sdkmanager --install platform-tools emulator "$image"
           echo no | avdmanager create avd -n television -k "$image" -d tv_1080p
           emulator -list-avds | grep -Fx television
-          emulator -avd television -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader -accel on >screens/emulator.log 2>&1 &
+          emulator -avd television -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader -accel on -qemu -qmp unix:/tmp/tv.qmp,server,nowait >screens/emulator.log 2>&1 &
           cp apps-games/two-player-tv/smoke/*.mjs "$RUNNER_TEMP"
           cd "$RUNNER_TEMP"
           bun add --ignore-scripts playwright-core@1.66.0
@@ -90,7 +90,6 @@ jobs:
         run: |
           adb wait-for-device
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
-          adb root
           adb wait-for-device
           adb shell wm size
           adb shell dumpsys webviewupdate | tee screens/webview.log

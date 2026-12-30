@@ -12,17 +12,8 @@ import {
   ui,
   until,
 } from "./device.mjs";
+import { network } from "./network.mjs";
 import { play } from "./phones.mjs";
-
-function network(on) {
-  console.log("Network", on);
-  const state = on ? "enable" : "disable";
-  console.log(shell("svc", "wifi", state));
-  console.log(
-    shell(`if [ -d /sys/class/net/eth0 ]; then ip link set eth0 ${on ? "up" : "down"}; fi`),
-  );
-  console.log(shell("ip -br addr || ip addr"));
-}
 
 async function checkRoom(expected) {
   if ((await chess()) !== expected) throw Error("Room changed");
@@ -48,10 +39,10 @@ async function game(room) {
   await checkRoom(room);
   const time = await evaluate("performance.timeOrigin");
   try {
-    network(false);
+    await network(false);
     await until("page reconnecting", () => evaluate("!!document.querySelector('.tv-retry')"), 9000);
   } finally {
-    network(true);
+    await network(true);
   }
   await checkRoom(room);
   if ((await evaluate("performance.timeOrigin")) !== time) throw Error("Short drop reloaded page");
@@ -61,14 +52,19 @@ async function game(room) {
 async function run() {
   key("HOME");
   await sleep(3500);
-  await capture("home-screen");
-  if (!ui().includes("Thumbfoolery")) {
-    key("ALL_APPS");
-    await sleep(2000);
-    await capture("apps");
-    key("HOME");
+  key("ALL_APPS");
+  await sleep(2000);
+  for (let i = 0; i < 10; i++) {
+    const xml = ui();
+    if (/<node [^>]*(?:Thumbfoolery[^>]*focused="true"|focused="true"[^>]*Thumbfoolery)/.test(xml))
+      break;
+    key("DPAD_RIGHT");
   }
-  start();
+  await capture("home-screen");
+  key("DPAD_CENTER");
+  await until("Leanback launcher opened TV app", () =>
+    shell("dumpsys window | grep mCurrentFocus").includes(app),
+  );
   const first = await pairing();
   key("DPAD_LEFT");
   await until("New code focused", () =>
@@ -89,7 +85,7 @@ async function run() {
   await play(game);
   await pairing();
   try {
-    network(false);
+    await network(false);
     await sleep(15500);
     await until("native offline with focused retry", () => {
       const xml = ui();
@@ -99,7 +95,7 @@ async function run() {
     });
     await capture("offline");
   } finally {
-    network(true);
+    await network(true);
   }
   await pairing();
 }
