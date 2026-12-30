@@ -156,7 +156,7 @@ For the five-theme report, build with `bun run build:themes` and run the TV test
 
 Two to five players each get a private ticket. Tap a called number to mark it. A dark stripe under a number means it was called and is still unmarked. You can still claim the prize. The first valid claim for Early Five or a completed line earns one point. Full House earns three points and ends the game. Highest score wins, with Full House breaking a tie.
 
-These local browser captures use synthetic players, five phones and a watch-only TV. The TV shows the current number in gold, the previous five calls, all 90 squares, prize owners and the number of hits on each ticket.
+These captures come from the live site, with five test phones and a watch-only TV. The TV shows the current number in gold, the previous five calls, all 90 squares, prize owners and the number of hits on each ticket.
 
 ![Five players following the calls](tv/housie-playing.png)
 
@@ -193,6 +193,28 @@ The watch-only TV shows the top card, suit in force, stock count, last move and 
 ### Artwork
 
 Revision 1 uses two overlapping cards and a large eight. The editable vectors in `scripts/themes/eights.ts` use the project studio and share the game’s licensing terms. Pop has an outlined fan, Rush a diagonal sweep, Club a brass frame, Puff soft corners and Byte a stepped figure eight. All five reuse the shared Poker faces and portraits. Review covers the deal, raised and dimmed cards, drawn card, last card, suit selection, watching, reload and result. Suit names and symbols keep play readable without colour. Human visual approval is pending.
+
+## Quiz Night
+
+Two to five people play in a saved room. Each phone shows the full question and four choices, so the TV is optional. The first tap locks an answer. Until the reveal, other screens show only who has answered. At the reveal, the TV groups names under each choice and shows each player’s gain and total. Your phone marks the right answer with a check and a wrong pick with a cross. Players on equal points share a place.
+
+To admit someone mid-game, open the game menu and check the number on their phone before choosing **Let them in**. They can watch the current game. **Play again** keeps the original seats. Choose another game and select Quiz Night again to include everyone online.
+
+The game opens with four easy questions, followed by four medium and two hard. Each starts with a three-second category preview. If every seated phone is offline, the next preview waits until someone returns. Answer within 15 seconds for 500 points plus up to 500 more for speed. The reveal starts early when everyone online has answered and lasts five seconds. Tied leaders draw. These local captures use synthetic players and shorter timers. Sun and Gem finish level on 3,880 points, so the TV shows a draw.
+
+![Quiz Night question on TV](tv/quiz-night-question.png)
+
+![Names grouped by choice and points awarded](tv/quiz-night-reveal.png)
+
+![Final standings on TV](tv/quiz-night-result.png)
+
+| Question | Reveal | Result |
+|---|---|---|
+| ![Four choices on a phone](phone/quiz-night-question.png) | ![Correct answer, points and place](phone/quiz-night-reveal.png) | ![Final scores and Play again](phone/quiz-night-result.png) |
+
+### Artwork
+
+Revision 1 uses an original question mark in a speech bubble. The editable vectors in `scripts/themes/quiz.ts` share the project studio and licensing terms. Pop uses a rounded speech balloon, Rush a slanted panel, Club a diamond, Puff a thought cloud and Byte stepped edges. The question, choices and standings keep the same positions across themes. Letter and shape identify each option alongside colour. Review includes the preview, answer lock, reveal, spectator and result states. Human visual approval is pending.
 
 ## Games without their own TV screen yet
 

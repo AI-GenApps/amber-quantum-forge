@@ -23,6 +23,7 @@ const dart = z.strictObject({
 });
 const roll = z.strictObject({ type: z.literal("roll") });
 export const contestAction = z.union([
+  z.strictObject({ type: z.literal("answer"), question: n.min(1).max(10), choice: n.max(3) }),
   z.strictObject({ type: z.literal("draw") }),
   z.strictObject({ type: z.literal("pass") }),
   z.strictObject({ type: z.literal("play"), card: n.max(51), suit: n.max(3).optional() }),
@@ -48,6 +49,39 @@ const held = z.array(z.boolean()).length(5),
 const spot = z.number().min(-55).max(55);
 export const contest = z
   .discriminatedUnion("game", [
+    z
+      .strictObject({
+        ...base,
+        game: z.literal("quiz-night"),
+        turn: z.null(),
+        question: n.min(1).max(10),
+        phase: z.enum(["ready", "open", "reveal", "result"]),
+        duration: n.max(15000),
+        remaining: n,
+        category: z.string().max(16),
+        q: z.string().max(90).nullable(),
+        options: z.array(z.string().max(28)).max(4),
+        answer: n.max(3).nullable(),
+        mine: n.max(3).nullable(),
+        rows: rows(
+          z.strictObject({
+            seat,
+            points: n.max(10000),
+            answered: z.boolean(),
+            choice: n.max(3).nullable(),
+            gain: n.max(1000),
+          }),
+        ),
+      })
+      .refine(
+        (v) =>
+          (v.phase === "ready"
+            ? v.q === null && !v.options.length
+            : v.q !== null && v.options.length === 4) &&
+          (v.phase === "reveal" || v.phase === "result"
+            ? v.answer !== null
+            : v.answer === null && v.rows.every((r) => r.choice === null && !r.gain)),
+      ),
     z.strictObject({
       ...base,
       game: z.literal("crazy-eights"),

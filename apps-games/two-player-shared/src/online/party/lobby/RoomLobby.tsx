@@ -18,7 +18,15 @@ import { History, ScoreCard } from "./ScoreCard";
 import { Settings } from "./Settings";
 import "./lobby.css";
 
-const common = [...pairGames, manifest.game, ...tables, "crazy-eights", "housie", "ludo"];
+const common = [
+  ...pairGames,
+  manifest.game,
+  ...tables,
+  "quiz-night",
+  "crazy-eights",
+  "housie",
+  "ludo",
+];
 type Props = { session: Session; roster: Roster; preferred: Choice | undefined; leave: () => void };
 type Panel = "history" | "actions" | "invite" | "picker";
 export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {

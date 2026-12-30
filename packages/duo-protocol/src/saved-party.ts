@@ -238,6 +238,7 @@ export const savedEvent = z.union([
   z.strictObject({ type: z.literal("exitPermit"), requestId, permit: id, closes: z.boolean() }),
   z.strictObject({ type: z.literal("exitRejected"), requestId }),
   z.strictObject({ type: z.literal("retryFinish"), matchId: id }),
+  z.strictObject({ type: z.literal("answerClosed"), question: z.int().min(1).max(10) }),
   z.strictObject({ type: z.literal("capacity") }),
 ]);
 export type SavedEvent = z.infer<typeof savedEvent>;

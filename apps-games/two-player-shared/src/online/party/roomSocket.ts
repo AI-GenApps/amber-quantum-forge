@@ -82,6 +82,12 @@ export abstract class RoomSocket extends Network {
             roster = undefined;
           }
         }
+        if (msg.type === "answerClosed")
+          return notify({
+            id: "quiz-closed",
+            text: "Question " + msg.question + " is closed. Answer not counted.",
+            tone: "error",
+          });
         if (msg.type === "capacity")
           return this.fail("This room is full of results. Start a new room to keep playing.");
         if (msg.type === "pending") {

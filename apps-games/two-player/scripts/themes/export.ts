@@ -6,6 +6,7 @@ import { grid } from "./grid";
 import { housie } from "./housie";
 import { ludo } from "./ludo";
 import { parlour } from "./parlour";
+import { quiz } from "./quiz";
 import { strategy } from "./strategy";
 import { studio } from "./studio";
 import { table } from "./table";
@@ -64,6 +65,7 @@ for (const theme of themes) {
     ["92-shut-the-box", p.box],
     ["116-poker", p.poker],
     ["118-housie", housie(kit)],
+    ["120-quiz-night", quiz(kit)],
     ["119-crazy-eights", eights(kit)],
     ["117-ludo", ludo(kit)],
     ["10-dice-sheet", dice],
@@ -88,4 +90,8 @@ copyFileSync(
 copyFileSync(
   "../two-player-shared/src/games/119-crazy-eights/artwork/pop/cover.svg",
   "../two-player-shared/src/assets/thumbs/crazy-eights.svg",
+);
+copyFileSync(
+  "../two-player-shared/src/games/120-quiz-night/artwork/pop/cover.svg",
+  "../two-player-shared/src/assets/thumbs/quiz-night.svg",
 );

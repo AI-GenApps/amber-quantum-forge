@@ -67,7 +67,7 @@ it("negotiates creation separately from single-version requests", () => {
     expect(offeredCredentials.parse({ ...credentials, version }).version).toBe(version);
 });
 it("accepts Housie and Ludo selection and suggestions only in saved rooms", () => {
-  for (const game of ["crazy-eights", "housie", "ludo"])
+  for (const game of ["quiz-night", "crazy-eights", "housie", "ludo"])
     for (const type of ["select", "suggest"]) {
       const request = { type, game, revision: 1, generation: 0 };
       expect(savedCommand.safeParse(request).success).toBe(true);

@@ -77,5 +77,19 @@ export const ROOM_GAMES: readonly GameEntry[] = buildCatalog([
     rules:
       "Match the suit or rank. An eight lets you choose any suit. Draw one instead and play only that card or pass. Empty your hand first. If nobody can draw and everyone passes, lowest total wins. Eights cost 50, face cards 10 and aces 1.",
   },
+  {
+    id: 120,
+    slug: "quiz-night",
+    name: "Quiz Night",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 12,
+    roomOnly: true,
+    maxPlayers: 5,
+    blurb: "2–5 players · One phone each",
+    rules:
+      "Answer 10 questions together. Tap once in 15 seconds to lock your choice. Correct answers earn 500 points plus up to 500 for speed. Most points wins. Tied leaders draw.",
+  },
 ]);
 export const appGames = import.meta.env?.VITE_DUO_PARTY === "true" ? ROOM_GAMES : CATALOG;

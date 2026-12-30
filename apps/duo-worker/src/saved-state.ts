@@ -40,6 +40,7 @@ export type Active = {
   votes: Record<string, number>;
 };
 export interface Saved extends State {
+  quizUsed?: string[];
   tv?: { hash: string; id: string; by: string };
   finished?: {
     matchId: string;

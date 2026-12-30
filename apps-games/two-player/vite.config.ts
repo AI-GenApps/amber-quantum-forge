@@ -1,6 +1,16 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  plugins: [
+    {
+      name: "exclude-worker-questions",
+      generateBundle() {
+        for (const id of this.getModuleIds())
+          if (id.includes("/duo-worker/src/questions.generated.json"))
+            throw Error("Worker questions in web bundle");
+      },
+    },
+  ],
   resolve: {
     alias: {
       "react/jsx-dev-runtime": "preact/jsx-dev-runtime",

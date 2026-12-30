@@ -17,7 +17,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
     !!s.savedRoom &&
     !!r?.selected &&
     r.selected !== manifest.game &&
-    !isContest(r.selected) &&
+    (r.selected === "quiz-night" || !isContest(r.selected)) &&
     r.selected !== "poker";
   const ready = canWatch || (r?.phase === "lobby" && (!r.selected || r.selected === manifest.game));
   const review =
@@ -44,8 +44,9 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
         Review requests ({count})
       </button>
     );
+  const Dialog = menu && r?.selected === "quiz-night" ? JoinBody : JoinDialog;
   return (
-    <JoinDialog
+    <Dialog
       key={request.id}
       request={request}
       later={() => defer(request.id)}
@@ -56,15 +57,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
     />
   );
 }
-function JoinDialog({
-  request: { profile, code },
-  later,
-  decide,
-}: {
-  request: Pending;
-  later: () => void;
-  decide: (accept: boolean) => void;
-}) {
+function JoinDialog(props: Parameters<typeof JoinBody>[0]) {
   const ref = useModal();
   return (
     <dialog
@@ -74,29 +67,42 @@ function JoinDialog({
       aria-describedby="request-check"
       onCancel={(e) => {
         e.preventDefault();
-        later();
+        props.later();
       }}
     >
-      <div class="request-body">
-        <span
-          aria-hidden="true"
-          style={{ background: profile ? palette[profile.color] : "var(--duo-butter)" }}
-        >
-          {profile?.avatar ?? "?"}
-        </span>
-        <h2 id="request-title" aria-live="polite">
-          <bdi>{profile?.name ?? "Someone"}</bdi> wants to join
-        </h2>
-        <div id="request-check">
-          Check their phone shows this number<strong>{code}</strong>
-        </div>
-        <button type="button" class="duo-button duo-button--primary" onClick={() => decide(true)}>
-          Let them in
-        </button>
-        <button type="button" class="duo-button duo-button--quiet" onClick={() => decide(false)}>
-          Decline
-        </button>
-      </div>
+      <JoinBody {...props} />
     </dialog>
+  );
+}
+function JoinBody({
+  request: { profile, code },
+  later,
+  decide,
+}: {
+  request: Pending;
+  later: () => void;
+  decide: (accept: boolean) => void;
+}) {
+  return (
+    <div class="request-body">
+      <span
+        aria-hidden="true"
+        style={{ background: profile ? palette[profile.color] : "var(--duo-butter)" }}
+      >
+        {profile?.avatar ?? "?"}
+      </span>
+      <h2 id="request-title" aria-live="polite">
+        <bdi>{profile?.name ?? "Someone"}</bdi> wants to join
+      </h2>
+      <div id="request-check">
+        Check their phone shows this number<strong>{code}</strong>
+      </div>
+      <button type="button" class="duo-button duo-button--primary" onClick={() => decide(true)}>
+        Let them in
+      </button>
+      <button type="button" class="duo-button duo-button--quiet" onClick={() => decide(false)}>
+        Decline
+      </button>
+    </div>
   );
 }

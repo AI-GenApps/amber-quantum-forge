@@ -1,8 +1,8 @@
 import { isContest, isRoomTable as isTable } from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
-import { callNumber, ludoMoves, resolveLudo } from "@web-games/two-player-core/room";
-import { type Env, random } from "./http";
+import { ludoMoves } from "@web-games/two-player-core/room";
+import { random } from "./http";
 import { duel, lineup, order, playing } from "./lineup";
 import { reset } from "./party-state";
 import type { Results } from "./results";
@@ -11,7 +11,7 @@ import { advance, start } from "./table";
 import { publicPoker } from "./tv-games";
 import { screen } from "./tv-view";
 
-declare const HOUSIE_TEST_MS: number;
+export { finishRoll } from "./saved-alarm";
 
 function begin(s: Saved, now: number, pair: boolean) {
   const game = s.selected;
@@ -21,7 +21,8 @@ function begin(s: Saved, now: number, pair: boolean) {
     s.generation++;
     const players = playing(s);
     const seats = players.map((m) => m.seat);
-    if (isTable(game)) s.table = start(game, seats, s.generation, true);
+    if (game === "quiz-night") s.quizUsed ??= [];
+    if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
     const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
       game,
@@ -57,6 +58,7 @@ export function gameCommand(
   c: SavedCommand,
   db: Results,
   now: number,
+  arrival = now,
 ) {
   const host = m.id === s.hostId;
   const a = s.active;
@@ -129,10 +131,11 @@ export function gameCommand(
         s.table.state.game === "housie" &&
         !s.table.state.deck.length &&
         now >= (s.table.autoAt ?? 0)) ||
-      !advance(s.table, m.seat, c)
+      !advance(s.table, m.seat, c, arrival)
     )
       return false;
     played(s, now);
+    if (s.table.game === "quiz-night") return true;
     if (
       "contest" in s.table &&
       s.table.state.game === "ludo" &&
@@ -245,42 +248,24 @@ export function gameCommand(
   }
   return true;
 }
-export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
-  const t = s.table;
-  if (t && "contest" in t && t.state.game === "housie" && s.phase === "playing") {
-    const interval =
-      env?.ICE === "local" && typeof HOUSIE_TEST_MS !== "undefined" && HOUSIE_TEST_MS === 250
-        ? 250
-        : 5000;
-    const c = t.state;
-    if (c.deck.length && !playing(s).some((m) => m.online)) {
-      if (!t.autoAt) return false;
-      delete t.autoAt;
-      return true;
-    }
-    if (!t.autoAt) {
-      t.autoAt = now + (c.calls.length ? interval : 3000);
-      return true;
-    }
-    if (now < t.autoAt) return false;
-    callNumber(c);
-    t.seq++;
-    played(s, now);
-    if (c.ended) {
-      delete t.autoAt;
-      t.winner = c.winner;
-      db.table(s, now);
-    } else t.autoAt = now + (c.deck.length ? interval : 20000);
-    return true;
+
+export function refusedQuestion(s: Saved, seat: number, c: SavedCommand) {
+  if (
+    c.type === "move" &&
+    typeof c.action === "object" &&
+    "type" in c.action &&
+    c.action.type === "answer"
+  ) {
+    const { question } = c.action;
+    const t = s.table;
+    if (
+      !t ||
+      !("contest" in t) ||
+      t.state.game !== "quiz-night" ||
+      t.state.question !== question ||
+      t.state.phase !== "open" ||
+      !t.state.rows.some((r) => r.seat === seat && r.choice !== null)
+    )
+      return question;
   }
-  if (!t || !("contest" in t) || !t.autoAt || now < t.autoAt || t.state.game !== "ludo")
-    return false;
-  if (!resolveLudo(t.state)) throw Error("Invalid automatic Ludo move");
-  delete t.autoAt;
-  t.turn = t.state.turn;
-  t.winner = t.state.winner;
-  t.seq++;
-  played(s, now);
-  if (t.turn === null) db.table(s, now);
-  return true;
 }

@@ -115,8 +115,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const rival = friend[0] && playerName(friend[0]);
   const mine = people.filter((p) => p.mine);
   const pauser = people.find((p) => p.seat === paused);
-  const winner = r.table?.winner ?? s.board?.winner;
-  const winnerName = people.find((p) => p.seat === winner);
+  const winnerName = people.find((p) => p.seat === (r.table?.winner ?? s.board?.winner));
   const resume = () => (l ? s.savedRoom?.defer(() => l.ready()) || l.ready() : s.act("ready"));
   const open = () => {
     if (live && !r.table && !reconnect) {
@@ -139,6 +138,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       {s.error ? "Back" : s.savedRoom ? "Back to games" : s.host ? "Close room" : "Leave room"}
     </button>
   );
+  const quizMenu = menu && r.selected === "quiz-night";
+  const pending = r.pending.length;
   const request = s.savedRoom?.change;
   const prompt = s.host && request && !request.declined && !result && !ended;
   const vote = (
@@ -159,7 +160,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
         title={contest ? game?.name : undefined}
         snakes={race}
         open={open}
-        attention={offer || r.pending.length > 0}
+        attention={offer || pending > 0}
       />
       <main class="room-field" data-table={r.table?.game} data-move={r.table?.seq}>
         <FriendName.Provider value={rival}>
@@ -279,7 +280,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             )}
             {s.host && (
               <>
-                {r.pending.length > 0 && <p>{r.pending.length} waiting for the next game</p>}
+                {quizMenu && <Requests session={s} menu />}
+                {!quizMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
                 {r.members.length < r.limit && (
                   <details>
                     <summary>Invite players</summary>
@@ -292,7 +294,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           </GameMenu>
         </Suspense>
       )}
-      {r.pending.length > 0 && <Requests session={s} menu={menu} />}
+      {!quizMenu && pending > 0 && <Requests session={s} menu={menu} />}
     </section>
   );
 }

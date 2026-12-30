@@ -17,14 +17,18 @@ import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz
 import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
+  answerQuiz,
   type Contest,
   claim,
   eightsView,
   housieView,
   newContest,
+  newQuiz,
   playContest,
+  quizView,
 } from "@web-games/two-player-core/room";
 
+import questions from "./questions.generated.json";
 export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
   "wall-dash": g6,
   "dice-sheet": g10,
@@ -69,6 +73,7 @@ export function start(
   seats: number[],
   generation: number,
   saved = false,
+  used: string[] = [],
 ): Round {
   const rng = generator();
   const first = (generation - 1) % seats.length;
@@ -77,10 +82,11 @@ export function start(
     const order = seats.slice(first).concat(seats.slice(0, first));
     return {
       ...base,
-      turn: game === "housie" ? null : base.turn,
+      turn: game === "quiz-night" || game === "housie" ? null : base.turn,
       game,
       seats: order,
-      state: newContest(game, order, rng),
+      state:
+        game === "quiz-night" ? newQuiz(order, rng, questions, used) : newContest(game, order, rng),
       contest: true,
     };
   }
@@ -103,7 +109,19 @@ function boundedFlip(state: unknown) {
   const flipState = state as ReturnType<typeof flip.init>;
   return { ...flipState, history: flipState.history.slice(-128) };
 }
-export function advance(t: Round, seat: number, c: Move) {
+export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
+  if ("contest" in t && t.state.game === "quiz-night") {
+    const a = contestAction.safeParse(c.action).data;
+    if (
+      a?.type !== "answer" ||
+      c.seq > t.seq ||
+      !t.autoAt ||
+      !answerQuiz(t.state, seat, a.question, a.choice, t.autoAt - arrival)
+    )
+      return false;
+    t.seq++;
+    return true;
+  }
   if ("contest" in t && t.state.game === "housie") {
     const a = contestAction.safeParse(c.action).data;
     if (a?.type !== "claim" || c.seq > t.seq || !claim(t.state, seat, a.prize)) return false;
@@ -118,7 +136,13 @@ export function advance(t: Round, seat: number, c: Move) {
   if (typeof a === "object" && "type" in a && a.type === "shut") a.tiles.sort((a, b) => a - b);
   if ("contest" in t) {
     const action = contestAction.safeParse(a).data;
-    if (!action || action.type === "claim" || !playContest(t.state, action, rng)) return false;
+    if (
+      !action ||
+      action.type === "answer" ||
+      action.type === "claim" ||
+      !playContest(t.state, action, rng)
+    )
+      return false;
     t.turn = t.state.turn;
     t.winner = t.state.winner;
   } else if (t.game === "poker") {
@@ -162,6 +186,7 @@ export function advance(t: Round, seat: number, c: Move) {
   return true;
 }
 export function contestView(t: Extract<Round, { contest: true }>, seat?: number) {
+  if (t.state.game === "quiz-night") return quizView(t.state, t.autoAt, seat);
   if (t.state.game === "crazy-eights") return eightsView(t.state, seat);
   return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
 }
@@ -234,13 +259,13 @@ export function promoteSeat(t: Round, prior: number) {
   c.seats = t.seats;
   c.order = c.order.map(replace);
   if (c.game === "housie") c.prizes = c.prizes.map((n) => (n === null ? null : replace(n)));
-  else c.turn = t.turn;
+  else if (c.game !== "quiz-night") c.turn = t.turn;
   c.winner = t.winner;
   for (const row of c.rows) row.seat = replace(row.seat);
   if (c.game === "dart-board") c.thrower = replace(c.thrower);
   else if (c.game === "dice-sheet") {
     if (c.choice) c.choice.seat = replace(c.choice.seat);
-  } else if (c.game !== "housie" && c.last) {
+  } else if (c.game !== "quiz-night" && c.game !== "housie" && c.last) {
     c.last.seat = replace(c.last.seat);
     if (c.game === "ludo") c.last.captured = c.last.captured.map(replace);
   }

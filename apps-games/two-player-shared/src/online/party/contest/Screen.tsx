@@ -9,6 +9,9 @@ import { Dice } from "./Dice";
 import { detail, type PlayProps, points, recent } from "./display";
 import "./contest.css";
 
+const Quiz = lazy(() =>
+  import("../../../games/120-quiz-night/Phone").then((m) => ({ default: m.Phone })),
+);
 const Eights = lazy(() =>
   import("../../../games/119-crazy-eights/Phone").then((m) => ({ default: m.Phone })),
 );
@@ -26,6 +29,20 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
           seat,
           profile: s.group.summary.cards.find((c) => c.seat === seat)?.profile,
         }) ?? "Player " + seat);
+  if (v.game === "quiz-night")
+    return (
+      <Quiz
+        key={s.roster?.generation + "-" + v.question}
+        view={v}
+        name={name}
+        seat={s.me?.seat}
+        send={
+          !s.watching && !s.retrying && !s.error && s.roster?.phase === "playing"
+            ? (choice) => s.move({ type: "answer", question: v.question, choice })
+            : undefined
+        }
+      />
+    );
   if (v.game === "housie")
     return (
       <Phone

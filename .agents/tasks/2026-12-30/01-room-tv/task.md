@@ -141,3 +141,13 @@ The connected catalogue has 107 games on web and 106 on mobile. Local catalogues
 Local verification passed 6,001 core, 258 Worker, 17 protocol, 2,186 web and 18 mobile tests. Both full web runs passed. All 47 TV and party cases passed, including a five-phone rematch and a two-phone empty stock finish at 320 px. Production cold Chess loaded 100,124 compressed JS bytes. No live or physical device tests.
 
 Independent review added device Back handling for suit selection, feedback when a move cannot be sent, a bundled rules fallback if the instructions chunk fails and a 25-card scrolling check. Updated captures and verification passed 6,001 core, 258 Worker, 17 protocol, 2,188 web, 18 mobile, 47 combined TV and party cases and 3 themed Crazy Eights cases. Cold Chess loaded 100,166 compressed JS bytes. Chromium displayed the original rules when the instructions request was blocked.
+
+## Step 5 · Quiz Night
+
+Two to five seated players answer together in a saved room. The Worker reserves ten questions on deal, with four easy, four medium and two hard. It shuffles choices and remembers used IDs across games until the room needs a new pool. The reviewed 300-question bank stays in the Worker. Only the current prompt, options, lock status and the recipient's own answer are available before the reveal.
+
+The room alarm gives a three-second preview, up to 15 seconds to answer and five seconds to review. Each correct answer earns 500 plus up to 500 for speed, rounded to ten using server arrival time. The last online answer closes the question. An empty table holds the next preview until a player returns. Tied leaders draw. Play again keeps the seats. Reselect to include new arrivals. See the [phone and TV captures](../../../../apps-games/two-player-docs/room-tv/README.md#quiz-night).
+
+Local verification passed 6,010 core, 265 Worker, 17 protocol, 2,190 web and 18 mobile tests. All 50 TV and party cases passed. All three Quiz Night cases passed again across five themes after improving contrast on Pop and Puff. Production cold Chess loaded 100,334 compressed JS bytes. No live or physical device tests.
+
+Independent review added mid-game admission for watchers, retry after an unconfirmed tap loses its connection, a stable countdown on repeated frames, larger TV prompts, aligned options and spoken reveal feedback. Refreshed all six captures. All 6,010 core, 266 Worker, 17 protocol, 2,190 web and 18 mobile tests passed. The browser run passed 50 of 51 cases. Housie timed out before creating a room and passed on a six-case Housie and Quiz Night rerun. All four themed Quiz Night cases passed. Production cold Chess loaded 100,333 compressed JS bytes. Human theme approval and physical device checks remain pending.

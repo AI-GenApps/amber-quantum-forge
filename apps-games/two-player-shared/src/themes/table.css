@@ -93,3 +93,8 @@
 [data-duo-theme=club] .contest.eights{--ce-felt:radial-gradient(#246049,#12352a);--ce-radius:6px;--ce-accent:#f6d590}
 [data-duo-theme=puff] .contest.eights{--ce-felt:linear-gradient(130deg,#50416f,#713d67);--ce-radius:14px;--ce-accent:#ffb7d4}
 [data-duo-theme=byte] .contest.eights{--ce-felt:#301b66;--ce-radius:0px;--ce-accent:#42f9dc}
+[data-duo-theme=pop] .quiz-night{--qn-radius:14px;--qn-accent:#8c4100}
+[data-duo-theme=rush] .quiz-night{--qn-radius:3px;--qn-accent:#c4ff24}
+[data-duo-theme=club] .quiz-night{--qn-radius:6px;--qn-accent:#efba62;--qn-paper:#f8e6bf}
+[data-duo-theme=puff] .quiz-night{--qn-radius:22px;--qn-accent:#773259;--qn-paper:#fffaff}
+[data-duo-theme=byte] .quiz-night{--qn-radius:0px;--qn-accent:#42f9dc;--qn-paper:#fff2b0}

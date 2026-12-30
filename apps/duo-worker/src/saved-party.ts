@@ -5,7 +5,7 @@ import { partyKind } from "./party-storage";
 import { Results } from "./results";
 import { accept, charge, hostReady, info, publish, relay, send } from "./saved-delivery";
 import { exitCommand } from "./saved-exit";
-import { finishRoll, gameCommand } from "./saved-game";
+import { finishRoll, gameCommand, refusedQuestion } from "./saved-game";
 import { admission, issueIce, queue, recover, retryAlarm, trustedClock } from "./saved-maintenance";
 import { authenticate, editSettings, manage } from "./saved-members";
 import { invitation } from "./saved-sql";
@@ -285,7 +285,9 @@ export class SavedParty {
           }
           return "write";
         }
-        const change = gameCommand(s, m, c, this.db, now);
+        const change = gameCommand(s, m, c, this.db, now, arrival);
+        const question = change ? undefined : refusedQuestion(s, m.seat, c);
+        if (question) after(() => send(ws, { type: "answerClosed", question }));
         if (change === "capacity") after(() => send(ws, { type: "capacity" }));
         else if (change && c.type === "progress")
           return acceptFeed(s, m.id, c, now) ? "feed" : "silent";

@@ -1,0 +1,18 @@
+.tv-contest.tv-quiz{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:4vh}
+.tv-quiz .qn-board{min-height:0;grid-template-rows:auto auto minmax(0,1fr) 2fr;gap:2vh}
+.tv-quiz .qn-question{font:11vh/1.02 var(--wg-font-display)}
+.tv-quiz .qn-option{font-size:4.15vh;font-weight:800;padding:0 5vh 0 2vh;line-height:1.05}
+.tv-quiz .tv-standing{height:10.4vh;justify-content:space-between}
+.tv-quiz .tv-standing>div{display:block;min-width:0}
+.tv-quiz .tv-standing b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:3.3vh}
+.tv-quiz .tv-standing span{font-size:2.9vh;font-weight:800}
+.tv-quiz .tv-standing strong{font:5vh var(--wg-font-display)}
+.tv-quiz [data-hit=true]{background:#92efbd}
+.tv-quiz .qn-option{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr;gap:0 2vh}
+.tv-quiz .qn-mark{width:12vh}
+.tv-quiz .qn-names{position:absolute;left:16vh;right:2vh;bottom:.4vh;display:flex;gap:1.6vh;font-size:2.9vh}
+.tv-quiz .qn-names b{min-width:0}
+.tv-quiz .qn-option>span:nth-child(2){font-size:3.75vh}
+.tv-quiz .tv-panel{min-width:0}
+.tv-quiz .qn-names b:only-child{max-width:100%}
+.tv-quiz .qn-meta{text-transform:none;letter-spacing:0}

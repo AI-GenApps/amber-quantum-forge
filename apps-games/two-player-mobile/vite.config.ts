@@ -29,18 +29,25 @@ export default defineConfig(({ mode }) => {
     .filter(
       (g) =>
         !release.excluded.includes(g) &&
-        ((g !== "crazy-eights" && g !== "housie" && g !== "ludo") || !!origin),
+        ((g !== "quiz-night" && g !== "crazy-eights" && g !== "housie" && g !== "ludo") ||
+          !!origin),
     )
     .sort();
   const quick = origin ? [...pairGames] : [];
   const group = origin
-    ? [...quick, ...tables, "crazy-eights", "housie", "ludo", "snakes-ladders"].filter((g) =>
-        games.includes(g),
-      )
+    ? [
+        ...quick,
+        ...tables,
+        "quiz-night",
+        "crazy-eights",
+        "housie",
+        "ludo",
+        "snakes-ladders",
+      ].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 106 : 103) ||
-    new Set(games).size !== (origin ? 106 : 103) ||
+    games.length !== (origin ? 107 : 103) ||
+    new Set(games).size !== (origin ? 107 : 103) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -79,6 +86,9 @@ export default defineConfig(({ mode }) => {
           if (id.endsWith("/online/posthog.ts")) return "export function capture(){}";
         },
         generateBundle(_, bundle) {
+          for (const id of this.getModuleIds())
+            if (id.includes("/duo-worker/src/questions.generated.json"))
+              throw Error("Worker questions in mobile bundle");
           const modules = Object.values(bundle).flatMap((f) =>
             f.type === "chunk" ? Object.keys(f.modules) : [],
           );
@@ -88,7 +98,12 @@ export default defineConfig(({ mode }) => {
             ),
           );
           const missing = games.filter(
-            (g) => g !== "crazy-eights" && g !== "housie" && g !== "ludo" && !gameModules.has(g),
+            (g) =>
+              g !== "quiz-night" &&
+              g !== "crazy-eights" &&
+              g !== "housie" &&
+              g !== "ludo" &&
+              !gameModules.has(g),
           );
           if (
             missing.length ||

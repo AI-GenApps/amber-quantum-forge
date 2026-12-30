@@ -18,7 +18,7 @@ export function points(row: ContestView["rows"][number]) {
       ? totalOf(row.rolls)
       : sheetScore(CLASSIC_SHEET, row.entries);
 }
-type TurnView = Exclude<ContestView, { game: "housie" }>;
+type TurnView = Exclude<ContestView, { game: "housie" | "quiz-night" }>;
 export function detail(v: TurnView) {
   if (v.game === "crazy-eights") return "To play";
   if (v.game === "ludo")

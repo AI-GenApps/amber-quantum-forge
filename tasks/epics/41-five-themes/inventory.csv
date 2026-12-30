@@ -106,3 +106,4 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 117,ludo,CD,false,room,room,false,room,dom+svg+font,7,0,04-02,unassigned,ready+active+pause+result
 118,housie,CD,false,room,room,true,room,dom+font,5,4,04-03,unassigned,ready+active+pause+result
 119,crazy-eights,CD,false,room,room,true,room,dom+font,8,6,04-04,unassigned,ready+active+pause+result
+120,quiz-night,CD,false,room,room,true,room,dom+font,15,1,04-05,unassigned,ready+active+pause+result
