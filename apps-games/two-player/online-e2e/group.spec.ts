@@ -3,12 +3,20 @@ import { pairGames, pilots } from "@repo/duo-protocol/games";
 import { automaticResume, button, chooseAnother, create, enter, tile } from "./group-helpers";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires multi-phone rooms");
+// The local Worker sometimes never answers an asset request, so read the same build from disk.
+async function localAssets(...pages: Page[]) {
+  for (const p of pages)
+    await p.route("**/assets/*.{js,css}", (route) =>
+      route.fulfill({ path: `dist${new URL(route.request().url()).pathname}` }),
+    );
+}
 test("suggest, switch, wait for a seat and remove a player without reusing the code", async ({
   page: host,
   browser,
 }) => {
   const guest = await browser.newPage();
   const late = await browser.newPage();
+  await localAssets(host, guest, late);
   const link = await create(host);
   await enter(host, guest, link);
   await expect(host.getByText("104 games for 2")).toBeVisible();
@@ -128,11 +136,7 @@ test("public turn boards share a room and Chess resumes with the same position",
 }) => {
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
-  // The local Worker sometimes never answers an asset request, so read the same build from disk.
-  for (const p of [host, guest])
-    await p.route("**/assets/*.{js,css}", (route) =>
-      route.fulfill({ path: `dist${new URL(route.request().url()).pathname}` }),
-    );
+  await localAssets(host, guest);
   for (const slug of [
     "chess",
     "checkers",
