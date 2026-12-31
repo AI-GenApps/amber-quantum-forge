@@ -1,6 +1,8 @@
 import type { LobbyData, Result, Roster, SavedRoster, Summary } from "@repo/duo-protocol/party";
+import { savedRoster } from "@repo/duo-protocol/party";
 import { notify } from "../../shell/notifications";
 import type { Match } from "../match";
+import { release } from "../release";
 import { Network } from "./network";
 import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
@@ -18,6 +20,7 @@ function summary(data: LobbyData): Summary {
   };
 }
 export abstract class RoomSocket extends Network {
+  browsing = false;
   final?: {
     result: Result;
     match: Match | null;
@@ -65,20 +68,28 @@ export abstract class RoomSocket extends Network {
           this.savedRoom?.receive(msg);
           if (msg.type === "standings" && this.savedRoom && roster?.sequence === msg.sequence) {
             const prior = this.savedRoom.roster;
+            const restored =
+              !prior && release.restore?.room === this.room ? release.restore : undefined;
+            delete release.restore;
             const result = msg.recent.find(
-              (v) => v.matchId === (prior?.matchId ?? prior?.afterMatchId),
+              (v) => v.matchId === (prior?.matchId ?? prior?.afterMatchId ?? restored?.result),
             );
             if (roster.selected) delete this.final;
-            else if (prior?.lineup && prior.members.length > 2 && result) {
+            else if (
+              result &&
+              ((prior?.lineup && prior.members.length > 2) || restored?.result === result.matchId)
+            ) {
               this.final = {
                 result,
                 match: this.group.pair?.match ?? null,
-                table: roster.finalTable,
-                screen: roster.screen,
+                table:
+                  roster.finalTable ?? savedRoster.shape.finalTable.safeParse(restored?.table).data,
+                screen: roster.screen ?? savedRoster.shape.screen.safeParse(restored?.screen).data,
               };
             }
             this.group.summary = summary(msg);
             this.sync(roster, ws);
+            if (restored) this.browsing = restored.browsing;
             roster = undefined;
           }
         }

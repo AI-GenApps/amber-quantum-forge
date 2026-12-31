@@ -23,10 +23,19 @@
       #app {
         height: 100%;
       }
+      #release { max-width:min(76vw,24em); border:3px solid #201a35; border-radius:20px; padding:24px; background:#fff0cc; color:#201a35; font:600 clamp(18px,3vh,36px)/1.4 sans-serif }
+      #release::backdrop { background:#14162bcc }
+      #release button { padding:12px 18px; border-radius:14px; background:#ffcd35; color:inherit; border:2px solid; font:inherit; cursor:pointer }
+      #release button:focus-visible { outline:4px solid #3453dc; outline-offset:3px }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <dialog id="release" aria-labelledby="release-message">
+      <p id="release-message"></p>
+      <button type="button">Try again</button>
+      <button type="button" hidden>Keep playing</button>
+    </dialog>
     <noscript>
       <p role="alert">
         Thumbfoolery needs JavaScript. Turn it on in your browser settings and reload.

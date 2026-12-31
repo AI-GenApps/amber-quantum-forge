@@ -9,7 +9,7 @@
       "/.well-known/apple-app-site-association",
       "/.well-known/assetlinks.json"
     ],
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS"
   },
   "env": {
     "local": {

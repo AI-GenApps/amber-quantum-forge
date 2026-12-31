@@ -58,3 +58,10 @@ For physical QR scans, managed TURN and release gates, see the [pilot runbook](.
 Use `bun run build:party` here and `bun run dev` in the duo-worker app. In separate browser profiles open http://127.0.0.1:8791, choose Snakes & Ladders, then **Play with friends**. Open the party link in up to four other profiles. Compare each number before approving. Once everyone is ready, the host can start the race. A localhost QR only works on that machine.
 
 Run `DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts` against the party build. The standard pilot and default builds omit the party UI. Only the local Worker binds party rooms. See the [party plan](../../tasks/epics/34-two-player-webrtc/11-party-multiplayer.md) for recovery limits and release gates.
+
+
+## Open pages during a release
+
+The web app listens for failed Vite imports and unreadable room or TV frames. A tab can refresh automatically once per minute. Room credentials and TV pairing use the ordinary resume path. A finished group game reopens only if its match is still in the room’s recent results. Offline or repeated failures show Try again. During a local or bot match, Keep playing dismisses the prompt without refreshing. Installed builds skip automatic web recovery.
+
+Static asset hits go directly to Cloudflare Assets. Missing files under `/assets/` return 404. The Worker serves the app shell for deep links. After a pilot build, run `DUO_PARTY_TEST=1 bun run e2e:pilot saved-release.spec.ts` to exercise recovery.

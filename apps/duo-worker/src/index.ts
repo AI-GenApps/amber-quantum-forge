@@ -17,6 +17,13 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/.well-known/"))
       return association(url, env.APPLE_TEAM_ID, env.PLAY_SIGNING_SHA256);
+    if (
+      env.ASSETS &&
+      req.method === "GET" &&
+      !url.pathname.startsWith("/api/") &&
+      !url.pathname.startsWith("/assets/")
+    )
+      return env.ASSETS.fetch(new URL("/", url));
     if (!url.pathname.startsWith("/api/duo/")) return fail("closed", 404);
     return withOrigin(req, async () => {
       if (url.pathname === "/api/duo/mobile" && req.method === "GET")

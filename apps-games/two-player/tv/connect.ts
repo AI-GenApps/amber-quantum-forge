@@ -1,5 +1,6 @@
 import { credentials, root, savedSupport } from "@repo/duo-protocol/party";
 import { type TvFrame, tvFrame } from "@repo/duo-protocol/tv";
+import { release } from "../../two-player-shared/src/online/release";
 
 export let sketchSocket: WebSocket | undefined;
 const key = "duo.tv";
@@ -58,19 +59,32 @@ export function connect(update: (d: Display) => void) {
       if (ws !== socket) return;
       received = Date.now();
       if (e.data === "pong") return;
-      const msg = JSON.parse(e.data);
+      let msg: Record<string, unknown>;
+      try {
+        msg = JSON.parse(e.data);
+      } catch {
+        socket.close();
+        return;
+      }
+      if (!msg || typeof msg !== "object") return;
       clearTimeout(timer);
       attempt = 0;
       if (msg.type === "ink") return;
-      if (msg.code) {
+      if (!access && typeof msg.code === "string") {
         show({ code: msg.code });
         timer = window.setTimeout(leave, 180000);
-      } else if (msg.room) {
+      } else if (!access && typeof msg.room === "string" && typeof msg.secret === "string") {
         remember({ room: msg.room, secret: msg.secret });
         show({});
         open();
       } else {
-        show({ frame: tvFrame.parse(msg) });
+        const frame = tvFrame.safeParse(msg);
+        if (!frame.success) {
+          if (Array.isArray(msg.members) || typeof msg.live === "boolean") release.recover?.();
+          else socket.close();
+          return;
+        }
+        show({ frame: frame.data });
         clearInterval(heartbeat);
         heartbeat = window.setInterval(() => {
           if (Date.now() - received > 35000) {

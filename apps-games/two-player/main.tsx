@@ -18,6 +18,9 @@ import { startBrowser } from "../two-player-shared/src/shell/browser";
 import { StatusView } from "../two-player-shared/src/shell/StatusView";
 import { installTheme, PALETTE } from "../two-player-shared/src/theme";
 
+import { installRecovery } from "./recover";
+
+installRecovery();
 const tvCode = tvLink(location.href);
 const invite =
   import.meta.env.VITE_DUO_GAMES && location.hash.startsWith("#join=")

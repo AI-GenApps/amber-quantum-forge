@@ -15,7 +15,6 @@ export class Session extends RoomSocket {
   link = "";
   error = "";
   busy = false;
-  browsing = false;
   private loaded = false;
   private generation = 0;
   refresh: () => void;

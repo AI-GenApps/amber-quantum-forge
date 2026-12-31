@@ -1,6 +1,7 @@
 import { type Problem, pairGames } from "@repo/duo-protocol";
 import type { PlayerAccount } from "./account";
 export interface Env {
+  ASSETS?: Fetcher;
   PLAYERS?: DurableObjectNamespace<PlayerAccount>;
   IDENTITY_ORIGIN?: string;
   ROOMS: DurableObjectNamespace;

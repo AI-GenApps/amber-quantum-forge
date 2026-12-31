@@ -13,6 +13,7 @@ import { RoomError, request, root } from "./client";
 import { Diagnostics, developerMode } from "./diagnostics";
 import type { Metrics } from "./metrics";
 import { completes } from "./negotiation";
+import { unreadableMessage } from "./release";
 
 export interface Listener {
   open(): void;
@@ -59,7 +60,8 @@ export class Peer {
       socket.onopen = () => this.signal({ type: "auth", ...auth });
       socket.onmessage = ({ data }) => {
         const msg = decode(signal, data, 70000);
-        if (!msg || this.socket !== socket) return;
+        if (this.socket !== socket) return;
+        if (!msg) return unreadableMessage(data);
         this.retries = 0;
         this.queue = this.queue
           .then(() => this.handle(msg))

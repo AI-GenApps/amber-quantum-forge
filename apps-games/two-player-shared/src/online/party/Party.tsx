@@ -7,6 +7,7 @@ import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { useAddress } from "../address";
 import { Owner } from "../Owner";
+import { release } from "../release";
 import { saved } from "./access";
 import { RetryConnection } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
@@ -70,6 +71,13 @@ export function Party(props: Routes["party"]) {
           true,
         );
     }
+    release.current = () => ({
+      room: s.tvKey.room,
+      browsing: s.browsing,
+      result: s.final?.result.matchId,
+      screen: s.final?.screen,
+      table: s.final?.table,
+    });
     const save = () => s.save();
     const warn = (event: BeforeUnloadEvent) => {
       if (
@@ -85,6 +93,7 @@ export function Party(props: Routes["party"]) {
     window.addEventListener("pagehide", save);
     if (owner) owner.back = () => s.back(leave);
     return () => {
+      delete release.current;
       window.removeEventListener("beforeunload", warn);
       window.removeEventListener("pagehide", save);
       if (owner) owner.back = null;

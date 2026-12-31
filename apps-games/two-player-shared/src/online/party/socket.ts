@@ -8,6 +8,7 @@ import {
   support,
 } from "@repo/duo-protocol/party";
 import { publicOrigin } from "../origin";
+import { unreadableMessage } from "../release";
 import { loadProfile } from "../room";
 
 export function openRoom(
@@ -56,7 +57,10 @@ export function openRoom(
     if (done) return;
     const msg = modern ? parse(savedEvent, e.data, 50000) : parse(event, e.data, 50000);
     if (!msg) {
-      finish(4003);
+      if (unreadableMessage(e.data)) {
+        done = true;
+        clearTimeout(timer);
+      } else finish(4003);
       ws.close();
       return;
     }
