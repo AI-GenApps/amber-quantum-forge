@@ -101,35 +101,37 @@ export function createDiceSheetSeat(spec: SheetSpec) {
           }
         : seatLayout(size.width, size.height, rowCount);
     const live = phase === "playing" && view.turn === seat && !isBot;
-    const [tumble, setTumble] = useState(0);
+    const [animation, setAnimation] = useState({ key: "", left: 0 });
     const [chosen, setChosen] = useState<number | null>(null);
     const picked =
       live && chosen !== null && view.rolled && view.sheets[seat][chosen] === null ? chosen : null;
-    const settled = tumble === 0;
 
     // The dice tumble for 0.6 s after every roll, in both copies of the table.
     const rollKey = view.rolled ? `${view.turnNo}:${view.rollsLeft}` : "";
+    const tumble =
+      !rollKey || reducedMotion ? 0 : animation.key === rollKey ? animation.left : TUMBLE_STEPS;
+    const settled = tumble === 0;
     // biome-ignore lint/correctness/useExhaustiveDependencies: the roll key is the trigger
     useEffect(() => {
-      if (rollKey === "") {
-        setTumble(0);
-        return undefined;
-      }
+      if (!rollKey) return undefined;
       if (view.turn === seat && isBot) {
         feel.emit("tap", { seat, x: size.width / 2, y: size.height / 2 });
       }
       if (reducedMotion) return undefined;
-      setTumble(TUMBLE_STEPS);
-      const timer = setInterval(() => setTumble((left) => Math.max(0, left - 1)), TUMBLE_MS);
+      let left = TUMBLE_STEPS;
+      const timer = setInterval(() => {
+        left -= 1;
+        setAnimation({ key: rollKey, left });
+      }, TUMBLE_MS);
       const stop = setTimeout(() => {
         clearInterval(timer);
-        setTumble(0);
+        setAnimation({ key: rollKey, left: 0 });
       }, TUMBLE_STEPS * TUMBLE_MS);
       return () => {
         clearInterval(timer);
         clearTimeout(stop);
       };
-    }, [rollKey]);
+    }, [rollKey, reducedMotion]);
 
     // A new turn clears the chosen row; the seat that just wrote a row hears and feels it.
     const filled = view.sheets[seat].filter((value) => value !== null).length;

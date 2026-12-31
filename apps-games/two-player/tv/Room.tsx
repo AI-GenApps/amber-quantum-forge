@@ -2,7 +2,7 @@ import "./phone.css";
 import type { TvFrame } from "@repo/duo-protocol/tv";
 import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import { lazy, Suspense } from "preact/compat";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useErrorBoundary, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoard";
 import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
@@ -11,6 +11,7 @@ import { Poker } from "./Poker";
 import { detail, note, tableLabels, tally } from "./phoneLabels";
 import { Race } from "./Race";
 
+const Live = lazy(() => import("./Live").then((m) => ({ default: m.Live })));
 const PhoneBoard = lazy(() => import("./PhoneBoard").then((m) => ({ default: m.PhoneBoard })));
 const Contest = lazy(() => import("./Contest").then((m) => ({ default: m.Contest })));
 const title = (slug: string | null) =>
@@ -87,6 +88,22 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       {f.live ? "Watching" : "In line"} · {names(f.waiting).join(", ")}
     </div>
   );
+  const [failed, reset] = useErrorBoundary((error) => console.warn("TV drawing failed", error));
+  useLayoutEffect(reset, [f.stream]);
+  if (!failed && f.stream && (f.live || final))
+    return (
+      <Suspense fallback={<p>Loading game…</p>}>
+        <Live
+          key={f.stream}
+          matchId={f.stream}
+          title={title(final ? last.game : game)}
+          room={f}
+          result={final ? result : null}
+        >
+          {quit}
+        </Live>
+      </Suspense>
+    );
   const contest = final ? last.contest : f.contest;
   if (contest)
     return (

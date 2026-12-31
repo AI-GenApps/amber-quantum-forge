@@ -4,10 +4,12 @@ import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-prot
 import { preloadGame } from "../loader";
 import { Lobby } from "../lobby";
 import { loadProfile, saveLobby } from "../room";
+import { audience } from "./audience";
 import type { Link } from "./link";
 import type { Session } from "./session";
 
 export class Group {
+  refreshPicture: (() => void) | undefined;
   summary: Summary = { cards: [], recent: [] };
   pair: Lobby | undefined;
   save() {
@@ -239,7 +241,13 @@ export class Group {
           if (matchId && state && state.phase !== "match-end" && pair.status === "playing")
             saved.progress(matchId, state.revision + state.round - 1, feed());
         };
+      if (!progress && s.leader) {
+        const publisher = audience(s, pair, game, () => matchId);
+        progress = publisher.progress;
+        this.refreshPicture = publisher.refresh;
+      }
       this.pair.finished = (winner) => {
+        if (!isPhoneBoard(game)) progress?.();
         const id = matchId ?? saved.roster?.afterMatchId;
         if (id)
           saved.finish(
@@ -253,6 +261,7 @@ export class Group {
     }
   }
   stop(preserve = false) {
+    this.refreshPicture = undefined;
     this.pair?.cancelStart();
     this.pair?.match?.stop();
     this.pair?.peer.close();

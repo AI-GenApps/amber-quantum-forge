@@ -236,6 +236,7 @@ export const savedEvent = z.union([
   z.strictObject({ type: z.literal("readLimited"), requestId, retryMs: count.max(65000) }),
   z.strictObject({
     type: z.literal("roomTools"),
+    streaming: z.boolean().optional(),
     hostReady: z.boolean(),
     matchId: id.nullable(),
     change: z.strictObject({ requestId, from: id, declined: z.boolean() }).nullable(),

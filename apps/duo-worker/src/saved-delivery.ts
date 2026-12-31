@@ -1,4 +1,5 @@
 import { lobbyData, type Receipt, type SavedEvent } from "@repo/duo-protocol/saved-party";
+import { streams } from "@repo/duo-protocol/stream";
 import { random } from "./http";
 import { playing } from "./lineup";
 import type { Results } from "./results";
@@ -64,6 +65,7 @@ export function publish(
         expired: Receipt[];
         finalTable?: Saved["table"];
       },
+  waking = false,
 ) {
   for (const effect of effects) deliver(effect);
   const auth: number[] = [];
@@ -94,15 +96,22 @@ export function publish(
         if (standings) {
           send(ws, projection(s, m.id, state.finalTable));
           send(ws, standings);
-
+        }
+        if (standings || streams(s.active?.game)) {
+          const streaming =
+            streams(s.active?.game) &&
+            s.active?.playerIds[0] === m.id &&
+            !!s.tv &&
+            [...sockets.values()].some((t) => info(t).viewer === s.tv?.id);
           const tools = {
             type: "roomTools" as const,
+            ...(streaming ? { streaming: true } : {}),
             hostReady: hostReady(s, [...sockets.values()]),
             matchId: s.active?.matchId ?? null,
             change: s.active?.change ?? null,
           };
           const serialized = JSON.stringify(tools);
-          if (meta.lastTools !== serialized) {
+          if (meta.lastTools !== serialized || (waking && streaming)) {
             ws.send(serialized);
             ws.serializeAttachment({ ...meta, lastTools: serialized });
           }

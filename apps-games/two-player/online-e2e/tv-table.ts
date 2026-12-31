@@ -5,8 +5,21 @@ import { button, chooseAnother, create, enter, tile } from "./group-helpers";
 import { connect, picture } from "./tv-capture";
 
 async function tap(el: Locator) {
-  await expect(el).toBeEnabled();
-  await el.dispatchEvent("click");
+  await expect
+    .poll(() =>
+      el.evaluateAll((nodes) => {
+        const [button] = nodes;
+        if (
+          nodes.length !== 1 ||
+          !(button instanceof HTMLButtonElement) ||
+          button.matches(":disabled")
+        )
+          return false;
+        button.click();
+        return true;
+      }),
+    )
+    .toBe(true);
 }
 const attrs = (el: Locator, key: string) =>
   el.evaluateAll((els, k) => els.map((e) => e.getAttribute("data-" + k)), key);

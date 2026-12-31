@@ -64,6 +64,11 @@ export class Party extends DurableObject<Env> {
     if (kind === "saved") await this.saved.run();
   }
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    if (typeof raw === "string" && (raw.startsWith("tv:") || raw.startsWith("seen:"))) {
+      if (!this.saved.stream.initialized && partyKind(this.ctx.storage.kv) === "saved")
+        await this.saved.run();
+      return this.saved.stream.receive(ws, raw, Date.now());
+    }
     const kind = partyKind(this.ctx.storage.kv);
     if (raw === "renew" && this.ctx.storage.kv.get<number>("pairing")) {
       this.ctx.storage.kv.put("pairing", 0);

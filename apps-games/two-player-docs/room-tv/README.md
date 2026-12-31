@@ -279,3 +279,21 @@ Dots and rings mark claimed pairs. A mismatch stays visible until the next flip.
 ### Card Chase
 Follow the pawns around the track. The dot and ring beside the centre counts show how many pawns each player has brought home. The table shows the drawn card and up to three recent discards. Scores add up the progress of all three pawns.
 ![Card Chase with public cards and the deck count](tv/card-chase.png)
+
+## Live phone games · local captures at 1280×720
+
+These TV captures replay public frames from seeded local matches with test names. Leave TV stays beside the title. Unchanged boards send no repeated pictures.
+### Air Hockey
+Both goals and paddles share one rink. The counters show goals won across rounds. ![Air Hockey after two goals](tv/air-hockey.png)
+### Mini Soccer
+Red attacks to the right. Follow the ball, both keepers, goals and time left. ![Mini Soccer](tv/mini-soccer.png)
+### Circuit Cars
+The TV holds the track still and shows each driver's lap and the race clock. ![Circuit Cars](tv/circuit-cars.png)
+### Pool 8
+The highlighted name has the shot. Each counter shows how many coloured balls remain. Aiming guides stay on the phone. ![Pool 8](tv/pool-8.png)
+### Carrom
+Watch the striker, queen status and pucks left. The slider and aiming line stay on the phone. ![Carrom](tv/carrom.png)
+### Track Racers
+Both cars run on the same oval. The outside and inside lanes stay in view. ![Track Racers](tv/track-racers.png)
+### Rock Paper Scissors
+A check shows who has chosen. Both throws appear together at the reveal. ![Rock Paper Scissors](tv/rock-paper-scissors.png)

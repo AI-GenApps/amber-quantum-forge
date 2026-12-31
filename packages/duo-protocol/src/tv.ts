@@ -106,6 +106,7 @@ const publicContest = z.strictObject({
 });
 export const tvFrame = z.strictObject({
   title: z.string(),
+  stream: z.string().optional(),
   members: z
     .array(
       z.strictObject({

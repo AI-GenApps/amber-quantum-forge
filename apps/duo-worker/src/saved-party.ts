@@ -15,6 +15,7 @@ import { summary } from "./saved-summary";
 import { canvasKey, sketchCommand, snapshot } from "./sketch";
 import { viewer } from "./tv";
 import { acceptFeed } from "./tv-games";
+import { TvStream } from "./tv-stream";
 
 type Action = (
   s: Saved,
@@ -23,6 +24,7 @@ type Action = (
 ) => "delete" | "write" | "silent" | "feed" | undefined;
 const key = "savedParty";
 export class SavedParty {
+  readonly stream = new TvStream();
   private db: Results;
   private ordered = queue();
   constructor(
@@ -113,6 +115,7 @@ export class SavedParty {
       }
       const feed = op === "feed" || due;
       if (publish || op === "silent" || feed) {
+        this.stream.remember(s);
         if (!supported(s)) throw Error("Invalid saved room transition");
         storage.sql.exec(
           "UPDATE saved_meta SET played=? WHERE played IS NOT ?",
@@ -131,7 +134,8 @@ export class SavedParty {
     }
     let auth: number[] = [];
     try {
-      auth = publish(sockets, effects, this.db, now, state);
+      auth = publish(sockets, effects, this.db, now, state, !this.stream.initialized);
+      this.stream.sync(state.deleted ? undefined : state.s, sockets);
     } finally {
       try {
         if (state.deleted) await storage.deleteAlarm();

@@ -187,3 +187,104 @@ Local verification passed 6,018 core, 2,198 web, 17 protocol, 295 Worker, 46 sav
 Independent review on 31 December 2026 made the red dot solid and the blue ring open on all four boards with those marks. Empty bars no longer show a checker. Card Chase marks both home totals. Blocked rolls and automatic passes explain the turn change. Highlight storage is limited to Backgammon, Dice Sheet 2 and Shut the Box. The review checked all seven late positions and results with long names and refreshed the seven pictures.
 
 Review checks passed 6,018 core, 2,198 web, 17 protocol, 18 mobile, 296 Worker, 46 saved-TV, 10 party, 9 group and 6 continuity cases. The local browser suite covered 241 cases. The stage inventory now includes the five room games. Four movement and input checks failed under parallel load and passed unchanged with one worker. Theme inventory, verification and both themed room cases passed. Physical screens and human theme approval remain pending.
+
+## Step 7c · Live phone games
+
+[Seven local captures](../../../../apps-games/two-player-docs/room-tv/README.md#live-phone-games--local-captures-at-1280720). All seven use the real-time runner. Air Hockey uses its online view to show both halves. Track Racers already draws two lanes on one oval, so the TV keeps that shared view.
+
+Use the authenticated room socket. The leader has already sent the other seat's 20 Hz WebRTC update before the audience callback runs. Only when a viewer is present does the leader load the public projection and sample every six simulation ticks, plus phase changes. Ordinary games remain score only. Add a field schema in the protocol, a layout and score label in the lazy TV view. Use a separate projection for concealed games. The permissive real-time phone schema alone cannot consent to sharing. For Rock Paper Scissors only the lock flags and beat are shown until reveal. Neither past throws nor a seat's own pick travels to the room.
+
+The Worker binds the first active player's connection to the game and match. It checks the public fields again, drops stale or oversized frames and budgets pictures separately from the 60 ordinary commands per ten seconds. A busy phone skips samples. Each viewer can have three outstanding pictures. An acknowledgement frees capacity, with just the newest picture retained for catch-up. Room changes refresh the route, including after a socket change. A waking Worker restores it once. On wake the Worker resends the leader’s streaming flag, prompting a fresh snapshot even at rest. A paused room accepts one replacement if the picture is missing. When the leader is offline the TV waits for reconnection. Only the match-end picture joins the existing result write for the 20-second result window. No picture changes votes, standings or the other phone's socket.
+
+For one viewer at 10 Hz allow about 600 incoming pictures, 600 small acknowledgements and 600 outgoing pictures a minute. A receive-only peer could remove steady Worker traffic on a direct path but needs another offer, ICE and recovery lifecycle, TURN when direct connectivity fails, and separate traffic per viewer. The existing room path keeps the phone's connection count fixed and requires no TV peer negotiation. Motion via video would add screen capture and encoding work and risk showing private UI. Sending only actions needs deterministic replay, clocks and resync on the TV. No battery, TURN usage or mobile-network measurements were made.
+
+The TV reuses the seat components with controls disabled and the original throw pictograms. It holds the first seat's orientation and turns tall fields sideways. Browser transitions interpolate SVG positions over 100 ms while playing. Reduced motion uses discrete updates. Only the latest picture draws at the next animation frame. Acknowledgements wait for that frame. If the drawing throws, the TV falls back to room scores.
+
+### Local measurements on 31 December 2026
+
+The leader compares public fields at most ten times per playing second, ignoring simulation tick and hidden turn age. Countdown digits and visible clocks advance once per second. Positions and velocities on the tables round to 0.01 game units. Unchanged pictures cost zero bytes after the initial send, including during a pause. A new turn or a reconnect can still cause a send. No picture heartbeat runs.
+
+The following rates use seeded local matches sampled every six ticks during play, including time spent aiming. Rolling rates count only samples in the roll stage. Figures include the leader’s three-byte prefix and JSON, excluding WebSocket overhead and acknowledgements. Captures replay these same matches in the TV renderer.
+
+| Game | Bytes per playing minute | Bytes per rolling minute |
+| --- | ---: | ---: |
+| Mini Soccer | 337,974 | — |
+| Air Hockey | 237,893 | — |
+| Circuit Cars | 237,416 | — |
+| Pool 8 | 696,246 | 920,477 |
+| Carrom | 893,864 | 1,196,001 |
+| Track Racers | 249,789 | — |
+| Rock Paper Scissors | 27,852 | — |
+
+Pilot Chromium measurements for two phones showed 50.0 ms mean intervals over 60 Mini Soccer snapshots per phone both with and without a TV. The 95th percentiles were 50/50 ms without and 50/51 ms with a TV. Median local relay delay was 1–4 ms. During actual browser shots, Pool 8 and Carrom extrapolated to 937,500 and 1,274,400 bytes per moving minute. Each sent one opening picture and no repeated idle pictures. CSS interpolates for up to 100 ms. Car transforms use matrices to take the short turn at angle boundaries.
+
+Core 6,018, web 2,200, Worker 300 and protocol 19 passed. One combined pilot run passed all 84 cases (54 saved TV, 10 party, 9 group and 11 saved release). All eight audience cases passed again after correcting car interpolation. Theme inventory and four checks passed. Seven titles across five themes produced 695 report images and 35 covers. Production cold Chess was 101,467 compressed JS bytes against a limit of 102,400. No physical TV, battery, mobile network or human theme review.
+
+CI pilot 52880932614 stopped at Dice Sheet 2 move 13. Both editions briefly enabled the dice before the roll effect ran. The view now derives the initial tumble from the current roll key. Two regression tests failed before the fix and passed afterward, checking the first render, 599 ms, 600 ms and reduced motion. Pair Flip and Dot Bloom already gate input during render. The shared browser helper now checks for exactly one enabled button and clicks it in the same browser callback. All three Worker board cases passed on the rebuilt pilot, including the move 13 hold. No remote CI rerun.
+
+### Other 60 games
+
+This inventory estimates the work still required. Declaration means a public field allow-list, fixed layout and score label should suffice. Check late-game size and secrecy before enabling each game. Small change means a new projection or drawing adjustment first. All 60 remain off.
+
+| Other game | Fit | Reason |
+| --- | --- | --- |
+| snow-fight | Small change | Drop the thrower's pull and preview, keep the flight and both forts. |
+| putt-shot | Small change | Keep the course and balls, omit unreleased shot previews. |
+| cup-toss | Declaration | Both cup sets and the last landing are public. |
+| bullseye-bow | Declaration | Both sights are available, along with arrows and totals. |
+| critter-stack | Declaration | One stack and next piece for both players. |
+| cannon-duel | Small change | Separate the flying shell and damage from the gunner's settings. |
+| flick-soccer | Small change | Show the formation and ball without the held flick. |
+| bamboo-slice | Declaration | Both cane rows and flight progress fit one view. |
+| bag-toss | Declaration | Bags, totals and thrower share one board. |
+| sling-puck | Small change | Exclude the held pull while keeping all puck positions. |
+| mini-golf | Small change | Reuse the public course projection from Putt Shot. |
+| wobble-stack | Declaration | Stack and active piece share one frame. |
+| power-kick-golf | Small change | Omit charge and trajectory before release. |
+| fleet-hunt | Score only | The seat contains a concealed fleet and incoming shots. |
+| mystery-faces | Score only | Secret identity and elimination notes would expose the deduction. |
+| animal-quiz | Score only | Private target and candidates have the same issue. |
+| spot-kicks | Small change | Send only locks until the shot and save are revealed. |
+| hammer-strike | Small change | Suppress the individual hit until both scores are public. |
+| topping-memory | Score only | A public demo or build would give players a memory aid. |
+| flip-runner | Small change | Pair the two wall and hazard views. |
+| mole-pop | Small change | Each view contains only one player's moles. |
+| fish-dash | Small change | Pair both scrolling obstacle fields and bound row data. |
+| timber-tap | Small change | Need both branch sequences and chop counts. |
+| block-hop | Declaration | Both pad states are present. |
+| cab-dash | Small change | Pair both roads and vehicle positions. |
+| wheelie | Declaration | Both bikes and the clock are present. |
+| reel-race | Small change | Pair the two ponds and hooks. |
+| castle-smash | Small change | Show both towers and incoming shots without held cannon inputs. |
+| spike-flap | Small change | Pair each flight with its own obstacles. |
+| flow-hoops | Declaration | The view has both tanks and the current target. |
+| hoop-flap | Small change | Pair each ball and hoop. |
+| road-dodge | Small change | Need both lanes, crash states and traffic rows. |
+| stampede | Declaration | Runners and visible hazards are shared. |
+| beat-match | Small change | Combine both note streams and streaks. |
+| court-hop | Declaration | Both rackets, net, ball and server are present. |
+| spinner-bowl | Declaration | Two spinners and one bowl radius. |
+| tank-duel | Declaration | Both tanks and live shells share a field. |
+| shield-fleet | Declaration | Shields, incoming balls and hits are public. |
+| crab-volley | Declaration | Both crabs, ball and points share a court. |
+| cop-and-robber | Declaration | Both movers, cone and coins are public. Label roles per leg. |
+| rocket-barrage | Declaration | Both players, coin and active rockets are present. |
+| frog-flies | Declaration | Both frogs and the fly share coordinates. |
+| beetle-ball | Declaration | Ball, mites and both beetles share one arena. |
+| crown-chase | Declaration | Both movers, crown and banked totals are visible. |
+| rag-kick | Declaration | Two figures and the ball share a field. |
+| cracking-ice | Declaration | Skaters and ice tiles share a board. |
+| flip-wrestle | Declaration | Mat and both wrestlers are public. |
+| splat-race | Small change | Pack the paint grid. The initial seat JSON alone is 16,123 bytes. |
+| cheese-dash | Declaration | Mice, paws, cheese and scores are public. |
+| spike-grid | Declaration | Both movers, stones and waves share a grid. |
+| car-clash | Declaration | Both cars and the plank fit one frame. |
+| brick-rally | Declaration | Both ends, bricks and balls are present. |
+| table-tennis | Declaration | Shared table, ball, paddles and points. |
+| bumper-arena | Declaration | Both bumpers and deck are visible. |
+| pinball-duel | Declaration | One table with both ends and ball. |
+| star-catcher | Declaration | Both players, holes and star are visible. |
+| beach-ball | Declaration | Both players, clock and ball share the court. |
+| hoops-duel | Declaration | Ball, players, baskets and shot clock are public. |
+| blade-toss | Declaration | Both players, throws and points are visible. |
+| ice-waddle | Declaration | Both players, fish and hole are present. |

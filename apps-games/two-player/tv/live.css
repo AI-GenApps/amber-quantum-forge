@@ -1,0 +1,39 @@
+.tv-live{display:grid;height:100%;grid-template-columns:1fr 47vh;gap:4vh;align-items:center}
+.tv-live .tv-panel{gap:3vh}
+.tv-live header b{font-size:5vh;line-height:1.04}
+.tv-live header:has(button+button){flex-wrap:wrap}
+.tv-live header:has(button+button) b{flex-basis:100%}
+.tv-live .tv-who{padding:2vh;gap:1.6vh}
+.tv-live .tv-who b{font-size:4.2vh}
+.tv-live .tv-who small{font-size:2.9vh}
+.tv-live .tv-who[data-turn=true]{background:#ffdf77}
+.tv-live .tv-avatar{font:700 5vh/1 "DM Sans",sans-serif}
+.tv-live .tv-win{font-size:4.8vh}
+.tv-field{height:67vh;overflow:hidden;position:relative;background:#201a35;display:grid;place-items:center}
+.tv-surface{position:relative;width:100%;height:100%;pointer-events:none}
+.tv-live[data-layout=across] .tv-surface{position:absolute;width:66vh;height:105vh;transform:rotate(90deg)}
+.tv-live[data-game=pool-8] .tv-surface{width:calc(65vh + 144px)}
+.tv-live[data-layout=square] .tv-field{height:86vh;background:#1d1b33}
+.tv-live[data-layout=wide] .tv-field{height:76vh;background:#173f49}
+.tv-field .cr-seat{height:100%;padding:0}
+.tv-field :is(.duo-hud,.pool__hud,.pool__timer,.cr-head,.cr-strikes,.racer__svg>g:nth-child(2),.sr-only,[data-testid^=left-]){display:none}
+.tv-field .racer__svg{top:38px}
+.tv-field .cr-svg{--duo-paper:#fffdf5;--duo-butter:#ffcd35;--wg-font-display:"Lilita One",sans-serif}
+.tv-hands{display:flex;justify-content:space-evenly;width:100%;color:#fffdf5;font-size:6vh;text-align:center}
+.tv-hands>div>div{display:grid;place-items:center;width:34vh;height:34vh;border-radius:50%;background:#c23326;border:.8vh solid #fffdf5;margin-bottom:3vh;font:15vh "Lilita One",sans-serif}
+.tv-hands>div+div>div{background:#4058da}
+.tv-hands svg{width:23vh;height:23vh}
+@media(prefers-reduced-motion:no-preference){
+.tv-live[data-phase=playing] :is([data-testid^=paddle-],.sc-player>g,.sc-ball>g,.cars-racer,.cr-piece,.cr-striker,.pool-ball,[data-s][data-speed]){transition:transform 100ms linear}
+.tv-live[data-phase=playing] [data-testid=puck]>circle:nth-last-child(-n+3),.tv-live[data-phase=playing] :is(.sc-player,.sc-ball)>:is(ellipse,circle){transition:cx 100ms linear,cy 100ms linear}
+}
+
+.tv-field :is(.pool-ball__ring,.cr-glow--pulse){animation:none!important}
+.tv-field .cr-slider,.tv-field .cr-clock,.tv-field [data-testid^=hint-]{display:none}
+.tv-field .cr-box{margin-top:5vh;overflow:visible;transform:translate(-7vh,3vh)}
+.tv-field [data-testid=queen-badge]{transform:translate(123px,50px)}
+.tv-field .cr-svg .cr-badge{width:28px;x:-14px}
+.tv-field .cr-svg :is(.cr-badge__note,.cr-badge__label){font-size:5.8px}
+.tv-field .cr-svg{overflow:visible}
+.tv-live .tv-who[data-turn=true] b:before{content:"▶ ";font-size:.7em}
+.tv-live .tv-avatar[data-seat="1"]{background:#c23326}

@@ -1,6 +1,7 @@
 import { credentials, root, savedSupport } from "@repo/duo-protocol/party";
 import { type TvFrame, tvFrame } from "@repo/duo-protocol/tv";
 import { release } from "../../two-player-shared/src/online/release";
+import { picture } from "./pictures";
 
 export let sketchSocket: WebSocket | undefined;
 const key = "duo.tv";
@@ -69,6 +70,10 @@ export function connect(update: (d: Display) => void) {
       if (!msg || typeof msg !== "object") return;
       clearTimeout(timer);
       attempt = 0;
+      if (msg.type === "picture") {
+        if (!picture(socket, msg)) release.recover?.();
+        return;
+      }
       if (msg.type === "ink") return;
       if (!access && typeof msg.code === "string") {
         show({ code: msg.code });

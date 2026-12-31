@@ -27,6 +27,16 @@ export abstract class RoomSocket extends Network {
     screen?: SavedRoster["screen"];
     table: SavedRoster["finalTable"];
   };
+  picture(value: import("@repo/duo-protocol/stream").PictureFrame) {
+    if (this.ws?.readyState !== 1 || (this.ws.bufferedAmount && value.phase !== "match-end"))
+      return;
+    try {
+      this.ws.send("tv:" + JSON.stringify(value));
+      return true;
+    } catch {
+      console.warn("TV picture dropped");
+    }
+  }
   protected stopped = false;
   protected room = "";
   protected secret = "";
@@ -66,6 +76,7 @@ export abstract class RoomSocket extends Network {
           msg.type === "deleted"
         ) {
           this.savedRoom?.receive(msg);
+          if (msg.type === "roomTools" && msg.streaming) this.group.refreshPicture?.();
           if (msg.type === "standings" && this.savedRoom && roster?.sequence === msg.sequence) {
             const prior = this.savedRoom.roster;
             const restored =

@@ -87,6 +87,7 @@ export function acceptFeed(
 }
 
 export type Finished = {
+  picture?: import("@repo/duo-protocol/stream").PictureFrame;
   matchId: string;
   board?: import("@repo/duo-protocol/tv").PublicBoard;
   poker?: import("@repo/duo-protocol/tv").TvFrame["poker"];

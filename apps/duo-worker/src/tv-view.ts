@@ -1,3 +1,4 @@
+import { streams } from "@repo/duo-protocol/stream";
 import { tvFrame } from "@repo/duo-protocol/tv";
 import { duel, lineup, playing, publicScore } from "./lineup";
 import type { Results } from "./results";
@@ -36,6 +37,11 @@ export function frame(s: Saved, db: Results, now: number) {
   const race = pending ? s.finished?.race : raceBoard(s);
   const phone = pending ? s.finished?.phone : currentPhone(s);
   return tvFrame.parse({
+    stream: streams(s.active?.game)
+      ? s.active?.matchId
+      : remaining && streams(last?.game) && s.finished?.picture
+        ? last?.matchId
+        : undefined,
     title: s.style?.name || members.map((m) => m.name).join(" & "),
     members,
     players: line.players.map(seat),
