@@ -65,8 +65,9 @@ test("secondary invitations, room menu, lock, removal and closing keep player id
   await button(host, "Lock invite").click();
   await button(host, "Invite another player").click();
   await button(host, "New code").click();
+  // The old link stays on screen until the server answers.
+  await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
   const fresh = await host.getByLabel("Invitation link").inputValue();
-  expect(fresh).not.toBe(link);
   await enter(host, late, fresh);
   await expect(host.locator(".room-ranking li")).toHaveCount(3);
   await button(host, "Room menu").click();
