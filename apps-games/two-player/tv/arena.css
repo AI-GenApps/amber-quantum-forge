@@ -33,3 +33,4 @@
 .tv-field :is(.fs__clock,.hd__bar,.mg-flower,.fr__hud,.fish__gaplabel,.ham-num,.bb-wind__chevrons){display:none!important}
 .tv-field .fr-body{fill:var(--fr-own)}
 .tv-field .fr-visor{fill:#fffdf5}
+.tv-field .fs-disc--dim{opacity:1}

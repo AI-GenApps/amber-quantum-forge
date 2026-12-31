@@ -171,7 +171,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               </>
             ) : (
               <>
-                {group && <Lineup session={s} />}
+                {group && !s.error && <Lineup session={s} />}
                 <ScoreCard data={data} you={r.you} history={() => show("history")} />
                 {s.browsing && r.selected ? (
                   <>
@@ -231,7 +231,9 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                     See history
                   </button>
                 )}
-                <small>Kept until {roomDate(saved.expiresAt)} · 90 days without play</small>
+                {!s.error && (
+                  <small>Kept until {roomDate(saved.expiresAt)} · 90 days without play</small>
+                )}
               </>
             )}
             {s.error && (

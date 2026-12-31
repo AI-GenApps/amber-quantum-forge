@@ -148,6 +148,7 @@ for (const size of [5, 2, 3, 4]) {
         await expect(p.getByRole("alert")).toContainText(
           saved ? "expired or been deleted" : "Host left",
         );
+        await expect(p.getByText(/Kept until/)).toHaveCount(0);
         await p.close();
       }
     },

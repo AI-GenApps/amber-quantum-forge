@@ -138,6 +138,7 @@ for (const game of [
   "table-tennis",
   "spot-kicks",
   "flip-runner",
+  "flick-soccer",
 ]) {
   test("Two phones share " + game + " on TV", async ({ page: p, browser }) => {
     const q = await browser.newPage({ viewport: p.viewportSize() }),
@@ -160,6 +161,22 @@ for (const game of [
     }
     if (game === "flip-runner")
       await expect(field.locator(".tv-lane:has(svg:visible)")).toHaveCount(2);
+    if (game === "flick-soccer") {
+      await expect(field.locator(".fs-disc")).toHaveCount(10);
+      for (const disc of await field.locator(".fs-disc").all())
+        await expect(disc).toHaveCSS("opacity", "1");
+      const board = await p.locator(".online-board").boundingBox();
+      if (!board) throw Error("No board");
+      for (const phone of [p, q])
+        for (const y of [0.6, 0.65, 0.7, 0.75, 0.8]) {
+          await phone.mouse.move(board.x + board.width / 2, board.y + board.height * y);
+          await phone.mouse.down();
+          await phone.mouse.move(board.x + board.width / 2, board.y + board.height * (y + 0.15), {
+            steps: 4,
+          });
+          await phone.mouse.up();
+        }
+    }
     if (game === "tank-duel") {
       await p.mouse.move(80, 480);
       await p.mouse.down();
