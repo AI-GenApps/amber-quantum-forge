@@ -81,7 +81,6 @@ jobs:
         run: |
           bun run e2e:pilot --grep 'room\.spec\.ts|saved\.spec\.ts|@fresh-worker'
           bun run e2e:pilot saved-loss.spec.ts saved-settings.spec.ts --grep-invert 'settings fit small screens'
-          bun run e2e:pilot saved-tv.spec.ts
       - &redact-room-errors
         name: Redact local room diagnostics
         if: failure()
@@ -146,7 +145,7 @@ jobs:
           retention-days: 1
 
   staging:
-    needs: [verify, pairs, party]
+    needs: [verify, pairs, tv, party]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -199,7 +198,7 @@ jobs:
           exit 1
 
   production:
-    needs: [verify, pairs, party]
+    needs: [verify, pairs, tv, party]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -291,6 +290,42 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: duo-pairs-errors-${{ matrix.shard }}
+          path: pilot-errors
+          if-no-files-found: ignore
+          retention-days: 2
+
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - name: Build the room site
+        working-directory: apps-games/two-player
+        run: |
+          bunx playwright install --with-deps chromium
+          bun run build:pilot
+      - name: Verify the room TV
+        working-directory: apps-games/two-player
+        run: bun run e2e:pilot saved-tv.spec.ts --fully-parallel --shard=${{ matrix.shard }}/2
+      - *redact-room-errors
+      - name: Upload local room failure context
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: duo-tv-errors-${{ matrix.shard }}
           path: pilot-errors
           if-no-files-found: ignore
           retention-days: 2
