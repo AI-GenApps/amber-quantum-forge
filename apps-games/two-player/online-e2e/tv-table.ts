@@ -106,14 +106,15 @@ async function play(p: Page, seat: string, v: Audience, memory: Map<number, numb
     }
     case "card-chase": {
       if (v.phase === "draw") await key("cc-deck").dispatchEvent("click");
-      else {
-        const target = p.locator(
-          ".cc-pawn[data-target=true] [role=button],.cc-pawn[data-movable=true] [role=button]",
-        );
-        const rival = p.locator(".cc-pawn[data-target=true] [role=button]");
-        if (await rival.count()) await rival.first().dispatchEvent("click");
-        else if (await target.count()) await target.first().dispatchEvent("click");
-      }
+      // Look and tap in one step: a lone move plays itself, so the pawn can vanish in between.
+      else
+        await p.locator(".room-field").evaluate((root, seq) => {
+          if (root.getAttribute("data-move") !== String(seq)) return;
+          const pawn =
+            root.querySelector(".cc-pawn[data-target=true] [role=button]") ??
+            root.querySelector(".cc-pawn[data-movable=true] [role=button]");
+          pawn?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        }, n);
       break;
     }
   }

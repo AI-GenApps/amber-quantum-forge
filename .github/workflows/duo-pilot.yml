@@ -92,12 +92,16 @@ jobs:
             mkdir -p "$target"
             sed -E '/^# Test source/,$d; s/[[:xdigit:]]{64}/[redacted]/g; s#(https?|wss?)://[^[:space:]]+#[url]#g' "$file" > "$target/error-context.md"
           done
+          for file in ~/.config/.wrangler/logs/*.log; do
+            mkdir -p pilot-errors/server
+            grep -v InspectorProxyWorker "$file" | tail -n 200 | sed -E 's/[[:xdigit:]]{64}/[redacted]/g; s/[A-Za-z0-9_-]{32,}/[redacted]/g; s#(https?|wss?)://[^[:space:]]+#[url]#g' > "pilot-errors/server/$(basename "$file")"
+          done
       - name: Upload local room failure context
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: duo-pilot-errors
-          path: pilot-errors/*/error-context.md
+          path: pilot-errors
           if-no-files-found: ignore
           retention-days: 2
       - name: Verify five-theme review build
@@ -287,7 +291,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: duo-pairs-errors-${{ matrix.shard }}
-          path: pilot-errors/*/error-context.md
+          path: pilot-errors
           if-no-files-found: ignore
           retention-days: 2
 
@@ -322,6 +326,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: duo-party-errors
-          path: pilot-errors/*/error-context.md
+          path: pilot-errors
           if-no-files-found: ignore
           retention-days: 2
