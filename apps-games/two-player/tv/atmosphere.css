@@ -1,0 +1,58 @@
+.tv{position:relative;isolation:isolate}
+.tv-sky,.tv-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.tv-sky svg{position:absolute;opacity:.13;transform:translate(-50%,-50%) rotate(-18deg)}
+.tv-sky svg:nth-child(even){transform:translate(-50%,-50%) rotate(18deg)}
+.tv-confetti i{position:absolute;top:-5vh;width:1.9vh;height:3.6vh;border-radius:.45vh}
+.tv-confetti i:nth-child(3n){height:1.9vh;border-radius:50%}
+.tv-confetti[data-draw=true]{opacity:.5}
+.tv-winner{align-items:center}
+.tv .tv-winner .tv-avatar{font-family:"Lilita One",sans-serif;font-weight:400;width:1.15em;height:1.15em;font-size:inherit}
+.tv-winner .tv-avatar:before{content:attr(data-initial);font-size:.68em}
+.tv-row:nth-child(2n){--delay:-1.3s}
+.tv-row:nth-child(3n){--delay:-2s}
+.tv-row:nth-child(4n){--delay:-.7s}
+.tv-row:nth-child(5n){--delay:-2.6s}
+.tv-sketch .tv-standing[data-turn=true]{background:var(--yellow)}
+@media(prefers-reduced-motion:no-preference){
+.tv-sky svg{animation-name:tv-drift;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-direction:alternate}
+.tv-sky svg:nth-child(even){animation-direction:alternate-reverse}
+.tv-sky[data-calm=true] svg:not(:nth-child(4n)){animation-play-state:paused}
+.tv-confetti i{animation-name:tv-fall;animation-iteration-count:infinite;animation-timing-function:linear}
+.tv-card[data-turn=true]{animation:tv-pass .42s ease-out,tv-breathe 3s .42s ease-in-out infinite}
+.tv-card[data-turn=true] .tv-avatar,.tv-winner .tv-avatar{animation:tv-pop .45s ease-out,tv-bob 2.4s .45s ease-in-out infinite}
+.tv-row .tv-avatar{animation:tv-bob 3.3s var(--delay,0s) ease-in-out infinite}
+.tv-row [data-ready=true]{animation:tv-pop .55s ease-out}
+.tv-lobby .tv-next{animation:tv-breathe 5s ease-in-out infinite}
+.tv :is(
+  .chs-last,.ck-trail,
+  .public-board [data-last=true]>:is(rect,path):first-child,
+  .public-board [data-last=true] g>circle:first-child,
+  .hs-board [data-current=true],.tv-options [data-chosen=true],
+  .tv-phone [data-last=true]>rect,.tv-phone .sttt-aim,.tv-phone .bn-halo,
+  .tv-phone .mancala-pit--hot .mancala-pit__dish,
+  .tv-phone .fiar-board [data-last=true] .fiar-disc
+){animation:tv-pulse 2.2s ease-in-out infinite}
+.tv .ludo-recent{animation:tv-ring 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.tv .ludo-board>g:has(>.ludo-recent){transition:transform 80ms linear}
+.tv-roll[data-rolled=true] svg,.tv-current[data-rolled=true] svg{animation:tv-die 2.5s ease-in-out infinite}
+.tv-middle .tv-face{animation:tv-pop .4s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+.tv *,.tv *:before,.tv *:after{animation:none!important;transition:none!important}
+.tv-confetti{display:none}
+}
+@keyframes tv-drift{
+from{transform:translate(-100%,-98%) rotate(-32deg)}
+to{transform:translate(0,-2%) rotate(28deg)}
+}
+@keyframes tv-fall{
+from{transform:translate(-2vw,0) rotate(0)}
+to{transform:translate(2vw,112vh) rotate(540deg)}
+}
+@keyframes tv-pass{0%{transform:translateX(-2vh)}55%{transform:translateX(.7vh)}}
+@keyframes tv-breathe{50%{transform:translateY(-.95vh)}}
+@keyframes tv-bob{50%{transform:translateY(-.8vh) rotate(9deg)}}
+@keyframes tv-pop{0%{transform:scale(.88)}45%{transform:scale(1.09) rotate(-4deg)}}
+@keyframes tv-pulse{50%{opacity:.45}}
+@keyframes tv-ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+@keyframes tv-die{50%{transform:rotate(10deg) scale(1.08)}}

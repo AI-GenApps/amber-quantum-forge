@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { qrImage } from "../../two-player-shared/src/online/qr";
 import { connect, type Display } from "./connect";
 import "./tv.css";
+import { Backdrop } from "./Atmosphere";
 import { Room } from "./Room";
 
 function Pair({ code }: { code?: string | undefined }) {
@@ -39,6 +40,7 @@ function Pair({ code }: { code?: string | undefined }) {
 function Tv({ frame, code, retry }: Display) {
   return (
     <main class="tv">
+      <Backdrop calm={!!frame?.stream && frame.live} />
       {frame ? (
         <Room frame={frame} leave={() => leave()} />
       ) : (

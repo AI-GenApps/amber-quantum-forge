@@ -11,6 +11,7 @@ import { Darts } from "../../two-player-shared/src/online/party/contest/Darts";
 import { Dice } from "../../two-player-shared/src/online/party/contest/Dice";
 import { detail, points, recent } from "../../two-player-shared/src/online/party/contest/display";
 import "../../two-player-shared/src/online/party/contest/contest.css";
+import { Winner } from "./Atmosphere";
 import "./contest.css";
 
 const Piles = lazy(() =>
@@ -60,6 +61,7 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
         {children}
       </Housie>
     );
+  const champion = v.game === "ludo" && v.rows.find((row) => row.seat === v.winner);
   const waiting = f.paused || !!(v.turn && !member(v.turn)?.online);
   const dice = v.game === "dice-sheet";
   const bowl = v.game === "ten-pin-bowling";
@@ -72,7 +74,13 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
         {v.game === "crazy-eights" ? (
           <Piles view={v} />
         ) : v.game === "ludo" ? (
-          <Ludo view={v} seq={seq} />
+          <Ludo
+            view={v}
+            seq={seq}
+            lastMarker={
+              <circle class="ludo-recent" r="20" stroke="var(--ink)" stroke-width="3" fill="none" />
+            }
+          />
         ) : bowl ? (
           <Bowl view={v} seq={seq} />
         ) : dice ? (
@@ -105,9 +113,18 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
           {children}
         </header>
         {result ? (
-          <div class="tv-card tv-yellow tv-win">{result}</div>
+          <div class="tv-card tv-yellow tv-win">
+            {champion ? (
+              <Winner
+                frame={f}
+                badge={{ label: mark(champion.corner) ?? "", color: colors[champion.corner] }}
+              />
+            ) : (
+              result
+            )}
+          </div>
         ) : (
-          <div class="tv-current">
+          <div class="tv-current" data-rolled={v.game === "ludo" && !!v.last}>
             {v.game === "ludo" && <DieFace value={v.last?.die ?? 0} />}
             <b class="tv-cut">
               {waiting ? "Waiting for " : ""}
@@ -146,6 +163,7 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
           <div
             key={p.seat}
             data-seat={p.seat}
+            data-turn={!result && v.turn === p.seat}
             class={
               "tv-card tv-standing" + (v.turn === p.seat || v.winner === p.seat ? " tv-yellow" : "")
             }

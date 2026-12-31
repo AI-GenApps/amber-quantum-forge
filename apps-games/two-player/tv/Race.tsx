@@ -9,6 +9,7 @@ import {
   snakeShape,
   squareCentre,
 } from "../../two-player-shared/src/games/67-snakes-ladders/geometry";
+import { Winner } from "./Atmosphere";
 import "./race.css";
 
 const numbers = Array.from({ length: 100 }, (_, i) => {
@@ -138,9 +139,15 @@ export function Race({
           {children}
         </header>
         {result ? (
-          <div class="tv-card tv-win tv-yellow tv-cut">{result}</div>
+          <div class="tv-card tv-win tv-yellow tv-cut">
+            {b.winner ? (
+              <Winner frame={f} badge={{ label: String(b.winner), color: colors[b.winner - 1] }} />
+            ) : (
+              result
+            )}
+          </div>
         ) : (
-          <div class="tv-roll">
+          <div class="tv-roll" data-rolled={b.move > 0}>
             <svg viewBox="0 0 10 10" role="img" aria-label={"Die " + b.die}>
               <rect
                 x=".3"
@@ -182,6 +189,7 @@ export function Race({
           {b.seats.map((seat, i) => (
             <div
               key={seat}
+              data-turn={!result && !pending && b.turn === seat}
               class={"tv-card tv-who" + (!pending && b.turn === seat ? " tv-yellow" : "")}
             >
               <span class="tv-avatar" style={{ background: colors[seat - 1], color: "var(--ink)" }}>

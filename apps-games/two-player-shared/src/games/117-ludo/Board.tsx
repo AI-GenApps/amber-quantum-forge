@@ -1,5 +1,6 @@
 import type { ContestView } from "@repo/duo-protocol/table";
 import { ludoMoves } from "@web-games/two-player-core/room";
+import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { PlayProps } from "../../online/party/contest/display";
 import "./board.css";
@@ -91,7 +92,8 @@ export function Board({
   seq,
   send,
   reduced = false,
-}: PlayProps<View> & { reduced?: boolean }) {
+  lastMarker,
+}: PlayProps<View> & { reduced?: boolean; lastMarker?: ComponentChildren }) {
   const prev = useRef(seq);
   const [step, set] = useState<number | null>(null);
   const last = v.last;
@@ -177,12 +179,13 @@ export function Board({
           const y =
             t.y +
             ((Math.floor(index / side) - (Math.ceil(stack.length / side) - 1) / 2) * 38) / side;
+          const recent = last?.seat === t.seat && last.piece === t.i;
           return (
             <g key={t.seat + "-" + t.i} transform={`translate(${x} ${y}) scale(${k})`}>
-              {(t.eligible ||
-                (last?.seat === t.seat && last.piece === t.i && last.captured.length > 0)) && (
+              {(t.eligible || (recent && last.captured.length > 0)) && (
                 <circle r="23" stroke={ink} stroke-width="2" fill="white" />
               )}
+              {recent && lastMarker}
               {t.count > 1 ? (
                 <>
                   <rect

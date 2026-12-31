@@ -1,5 +1,9 @@
 .tv-poker{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:0;isolation:isolate}
 .tv-poker:before{content:"";position:absolute;inset:-6vh -6vw;background:#201a35;z-index:-2}
+@supports selector(:has(*)){
+.tv:has(>.tv-poker){background:#201a35}
+.tv-poker:before{display:none}
+}
 .tv-poker header{width:100%;color:#fffdf5}
 .tv-poker header>b{flex:none}
 .tv-poker header span{margin-left:auto}

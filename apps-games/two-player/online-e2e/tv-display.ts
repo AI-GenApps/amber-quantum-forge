@@ -189,3 +189,95 @@ test("board colors follow the playing pair after rotation", async ({ page }) => 
   await expect(page.locator(".tv-who .tv-avatar").first()).toHaveAttribute("data-seat", "1");
   await expect(page.locator(".tv-who .tv-avatar").last()).toHaveAttribute("data-seat", "2");
 });
+
+test("TV keeps its backdrop, passes the turn and clears the celebration", async ({ page }) => {
+  let send: (frame: object) => void;
+  await page.routeWebSocket(/.*/, (socket) => {
+    send = (frame) => socket.send(JSON.stringify(frame));
+    send({ code: "ABCDEF" });
+  });
+  const room = {
+    title: "Game night",
+    game: "checkers",
+    members: ["Sunny", "Jules"].map((name, i) => ({
+      name,
+      seat: i + 1,
+      online: true,
+      ready: i === 0,
+      wins: 0,
+    })),
+    players: [1, 2],
+    waiting: [],
+    paused: false,
+    live: false,
+    turn: null,
+  };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/tv");
+  await expect(page.locator(".tv-qr img")).toBeVisible();
+  const sky = await page.locator(".tv-sky svg").first().elementHandle();
+  expect(await sky.evaluate((el) => el.getAnimations()[0]?.playState)).toBe("running");
+  send!(room);
+  await expect(page.locator(".tv-row")).toHaveCount(2);
+  await expect(page.locator(".tv-row .tv-avatar").first()).toHaveCSS("animation-name", "tv-bob");
+  const board = {
+    you: "p1",
+    turn: "p1",
+    winner: null,
+    chain: null,
+    quiet: 0,
+    plies: 0,
+    last: null,
+    squares: Array.from({ length: 32 }, (_, i) => (i < 12 ? 3 : i >= 20 ? 1 : 0)),
+  };
+  send!({ ...room, live: true, turn: 1, board });
+  const active = page.locator(".tv-who[data-turn=true]");
+  await expect(active).toContainText("Sunny");
+  await button(page, "Leave TV").focus();
+  const squares = board.squares.slice();
+  squares[20] = 0;
+  squares[16] = 1;
+  const moved = {
+    ...board,
+    squares,
+    turn: "p2",
+    plies: 1,
+    last: { from: 20, to: 16, captured: -1 },
+  };
+  send!({ ...room, live: true, turn: 2, board: moved });
+  await expect(page.locator(".ck-trail").last()).toHaveCSS("animation-name", "tv-pulse");
+  await expect(active).toContainText("Jules");
+  await expect(active).toHaveCSS("animation-name", /tv-breathe/);
+  await expect(active.locator(".tv-avatar")).toHaveCSS("animation-name", /tv-bob/);
+  await expect(button(page, "Leave TV")).toBeFocused();
+  expect(await sky.evaluate((el) => el === document.querySelector(".tv-sky svg"))).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  send!({
+    ...room,
+    last: {
+      board: moved,
+      game: "checkers",
+      players: room.players,
+      winner: "Jules",
+      remaining: 2500,
+    },
+  });
+  await expect(page.locator(".tv-confetti i")).toHaveCount(36);
+  await expect(page.locator(".tv-winner .tv-avatar")).toHaveAttribute("data-initial", "J");
+  for (const width of [1280, 1920]) {
+    await page.setViewportSize({ width, height: (width * 9) / 16 });
+    expect(
+      await page
+        .locator(".tv,.tv-panel,.tv-win")
+        .evaluateAll((els) =>
+          els.every(
+            (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+          ),
+        ),
+    ).toBe(true);
+  }
+  await expect(page.locator(".tv-list")).toBeVisible();
+  await expect(page.locator(".tv-confetti")).toHaveCount(0);
+});

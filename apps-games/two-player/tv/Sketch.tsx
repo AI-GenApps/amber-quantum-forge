@@ -71,6 +71,7 @@ export function Sketch({
             <div
               key={r.seat}
               class="tv-card tv-standing"
+              data-turn={!reveal && v.phase !== "waiting" && r.seat === v.drawer}
               data-hit={result ? v.order.includes(r.seat) : r.solved}
             >
               <b>

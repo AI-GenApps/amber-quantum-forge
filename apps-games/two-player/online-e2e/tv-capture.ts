@@ -28,7 +28,12 @@ export async function picture(tv: Page, slug: string) {
     await tv.setViewportSize({ width, height: (width * 9) / 16 });
     await tv.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all(document.getAnimations().map((a) => a.finished));
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished),
+      );
     });
     expect(
       await tv

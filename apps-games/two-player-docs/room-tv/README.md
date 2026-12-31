@@ -1,14 +1,14 @@
 # Room TV screens
 
-Captured 30 December 2026. A TV opens `/tv`, joins one room of 2 to 5 players and only watches. Plan and rules: `.agents/tasks/2026-12-30/01-room-tv/task.md`.
+A TV opens `/tv`, joins one room of 2 to 5 players and only watches. The TV examples below use local browser captures with test players, refreshed on 31 December 2026. Phone examples also include captures from the live site.
 
-| Screens | Taken from |
-|---|---|
-| Connect, lobby, Chess, Poker table and showdown, Snakes & Ladders, Bowling, Darts and Dice Sheet while playing, phone Bowling turn | Live site |
-| Checkers, Poker result, Snakes & Ladders result, score view, leave confirmation, phone Chess and Show on TV | Automated tests |
-| Bowling, Darts and Dice Sheet results and their other phone screens | Automated tests |
+## Motion on the big screen
 
-To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-player` with `TV_SHOTS` set to an output folder.
+Dice, pawns, hearts and stars drift behind the room. Three keep moving during a live stream. Lobby avatars bob at different times and the Ready label pops in. The yellow card moves when play changes hands, then rises and falls gently until the next turn.
+
+Chess pieces glide between consecutive positions. Gold marks the last move. In Ludo, a ring follows the last pawn and the die rocks after a roll. The winner’s badge and confetti stay for the result period. Draws get a lighter shower. With reduced motion enabled, the symbols and turn highlights stay still and confetti disappears.
+
+To refresh the captures, run `bun run build:pilot` followed by `TV_SHOTS=/tmp/room-tv bunx playwright test -c online.config.ts saved-tv.spec.ts` in `apps-games/two-player`. Choose the TV frames from the output and keep the existing filenames. Use a synthetic pairing code for the QR picture.
 
 ## Connecting
 
@@ -92,7 +92,7 @@ Each stack shows the player’s letter above the count, here A×2, B×2, C×2 an
 
 ![Four pieces home and the winner](tv/ludo-result.png)
 
-After 20 seconds the TV shows the same four players for a rematch. The opening player rotates. The host can choose Ludo again from the lobby to update the seats.
+After 20 seconds the TV returns to the rematch lobby. The examples below and above come from separate local games. The opening player rotates. The host can choose Ludo again from the lobby to update the seats.
 
 ![Four returning players and one spectator](tv/ludo-rematch.png)
 
@@ -110,7 +110,7 @@ For the five-theme report, build with `bun run build:themes` and run the TV test
 
 Two to five players each get a private ticket. Tap a called number to mark it. A dark stripe under a number means it was called and is still unmarked. You can still claim the prize. The first valid claim for Early Five or a completed line earns one point. Full House earns three points and ends the game. Highest score wins, with Full House breaking a tie.
 
-These captures come from the live site, with five test phones and a watch-only TV. The TV shows the current number in gold, the previous five calls, all 90 squares, prize owners and the number of hits on each ticket.
+Five test phones share the game with a watch-only TV. The TV shows the current number in gold, the previous five calls, all 90 squares, prize owners and the number of hits on each ticket.
 
 ![Five players following the calls](tv/housie-playing.png)
 
@@ -132,7 +132,7 @@ Revision 1 pairs a marked ticket with a numbered ball. The original vectors in `
 
 Two to five players join a saved room. Each phone shows its own cards sorted by suit. Raised cards are playable. Match the top card by rank or suit, or play an eight to choose the next suit. Draw one to try that card alone or pass. Empty your hand to win. If the stock and spare discards run out and everyone passes, the lowest hand wins. Tied lowest hands draw.
 
-The watch-only TV shows the top card, suit in force, stock count, last move and turn order. A draw changes the counts without showing the card. On the phone, Back cancels suit selection. If a move cannot be sent, the player sees a retry prompt. Large hands scroll vertically, with 44 px targets checked through 25 cards at 320 px. The phone pictures and first TV picture come from a five-player game on the live site, using test names. The TV suit and result pictures are local captures from a separate five-player game. Hearts and Diamonds appear in red on TV.
+The watch-only TV shows the top card, suit in force, stock count, last move and turn order. A draw changes the counts without showing the card. On the phone, Back cancels suit selection. If a move cannot be sent, the player sees a retry prompt. Large hands scroll vertically, with 44 px targets checked through 25 cards at 320 px. The phone pictures come from a five-player game on the live site, using test names. Hearts and Diamonds appear in red on TV.
 
 ![Crazy Eights in play](tv/crazy-eights-playing.png)
 
@@ -154,7 +154,7 @@ Two to five people play in a saved room. Each phone shows the full question and 
 
 To admit someone mid-game, open the game menu and check the number on their phone before choosing **Let them in**. They can watch the current game. **Play again** keeps the original seats. Choose another game and select Quiz Night again to include everyone online.
 
-The game opens with four easy questions, followed by four medium and two hard. Each starts with a three-second category preview. If every seated phone is offline, the next preview waits until someone returns. Answer within 15 seconds for 500 points plus up to 500 more for speed. The reveal starts early when everyone online has answered and lasts five seconds. Tied leaders draw. The question, reveal and phone pictures come from a five-player game on the live site. The TV standings picture is a local capture with synthetic players and shorter timers, where Sun and Gem finish level on 3,880 points, so it shows a draw.
+The game opens with four easy questions, followed by four medium and two hard. Each starts with a three-second category preview. If every seated phone is offline, the next preview waits until someone returns. Answer within 15 seconds for 500 points plus up to 500 more for speed. The reveal starts early when everyone online has answered and lasts five seconds. Tied leaders draw. The phone pictures come from a five-player game on the live site.
 
 ![Quiz Night question on TV](tv/quiz-night-question.png)
 
@@ -174,7 +174,7 @@ Revision 1 uses an original question mark in a speech bubble. The editable vecto
 
 **Score view**
 
-This earlier capture shows the layout for games that still use room scores. Tic Tac Toe now has a [live board](#tic-tac-toe).
+This example shows the layout for games that still use room scores. Tic Tac Toe now has a [live board](#tic-tac-toe).
 
 ![Score view](tv/score-view.png)
 
@@ -186,7 +186,7 @@ The 300 clues accept 481 spellings and names, including “cycle” for bicycle,
 
 A correct guess earns 500 points plus up to 500 for speed. The artist gets the average across all guessers, including misses, rounded to ten. The reveal lasts five seconds. If the artist disconnects for ten seconds the turn scores zero. The next turn waits for at least two players online. Tied leaders draw.
 
-The phone and TV share a white square with a 1,024-unit grid. Choose a colour, brush or eraser, and use Undo to reverse a stroke or Clear. Each batch is stored separately from the room and discarded after reveal. Rejoining phones and the watch-only TV request the current drawing. The artist’s phone keeps queued strokes and edits during a brief reconnect while the drawing screen stays open. Reloading restores only what reached the room. The captures use five local browsers and a sample boat clue for the sailboat illustration.
+The phone and TV share a white square with a 1,024-unit grid. Choose a colour, brush or eraser, and use Undo to reverse a stroke or Clear. Each batch is stored separately from the room and discarded after reveal. Rejoining phones and the watch-only TV request the current drawing. The artist’s phone keeps queued strokes and edits during a brief reconnect while the drawing screen stays open. Reloading restores only what reached the room. The browser tests draw a sample sailboat each time, so the revealed clue can differ from the illustration.
 
 ![Sketch & Guess drawing and standings](tv/sketch-guess-drawing.png)
 

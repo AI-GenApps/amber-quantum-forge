@@ -7,6 +7,8 @@ import { PublicBoard } from "../../two-player-shared/src/online/party/PublicBoar
 import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
 
+import { Avatar, Confetti, Winner } from "./Atmosphere";
+import { useBoardMotion } from "./BoardMotion";
 import { Poker } from "./Poker";
 import { detail, note, tableLabels, tally } from "./phoneLabels";
 import { Race } from "./Race";
@@ -16,15 +18,9 @@ const PhoneBoard = lazy(() => import("./PhoneBoard").then((m) => ({ default: m.P
 const Contest = lazy(() => import("./Contest").then((m) => ({ default: m.Contest })));
 const title = (slug: string | null) =>
   slug === "poker" ? "Poker" : (ROOM_GAMES.find((g) => g.slug === slug)?.name ?? "Choosing a game");
-function Avatar({ name, seat }: { name: string; seat: number }) {
-  return (
-    <span class="tv-avatar" data-seat={seat}>
-      {Array.from(name)[0]}
-    </span>
-  );
-}
-export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void }) {
-  const { members, game, last } = f;
+type Props = { frame: TvFrame; leave: () => void };
+export function Room(props: Props) {
+  const { last } = props.frame;
   const [ended, set] = useState(false);
   const [showdown, show] = useState(false);
   useLayoutEffect(() => {
@@ -38,8 +34,23 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       clearTimeout(endHand);
     };
   }, [last]);
+  return (
+    <>
+      {!!last?.remaining && !ended && <Confetti draw={!last.winner} />}
+      <Screen {...props} ended={ended} showdown={showdown} />
+    </>
+  );
+}
+function Screen({
+  frame: f,
+  leave,
+  ended,
+  showdown,
+}: Props & { ended: boolean; showdown: boolean }) {
+  const { members, game, last } = f;
   const final = !!last?.remaining && !ended;
   const board = final ? last.board : f.board;
+  const root = useBoardMotion(board);
   const member = (seat: number) => members.find((m) => m.seat === seat)!;
   const names = (seats: number[]) => seats.map((n) => member(n).name);
   const ready = f.players.filter((n) => member(n).ready).length;
@@ -70,13 +81,7 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       Leave TV
     </button>
   );
-  const result = last?.winner ? (
-    <span class="tv-winner">
-      <span class="tv-cut">{last.winner}</span> wins
-    </span>
-  ) : (
-    "Draw"
-  );
+  const result = <Winner frame={f} />;
   const opponent =
     last?.players.length === 2 && last.winner
       ? last.players
@@ -141,7 +146,7 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
         )
       : f.players.map(member);
     return (
-      <div class="tv-split" data-final={final} data-game={slug}>
+      <div ref={root} class="tv-split" data-final={final} data-game={slug}>
         {phone ? (
           <Suspense fallback={<p>Loading board…</p>}>
             <PhoneBoard position={phone} lastCell={final ? last.lastCell : f.lastCell} />
@@ -168,7 +173,11 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
           </div>
           <div class="tv-people" data-many={players.length > 3}>
             {players.map((m, i) => (
-              <div class={"tv-card tv-who" + (!final && f.turn === m.seat ? " tv-yellow" : "")}>
+              <div
+                key={m.seat || i + 6}
+                data-turn={!final && f.turn === m.seat}
+                class={"tv-card tv-who" + (!final && f.turn === m.seat ? " tv-yellow" : "")}
+              >
                 <Avatar name={m.name} seat={board || phone ? i + 1 : m.seat} />
                 <div>
                   <b class="tv-cut">{m.name}</b>
@@ -214,7 +223,7 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
       <div class="tv-grid">
         <div class="tv-card tv-list">
           {members.map((m) => (
-            <div class="tv-row">
+            <div class="tv-row" key={m.seat}>
               <Avatar {...m} />
               <b class="tv-cut">{m.name}</b>
               <span data-ready={m.ready}>
