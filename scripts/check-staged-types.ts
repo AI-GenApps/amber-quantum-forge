@@ -91,8 +91,9 @@ function checkFileGroup(tsconfigPath: string, stagedFiles: string[]): string[] {
     tsconfigPath,
   );
 
-  const rootNames = stagedFiles.map((file) => normalize(file));
-  const stagedSet = new Set(rootNames);
+  const stagedRootNames = stagedFiles.map((file) => normalize(file));
+  const rootNames = Array.from(new Set([...parsed.fileNames.map(normalize), ...stagedRootNames]));
+  const stagedSet = new Set(stagedRootNames);
   const options: ts.CompilerOptions = {
     ...parsed.options,
     noEmit: true,
