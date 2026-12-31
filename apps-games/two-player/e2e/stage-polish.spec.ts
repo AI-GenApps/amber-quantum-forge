@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
-import { pairGames, tables } from "@repo/duo-protocol/games";
+import { contests, pairGames, tables } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
 import { shapes } from "../../two-player-shared/src/online/shape";
+import type {} from "./stage-polish";
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -21,7 +22,7 @@ test("all room shapes preserve visible play and suppress seat codes and orphaned
 }) => {
   test.setTimeout(120000);
   const games = [...pairGames, ...tables, manifest.game];
-  expect(Object.keys(shapes).sort()).toEqual([...games].sort());
+  expect(Object.keys(shapes).sort()).toEqual([...new Set([...games, ...contests])].sort());
   for (const slug of games)
     for (const n of [1, 2]) {
       const state = await page.evaluate(

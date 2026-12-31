@@ -62,7 +62,7 @@ export function Final({
         <FriendName.Provider value={rival ? name(rival) : undefined}>
           {final.screen ? (
             <Suspense fallback={null}>
-              <Spectator board={final.screen} />
+              <Spectator names={result.playerIds.map(name)} board={final.screen} />
             </Suspense>
           ) : table && first ? (
             <TableScreen session={s} table={table} first={first.seat} />

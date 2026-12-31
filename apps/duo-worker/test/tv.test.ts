@@ -12,6 +12,32 @@ import { frame } from "../src/tv-view";
 import { fixture, now } from "./saved-fixture";
 import { setup } from "./saved-runtime";
 
+const liveBoards = new Set([
+  "chess",
+  "checkers",
+  "wall-dash",
+  "dot-bloom",
+  "pair-flip",
+  "card-chase",
+  "shut-the-box",
+  "dice-sheet-2",
+  "backgammon",
+]);
+
+function checkOpening(raw: string, game: string) {
+  if (game === "pair-flip") {
+    const backs = JSON.stringify(Array.from({ length: 20 }, () => ({ state: "down" })));
+    const cards = '"cards":' + backs;
+    expect(raw).toContain(cards);
+    return raw.replace(cards, "");
+  }
+  if (game === "card-chase") {
+    expect(raw).toContain('"shown":null');
+    return raw.replace('"shown":null', "");
+  }
+  return raw;
+}
+
 for (const game of tables)
   test("raw TV delivery: " + game, () => {
     const { s, db, begin, a } = fixture(game);
@@ -26,9 +52,9 @@ for (const game of tables)
     expect(raw).toHaveLength(1);
     const frame = tvFrame.parse(JSON.parse(raw[0]!));
     expect(frame.game).toBe(game);
-    expect(!!frame.board).toBe(game === "chess" || game === "checkers");
+    expect(!!frame.board).toBe(liveBoards.has(game));
     expect(frame.turn).toBe(s.table!.turn);
-    expect(raw[0]).not.toMatch(
+    expect(checkOpening(raw[0]!, game)).not.toMatch(
       /"(cards|deck|secret|invite|layout|ships|shots|asked|revealed|hands|history|hashes|state|action|votes|candidates|discard|shown|bet|legalActions|id|connection)"/,
     );
     for (const m of s.members)
@@ -208,7 +234,7 @@ for (const game of tables)
     const watcher = participant(random(), 3, a.profile, now, random());
     s.members.push(watcher);
     if (game !== "poker") s.pair = [a.id, b.id];
-    const board = game === "chess" || game === "checkers";
+    const board = liveBoards.has(game);
     const round = s.table!;
     for (const final of [false, true]) {
       if (final) {
@@ -219,7 +245,7 @@ for (const game of tables)
       expect(roster.table).toBeUndefined();
       expect(roster.finalTable).toBeUndefined();
       expect(!!roster.screen).toBe(board);
-      expect(JSON.stringify(roster)).not.toMatch(
+      expect(checkOpening(JSON.stringify(roster), game)).not.toMatch(
         /"(cards|deck|secret|layout|ships|shots|asked|revealed|hands|history|hashes|state|action|votes|candidates|discard|shown|bet|legalActions)"/,
       );
     }

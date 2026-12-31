@@ -1,15 +1,14 @@
-import { publicBoard, tvFrame } from "@repo/duo-protocol/tv";
+import { tvFrame } from "@repo/duo-protocol/tv";
 import { duel, lineup, playing, publicScore } from "./lineup";
 import type { Results } from "./results";
 import type { Saved } from "./saved-state";
-import { contestView, project, type Round } from "./table";
+import { contestView, type Round } from "./table";
 import { publicPoker, raceBoard } from "./tv-games";
 import { currentPhone, finalPhone } from "./tv-phone";
 
-export function screen(t?: Round) {
-  if (!t || (t.game !== "chess" && t.game !== "checkers")) return;
-  return publicBoard.parse(project(t, t.seats[0]!).view);
-}
+import { screen } from "./tv-table";
+
+export { screen };
 export function frame(s: Saved, db: Results, now: number) {
   const data = db.standings(s, true);
   const members = data.players.map(({ seat, profile, totals, id }) => {

@@ -50,7 +50,7 @@ const deduction = z
   })
   .refine((v) => v.phase === "over" || !v.reveal);
 const symbol = n.max(9);
-const flip = z.strictObject({
+export const flip = z.strictObject({
   ...pair,
   cards: z
     .array(
@@ -72,7 +72,7 @@ const card = z.union([
   z.strictObject({ kind: z.enum(["back", "swap", "launch"]) }),
   z.strictObject({ kind: z.literal("step"), steps: n }),
 ]);
-const chase = z.strictObject({
+export const chase = z.strictObject({
   ...pair,
   phase: z.enum(["draw", "move"]),
   pawns: both(z.array(n)),

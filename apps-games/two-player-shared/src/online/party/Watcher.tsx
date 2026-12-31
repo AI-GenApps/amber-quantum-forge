@@ -43,7 +43,7 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
       <main class="room-watching">
         {r.screen ? (
           <Suspense fallback={null}>
-            <Spectator board={r.screen} />
+            <Spectator names={line.players.map(name)} board={r.screen} />
           </Suspense>
         ) : (
           game && <Thumbnail game={game} eager />

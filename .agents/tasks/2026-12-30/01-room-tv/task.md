@@ -26,7 +26,7 @@ Rooms refuse every game except Poker and Snakes & Ladders unless exactly two peo
 | Group | Count | Games | TV treatment |
 |---|---|---|---|
 | Everyone plays | 5 | poker, snakes-ladders, ten-pin-bowling, dart-board, dice-sheet | Full layouts in steps 2 and 3 |
-| Server board and dice | 9 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layout. Chess and Checkers step 1, rest step 7 |
+| Server board and dice | 9 | chess, checkers, backgammon, wall-dash, dot-bloom, dice-sheet-2, shut-the-box, pair-flip, card-chase | Full layouts. Chess and Checkers step 1, rest step 7b |
 | Phone-to-phone board | 7 | tic-tac-toe, four-in-a-row, super-tic-tac-toe, reversi, mancala, dots-and-boxes, bubble-nim | Full layouts in step 7a |
 | Turn-based aiming | 15 | snow-fight, putt-shot, cup-toss, bullseye-bow, critter-stack, cannon-duel, flick-soccer, pool-8, bamboo-slice, bag-toss, sling-puck, mini-golf, carrom, wobble-stack, power-kick-golf | Full layout, step 7 |
 | Secret choices | 7 | fleet-hunt, mystery-faces, animal-quiz, rock-paper-scissors, spot-kicks, hammer-strike, topping-memory | Public view, reveal at the end, step 7 |
@@ -173,3 +173,17 @@ The TV also shows red Hearts and Diamonds in Crazy Eights. Ludo stacks show the 
 Review fixed missed leader updates, including a lost finish. On reconnect or resume the phone resends the latest progress for that match. Finish retries retain the board across reloads. Snakes & Ladders shares both fixes and already accepted gaps. The four single-round games show their own totals beside each player. Super Tic Tac Toe outlines the last square separately from the next board.
 
 Local checks passed 6,018 core, 288 Worker, 17 protocol and 2,198 web tests. The full browser runs passed 43 saved-TV, 10 party and 9 group cases. These include two moves during a room connection interruption, catch-up without a tap, reloading the winning board, rematch, long names, a pass and a draw. Across 59 local moves the median delay from phone tap to TV update was 34 ms and the longest was 191 ms. Production cold Chess loaded 100,599 compressed JS bytes. All seven games passed automated checks across five themes. Human theme approval, live and physical device checks remain pending.
+
+## Step 7b · Boards from the room
+
+Backgammon, Wall Dash, Dot Bloom, Dice Sheet 2, Shut the Box, Pair Flip and Card Chase use the Worker’s [public position](../../../../apps-games/two-player-docs/room-tv/README.md#boards-from-the-room). Two people play while the other phones and TV watch. The Worker saves the last landing, die change, scored row or shut tiles when the rules do not retain them. Each frame stands alone. The result board lasts up to 20 seconds. Saved table games end at the first core outcome, including games with longer local series. Rematches start a new board.
+
+The Worker selects public fields for each game and checks a strict schema. Pair Flip sends identical backs and only the visible symbols. Card Chase has no hands. It sends the shown card, three recent discards at most and the deck count. The other five have open positions. Dice are generated on demand. No seed, draw order or future roll goes to the TV.
+
+Local tests serialize all seven games through the result and expiry. Changing hidden faces or reversing the draw pile leaves the public board unchanged. Three browser cases check actual viewer frames, two phones, a watcher, game changes, a Pair Flip reload and the final Shut the Box board after reload. The screenshots are local captures at 1280×720. The same layouts passed safe-area checks at 1920×1080.
+
+Local verification passed 6,018 core, 2,198 web, 17 protocol, 295 Worker, 46 saved-TV, 10 party and 9 group tests. Typecheck, Knip, root check, pilot isolation and the five theme checks passed. Cold production Chess loaded 100,595 compressed JS bytes. No live or physical device tests.
+
+Independent review on 31 December 2026 made the red dot solid and the blue ring open on all four boards with those marks. Empty bars no longer show a checker. Card Chase marks both home totals. Blocked rolls and automatic passes explain the turn change. Highlight storage is limited to Backgammon, Dice Sheet 2 and Shut the Box. The review checked all seven late positions and results with long names and refreshed the seven pictures.
+
+Review checks passed 6,018 core, 2,198 web, 17 protocol, 18 mobile, 296 Worker, 46 saved-TV, 10 party, 9 group and 6 continuity cases. The local browser suite covered 241 cases. The stage inventory now includes the five room games. Four movement and input checks failed under parallel load and passed unchanged with one worker. Theme inventory, verification and both themed room cases passed. Physical screens and human theme approval remain pending.

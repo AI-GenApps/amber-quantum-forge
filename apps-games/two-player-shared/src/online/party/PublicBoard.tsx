@@ -1,6 +1,7 @@
 import type { PublicBoard as Position } from "@repo/duo-protocol/tv";
 import type { CheckersView } from "@web-games/two-player-core/games/45-checkers";
 import type { ChessView } from "@web-games/two-player-core/games/74-chess";
+import { lazy, Suspense } from "preact/compat";
 import { Board } from "../../games/45-checkers/Board";
 import { ChessBoard } from "../../games/74-chess/ChessBoard";
 import "../../games/74-chess/chess.css";
@@ -8,10 +9,23 @@ import "../../games/45-checkers/checkers.css";
 import "./public-board.css";
 
 const layout = { width: 416, height: 416, left: 8, boardTop: 8 };
-export function PublicBoard({ board: v }: { board: Position }) {
+const AudienceBoard = lazy(() =>
+  import("./audience/Board").then((m) => ({ default: m.AudienceBoard })),
+);
+export function PublicBoard({
+  board: v,
+  names = ["Red", "Blue"],
+}: {
+  board: Position;
+  names?: string[];
+}) {
   return (
     <div class="public-board">
-      {"position" in v ? (
+      {"game" in v ? (
+        <Suspense fallback={null}>
+          <AudienceBoard board={v} names={names} />
+        </Suspense>
+      ) : "position" in v ? (
         <ChessBoard
           layout={{ ...layout, square: 50, headTop: 0 }}
           seat="p1"

@@ -1,3 +1,4 @@
+import "./phone.css";
 import type { TvFrame } from "@repo/duo-protocol/tv";
 import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import { lazy, Suspense } from "preact/compat";
@@ -7,7 +8,7 @@ import { thumbnailFor } from "../../two-player-shared/src/shell/thumbnails";
 import "../../two-player-shared/src/online/party/tv-fonts.css";
 
 import { Poker } from "./Poker";
-import { detail, note, tally } from "./phoneLabels";
+import { detail, note, tableLabels, tally } from "./phoneLabels";
 import { Race } from "./Race";
 
 const PhoneBoard = lazy(() => import("./PhoneBoard").then((m) => ({ default: m.PhoneBoard })));
@@ -111,8 +112,9 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
     );
   if (f.live || final) {
     const phone = final ? last.phone : f.phone;
-    const score = phone && tally(phone);
-    const hint = phone && (f.paused ? "Paused" : note(phone));
+    const table = board && "game" in board ? tableLabels(board) : undefined;
+    const score = phone ? tally(phone) : table;
+    const hint = (phone || table) && f.paused ? "Paused" : phone ? note(phone) : table?.hint;
     const slug = final ? last.game : game;
     const art = slug && thumbnailFor(slug);
     const check = board && "position" in board && board.status.kind === "check";
@@ -128,7 +130,7 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
             <PhoneBoard position={phone} lastCell={final ? last.lastCell : f.lastCell} />
           </Suspense>
         ) : board ? (
-          <PublicBoard board={board} />
+          <PublicBoard board={board} names={players.map((m) => m.name)} />
         ) : (
           <div class="tv-art">
             {art && <img src={art} alt="" />}
@@ -156,13 +158,15 @@ export function Room({ frame: f, leave }: { frame: TvFrame; leave: () => void })
                   <small>
                     {phone
                       ? detail(phone, i)
-                      : board
-                        ? i
-                          ? "Blue"
-                          : "Red"
-                        : f.scores?.[i] !== undefined
-                          ? f.scores[i] + (slug === "poker" ? " chips" : " points")
-                          : ""}
+                      : table
+                        ? table.sides[i]
+                        : board
+                          ? i
+                            ? "Blue"
+                            : "Red"
+                          : f.scores?.[i] !== undefined
+                            ? f.scores[i] + (slug === "poker" ? " chips" : " points")
+                            : ""}
                     {!final && f.turn === m.seat ? (check ? " · In check" : " · To play") : ""}
                   </small>
                 </div>

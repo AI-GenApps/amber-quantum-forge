@@ -31,17 +31,19 @@ export async function picture(tv: Page, slug: string) {
       await Promise.all(document.getAnimations().map((a) => a.finished));
     });
     expect(
-      await tv.locator(".tv-phone>svg,.tv-panel,.tv-who,.tv button").evaluateAll((els) =>
-        els.every((el) => {
-          const r = el.getBoundingClientRect();
-          return (
-            r.left >= innerWidth * 0.05 &&
-            r.right <= innerWidth * 0.95 &&
-            r.top >= innerHeight * 0.05 &&
-            r.bottom <= innerHeight * 0.95
-          );
-        }),
-      ),
+      await tv
+        .locator(".tv-phone>svg,.public-board>svg,.tv-panel,.tv-who,.tv button")
+        .evaluateAll((els) =>
+          els.every((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.left >= innerWidth * 0.05 &&
+              r.right <= innerWidth * 0.95 &&
+              r.top >= innerHeight * 0.05 &&
+              r.bottom <= innerHeight * 0.95
+            );
+          }),
+        ),
     ).toBe(true);
     if (width === 1280) await capture(tv, slug);
   }

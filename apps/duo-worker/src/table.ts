@@ -5,7 +5,7 @@ import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
 import { core as faces } from "@web-games/two-player-core/games/2-mystery-faces";
 import { core as g6 } from "@web-games/two-player-core/games/6-wall-dash";
 import { core as g10 } from "@web-games/two-player-core/games/10-dice-sheet";
-import { core as g26 } from "@web-games/two-player-core/games/26-backgammon";
+import { destination, core as g26 } from "@web-games/two-player-core/games/26-backgammon";
 import { core as flip } from "@web-games/two-player-core/games/35-pair-flip";
 import { core as g45 } from "@web-games/two-player-core/games/45-checkers";
 import { core as g64 } from "@web-games/two-player-core/games/64-dot-bloom";
@@ -31,6 +31,7 @@ import {
 } from "@web-games/two-player-core/room";
 import questions from "./questions.generated.json";
 import words from "./sketch-words.generated.json";
+import type { Highlight } from "./tv-table";
 export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
   "wall-dash": g6,
   "dice-sheet": g10,
@@ -65,7 +66,13 @@ function shuffle<T>(input: readonly T[]) {
 function generator() {
   return { ...createRng(random(2 ** 32)), shuffle };
 }
-export type Round = { seq: number; seats: number[]; winner: number | null; turn: number | null } & (
+export type Round = {
+  highlight?: Highlight;
+  seq: number;
+  seats: number[];
+  winner: number | null;
+  turn: number | null;
+} & (
   | { game: ContestGame; state: Contest; contest: true; autoAt?: number }
   | { game: "poker"; state: Table }
   | { game: Exclude<TableGame, "poker">; state: unknown }
@@ -182,6 +189,16 @@ export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
     )
       return false;
     if (!core.isLegal(t.state, who, a)) return false;
+    if ("type" in a && ["backgammon", "dice-sheet-2", "shut-the-box"].includes(t.game)) {
+      if (t.game === "backgammon" && a.type === "move" && "from" in a)
+        t.highlight = { landing: destination(who, a.from, a.die) ?? "off" };
+      if (t.game === "dice-sheet-2" && a.type === "score")
+        t.highlight = { scored: { seat: who, row: a.row } };
+      if (t.game === "dice-sheet-2" && a.type === "hold") t.highlight = { changed: a.die };
+      if (t.game === "shut-the-box" && a.type === "shut")
+        t.highlight = { shut: { seat: who, tiles: a.tiles } };
+      if (a.type === "roll") delete t.highlight;
+    }
     t.state = core.apply(t.state, who, a, { rng });
     if (t.game === "pair-flip") t.state = boundedFlip(t.state);
     const result = core.outcome(t.state),

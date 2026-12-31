@@ -1,4 +1,4 @@
-import type { PhoneBoard } from "@repo/duo-protocol/tv";
+import type { Audience, PhoneBoard } from "@repo/duo-protocol/tv";
 import { positionName } from "../../two-player-shared/src/games/9-super-tic-tac-toe/layout";
 
 export function detail(p: PhoneBoard, i: number) {
@@ -80,5 +80,83 @@ export function note(p: PhoneBoard) {
       return p.board.view.completed.length ? "Box claimed · Draw again" : "";
     default:
       return "";
+  }
+}
+
+export function tableLabels(v: Audience) {
+  const sides = ["Red dot", "Blue ring"];
+  const values = v.scores;
+  switch (v.game) {
+    case "backgammon":
+      return {
+        label: "Borne off",
+        values,
+        sides,
+        hint: v.roll?.blocked
+          ? "Blocked · Turn passed"
+          : v.landing === "off"
+            ? "Checker borne off"
+            : v.remaining.length
+              ? "Move a checker"
+              : "Roll the dice",
+      };
+    case "wall-dash":
+      return {
+        label: "Steps to goal",
+        values,
+        sides,
+        hint: "Walls left · Red " + v.wallsLeft.p1 + " · Blue " + v.wallsLeft.p2,
+      };
+    case "dot-bloom":
+      return {
+        label: "Flowers",
+        values,
+        sides: ["Round petals", "Pointed petals"],
+        hint: v.bursts ? v.bursts + " burst" + (v.bursts === 1 ? "" : "s") : "Grow a flower",
+      };
+    case "pair-flip":
+      return {
+        label: "Pairs",
+        values,
+        sides,
+        hint:
+          v.recent.length === 2
+            ? v.cards.some((c) => c.state === "up")
+              ? "No match"
+              : "Match · Flip again"
+            : "Find a pair",
+      };
+    case "card-chase":
+      return {
+        label: "Progress",
+        values,
+        sides,
+        hint:
+          v.phase === "move"
+            ? "Play the card"
+            : v.last?.kind === "pass"
+              ? "No move · Turn passed"
+              : v.extra
+                ? "Draw again"
+                : v.last?.kind === "swap"
+                  ? "Swapped pawns"
+                  : v.last?.bumped != null
+                    ? "Sent back to base"
+                    : "Draw a card",
+      };
+    case "shut-the-box":
+      return {
+        label: "Open total",
+        values,
+        sides: ["Top", "Bottom"],
+        hint: v.stuck ? "No tiles fit" : v.phase === "shut" ? "Shut tiles" : "Lowest total wins",
+      };
+    case "dice-sheet-2":
+      return {
+        label: "Points",
+        values,
+        sides: ["Left", "Right"],
+        hint: v.rolled ? "Roll " + (3 - v.rollsLeft) + " of 3" : "Ready to roll",
+      };
   }
 }

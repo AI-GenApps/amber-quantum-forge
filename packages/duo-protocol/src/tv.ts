@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { audience } from "./audience";
 import { boards } from "./boards";
 import { contest } from "./contest";
 import { scores, views } from "./index";
@@ -13,7 +14,8 @@ export const tvAction = z.union([
   z.strictObject({ disconnect: id }),
   z.strictObject({ check: z.literal(true) }),
 ]);
-export const publicBoard = z.union([boards[0], boards[1]]);
+export const publicBoard = z.union([boards[0], boards[1], audience]);
+export type Audience = z.infer<typeof audience>;
 export type PublicBoard = z.infer<typeof publicBoard>;
 const seat = z.int().min(1).max(5);
 const amount = z.int().nonnegative();

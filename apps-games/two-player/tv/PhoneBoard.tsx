@@ -15,7 +15,6 @@ import "../../two-player-shared/src/games/55-bubble-nim/bubbleNim.css";
 import "../../two-player-shared/src/games/58-mancala/mancala.css";
 import "../../two-player-shared/src/games/84-dots-and-boxes/dots.css";
 import "../../two-player-shared/src/games/9-super-tic-tac-toe/superTicTacToe.css";
-import "./phone.css";
 
 const size = { width: 400, height: 400, statusTop: 0 };
 const common = { seat: "p1", testId: "tv-board" } as const;

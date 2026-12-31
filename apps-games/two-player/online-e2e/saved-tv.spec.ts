@@ -1,3 +1,4 @@
+import "./tv-table";
 import "./tv-phone";
 import "./tv-sketch";
 import "./tv-quiz";

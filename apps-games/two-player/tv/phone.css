@@ -18,5 +18,5 @@
 .tv-phone .sttt-small{transition:none}
 .tv-phone .bn-halo{stroke:#ffcd35;stroke-width:4}
 .tv-board-note{font-size:3.7vh;line-height:1.15}
-.tv-split:has(.tv-phone) header b{font-size:5.1vh;line-height:1.05}
+.tv-split:has(.tv-phone,.public-board [data-move]) header b{font-size:5.1vh;line-height:1.05}
 @media(prefers-reduced-motion:reduce){.tv-phone *{animation:none!important;transition:none!important}}

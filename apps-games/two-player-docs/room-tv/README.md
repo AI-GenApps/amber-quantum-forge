@@ -12,119 +12,69 @@ To take new pictures, run `online-e2e/saved-tv.spec.ts` in `apps-games/two-playe
 
 ## Connecting
 
-**Connect a TV**
+**Connect a TV**<br>![Connect a TV](tv/01-connect.png)
 
-![Connect a TV](tv/01-connect.png)
+**Room lobby**<br>![Room lobby](tv/02-lobby.png)
 
-**Room lobby**
+**Leave confirmation**<br>![Leave confirmation](tv/leave-confirm.png)
 
-![Room lobby](tv/02-lobby.png)
-
-**Leave confirmation**
-
-![Leave confirmation](tv/leave-confirm.png)
-
-**Phone: Show on TV**
-
-![Phone: Show on TV](phone/show-on-tv.png)
+**Phone: Show on TV**<br>![Phone: Show on TV](phone/show-on-tv.png)
 
 ## Chess
 
-**Playing, with the last move highlighted**
+**Playing, with the last move highlighted**<br>![Playing, with the last move highlighted](tv/chess-playing.png)
 
-![Playing, with the last move highlighted](tv/chess-playing.png)
+**Result and who plays next**<br>![Result and who plays next](tv/chess-result.png)
 
-**Result and who plays next**
-
-![Result and who plays next](tv/chess-result.png)
-
-**Phone: watching**
-
-![Phone: watching](phone/chess-watching.png)
+**Phone: watching**<br>![Phone: watching](phone/chess-watching.png)
 
 ## Checkers
 
-**Playing**
-
-![Playing](tv/checkers-playing.png)
+**Playing**<br>![Playing](tv/checkers-playing.png)
 
 ## Poker
 
-**River: players' cards stay hidden**
+**River: players' cards stay hidden**<br>![River: players' cards stay hidden](tv/poker-river.png)
 
-![River: players' cards stay hidden](tv/poker-river.png)
+**Showdown**<br>![Showdown](tv/poker-showdown.png)
 
-**Showdown**
-
-![Showdown](tv/poker-showdown.png)
-
-**Result**
-
-![Result](tv/poker-result.png)
+**Result**<br>![Result](tv/poker-result.png)
 
 ## Snakes & Ladders
 
-**Playing**
+**Playing**<br>![Playing](tv/snakes-ladders-playing.png)
 
-![Playing](tv/snakes-ladders-playing.png)
-
-**Result**
-
-![Result](tv/snakes-ladders-result.png)
+**Result**<br>![Result](tv/snakes-ladders-result.png)
 
 ## Ten Pin Bowling
 
-**Playing**
+**Playing**<br>![Playing](tv/ten-pin-bowling-playing.png)
 
-![Playing](tv/ten-pin-bowling-playing.png)
+**Result**<br>![Result](tv/ten-pin-bowling-result.png)
 
-**Result**
+**Phone: your turn**<br>![Phone: your turn](phone/ten-pin-bowling-acting.png)
 
-![Result](tv/ten-pin-bowling-result.png)
-
-**Phone: your turn**
-
-![Phone: your turn](phone/ten-pin-bowling-acting.png)
-
-**Phone: someone else's turn**
-
-![Phone: someone else's turn](phone/ten-pin-bowling-waiting.png)
+**Phone: someone else's turn**<br>![Phone: someone else's turn](phone/ten-pin-bowling-waiting.png)
 
 ## Dart Board
 
-**Playing**
+**Playing**<br>![Playing](tv/dart-board-playing.png)
 
-![Playing](tv/dart-board-playing.png)
+**Result**<br>![Result](tv/dart-board-result.png)
 
-**Result**
+**Phone: your turn**<br>![Phone: your turn](phone/dart-board-acting.png)
 
-![Result](tv/dart-board-result.png)
-
-**Phone: your turn**
-
-![Phone: your turn](phone/dart-board-acting.png)
-
-**Phone: someone else's turn**
-
-![Phone: someone else's turn](phone/dart-board-waiting.png)
+**Phone: someone else's turn**<br>![Phone: someone else's turn](phone/dart-board-waiting.png)
 
 ## Dice Sheet
 
-**Playing**
+**Playing**<br>![Playing](tv/dice-sheet-playing.png)
 
-![Playing](tv/dice-sheet-playing.png)
+**Result**<br>![Result](tv/dice-sheet-result.png)
 
-**Result**
+**Phone: your turn**<br>![Phone: your turn](phone/dice-sheet-acting.png)
 
-![Result](tv/dice-sheet-result.png)
-
-**Phone: your turn**
-
-![Phone: your turn](phone/dice-sheet-acting.png)
-
-**Phone: someone else's turn**
-
-![Phone: someone else's turn](phone/dice-sheet-waiting.png)
+**Phone: someone else's turn**<br>![Phone: someone else's turn](phone/dice-sheet-waiting.png)
 
 ## Ludo
 
@@ -297,3 +247,35 @@ The newest line glows. An X or O identifies each completed box, and the player c
 Gold rings show the bubbles just taken. The TV counts how many are left. Whoever takes the last bubble loses the round.
 
 ![Bubble Nim with the latest bubble marked](tv/bubble-nim.png)
+
+## Boards from the room
+
+Local 1280×720 captures from 31 December 2026 with two players and a watcher. The TV and watching phones use the same orientation. Look for a solid dot on red pieces and an open ring on blue pieces. Gold marks the latest play.
+
+### Backgammon
+The numbers beside the names count checkers borne off. The board shows pips, the bar, the roll and the dice left to play. Stacks over five show the total on the last checker. An empty bar has no checker.
+![Backgammon with the last landing highlighted](tv/backgammon.png)
+
+### Wall Dash
+Each goal carries a name. The scores count steps along the shortest open route. Solid and striped walls belong to different players.
+![Two pawns approaching each other between walls](tv/wall-dash.png)
+
+### Dot Bloom
+Count the round or pointed petals in a cell. Four petals burst into neighbouring cells. The scores count flowers.
+![The two flower shapes after several bursts](tv/dot-bloom.png)
+
+### Dice Sheet 2
+Compare both columns across all eleven rows. A dash means the row is still open. Held dice have gold rims.
+![Two scoresheets and a held die](tv/dice-sheet-2.png)
+
+### Shut the Box
+A slash marks a shut tile. The open tiles add up to each score. Lowest wins.
+![Two rails and the sum of the roll](tv/shut-the-box.png)
+
+### Pair Flip
+Dots and rings mark claimed pairs. A mismatch stays visible until the next flip. The TV gets no faces for cards lying face down.
+![Pair Flip with two cards outlined](tv/pair-flip.png)
+
+### Card Chase
+Follow the pawns around the track. The dot and ring beside the centre counts show how many pawns each player has brought home. The table shows the drawn card and up to three recent discards. Scores add up the progress of all three pawns.
+![Card Chase with public cards and the deck count](tv/card-chase.png)
