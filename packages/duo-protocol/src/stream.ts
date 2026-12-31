@@ -1,5 +1,9 @@
 import { z } from "zod";
+import { arenas } from "./arenas";
 import { count, type Snapshot, scores, seat, snapshot, token, winner } from "./index";
+import { lanes } from "./lanes";
+import { shots } from "./shots";
+import { sports } from "./sports";
 
 const n = z.number(),
   flag = z.boolean();
@@ -27,6 +31,10 @@ const choices = z.object({
   revealed: z.object({ p1: pick, p2: pick }).nullable(),
 });
 const games = {
+  ...arenas,
+  ...sports,
+  ...lanes,
+  ...shots,
   "air-hockey": z.object({
     ...base,
     puck: body,
@@ -103,7 +111,12 @@ export function decode(raw: unknown) {
   const view = games[result.data.game].safeParse(result.data.view);
   if (view.success) return { ...result.data, view: view.data } as PictureFrame;
 }
-export function project(game: StreamGame, matchId: string, state: Snapshot) {
+export function project(
+  game: StreamGame,
+  matchId: string,
+  state: Snapshot,
+  second?: () => unknown,
+) {
   let view = state.view;
   if (game === "rock-paper-scissors") {
     const v = z
@@ -123,6 +136,7 @@ export function project(game: StreamGame, matchId: string, state: Snapshot) {
       revealed: phase === "pick" ? null : revealed,
     };
   }
+  if (Object.hasOwn(lanes, game)) view = { p1: view, p2: second?.() };
   const { revision: _, ...rest } = state;
   return decode({ ...rest, game, matchId, view });
 }
@@ -132,6 +146,14 @@ export function pictureKey(frame: PictureFrame) {
     ...frame,
     tick: undefined,
     countdown: Math.ceil(frame.countdown / 60),
-    view: { ...frame.view, tick: undefined, stageAge: undefined },
+    view: {
+      ...frame.view,
+      tick:
+        (frame.game === "bag-toss" && frame.view.phase === "slide") ||
+        (frame.game === "cup-toss" && frame.view.phase === "flight")
+          ? frame.tick
+          : undefined,
+      stageAge: undefined,
+    },
   });
 }

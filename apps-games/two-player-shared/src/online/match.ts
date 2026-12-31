@@ -164,6 +164,9 @@ export class Match {
     this.blend = null;
     cancelAnimationFrame(this.raf);
   }
+  secondView() {
+    return this.runner?.view("p2");
+  }
   private project(seat: Seat): Snapshot {
     const runner = this.runner;
     if (!runner) throw new Error("Only the host projects a view");
@@ -171,16 +174,9 @@ export class Match {
     const { phase, round, countdown, scores, winner } = match;
     const parsed = validateView(this.slug, runner.view(seat), views);
     if (!parsed.success) throw new Error(`Invalid seat view for ${this.slug}`);
-    return {
-      phase,
-      round,
-      countdown,
-      scores: { ...scores },
-      winner,
-      tick,
-      revision: this.revision,
-      view: parsed.data,
-    };
+    const revision = this.revision;
+    const view = parsed.data;
+    return { phase, round, countdown, scores: { ...scores }, winner, tick, revision, view };
   }
   restoreResult(state: Snapshot) {
     const view = validateView(this.slug, state.view, views);

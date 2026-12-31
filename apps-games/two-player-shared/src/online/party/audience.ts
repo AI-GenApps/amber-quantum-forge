@@ -35,7 +35,7 @@ export function audience(
     tick = state.tick;
     phase = state.phase;
     try {
-      const frame = module.project(game, tools.matchId, state);
+      const frame = module.project(game, tools.matchId, state, () => pair.match?.secondView());
       if (!frame) return;
       const key = module.pictureKey(frame);
       if (key !== previous && s.picture(frame)) previous = key;

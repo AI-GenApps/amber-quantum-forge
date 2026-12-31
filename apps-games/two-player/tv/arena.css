@@ -1,0 +1,35 @@
+.tv-lane{position:relative;width:100%;height:100%}
+.tv-live[data-arena=true] .tv-field{height:80vh}
+.tv-live[data-arena=true][data-layout=across] .tv-surface{width:79vh;height:108vh}
+.tv-live[data-layout=lanes] .tv-surface{display:flex}
+.tv-live[data-layout=lanes] .tv-lane{width:50%;overflow:hidden}
+.tv-live[data-layout=lanes] .tv-lane:after{content:"";position:absolute;inset:0;border-top:1.4vh solid #ed5446}
+.tv-live[data-layout=lanes] .tv-lane+.tv-lane:after{border-color:#5b83ff}
+.tv-field :is(button,input,[role=slider],[role=button],.stack__next,.stack__bar,.sf-shield__aim){display:none!important}
+.tv-live[data-arena=true] .tv-lane>div{height:100%}
+.tv-field :is(.bs-head,.tank-seat__sticks,.rag__zones,.rag__clock,.pd__pad,.fh-btn,.fh__bar,.crown__meter,.rb-goal,.bt-round,[data-testid^=ice-stick-],[data-testid^=wheelie-brake-],[data-testid^=wheelie-throttle-],[data-testid^=wheelie-rival-],[data-testid^=fh-rival-tank-]){display:none!important}
+.tv-live:is([data-game=wheelie],[data-game=flow-hoops],[data-game=stampede]) .tv-field{height:54vh}
+.tv-live[data-game=wheelie] .tv-lane>div{transform:translateY(14%)}
+.tv-live[data-game=car-clash] .tv-surface{transform:scale(1.4)}
+.tv-live[data-game=rag-kick] .tv-surface{transform:scaleX(-1) rotate(-90deg)}
+.tv-live[data-game=cracking-ice] .tv-surface{transform:translateX(-4vh) rotate(90deg) scale(1.09)}
+.tv-live[data-game=flow-hoops] .tv-lane>div{transform:translateY(12%) scale(1.45)}
+.tv-field :is(.rb-aim,[data-testid^=ice-pad-],.bb-arm__track,.bb-arm__fill){display:none}
+.tv-field .stack__scene{height:100%}
+.tv-live[data-game=bag-toss] .tv-surface{transform:rotate(90deg);height:105vh;width:78vh;position:absolute}
+.tv-field .bt-tally{display:none}
+.tv-field :is(.rr-aim,.sp-head,.sp-dim,.cd-stop,.cd-head,[data-testid^=fish-target-],[data-testid=preview],[data-testid=hole-card],.ham-cap-label,.ham-hit--rival){display:none!important}
+.tv-lane[data-hidden-hit=true] [data-testid=hammer-needle]{display:none}
+.tv-field :is(.sf-hp,.sf-throwno,.sf-ring,.pt-gizmo,.kg-guide,.pt-foot,.pt-svg [data-testid^=hud-],[data-testid=power-bar],.cd-bars,.sp-svg g:has(>.sp-badge),[data-testid^=flicks-],.ham-box,.tt__pads,.rd-hints,.bm-pad,.bm__ring,.cd__track,.hf-hoop--wait,.hf-hoop--wait~.hf-hoop__front,.cs-ring-track,.cs-ring){display:none!important}
+.tv-live[data-game=mini-golf] .tv-surface{transform:rotate(90deg) scale(1.35);height:104vh;width:78vh;position:absolute}
+.tv-live[data-game=sling-puck] .tv-surface{transform:rotate(90deg) scale(1.12)}
+.tv-live:is([data-game=hammer-strike],[data-game=mole-pop],[data-game=castle-smash]) .tv-field{height:65vh}
+.tv-live[data-game=hammer-strike] .tv-field{background:#373451}
+.tv-live[data-game=beat-match] .tv-lane:before{content:"";position:absolute;inset:auto 10% calc(12px + 84px);height:3px;background:#fff9;z-index:2}
+.tv-live[data-game=flip-runner] .tv-lane{filter:brightness(1.35)}
+.tv-live[data-game=mole-pop] .tv-lane>div{transform:translateY(6%)}
+.tv-live[data-game=castle-smash] .tv-lane>div{transform:translateY(5%)}
+.tv-field :is(.splat__digits,.splat__bars){display:none}
+.tv-field :is(.fs__clock,.hd__bar,.mg-flower,.fr__hud,.fish__gaplabel,.ham-num,.bb-wind__chevrons){display:none!important}
+.tv-field .fr-body{fill:var(--fr-own)}
+.tv-field .fr-visor{fill:#fffdf5}

@@ -9,10 +9,13 @@ import {
   Pictogram,
 } from "../../two-player-shared/src/games/37-rock-paper-scissors/Pictogram";
 import { preloadGame } from "../../two-player-shared/src/online/loader";
+import { across, arenaScore, audienceView, paired as hasLanes, locked, progress } from "./arena";
 import { watchPicture } from "./pictures";
 import "./live.css";
+import "./arena.css";
+import { smooth } from "./motion";
 
-const layout: Record<StreamGame, string> = {
+const layout: Partial<Record<StreamGame, string>> = {
   "air-hockey": "across",
   "mini-soccer": "across",
   "pool-8": "across",
@@ -49,12 +52,26 @@ function Drawing({ frame: f }: { frame: PictureFrame }) {
     };
   }, [f.game]);
   useLayoutEffect(() => {
+    if (
+      !layout[f.game] &&
+      box.current &&
+      f.phase === "playing" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      smooth(box.current);
     if (f.game !== "circuit-cars" && f.game !== "track-racers") return;
     for (const car of box.current?.querySelectorAll<SVGGElement>(
       ".cars-racer,[data-s][data-speed]",
     ) ?? [])
       car.transform.baseVal.consolidate();
   }, [f, mod, size]);
+  const flight = useRef<PictureFrame | undefined>(undefined);
+  if (f.game === "cup-toss" || f.game === "bag-toss") {
+    const prev = flight.current;
+    if (prev?.game === f.game && prev.view.phase === f.view.phase)
+      f = { ...f, view: { ...f.view, last: prev.view.last } } as PictureFrame;
+    flight.current = f;
+  }
   if (failed) throw Error("Game drawing unavailable");
   if (f.game === "rock-paper-scissors")
     return (
@@ -81,23 +98,34 @@ function Drawing({ frame: f }: { frame: PictureFrame }) {
       </div>
     );
   const Seat = mod?.Seat;
+  const paired = hasLanes(f);
+  const sides: ("p1" | "p2")[] = paired ? ["p1", "p2"] : ["p1"];
   return (
     <div class="tv-surface" ref={box} inert>
-      {Seat && size.width > 0 && (
-        <Seat
-          view={f.view}
-          phase={f.phase}
-          scores={f.scores}
-          seat="p1"
-          online={f.game === "air-hockey"}
-          mode="friend"
-          size={size}
-          isBot={false}
-          feel={feel}
-          submit={submit}
-          reducedMotion={matchMedia("(prefers-reduced-motion: reduce)").matches}
-        />
-      )}
+      {sides.map((seat) => (
+        <div
+          key={seat}
+          class="tv-lane"
+          data-side={seat}
+          data-hidden-hit={f.game === "hammer-strike" && f.view[seat].phase === "swinging"}
+        >
+          {Seat && size.width > 0 && (
+            <Seat
+              view={audienceView(f, seat)}
+              phase={f.phase}
+              scores={f.scores}
+              seat={seat}
+              online={!layout[f.game] || f.game === "air-hockey"}
+              mode="friend"
+              size={paired ? { width: size.width / 2, height: size.height } : size}
+              isBot={false}
+              feel={feel}
+              submit={submit}
+              reducedMotion={matchMedia("(prefers-reduced-motion: reduce)").matches}
+            />
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -115,7 +143,7 @@ function label(f: PictureFrame, side: "p1" | "p2") {
     case "carrom":
       return [f.view.left[side], f.game === "carrom" ? "Pucks left" : "Balls left"];
     default:
-      return [f.scores[side], "Wins"];
+      return arenaScore(f, side);
   }
 }
 export function Live({
@@ -154,17 +182,23 @@ export function Live({
           : Math.ceil(f.view.timeLeft) + " s left"
         : f.game === "circuit-cars"
           ? Math.ceil(f.view.left / 60) + " s left"
-          : "Round " + f.round;
+          : progress(f);
   return (
     <section
       class="tv-live"
       data-game={f.game}
-      data-layout={layout[f.game]}
+      data-layout={
+        layout[f.game] ?? (hasLanes(f) ? "lanes" : across.has(f.game) ? "across" : "field")
+      }
+      data-arena={!layout[f.game]}
       data-phase={f.phase}
       data-tick={f.tick}
     >
       <div class="tv-field tv-card">
-        <Drawing key={f.round} frame={f} />
+        <Drawing
+          key={f.game + f.round + ("holeNo" in f.view ? "-" + f.view.holeNo : "")}
+          frame={f}
+        />
       </div>
       <div class="tv-panel">
         <header>
@@ -174,7 +208,15 @@ export function Live({
         <div class="tv-card tv-yellow tv-win">{result || status}</div>
         {(["p1", "p2"] as const).map((side, i) => {
           const [value, unit] = label(f, side);
-          const turn = "turn" in f.view && f.view.turn === side && !result;
+          const turn =
+            !result &&
+            ("active" in f.view
+              ? f.view.phase === "turn" && f.view.active === side
+              : "turn" in f.view
+                ? f.view.turn === side
+                : "thrower" in f.view
+                  ? f.view.thrower === side
+                  : "shooter" in f.view && f.view.shooter === side);
           return (
             <div key={side} class="tv-card tv-who" data-turn={turn}>
               <span class="tv-avatar" data-seat={i + 1}>
@@ -185,7 +227,7 @@ export function Live({
                   {room.members.find((m) => m.seat === seats?.[i])?.name ?? "Former player"}
                 </b>
                 <small>
-                  {i ? "Blue" : "Red"} · {unit}
+                  {i ? "Blue" : "Red"} · {locked(f, side) ? "Locked ✓" : unit}
                 </small>
               </div>
               <strong>{value}</strong>

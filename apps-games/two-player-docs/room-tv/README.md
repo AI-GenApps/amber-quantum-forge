@@ -207,75 +207,54 @@ Revision 1 uses an original pencil and looping stroke drawn in `scripts/themes/s
 These are local 1280×720 captures from two phones playing in a saved room. Up to three more people can watch. The yellow player card shows whose turn it is. The large numbers count rounds won, small boards won, discs, seeds stored or boxes. Room wins appear in the line-up. After a connection drops, the TV can catch up from the latest position.
 
 ### Tic Tac Toe
-
 Gold outlines the last square. A line crosses the [winning three](tv/tic-tac-toe-result.png). The final board stays for up to 20 seconds, even after reloading the TV. The scores count rounds won, up to three wins or five rounds.
-
 ![Tic Tac Toe with four marks](tv/tic-tac-toe.png)
 
 ### Four in a Row
-
 Red discs have dots and blue discs have rings. The latest drop has a gold rim. The winning run lights up at the end of each round.
-
 ![Four in a Row after ten drops](tv/four-in-a-row.png)
 
 ### Super Tic Tac Toe
-
 A small gold outline marks the last move. The large gold frame and the words beside the board tell you where to play next. A large X or O marks a won board.
-
 ![Super Tic Tac Toe with a won board and the next board marked](tv/super-tic-tac-toe.png)
 
 ### Reversi
-
 The gold square marks the new disc. Lighter outlines show which discs flipped. The player cards count discs.
-
 ![Reversi with the last move and flipped discs](tv/reversi.png)
 
 ### Mancala
-
 Each pit shows seeds and a number. The stores sit at the ends. Gold marks the pit just emptied, and the TV calls out an extra turn.
-
 ![Mancala after a move that earns another turn](tv/mancala.png)
 
 ### Dots and Boxes
-
 The newest line glows. An X or O identifies each completed box, and the player cards show the totals.
-
 ![Dots and Boxes with boxes claimed by both players](tv/dots-and-boxes.png)
 
 ### Bubble Nim
-
 Gold rings show the bubbles just taken. The TV counts how many are left. Whoever takes the last bubble loses the round.
-
 ![Bubble Nim with the latest bubble marked](tv/bubble-nim.png)
 
 ## Boards from the room
 
 Local 1280×720 captures from 31 December 2026 with two players and a watcher. The TV and watching phones use the same orientation. Look for a solid dot on red pieces and an open ring on blue pieces. Gold marks the latest play.
-
 ### Backgammon
 The numbers beside the names count checkers borne off. The board shows pips, the bar, the roll and the dice left to play. Stacks over five show the total on the last checker. An empty bar has no checker.
 ![Backgammon with the last landing highlighted](tv/backgammon.png)
-
 ### Wall Dash
 Each goal carries a name. The scores count steps along the shortest open route. Solid and striped walls belong to different players.
 ![Two pawns approaching each other between walls](tv/wall-dash.png)
-
 ### Dot Bloom
 Count the round or pointed petals in a cell. Four petals burst into neighbouring cells. The scores count flowers.
 ![The two flower shapes after several bursts](tv/dot-bloom.png)
-
 ### Dice Sheet 2
 Compare both columns across all eleven rows. A dash means the row is still open. Held dice have gold rims.
 ![Two scoresheets and a held die](tv/dice-sheet-2.png)
-
 ### Shut the Box
 A slash marks a shut tile. The open tiles add up to each score. Lowest wins.
 ![Two rails and the sum of the roll](tv/shut-the-box.png)
-
 ### Pair Flip
 Dots and rings mark claimed pairs. A mismatch stays visible until the next flip. The TV gets no faces for cards lying face down.
 ![Pair Flip with two cards outlined](tv/pair-flip.png)
-
 ### Card Chase
 Follow the pawns around the track. The dot and ring beside the centre counts show how many pawns each player has brought home. The table shows the drawn card and up to three recent discards. Scores add up the progress of all three pawns.
 ![Card Chase with public cards and the deck count](tv/card-chase.png)
@@ -283,17 +262,38 @@ Follow the pawns around the track. The dot and ring beside the centre counts sho
 ## Live phone games · local captures at 1280×720
 
 These TV captures replay public frames from seeded local matches with test names. Leave TV stays beside the title. Unchanged boards send no repeated pictures.
-### Air Hockey
-Both goals and paddles share one rink. The counters show goals won across rounds. ![Air Hockey after two goals](tv/air-hockey.png)
-### Mini Soccer
-Red attacks to the right. Follow the ball, both keepers, goals and time left. ![Mini Soccer](tv/mini-soccer.png)
-### Circuit Cars
-The TV holds the track still and shows each driver's lap and the race clock. ![Circuit Cars](tv/circuit-cars.png)
-### Pool 8
-The highlighted name has the shot. Each counter shows how many coloured balls remain. Aiming guides stay on the phone. ![Pool 8](tv/pool-8.png)
-### Carrom
-Watch the striker, queen status and pucks left. The slider and aiming line stay on the phone. ![Carrom](tv/carrom.png)
-### Track Racers
-Both cars run on the same oval. The outside and inside lanes stay in view. ![Track Racers](tv/track-racers.png)
-### Rock Paper Scissors
-A check shows who has chosen. Both throws appear together at the reveal. ![Rock Paper Scissors](tv/rock-paper-scissors.png)
+
+| | | |
+| --- | --- | --- |
+| **Air Hockey**<br>Both goals and paddles share one rink. The counters show goals won across rounds.<br>![Air Hockey after two goals](tv/air-hockey.png) | **Mini Soccer**<br>Red attacks to the right. Follow the ball, both keepers, goals and time left.<br>![Mini Soccer](tv/mini-soccer.png) | **Circuit Cars**<br>The TV holds the track still and shows each driver's lap and the race clock.<br>![Circuit Cars](tv/circuit-cars.png) |
+| **Pool 8**<br>The highlighted name has the shot. Each counter shows how many coloured balls remain. Aiming guides stay on the phone.<br>![Pool 8](tv/pool-8.png) | **Carrom**<br>Watch the striker, queen status and pucks left. The slider and aiming line stay on the phone.<br>![Carrom](tv/carrom.png) | **Track Racers**<br>Both cars run on the same oval. The outside and inside lanes stay in view.<br>![Track Racers](tv/track-racers.png) |
+| **Rock Paper Scissors**<br>A check shows who has chosen. Both throws appear together at the reveal.<br>![Rock Paper Scissors](tv/rock-paper-scissors.png) |  |  |
+
+## Shared boards and arenas · local captures at 1280×720
+
+| | | |
+| --- | --- | --- |
+| Cup Toss<br>![Cup Toss](tv/cup-toss.png) | Bullseye Bow<br>![Bullseye Bow](tv/bullseye-bow.png) | Critter Stack<br>![Critter Stack](tv/critter-stack.png) |
+| Bamboo Slice<br>![Bamboo Slice](tv/bamboo-slice.png) | Bag Toss<br>![Bag Toss](tv/bag-toss.png) | Wobble Stack<br>![Wobble Stack](tv/wobble-stack.png) |
+| Block Hop<br>![Block Hop](tv/block-hop.png) | One-Wheel Wonder<br>![One-Wheel Wonder](tv/wheelie.png) | Flow Hoops<br>![Flow Hoops](tv/flow-hoops.png) |
+| Boulder Leap<br>![Boulder Leap](tv/stampede.png) | Court Hop<br>![Court Hop](tv/court-hop.png) | Spinner Bowl<br>![Spinner Bowl](tv/spinner-bowl.png) |
+| Tank Duel<br>![Tank Duel](tv/tank-duel.png) | Shield Fleet<br>![Shield Fleet](tv/shield-fleet.png) | Crab Volley<br>![Crab Volley](tv/crab-volley.png) |
+| Cop and Robber<br>![Cop and Robber](tv/cop-and-robber.png) | Rocket Barrage<br>![Rocket Barrage](tv/rocket-barrage.png) | Frog Flies<br>![Frog Flies](tv/frog-flies.png) |
+| Beetle Ball<br>![Beetle Ball](tv/beetle-ball.png) | Crown Chase<br>![Crown Chase](tv/crown-chase.png) | Rag Kick<br>![Rag Kick](tv/rag-kick.png) |
+| Cracking Ice<br>![Cracking Ice](tv/cracking-ice.png) | Flip Wrestle<br>![Flip Wrestle](tv/flip-wrestle.png) | Cheese Dash<br>![Cheese Dash](tv/cheese-dash.png) |
+| Spike Grid<br>![Spike Grid](tv/spike-grid.png) | Car Clash<br>![Car Clash](tv/car-clash.png) | Brick Rally<br>![Brick Rally](tv/brick-rally.png) |
+| Table Tennis<br>![Table Tennis](tv/table-tennis.png) | Bumper Arena<br>![Bumper Arena](tv/bumper-arena.png) | Pinball Duel<br>![Pinball Duel](tv/pinball-duel.png) |
+| Comet Swoop<br>![Comet Swoop](tv/star-catcher.png) | Otter Splash<br>![Otter Splash](tv/beach-ball.png) | Hoops Duel<br>![Hoops Duel](tv/hoops-duel.png) |
+| Blade Toss<br>![Blade Toss](tv/blade-toss.png) | Ice Waddle<br>![Ice Waddle](tv/ice-waddle.png) |  |
+
+## Races, shots and reveals · local captures at 1280×720
+
+| | | |
+| --- | --- | --- |
+| Snow Fight<br>![Snow Fight](tv/snow-fight.png) | Putt Shot<br>![Putt Shot](tv/putt-shot.png) | Cliff Cannons<br>![Cliff Cannons](tv/cannon-duel.png) |
+| Flick Soccer<br>![Flick Soccer](tv/flick-soccer.png) | Glacier Flick<br>![Glacier Flick](tv/sling-puck.png) | Mini Golf<br>![Mini Golf](tv/mini-golf.png) |
+| Power Kick Golf<br>![Power Kick Golf](tv/power-kick-golf.png) | Spot Kicks<br>![Spot Kicks](tv/spot-kicks.png) | Hammer Strike<br>![Hammer Strike](tv/hammer-strike.png) |
+| Flip Runner<br>![Flip Runner](tv/flip-runner.png) | Mole Pop<br>![Mole Pop](tv/mole-pop.png) | Fish Dash<br>![Fish Dash](tv/fish-dash.png) |
+| Timber Tap<br>![Timber Tap](tv/timber-tap.png) | Cab Dash<br>![Cab Dash](tv/cab-dash.png) | Reel Race<br>![Reel Race](tv/reel-race.png) |
+| Castle Smash<br>![Castle Smash](tv/castle-smash.png) | Spike Flap<br>![Spike Flap](tv/spike-flap.png) | Hoop Flap<br>![Hoop Flap](tv/hoop-flap.png) |
+| Lane Swerve<br>![Lane Swerve](tv/road-dodge.png) | Beat Match<br>![Beat Match](tv/beat-match.png) | Splat Race<br>![Splat Race](tv/splat-race.png) |

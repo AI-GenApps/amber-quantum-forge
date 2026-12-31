@@ -222,69 +222,71 @@ Core 6,018, web 2,200, Worker 300 and protocol 19 passed. One combined pilot run
 
 CI pilot 52880932614 stopped at Dice Sheet 2 move 13. Both editions briefly enabled the dice before the roll effect ran. The view now derives the initial tumble from the current roll key. Two regression tests failed before the fix and passed afterward, checking the first render, 599 ms, 600 ms and reduced motion. Pair Flip and Dot Bloom already gate input during render. The shared browser helper now checks for exactly one enabled button and clicks it in the same browser callback. All three Worker board cases passed on the rebuilt pilot, including the move 13 hold. No remote CI rerun.
 
-### Other 60 games
+### Step 7d · Remaining games
 
-This inventory estimates the work still required. Declaration means a public field allow-list, fixed layout and score label should suffice. Check late-game size and secrecy before enabling each game. Small change means a new projection or drawing adjustment first. All 60 remain off.
+Locally verified all 35 declarations and 21 small changes. The 63 live games passed seeded match checks and both TV sizes through the result. The seven added browser cases took 61.7 seconds. All 91 pilot cases passed. Cold Chess loaded 101,476 compressed JS bytes. The local gallery includes all 56 new pictures.
+
+Batch A uses shared boards and explicit public fields. Batch B adds projections for separate lanes, concealed choices and aiming. Rates include the three-byte prefix, measured over playing samples in seeded local matches. Unlisted games stay on scores.
 
 | Other game | Fit | Reason |
 | --- | --- | --- |
-| snow-fight | Small change | Drop the thrower's pull and preview, keep the flight and both forts. |
-| putt-shot | Small change | Keep the course and balls, omit unreleased shot previews. |
-| cup-toss | Declaration | Both cup sets and the last landing are public. |
-| bullseye-bow | Declaration | Both sights are available, along with arrows and totals. |
-| critter-stack | Declaration | One stack and next piece for both players. |
-| cannon-duel | Small change | Separate the flying shell and damage from the gunner's settings. |
-| flick-soccer | Small change | Show the formation and ball without the held flick. |
-| bamboo-slice | Declaration | Both cane rows and flight progress fit one view. |
-| bag-toss | Declaration | Bags, totals and thrower share one board. |
-| sling-puck | Small change | Exclude the held pull while keeping all puck positions. |
-| mini-golf | Small change | Reuse the public course projection from Putt Shot. |
-| wobble-stack | Declaration | Stack and active piece share one frame. |
-| power-kick-golf | Small change | Omit charge and trajectory before release. |
+| snow-fight | Live B · 314,206 B/min | Health, forts, flying ball and ten trail points. No aim, pull or preview. |
+| putt-shot | Live B · 524,006 B/min | Current course, balls and strokes. No shot, pull, preview or later courses. |
+| cup-toss | Live A · 220,685 B/min | Both cup racks and released landings. No swipe or aim age. |
+| bullseye-bow | Live A · 45,034 B/min | Only landed arrows. Both sights, press and turn age stay private. |
+| critter-stack | Live A · 298,686 B/min | Dropped pieces only. No hover, drop target, next hull or sequence. |
+| cannon-duel | Live B · 235,942 B/min | Terrain, shell and ten trail points. The aiming stages share one public state until launch. No lock time, angle, power or marker. |
+| flick-soccer | Live B · 424,657 B/min | Formation and moving ball. No pull or flick input. |
+| bamboo-slice | Live A · 207,363 B/min | Public star and cut path. No previous personal throw. |
+| bag-toss | Live A · 262,665 B/min | Bags and released landings. No finger input or aim age. |
+| sling-puck | Live B · 480,234 B/min | Pucks on both halves. No held puck or guide. |
+| mini-golf | Live B · 556,556 B/min | Current green, gate and balls. No pull, shot, preview or later holes. |
+| wobble-stack | Live A · 313,385 B/min | Dropped pieces only. No hover, drop target, next hull or sequence. |
+| power-kick-golf | Live B · 509,990 B/min | Current hill and balls. No aim, charge, power or preview. |
 | fleet-hunt | Score only | The seat contains a concealed fleet and incoming shots. |
 | mystery-faces | Score only | Secret identity and elimination notes would expose the deduction. |
 | animal-quiz | Score only | Private target and candidates have the same issue. |
-| spot-kicks | Small change | Send only locks until the shot and save are revealed. |
-| hammer-strike | Small change | Suppress the individual hit until both scores are public. |
+| spot-kicks | Live B · 250,666 B/min | Lock flags until reveal. No own pick, swipe, or history. |
+| hammer-strike | Live B · 290,584 B/min | Both locks and previous totals. No hit or needle angle until both strike. |
 | topping-memory | Score only | A public demo or build would give players a memory aid. |
-| flip-runner | Small change | Pair the two wall and hazard views. |
-| mole-pop | Small change | Each view contains only one player's moles. |
-| fish-dash | Small change | Pair both scrolling obstacle fields and bound row data. |
-| timber-tap | Small change | Need both branch sequences and chop counts. |
-| block-hop | Declaration | Both pad states are present. |
-| cab-dash | Small change | Pair both roads and vehicle positions. |
-| wheelie | Declaration | Both bikes and the clock are present. |
-| reel-race | Small change | Pair the two ponds and hooks. |
-| castle-smash | Small change | Show both towers and incoming shots without held cannon inputs. |
-| spike-flap | Small change | Pair each flight with its own obstacles. |
-| flow-hoops | Declaration | The view has both tanks and the current target. |
-| hoop-flap | Small change | Pair each ball and hoop. |
-| road-dodge | Small change | Need both lanes, crash states and traffic rows. |
-| stampede | Declaration | Runners and visible hazards are shared. |
-| beat-match | Small change | Combine both note streams and streaks. |
-| court-hop | Declaration | Both rackets, net, ball and server are present. |
-| spinner-bowl | Declaration | Two spinners and one bowl radius. |
-| tank-duel | Declaration | Both tanks and live shells share a field. |
-| shield-fleet | Declaration | Shields, incoming balls and hits are public. |
-| crab-volley | Declaration | Both crabs, ball and points share a court. |
-| cop-and-robber | Declaration | Both movers, cone and coins are public. Label roles per leg. |
-| rocket-barrage | Declaration | Both players, coin and active rockets are present. |
-| frog-flies | Declaration | Both frogs and the fly share coordinates. |
-| beetle-ball | Declaration | Ball, mites and both beetles share one arena. |
-| crown-chase | Declaration | Both movers, crown and banked totals are visible. |
-| rag-kick | Declaration | Two figures and the ball share a field. |
-| cracking-ice | Declaration | Skaters and ice tiles share a board. |
-| flip-wrestle | Declaration | Mat and both wrestlers are public. |
-| splat-race | Small change | Pack the paint grid. The initial seat JSON alone is 16,123 bytes. |
-| cheese-dash | Declaration | Mice, paws, cheese and scores are public. |
-| spike-grid | Declaration | Both movers, stones and waves share a grid. |
-| car-clash | Declaration | Both cars and the plank fit one frame. |
-| brick-rally | Declaration | Both ends, bricks and balls are present. |
-| table-tennis | Declaration | Shared table, ball, paddles and points. |
-| bumper-arena | Declaration | Both bumpers and deck are visible. |
-| pinball-duel | Declaration | One table with both ends and ball. |
-| star-catcher | Declaration | Both players, holes and star are visible. |
-| beach-ball | Declaration | Both players, clock and ball share the court. |
-| hoops-duel | Declaration | Ball, players, baskets and shot clock are public. |
-| blade-toss | Declaration | Both players, throws and points are visible. |
-| ice-waddle | Declaration | Both players, fish and hole are present. |
+| flip-runner | Live B · 444,825 B/min | Both corridors. Only zones within the 360-point sight range. |
+| mole-pop | Live B · 325,979 B/min | Both fields with active moles. No next wave. |
+| fish-dash | Live B · 479,388 B/min | Both lanes. Coral limited to the visible 80 units plus half a row. No drag target. |
+| timber-tap | Live B · 313,546 B/min | Both trees. Only the six displayed segments per tree. |
+| block-hop | Live A · 373,498 B/min | Both moving pads. No tap inputs. |
+| cab-dash | Live B · 610,551 B/min | Both taxis and visible traffic. No queued turns or rows beyond the horizon. |
+| wheelie | Live A · 256,989 B/min | Bike pitch and elapsed balance. No throttle or brake. |
+| reel-race | Live B · 744,726 B/min | Both ponds. No swing, guide or unreleased hook direction. |
+| castle-smash | Live B · 417,551 B/min | Both towers, visible troops and released balls. No charge, range or schedule. |
+| spike-flap | Live B · 326,424 B/min | Both birds. Only warnings already shown and current spike depths. |
+| flow-hoops | Live A · 272,590 B/min | Both tanks and active balls. No upcoming current. |
+| hoop-flap | Live B · 308,419 B/min | Both balls and current rings. Inactive ring coordinates and sway origin withheld. |
+| road-dodge | Live B · 373,739 B/min | Both roads with crashes. Only traffic within 90 ticks. |
+| stampede | Live A · 231,302 B/min | Both runners. Core filters hazards to visible warnings and obstacles. |
+| beat-match | Live B · 504,898 B/min | Both lanes and streaks. Only notes in the 96-tick scroll window. |
+| court-hop | Live A · 225,219 B/min | Both rackets and ball. No jump inputs. |
+| spinner-bowl | Live A · 217,179 B/min | Both spinners and bowl. No steering stick. |
+| tank-duel | Live A · 322,004 B/min | Public hulls, turrets and shells. No stick, aim angle or firing input. |
+| shield-fleet | Live A · 322,700 B/min | Ships, shields and flying balls. No shield targets, telegraphs or schedule. |
+| crab-volley | Live A · 277,180 B/min | Crabs and ball. No movement targets. |
+| cop-and-robber | Live A · 313,160 B/min | Role, visible cone and coins. No stick or hidden plans. |
+| rocket-barrage | Live A · 399,802 B/min | Moving launchers and rockets. No phase seed, fire inputs or next coin time. |
+| frog-flies | Live A · 339,333 B/min | Frogs and tongues. No movement targets. |
+| beetle-ball | Live A · 285,484 B/min | Beetles, mites and ball. No stick. |
+| crown-chase | Live A · 518,337 B/min | Crown and banked time. No stick. |
+| rag-kick | Live A · 303,424 B/min | Players and ball. No input directions queued. |
+| cracking-ice | Live A · 327,200 B/min | Skaters and tile damage. No stick. |
+| flip-wrestle | Live A · 261,029 B/min | Wrestlers and current wind. No input plan. |
+| splat-race | Live B · 818,845 B/min | One digit per cell owner, plus rollers and totals. No stick or paint timestamps. |
+| cheese-dash | Live A · 292,362 B/min | Mice, cheese and visible paws. No presses or spawn schedule. |
+| spike-grid | Live A · 312,867 B/min | Only active warnings and spikes. No queued moves or next wave. |
+| car-clash | Live A · 280,002 B/min | Cars and plank. No driving inputs. |
+| brick-rally | Live A · 383,120 B/min | Paddles, current bricks and balls. No held input. |
+| table-tennis | Live A · 239,434 B/min | Paddles and ball. No drag targets or held inputs. |
+| bumper-arena | Live A · 280,557 B/min | Both bumpers and deck. No stick. |
+| pinball-duel | Live A · 355,244 B/min | Flippers, ball and lit posts. No button inputs. |
+| star-catcher | Live A · 322,343 B/min | Stars and holes. No sticks or upcoming spawns. |
+| beach-ball | Live A · 313,268 B/min | Otters and ball. No steering sticks. |
+| hoops-duel | Live A · 282,875 B/min | Players, possession and ball. No controls. |
+| blade-toss | Live A · 406,500 B/min | Hands and thrown blades. No finger targets. |
+| ice-waddle | Live A · 316,771 B/min | Penguins and visible fish. No stick or pending fish. |
