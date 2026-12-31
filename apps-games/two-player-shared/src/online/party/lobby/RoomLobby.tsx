@@ -58,22 +58,28 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       : roomStatus(data, r, s.retrying);
   const close = () => show(null);
   const previous = useRef(count);
+  const summary = useRef<HTMLDivElement>(null);
   const canInvite = s.host && count < r.limit && !s.error;
   const blocked =
-    s.error ||
+    !!s.error ||
     s.retrying ||
     s.exhausted ||
     (group ? r.members.filter((m) => m.online).length < 2 : !!missing?.length);
   const needThree = r.members.filter((m) => m.online).length < 3;
   const choose = useCallback(
     (game: Choice) => {
-      if (solo || (game === "sketch-guess" && needThree)) {
+      if (blocked) {
+        // Nobody can start yet: keep the pick here and show it above the list.
+        select(game);
+        show(null);
+        summary.current?.scrollIntoView({ block: "start" });
+      } else if (solo || (game === "sketch-guess" && needThree)) {
         select(game);
         if (r.selected) s.act("reset");
         show(null);
       } else s.choose(game);
     },
-    [s, solo, r.selected, needThree],
+    [s, solo, r.selected, needThree, blocked],
   );
   useEffect(() => {
     if (
@@ -85,7 +91,6 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   }, [panel, canInvite, solo, count]);
   const picker = (
     <Picker
-      disabled={!!blocked}
       games={available}
       host={s.host}
       count={group ? 0 : count}
@@ -142,7 +147,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       </header>
       <main class="room-scroll">
         <div class="room-layout" data-solo={solo}>
-          <div class="room-summary">
+          <div class="room-summary" ref={summary}>
             {s.error ? (
               <div role="alert">{s.error}</div>
             ) : s.exhausted ? (
@@ -242,11 +247,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               </button>
             )}
           </div>
-          {!solo && !s.error && !s.browsing && (
-            <div class="room-library" inert={!!blocked}>
-              {picker}
-            </div>
-          )}
+          {!solo && !s.error && !s.browsing && <div class="room-library">{picker}</div>}
         </div>
       </main>
       {!solo && canInvite && (

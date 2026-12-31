@@ -287,6 +287,30 @@ test("Back keeps the key, an offline list retries without joining, removal can b
   await expect(removed.locator(".your-rooms")).toHaveCount(0);
   await other.close();
 });
+test("the host can search and pick the next game while the friend is away", async ({
+  page: host,
+  browser,
+}) => {
+  const other = await browser.newContext();
+  const guest = await other.newPage();
+  await enter(host, guest, await create(host));
+  await expect(guest.locator(".room-pair")).toBeVisible();
+  await guest.close();
+  await expect(host.getByText(/is away/)).toBeVisible();
+  await tile(host, "poker").click();
+  const poker = button(host, "Play Midnight Hold’em · 2 players");
+  await expect(poker).toBeInViewport();
+  await expect(poker).toBeDisabled();
+  await button(host, "Search games").click();
+  await host.getByRole("searchbox").fill("chess");
+  await host.getByRole("button", { name: /^Chess ·/ }).click();
+  await expect(button(host, "Play Chess · 2 players")).toBeInViewport();
+  const back = await list(other);
+  await open(back);
+  await button(host, "Play Chess · 2 players").click();
+  for (const p of [host, back]) await expect(button(p, "Ready")).toBeVisible();
+  await other.close();
+});
 test("leaving transfers the room menu to the remaining owner", async ({ page: host, browser }) => {
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));

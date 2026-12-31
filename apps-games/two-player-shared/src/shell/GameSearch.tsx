@@ -8,11 +8,9 @@ import "./search.css";
 export function GameSearch({
   games,
   choose,
-  disabled = false,
 }: {
   games: readonly GameEntry[];
   choose?: ((slug: string) => void) | undefined;
-  disabled?: boolean;
 }) {
   const s = useServices();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,7 +26,7 @@ export function GameSearch({
     }
   };
   function show(restore: boolean) {
-    if (disabled || dialog.current?.open) return;
+    if (dialog.current?.open) return;
     if (!restore) s.beginSearch?.();
     change(restore ? (choose ? (input.current?.value ?? "") : s.lobby.query) : "");
     setOpen(true);
@@ -47,7 +45,6 @@ export function GameSearch({
   }
   useLayoutEffect(() => {
     const el = dialog.current;
-    if (disabled) return;
     s.search = (active) => {
       if (active) show(true);
       else if (el?.open) hide();
@@ -64,7 +61,7 @@ export function GameSearch({
         if (history.state?.search) history.back();
       }
     };
-  }, [s, disabled]);
+  }, [s]);
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const el = dialog.current;
@@ -91,7 +88,6 @@ export function GameSearch({
         class="duo-button search-trigger"
         type="button"
         ref={trigger}
-        disabled={disabled}
         aria-label="Search games"
         aria-haspopup="dialog"
         onClick={() => show(false)}
@@ -156,7 +152,6 @@ export function GameSearch({
             query={query}
             clear={clear}
             select={(slug) => {
-              if (disabled) return;
               if (choose) {
                 close();
                 choose(slug);

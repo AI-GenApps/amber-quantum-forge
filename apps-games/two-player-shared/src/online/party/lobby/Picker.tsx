@@ -10,19 +10,11 @@ import { useStore } from "../../../shell/store";
 type Props = {
   games: readonly GameEntry[];
   count: number;
-  disabled: boolean;
   host: boolean;
   choose: (game: Choice) => void;
   suggestion: Choice | null;
 };
-export const Picker = memo(function Picker({
-  games,
-  count,
-  disabled,
-  host,
-  choose,
-  suggestion,
-}: Props) {
+export const Picker = memo(function Picker({ games, count, host, choose, suggestion }: Props) {
   const { favourites } = useServices();
   const saved = useStore(favourites);
   const [stars, setStars] = useState(false);
@@ -40,11 +32,7 @@ export const Picker = memo(function Picker({
           {list.length === 1 ? "1 game" : list.length + " games"}
           {count > 1 ? " for " + count : ""}
         </small>
-        <GameSearch
-          disabled={disabled}
-          games={games}
-          choose={(slug) => choose(choice.parse(slug))}
-        />
+        <GameSearch games={games} choose={(slug) => choose(choice.parse(slug))} />
       </div>
       {!host && (
         <div role="status">
