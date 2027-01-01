@@ -1,5 +1,5 @@
 import { views } from "@repo/duo-protocol";
-import { isPhoneBoard, isTable } from "@repo/duo-protocol/games";
+import { isPhoneBoard, isTable, isTurnless } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
 import { preloadGame } from "../loader";
 import { Lobby } from "../lobby";
@@ -130,10 +130,8 @@ export class Group {
     }
     if (
       game === manifest.game ||
-      game === "sketch-guess" ||
-      game === "quiz-night" ||
+      isTurnless(game) ||
       game === "crazy-eights" ||
-      game === "housie" ||
       game === "ludo" ||
       isTable(game) ||
       s.usesTable(game)

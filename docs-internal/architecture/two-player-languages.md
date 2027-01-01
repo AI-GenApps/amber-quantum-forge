@@ -151,11 +151,12 @@ Portuguese (`pt-BR`): Brazilian. Use você, with forms such as "toque" and "arra
 
 Quiz Night questions and Sketch & Guess words are content, not interface. They are English for everyone in the room, whatever language the phones use.
 
-When content exists in more languages, such as for Charades or a word game, one language must be chosen for the whole room:
+When content exists in more languages, such as for Impostor, one language is chosen for the whole room. Charades will follow the same rules:
 
-- The room stores `content: "en" | "es" | "pt-BR"` in its settings in `packages/duo-protocol`, and sends the code with the other room settings.
-- It starts as the language of the host's phone when the room is made, if the game has content in it, otherwise English. The host can change it between games.
-- The Worker picks the list by that code: one generated file for each language, and the list is fixed when a match starts. Answers are checked with the same list and with `Intl` rules of that language, so accents do not matter.
+- The room stores `content: "en" | "es" | "pt-BR"` (`contentLanguage` in `packages/duo-protocol/src/room-settings.ts`) in its style settings, and sends it with the other room settings.
+- The first time the host selects a word game, the room takes the `content` that the host's phone sends with `select`, otherwise English. The host can change it with `editRoom`; other people cannot. Changing it does not clear anyone's Ready.
+- Each word game has one aligned file in the Worker, such as `apps/duo-worker/src/impostor-words.json`, with one row per idea in all three languages. A room that changes language therefore never gets the same idea twice. The language is read once, when a match starts. A future game that checks typed answers must check them with the `Intl` rules of that language.
+- The word files never reach a client bundle; both Vite configs stop the build if one does.
 - The interface on each phone keeps its own language.
 - A game played on one device uses the language of the app, with its own choice on the start screen.
 

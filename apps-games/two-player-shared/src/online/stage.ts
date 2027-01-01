@@ -9,6 +9,7 @@ export type StageGame =
   | "crazy-eights"
   | "housie"
   | "ludo"
+  | "impostor"
   | "snakes-ladders";
 export interface StageInfo {
   turn: Seat | null;

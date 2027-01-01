@@ -547,6 +547,9 @@ export default {
   "sketch-guess": [
     "Dibuja dos veces. Elige una palabra en 10 segundos y dibuja durante 60. Adivina rápido para ganar 500–1,000 puntos. Quien dibuja gana el promedio, contando los fallos. Gana quien tenga más puntos. Si hay empate en el primer lugar, quedan en empate. Las palabras están en inglés.",
   ],
+  impostor: [
+    "Todos reciben la misma palabra secreta menos una persona: el impostor. Mantén pulsada tu carta para verla. Di una pista en voz alta cuando te toque, en dos vueltas. Después, voten quién es el impostor. Si lo descubren, aún puede sumar puntos si elige la palabra correcta. Gana quien tenga más puntos tras la última ronda.",
+  ],
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

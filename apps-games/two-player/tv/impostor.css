@@ -1,0 +1,44 @@
+.tv-contest.tv-imp{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4vh}
+.tv-imp-stage{display:flex;flex-direction:column;gap:1.5vh;min-height:0;min-width:0;text-align:center}
+.tv-imp-head{display:flex;align-items:center;justify-content:space-between;gap:3vh;height:15vh;flex:none;text-align:left}
+.tv .tv-imp-head h2{margin:0;font:7.4vh/1.05 "Lilita One",sans-serif;font-weight:400}
+.tv-imp-head span{font-weight:800}
+.tv-imp-ring{position:relative;width:15vh;height:15vh;flex:none;display:grid;place-items:center}
+.tv-imp-ring svg{position:absolute;inset:0;transform:rotate(-90deg);fill:#fffdf5;stroke:#201a3522;stroke-width:9}
+.tv-imp-ring circle+circle{fill:none;stroke:var(--ink);stroke-linecap:round}
+.tv .tv-imp-ring b{position:relative;font-size:6.4vh}
+.tv-imp-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;font-size:4vh;font-weight:800}
+.tv-imp-body h3{margin:0;font:400 6.6vh/1.08 "Lilita One",sans-serif;max-width:100%;overflow-wrap:anywhere}
+.tv-imp-backs,.tv-imp-voters{display:flex;justify-content:center;gap:2vh;width:100%;margin-top:2vh}
+.tv-imp-backs>div,.tv-imp-voters>div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;flex:0 1 18vh;min-width:0}
+.tv-imp-backs b,.tv-imp-voters b{max-width:100%;font-size:3.4vh}
+.tv-imp-backs span{display:grid;place-items:center;width:14vh;height:20vh;border:var(--edge);border-radius:2.4vh;background:repeating-linear-gradient(45deg,#8c7cf0 0 1.4vh,#7a68e6 1.4vh 2.8vh);color:white;box-shadow:.65vh .7vh var(--ink);font:9vh "Lilita One",sans-serif}
+.tv-imp-backs [data-done=true] span{background:#92efbd;color:var(--ink)}
+.tv-imp-voters .tv-avatar{width:13vh;height:13vh;font-size:7vh}
+.tv-imp-voters span{font-size:6vh;line-height:1;height:6vh}
+.tv-imp-big{display:flex;flex-direction:column;align-items:center;gap:1.5vh;max-width:100%}
+.tv-imp-big .tv-avatar{width:24vh;height:24vh;font-size:13vh}
+.tv .tv-imp-big b{font-size:8vh;max-width:100%}
+.tv-imp-big+h3{font-size:4.6vh}
+.tv-imp-word{display:grid;padding:1.2vh 6vh;max-width:90%}
+.tv .tv-imp-word b{font-size:10vh;line-height:1.1;overflow-wrap:anywhere}
+.tv-imp-body .tv-imp-word+h3{font-size:5.4vh}
+.tv-imp-arrows{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 2vh;width:100%;font-size:3.2vh}
+.tv-imp-arrows>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;gap:1vh;min-width:0;padding:.6vh 1.2vh;border:var(--edge);border-radius:2vh;background:#fffdf5;text-align:left}
+.tv-imp-arrows [data-hit=true]{background:#92efbd}
+.tv-imp-arrows .tv-avatar{width:5.4vh;height:5.4vh;font-size:3vh}
+.tv-imp-arrows i{font-style:normal;font-size:4vh}
+.tv-imp .tv-panel{min-width:0;gap:1.6vh}
+.tv-imp-label{font-size:3vh;font-weight:800;text-align:right;line-height:1}
+.tv-imp .tv-standing{flex:none;justify-content:space-between;gap:1vh}
+.tv-imp .tv-standing>div{min-width:0}
+.tv-imp .tv-standing b{font-size:3.6vh;min-width:0}
+.tv-imp .tv-standing>span{font-size:3.4vh;font-weight:800}
+.tv-imp .tv-standing strong{min-width:2ch;text-align:right}
+.tv-imp [data-hit=true].tv-standing{background:#92efbd}
+@media(prefers-reduced-motion:no-preference){
+.tv-imp-voters .tv-avatar{animation:tv-imp-sway 3s ease-in-out infinite alternate}
+.tv-imp-voters>div:nth-child(even) .tv-avatar{animation-delay:-1.5s}
+.tv-imp-ring circle+circle{transition:stroke-dashoffset 1s linear}
+}
+@keyframes tv-imp-sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}

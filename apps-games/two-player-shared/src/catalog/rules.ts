@@ -221,6 +221,8 @@ export const RULES: Readonly<Record<string, string>> = {
     "Answer 10 questions together. Tap once in 15 seconds to lock your choice. Correct answers earn 500 points plus up to 500 for speed. Most points wins. Tied leaders draw.",
   "sketch-guess":
     "Draw twice each. Pick a word in 10 seconds, then draw for 60. Guess quickly for 500–1,000 points. The artist earns the average including misses. Most points wins. Tied leaders draw.",
+  impostor:
+    "Everyone gets the same secret word except one person, the impostor. Hold your card to see it. Say one clue aloud when it is your turn, twice around.",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

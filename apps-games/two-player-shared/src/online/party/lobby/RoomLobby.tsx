@@ -1,4 +1,4 @@
-import { contests, isContest, pairGames, tables } from "@repo/duo-protocol/games";
+import { contests, isContest, minPlayers, pairGames, tables } from "@repo/duo-protocol/games";
 import { type Choice, choice, manifest, type Roster } from "@repo/duo-protocol/party";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { fill } from "../../../i18n";
@@ -41,7 +41,11 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       games.filter(
         (g) =>
           (!g.roomOnly || persistent) &&
-          compatible(g, g.slug === "sketch-guess" ? 3 : group ? 2 : Math.max(2, count), common) &&
+          compatible(
+            g,
+            minPlayers(g.slug) > 2 ? minPlayers(g.slug) : group ? 2 : Math.max(2, count),
+            common,
+          ) &&
           !(
             group &&
             r.members.some((m) => !m.online) &&
@@ -68,7 +72,10 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
     s.retrying ||
     s.exhausted ||
     (group ? r.members.filter((m) => m.online).length < 2 : !!missing?.length);
-  const needThree = r.members.filter((m) => m.online).length < 3;
+  const online = r.members.filter((m) => m.online).length;
+  /** Games for three or more wait until enough people are connected. */
+  const short = (slug: string) => minPlayers(slug) > 2 && online < minPlayers(slug);
+  const waiting = !!main && short(main.slug);
   const choose = useCallback(
     (game: Choice) => {
       if (blocked) {
@@ -76,13 +83,13 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
         select(game);
         show(null);
         summary.current?.scrollIntoView({ block: "start" });
-      } else if (solo || (game === "sketch-guess" && needThree)) {
+      } else if (solo || short(game)) {
         select(game);
         if (r.selected) s.act("reset");
         show(null);
       } else s.choose(game);
     },
-    [s, solo, r.selected, needThree, blocked],
+    [s, solo, r.selected, online, blocked],
   );
   useEffect(() => {
     if (
@@ -161,8 +168,10 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             ) : status ? (
               <div role="status">{status}</div>
             ) : null}
-            {main?.slug === "sketch-guess" && needThree && (
-              <div role="status">{lobbyText.sketchNeeds}</div>
+            {main && waiting && (
+              <div role="status">
+                {fill(lobbyText.needsMore, { game: main.name, count: minPlayers(main.slug) })}
+              </div>
             )}
             <RoomNotice room={s.savedRoom} />
             {!s.canResume && !s.savedRoom && !s.error && <small>{lobbyText.keepTab}</small>}
@@ -207,16 +216,12 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                     <button
                       type="button"
                       class="duo-button duo-button--primary room-replay"
-                      disabled={!!blocked || (main.slug === "sketch-guess" && needThree)}
+                      disabled={!!blocked || waiting}
                       onClick={() => choose(choice.parse(main.slug))}
                     >
                       {fill(
                         (s.host ? lobbyText.play : lobbyText.suggest)[
-                          main.slug === "sketch-guess" && needThree
-                            ? "range"
-                            : main.slug === data.lastGame
-                              ? "again"
-                              : "count"
+                          waiting ? "range" : main.slug === data.lastGame ? "again" : "count"
                         ],
                         {
                           game: main.name,

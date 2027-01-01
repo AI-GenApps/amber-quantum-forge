@@ -33,7 +33,8 @@ export default defineConfig(({ mode }) => {
           g !== "quiz-night" &&
           g !== "crazy-eights" &&
           g !== "housie" &&
-          g !== "ludo") ||
+          g !== "ludo" &&
+          g !== "impostor") ||
           !!origin),
     )
     .sort();
@@ -47,12 +48,13 @@ export default defineConfig(({ mode }) => {
         "crazy-eights",
         "housie",
         "ludo",
+        "impostor",
         "snakes-ladders",
       ].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 111 : 106) ||
-    new Set(games).size !== (origin ? 111 : 106) ||
+    games.length !== (origin ? 112 : 106) ||
+    new Set(games).size !== (origin ? 112 : 106) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -97,10 +99,7 @@ export default defineConfig(({ mode }) => {
         },
         generateBundle(_, bundle) {
           for (const id of this.getModuleIds())
-            if (
-              id.includes("/duo-worker/src/questions.generated.json") ||
-              id.includes("/duo-worker/src/sketch-words")
-            )
+            if (/\/duo-worker\/src\/(questions\.generated|[\w-]+-words)/.test(id))
               throw Error("Worker questions in mobile bundle");
           const modules = Object.values(bundle).flatMap((f) =>
             f.type === "chunk" ? Object.keys(f.modules) : [],
@@ -117,6 +116,7 @@ export default defineConfig(({ mode }) => {
               g !== "crazy-eights" &&
               g !== "housie" &&
               g !== "ludo" &&
+              g !== "impostor" &&
               !gameModules.has(g),
           );
           if (

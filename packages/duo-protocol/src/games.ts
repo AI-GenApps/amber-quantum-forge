@@ -159,7 +159,18 @@ export const turnContests = [
   "dart-board",
   "dice-sheet",
 ] as const;
-export const contests = [...turnContests, "sketch-guess", "quiz-night", "housie"] as const;
+/** Room games without a seat whose turn it is. */
+export const turnless = ["sketch-guess", "quiz-night", "housie", "impostor"] as const;
+export function isTurnless(game: unknown): game is (typeof turnless)[number] {
+  return turnless.some((g) => g === game);
+}
+/** People may join the room to watch while these are running. */
+export function isOpen(game: unknown): boolean {
+  return game !== "housie" && isTurnless(game);
+}
+export const minPlayers = (game: string) =>
+  game === "sketch-guess" || game === "impostor" ? 3 : 2;
+export const contests = [...turnContests, ...turnless] as const;
 export type ContestGame = (typeof contests)[number];
 export function isContest(value: unknown): value is ContestGame {
   return contests.some((g) => g === value);

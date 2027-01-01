@@ -548,6 +548,9 @@ export const stepText = messages("catalog/instructions", {
   "sketch-guess": [
     "Draw twice each. Pick a word in 10 seconds, then draw for 60. Guess quickly for 500–1,000 points. The artist earns the average including misses. Most points wins. Tied leaders draw.",
   ],
+  impostor: [
+    "Everyone gets the same secret word except one person, the impostor. Hold your card to see it. Say one clue aloud when it is your turn, twice around. Then vote for the impostor. A caught impostor can still score by picking the right word. Most points after the last round wins.",
+  ],
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

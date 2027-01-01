@@ -1,7 +1,13 @@
-import { roomStyle } from "./room-settings";
+import { contentLanguage, roomStyle } from "./room-settings";
 import { publicBoard } from "./tv";
 
-export { type RoomStyle, roomName, roomStyle } from "./room-settings";
+export {
+  type ContentLanguage,
+  contentLanguage,
+  type RoomStyle,
+  roomName,
+  roomStyle,
+} from "./room-settings";
 
 import { z } from "zod";
 import { pairGames } from "./games";
@@ -195,7 +201,12 @@ export const savedCommand = z.discriminatedUnion("type", [
     move: count.positive(),
     feed: z.unknown().optional(),
   }),
-  z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
+  z.strictObject({
+    type: z.enum(["select", "suggest"]),
+    game: choice,
+    content: contentLanguage.optional(),
+    ...rev,
+  }),
   z.strictObject({ type: z.enum(["approve", "deny", "remove"]), id }),
   z.strictObject({ type: z.enum(["rotate", "lock", "resync"]) }),
   z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "abort", "reset"]), ...rev }),

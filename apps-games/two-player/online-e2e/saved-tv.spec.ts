@@ -6,6 +6,7 @@ import "./tv-sketch";
 import "./tv-quiz";
 import "./tv-eights";
 import "./tv-housie";
+import "./tv-impostor";
 import "./tv-ludo";
 import "./tv-contests";
 import "./tv-games";

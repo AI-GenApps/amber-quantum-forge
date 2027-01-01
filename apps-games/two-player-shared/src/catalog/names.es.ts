@@ -111,5 +111,6 @@ export default {
   "crazy-eights": "Ocho loco",
   "quiz-night": "Noche de preguntas",
   "sketch-guess": "Dibuja y adivina",
+  impostor: "El impostor",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true" ? {} : { poker: "Midnight Hold’em" }),
 };

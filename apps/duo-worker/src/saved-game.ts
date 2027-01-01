@@ -1,4 +1,10 @@
-import { isContest, isPhoneBoard, isRoomTable as isTable } from "@repo/duo-protocol/games";
+import {
+  isContest,
+  isOpen,
+  isPhoneBoard,
+  isRoomTable as isTable,
+  minPlayers,
+} from "@repo/duo-protocol/games";
 import { manifest, nextChangeId } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { ludoMoves } from "@web-games/two-player-core/room";
@@ -26,6 +32,12 @@ function begin(s: Saved, now: number, pair: boolean) {
     if (game === "sketch-guess") {
       s.sketch ??= { used: [], games: 0 };
       s.table = start(game, seats, ++s.sketch.games, true, s.sketch.used);
+    } else if (game === "impostor") {
+      s.words ??= {};
+      s.words.impostor ??= { used: [], games: 0 };
+      const words = s.words.impostor;
+      const content = s.style?.content ?? "en";
+      s.table = start(game, seats, ++words.games, true, words.used, content);
     } else if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
     const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
@@ -106,6 +118,16 @@ export function gameCommand(
     reset(s);
     return true;
   }
+  if (
+    (c.type === "ready" || c.type === "start") &&
+    s.phase === "result" &&
+    s.participants &&
+    isOpen(s.selected)
+  ) {
+    // Whoever joined during the last match is dealt into the next one.
+    const dealt = s.table?.seats ?? [];
+    s.participants = s.members.filter((p) => p.online || dealt.includes(p.seat)).map((p) => p.id);
+  }
   const players = playing(s);
   const seated = players.includes(m);
   if (c.type === "askChange" || c.type === "keepPlaying") {
@@ -141,7 +163,8 @@ export function gameCommand(
     )
       return false;
     played(s, now);
-    if (s.table.game === "quiz-night") return true;
+    // Their matches end only in the alarm's tick.
+    if (s.table.game === "quiz-night" || s.table.game === "impostor") return true;
     if (
       "contest" in s.table &&
       s.table.state.game === "ludo" &&
@@ -173,7 +196,7 @@ export function gameCommand(
     else if (host && c.type === "select") {
       if (isContest(c.game)) {
         const online = s.members.filter((p) => p.online);
-        if (online.length < (c.game === "sketch-guess" ? 3 : 2)) return false;
+        if (online.length < minPlayers(c.game)) return false;
         s.participants =
           c.game === "ludo"
             ? order(s)
@@ -190,6 +213,9 @@ export function gameCommand(
       }
       delete s.finished;
       s.selected = c.game;
+      // The first word game takes the host's language; the room then remembers it.
+      if (c.game === "impostor")
+        s.style = { ...s.style, content: s.style?.content ?? c.content ?? "en" };
       reset(s);
       if (c.game !== manifest.game) defer(s);
     } else return false;

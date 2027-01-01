@@ -14,6 +14,9 @@ import "./contest.css";
 const Sketch = lazy(() =>
   import("../../../games/121-sketch-guess/Phone").then((m) => ({ default: m.Phone })),
 );
+const Impostor = lazy(() =>
+  import("../../../games/125-impostor/Phone").then((m) => ({ default: m.Phone })),
+);
 const Quiz = lazy(() =>
   import("../../../games/120-quiz-night/Phone").then((m) => ({ default: m.Phone })),
 );
@@ -34,6 +37,20 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
           seat,
           profile: s.group.summary.cards.find((c) => c.seat === seat)?.profile,
         }) ?? fill(screenText.playerNumber, { n: seat }));
+  if (v.game === "impostor")
+    return (
+      <Impostor
+        key={s.roster?.generation + "-" + v.round}
+        view={v}
+        name={name}
+        seat={s.me?.seat}
+        send={
+          !s.watching && !s.retrying && !s.error && s.roster?.phase === "playing"
+            ? (action) => s.move(action)
+            : undefined
+        }
+      />
+    );
   if (v.game === "sketch-guess")
     return (
       <Sketch

@@ -179,6 +179,17 @@ export const ALIASES: Readonly<Record<string, readonly string[]>> = {
   "bubble-nim": ["nim"],
   "sketch-guess": ["pictionary", "draw something", "drawing", "skribbl", "gartic"],
   "quiz-night": ["trivia", "kahoot", "preguntas", "perguntas"],
+  impostor: [
+    "imposter",
+    "undercover",
+    "spyfall",
+    "chameleon",
+    "among us",
+    "infiltrado",
+    "espía",
+    "espião",
+    "who is the spy",
+  ],
   "pool-8": [
     "8 ball",
     "eight ball",

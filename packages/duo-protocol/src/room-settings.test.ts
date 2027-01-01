@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { roomName, savedCommand } from "./saved-party";
+import { roomName, roomStyle, savedCommand } from "./saved-party";
 
 it("normalises spaces, permits plain text and counts visible graphemes", () => {
   expect(roomName.parse("    Friday   friends  ")).toBe("Friday friends");
@@ -34,4 +34,14 @@ it("rejects malformed or invisible names and unknown style fields on the wire", 
   for (const patch of [{ avatar: "x" }, { color: "red" }, { ownerId: "x" }, { name: 2 }])
     expect(edit(patch)).toBe(false);
   expect(edit({ color: "mint" })).toBe(true);
+});
+it("takes one of three word languages, in the room style and with a selection", () => {
+  const rev = { revision: 1, generation: 0 };
+  for (const content of ["en", "es", "pt-BR"]) {
+    expect(roomStyle.safeParse({ content }).success).toBe(true);
+    expect(
+      savedCommand.safeParse({ type: "select", game: "impostor", content, ...rev }).success,
+    ).toBe(true);
+  }
+  expect(roomStyle.safeParse({ content: "fr" }).success).toBe(false);
 });

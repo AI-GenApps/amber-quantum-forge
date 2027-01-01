@@ -1,3 +1,4 @@
+import { minPlayers } from "@repo/duo-protocol/games";
 import type { GameEntry } from "../catalog";
 import { fill } from "../i18n";
 import { toggleFavourite } from "./favourites";
@@ -84,7 +85,7 @@ export function GameGrid({ games, testId, choose, available, hearts = true }: Ga
               {game.roomOnly && (
                 <small>
                   {" "}
-                  · {game.slug === "sketch-guess" ? 3 : 2}–{game.maxPlayers}
+                  · {minPlayers(game.slug)}–{game.maxPlayers}
                 </small>
               )}
               {available && !available(game) && <small> · {homeText.onePhone}</small>}

@@ -4,6 +4,14 @@ import { type EightsAction, newEights, playEight } from "./eights";
 import type { newQuiz } from "./quiz";
 
 export { eightsView, matchesEight, validEights } from "./eights";
+export {
+  actImpostor,
+  type ImpostorWord,
+  impostorView,
+  newImpostor,
+  tickImpostor,
+  validImpostor,
+} from "./impostor";
 
 import { newHousie } from "./housie";
 
@@ -107,7 +115,8 @@ export * from "./sketch";
 export type Contest =
   | ReturnType<typeof import("./sketch").newSketch>
   | Mutable<ReturnType<typeof newContest>>
-  | ReturnType<typeof newQuiz>;
+  | ReturnType<typeof newQuiz>
+  | ReturnType<typeof import("./impostor").newImpostor>;
 type Bowling = Extract<Contest, { game: "ten-pin-bowling" }>;
 type Darts = Extract<Contest, { game: "dart-board" }>;
 type Dice = Extract<Contest, { game: "dice-sheet" }>;

@@ -56,6 +56,7 @@ it("inventories each loaded game and its current renderer", async () => {
         !!mod?.core.passDevice ||
           slug === "sketch-guess" ||
           slug === "quiz-night" ||
+          slug === "impostor" ||
           slug === "crazy-eights" ||
           slug === "housie" ||
           slug === "poker",

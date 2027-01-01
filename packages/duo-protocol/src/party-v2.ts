@@ -45,6 +45,7 @@ export const choice = z.enum([
   "sketch-guess",
   "quiz-night",
   "crazy-eights",
+  "impostor",
   manifest.game,
 ]);
 export type Choice = z.infer<typeof choice>;
@@ -105,7 +106,14 @@ export const command = z.discriminatedUnion("type", [
   signal,
   z.strictObject({
     type: z.enum(["select", "suggest"]),
-    game: choice.exclude(["ludo", "housie", "sketch-guess", "quiz-night", "crazy-eights"]),
+    game: choice.exclude([
+      "ludo",
+      "housie",
+      "sketch-guess",
+      "quiz-night",
+      "crazy-eights",
+      "impostor",
+    ]),
     ...rev,
   }),
   z.strictObject({ type: z.enum(["approve", "remove", "deny"]), id }),

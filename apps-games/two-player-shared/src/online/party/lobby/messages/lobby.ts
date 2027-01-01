@@ -62,7 +62,7 @@ export const lobbyText = messages("online/party/lobby/messages/lobby", {
   back: "Back",
   roomMenu: "Room menu",
   connectionLost: "Connection lost",
-  sketchNeeds: "Sketch & Guess needs at least 3 players online.",
+  needsMore: "{game} needs at least {count} players online.",
   keepTab: "Keep this tab open to stay in the game.",
   changeGame: "Change game · {game}",
   backToResult: "Back to result",

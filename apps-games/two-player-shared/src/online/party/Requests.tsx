@@ -1,4 +1,4 @@
-import { isContest } from "@repo/duo-protocol/games";
+import { isContest, isOpen } from "@repo/duo-protocol/games";
 import { manifest, type Roster } from "@repo/duo-protocol/party";
 import { useEffect, useState } from "preact/hooks";
 import { fill } from "../../i18n";
@@ -22,7 +22,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
     !!s.savedRoom &&
     !!r?.selected &&
     r.selected !== manifest.game &&
-    (r.selected === "sketch-guess" || r.selected === "quiz-night" || !isContest(r.selected)) &&
+    (isOpen(r.selected) || !isContest(r.selected)) &&
     r.selected !== "poker";
   const ready = canWatch || (r?.phase === "lobby" && (!r.selected || r.selected === manifest.game));
   const review =
@@ -49,10 +49,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
         {fill(partyText.review, { count })}
       </button>
     );
-  const Dialog =
-    menu && (r?.selected === "sketch-guess" || r?.selected === "quiz-night")
-      ? JoinBody
-      : JoinDialog;
+  const Dialog = menu && isOpen(r?.selected) ? JoinBody : JoinDialog;
   return (
     <Dialog
       key={request.id}

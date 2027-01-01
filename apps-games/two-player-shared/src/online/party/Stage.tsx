@@ -1,7 +1,10 @@
+import { isOpen } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
+import { Suspense } from "preact/compat";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { fill } from "../../i18n";
 import { plural } from "../../i18n/format";
+import { lazy } from "../../i18n/lazy";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
@@ -25,6 +28,10 @@ import { useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import { useWaiting } from "./useWaiting";
+
+const WordLanguage = lazy(() =>
+  import("./lobby/WordLanguage").then((m) => ({ default: m.WordLanguage })),
+);
 
 export function Stage({ session: s, leave }: { session: Session; leave: () => void }) {
   const { games } = useServices();
@@ -146,7 +153,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             : partyText.leaveRoom}
     </button>
   );
-  const watchMenu = menu && (r.selected === "sketch-guess" || r.selected === "quiz-night");
+  const watchMenu = menu && isOpen(r.selected);
   const pending = r.pending.length;
   const request = s.savedRoom?.change;
   const prompt = s.host && request && !request.declined && !result && !ended;
@@ -182,6 +189,11 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <div class="ready-panel">
               {game && <Thumbnail game={game} eager />}
               <h1>{game?.name}</h1>
+              {r.selected === "impostor" && s.savedRoom && (
+                <Suspense fallback={null}>
+                  <WordLanguage session={s} />
+                </Suspense>
+              )}
               {l?.peer.diagnostics && (
                 <p data-testid="diagnostics">{l.peer.diagnostics.summary()}</p>
               )}

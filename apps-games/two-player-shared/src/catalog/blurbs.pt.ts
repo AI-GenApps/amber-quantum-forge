@@ -113,6 +113,7 @@ export default {
   "crazy-eights": "2 a 5 pessoas · Um celular para cada uma",
   "quiz-night": "2 a 5 pessoas · Um celular para cada uma",
   "sketch-guess": "3 a 5 pessoas · Um celular para cada uma",
+  impostor: "3 a 5 pessoas · Um celular para cada uma",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : { poker: "Jogue Texas Hold’em com mais alguém e até três rivais do computador." }),

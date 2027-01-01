@@ -1,8 +1,15 @@
-import { callNumber, resolveLudo, tickQuiz, tickSketch } from "@web-games/two-player-core/room";
+import {
+  callNumber,
+  resolveLudo,
+  tickImpostor,
+  tickQuiz,
+  tickSketch,
+} from "@web-games/two-player-core/room";
 import type { Env } from "./http";
 import { playing } from "./lineup";
 import type { Results } from "./results";
 import { played, type Saved } from "./saved-state";
+import { settle } from "./table";
 
 declare const HOUSIE_TEST_MS: number;
 export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
@@ -28,6 +35,20 @@ export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
     played(s, now);
     if (c.phase === "result") {
       t.winner = c.winner;
+      db.table(s, now);
+    }
+    return true;
+  }
+  if (t && "contest" in t && t.state.game === "impostor" && s.phase === "playing") {
+    const online = playing(s)
+      .filter((m) => m.online)
+      .map((m) => m.seat);
+    if (!tickImpostor(t.state, online, now, fast)) return false;
+    settle(t);
+    t.seq++;
+    played(s, now);
+    if (t.state.phase === "result") {
+      t.winner = t.state.winner;
       db.table(s, now);
     }
     return true;

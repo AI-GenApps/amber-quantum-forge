@@ -297,3 +297,25 @@ These TV captures replay public frames from seeded local matches with test names
 | Timber Tap<br>![Timber Tap](tv/timber-tap.png) | Cab Dash<br>![Cab Dash](tv/cab-dash.png) | Reel Race<br>![Reel Race](tv/reel-race.png) |
 | Castle Smash<br>![Castle Smash](tv/castle-smash.png) | Spike Flap<br>![Spike Flap](tv/spike-flap.png) | Hoop Flap<br>![Hoop Flap](tv/hoop-flap.png) |
 | Lane Swerve<br>![Lane Swerve](tv/road-dodge.png) | Beat Match<br>![Beat Match](tv/beat-match.png) | Splat Race<br>![Splat Race](tv/splat-race.png) |
+
+## Impostor
+
+Three to five people, one phone each. Everyone gets the same secret word except the impostor, who only learns that they are the impostor. Each round: look at the card, say one spoken clue in turn for two laps, vote, and reveal. A caught impostor picks the word from six. Four rounds, or five with five people.
+
+A voter who found the impostor gets 1 point. A caught impostor who misses the word gives everyone else 1 more; one who names it gets 2. An impostor who gets away gets 3. Fewer than two votes voids the round.
+
+Secrecy: only the server knows the words and who the impostor is. The TV gets the category, who is ready or has voted, and nothing else until the reveal. The word list is in one of English, Spanish or Brazilian Portuguese for the whole room; the host changes it on the ready panel or in Room settings, and each screen keeps its own interface language. No native speaker has checked the Spanish and Portuguese word lists.
+
+Artwork: five speech bubbles in a ring, four with the same star and one with a question mark, drawn by `apps-games/two-player/scripts/themes/impostor.ts` for all five looks.
+
+| Clues | Vote |
+|---|---|
+| ![Impostor clues](tv/impostor-clues.png) | ![Impostor vote](tv/impostor-vote.png) |
+
+| Reveal | Result |
+|---|---|
+| ![Impostor reveal](tv/impostor-reveal.png) | ![Impostor result](tv/impostor-result.png) |
+
+| Held card | Vote | Guess |
+|---|---|---|
+| ![Impostor card](phone/impostor-card.png) | ![Impostor vote on a phone](phone/impostor-vote.png) | ![Impostor guess](phone/impostor-guess.png) |

@@ -114,9 +114,11 @@ const publicContest = z.strictObject({
       ? !v.choices.length && (v.phase === "reveal" || v.phase === "result" || v.word === null)
       : v.game === "quiz-night"
         ? v.mine === null
-        : v.game === "crazy-eights"
-          ? v.hand === null && v.drawn === null
-          : v.game !== "housie" || v.ticket === null,
+        : v.game === "impostor"
+          ? v.card === null && v.mine === null && !v.options.length
+          : v.game === "crazy-eights"
+            ? v.hand === null && v.drawn === null
+            : v.game !== "housie" || v.ticket === null,
   ),
 });
 export const tvFrame = z.strictObject({

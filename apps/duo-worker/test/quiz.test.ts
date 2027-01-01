@@ -155,6 +155,10 @@ test("a draw settles after ten reveals, rematch remembers used questions", () =>
   expect(s.phase).toBe("result");
   expect(db.standings(s).players[0]?.totals.draws).toBe(1);
   for (const i of [0, 1]) expect(cmd(i, "ready", {}, now + 231000)).toBeTrue();
+  // The one who watched is dealt into the replay, so it waits for them too.
+  expect(s.phase).toBe("result");
+  expect(cmd(2, "ready", {}, now + 231000)).toBeTrue();
+  expect(s.table?.seats).toContain(5);
   expect(new Set(s.quizUsed).size).toBe(20);
 });
 test("offline seats hold the next opening, a watcher cannot restart it and exit cancels", () => {

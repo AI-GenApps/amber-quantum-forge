@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "i-animals-01",
+    "category": "animals",
+    "en": "Penguin",
+    "es": "Pingüino",
+    "pt-BR": "Pinguim"
+  },
+  {
+    "id": "i-animals-02",
+    "category": "animals",
+    "en": "Elephant",
+    "es": "Elefante",
+    "pt-BR": "Elefante"
+  },
+  {
+    "id": "i-animals-03",
+    "category": "animals",
+    "en": "Giraffe",
+    "es": "Jirafa",
+    "pt-BR": "Girafa"
+  },
+  {
+    "id": "i-animals-04",
+    "category": "animals",
+    "en": "Dolphin",
+    "es": "Delfín",
+    "pt-BR": "Golfinho"
+  },
+  {
+    "id": "i-animals-05",
+    "category": "animals",
+    "en": "Kangaroo",
+    "es": "Canguro",
+    "pt-BR": "Canguru"
+  },
+  { "id": "i-animals-06", "category": "animals", "en": "Octopus", "es": "Pulpo", "pt-BR": "Polvo" },
+  {
+    "id": "i-animals-07",
+    "category": "animals",
+    "en": "Butterfly",
+    "es": "Mariposa",
+    "pt-BR": "Borboleta"
+  },
+  {
+    "id": "i-animals-08",
+    "category": "animals",
+    "en": "Turtle",
+    "es": "Tortuga",
+    "pt-BR": "Tartaruga"
+  },
+  { "id": "i-animals-09", "category": "animals", "en": "Lion", "es": "León", "pt-BR": "Leão" },
+  { "id": "i-animals-10", "category": "animals", "en": "Monkey", "es": "Mono", "pt-BR": "Macaco" },
+  {
+    "id": "i-animals-11",
+    "category": "animals",
+    "en": "Horse",
+    "es": "Caballo",
+    "pt-BR": "Cavalo"
+  },
+  { "id": "i-animals-12", "category": "animals", "en": "Cow", "es": "Vaca", "pt-BR": "Vaca" },
+  { "id": "i-animals-13", "category": "animals", "en": "Sheep", "es": "Oveja", "pt-BR": "Ovelha" },
+  { "id": "i-animals-14", "category": "animals", "en": "Duck", "es": "Pato", "pt-BR": "Pato" },
+  { "id": "i-animals-15", "category": "animals", "en": "Owl", "es": "Búho", "pt-BR": "Coruja" },
+  { "id": "i-animals-16", "category": "animals", "en": "Frog", "es": "Rana", "pt-BR": "Sapo" },
+  { "id": "i-animals-17", "category": "animals", "en": "Bee", "es": "Abeja", "pt-BR": "Abelha" },
+  { "id": "i-animals-18", "category": "animals", "en": "Spider", "es": "Araña", "pt-BR": "Aranha" },
+  {
+    "id": "i-animals-19",
+    "category": "animals",
+    "en": "Whale",
+    "es": "Ballena",
+    "pt-BR": "Baleia"
+  },
+  {
+    "id": "i-animals-20",
+    "category": "animals",
+    "en": "Shark",
+    "es": "Tiburón",
+    "pt-BR": "Tubarão"
+  },
+  {
+    "id": "i-animals-21",
+    "category": "animals",
+    "en": "Rabbit",
+    "es": "Conejo",
+    "pt-BR": "Coelho"
+  },
+  { "id": "i-animals-22", "category": "animals", "en": "Bear", "es": "Oso", "pt-BR": "Urso" },
+  { "id": "i-animals-23", "category": "animals", "en": "Zebra", "es": "Cebra", "pt-BR": "Zebra" },
+  {
+    "id": "i-animals-24",
+    "category": "animals",
+    "en": "Crocodile",
+    "es": "Cocodrilo",
+    "pt-BR": "Crocodilo"
+  },
+  {
+    "id": "i-animals-25",
+    "category": "animals",
+    "en": "Parrot",
+    "es": "Loro",
+    "pt-BR": "Papagaio"
+  },
+  {
+    "id": "i-animals-26",
+    "category": "animals",
+    "en": "Snail",
+    "es": "Caracol",
+    "pt-BR": "Caracol"
+  },
+  {
+    "id": "i-animals-27",
+    "category": "animals",
+    "en": "Camel",
+    "es": "Camello",
+    "pt-BR": "Camelo"
+  },
+  {
+    "id": "i-animals-28",
+    "category": "animals",
+    "en": "Squirrel",
+    "es": "Ardilla",
+    "pt-BR": "Esquilo"
+  },
+  {
+    "id": "i-animals-29",
+    "category": "animals",
+    "en": "Bat",
+    "es": "Murciélago",
+    "pt-BR": "Morcego"
+  },
+  { "id": "i-animals-30", "category": "animals", "en": "Ant", "es": "Hormiga", "pt-BR": "Formiga" },
+  { "id": "i-food-01", "category": "food", "en": "Pineapple", "es": "Piña", "pt-BR": "Abacaxi" },
+  { "id": "i-food-02", "category": "food", "en": "Banana", "es": "Plátano", "pt-BR": "Banana" },
+  { "id": "i-food-03", "category": "food", "en": "Apple", "es": "Manzana", "pt-BR": "Maçã" },
+  {
+    "id": "i-food-04",
+    "category": "food",
+    "en": "Watermelon",
+    "es": "Sandía",
+    "pt-BR": "Melancia"
+  },
+  { "id": "i-food-05", "category": "food", "en": "Strawberry", "es": "Fresa", "pt-BR": "Morango" },
+  { "id": "i-food-06", "category": "food", "en": "Lemon", "es": "Limón", "pt-BR": "Limão" },
+  { "id": "i-food-07", "category": "food", "en": "Carrot", "es": "Zanahoria", "pt-BR": "Cenoura" },
+  { "id": "i-food-08", "category": "food", "en": "Tomato", "es": "Tomate", "pt-BR": "Tomate" },
+  { "id": "i-food-09", "category": "food", "en": "Potato", "es": "Papa", "pt-BR": "Batata" },
+  { "id": "i-food-10", "category": "food", "en": "Onion", "es": "Cebolla", "pt-BR": "Cebola" },
+  { "id": "i-food-11", "category": "food", "en": "Bread", "es": "Pan", "pt-BR": "Pão" },
+  { "id": "i-food-12", "category": "food", "en": "Cheese", "es": "Queso", "pt-BR": "Queijo" },
+  { "id": "i-food-13", "category": "food", "en": "Egg", "es": "Huevo", "pt-BR": "Ovo" },
+  { "id": "i-food-14", "category": "food", "en": "Rice", "es": "Arroz", "pt-BR": "Arroz" },
+  { "id": "i-food-15", "category": "food", "en": "Soup", "es": "Sopa", "pt-BR": "Sopa" },
+  { "id": "i-food-16", "category": "food", "en": "Pizza", "es": "Pizza", "pt-BR": "Pizza" },
+  {
+    "id": "i-food-17",
+    "category": "food",
+    "en": "Sandwich",
+    "es": "Sándwich",
+    "pt-BR": "Sanduíche"
+  },
+  { "id": "i-food-18", "category": "food", "en": "Salad", "es": "Ensalada", "pt-BR": "Salada" },
+  { "id": "i-food-19", "category": "food", "en": "Ice cream", "es": "Helado", "pt-BR": "Sorvete" },
+  {
+    "id": "i-food-20",
+    "category": "food",
+    "en": "Chocolate",
+    "es": "Chocolate",
+    "pt-BR": "Chocolate"
+  },
+  { "id": "i-food-21", "category": "food", "en": "Cake", "es": "Pastel", "pt-BR": "Bolo" },
+  { "id": "i-food-22", "category": "food", "en": "Honey", "es": "Miel", "pt-BR": "Mel" },
+  { "id": "i-food-23", "category": "food", "en": "Milk", "es": "Leche", "pt-BR": "Leite" },
+  { "id": "i-food-24", "category": "food", "en": "Coffee", "es": "Café", "pt-BR": "Café" },
+  {
+    "id": "i-food-25",
+    "category": "food",
+    "en": "Orange juice",
+    "es": "Jugo de naranja",
+    "pt-BR": "Suco de laranja"
+  },
+  { "id": "i-food-26", "category": "food", "en": "Popcorn", "es": "Palomitas", "pt-BR": "Pipoca" },
+  { "id": "i-food-27", "category": "food", "en": "Cookie", "es": "Galleta", "pt-BR": "Biscoito" },
+  { "id": "i-food-28", "category": "food", "en": "Yogurt", "es": "Yogur", "pt-BR": "Iogurte" },
+  {
+    "id": "i-food-29",
+    "category": "food",
+    "en": "Mushroom",
+    "es": "Champiñón",
+    "pt-BR": "Cogumelo"
+  },
+  { "id": "i-food-30", "category": "food", "en": "Grapes", "es": "Uvas", "pt-BR": "Uvas" },
+  {
+    "id": "i-places-01",
+    "category": "places",
+    "en": "Library",
+    "es": "Biblioteca",
+    "pt-BR": "Biblioteca"
+  },
+  { "id": "i-places-02", "category": "places", "en": "School", "es": "Escuela", "pt-BR": "Escola" },
+  { "id": "i-places-03", "category": "places", "en": "Beach", "es": "Playa", "pt-BR": "Praia" },
+  { "id": "i-places-04", "category": "places", "en": "Park", "es": "Parque", "pt-BR": "Parque" },
+  { "id": "i-places-05", "category": "places", "en": "Museum", "es": "Museo", "pt-BR": "Museu" },
+  {
+    "id": "i-places-06",
+    "category": "places",
+    "en": "Supermarket",
+    "es": "Supermercado",
+    "pt-BR": "Supermercado"
+  },
+  {
+    "id": "i-places-07",
+    "category": "places",
+    "en": "Bakery",
+    "es": "Panadería",
+    "pt-BR": "Padaria"
+  },
+  {
+    "id": "i-places-08",
+    "category": "places",
+    "en": "Restaurant",
+    "es": "Restaurante",
+    "pt-BR": "Restaurante"
+  },
+  { "id": "i-places-09", "category": "places", "en": "Cinema", "es": "Cine", "pt-BR": "Cinema" },
+  { "id": "i-places-10", "category": "places", "en": "Theatre", "es": "Teatro", "pt-BR": "Teatro" },
+  {
+    "id": "i-places-11",
+    "category": "places",
+    "en": "Zoo",
+    "es": "Zoológico",
+    "pt-BR": "Zoológico"
+  },
+  { "id": "i-places-12", "category": "places", "en": "Farm", "es": "Granja", "pt-BR": "Fazenda" },
+  {
+    "id": "i-places-13",
+    "category": "places",
+    "en": "Airport",
+    "es": "Aeropuerto",
+    "pt-BR": "Aeroporto"
+  },
+  {
+    "id": "i-places-14",
+    "category": "places",
+    "en": "Train station",
+    "es": "Estación de tren",
+    "pt-BR": "Estação de trem"
+  },
+  { "id": "i-places-15", "category": "places", "en": "Hotel", "es": "Hotel", "pt-BR": "Hotel" },
+  {
+    "id": "i-places-16",
+    "category": "places",
+    "en": "Castle",
+    "es": "Castillo",
+    "pt-BR": "Castelo"
+  },
+  { "id": "i-places-17", "category": "places", "en": "Lighthouse", "es": "Faro", "pt-BR": "Farol" },
+  {
+    "id": "i-places-18",
+    "category": "places",
+    "en": "Stadium",
+    "es": "Estadio",
+    "pt-BR": "Estádio"
+  },
+  { "id": "i-places-19", "category": "places", "en": "Gym", "es": "Gimnasio", "pt-BR": "Academia" },
+  {
+    "id": "i-places-20",
+    "category": "places",
+    "en": "Swimming pool",
+    "es": "Piscina",
+    "pt-BR": "Piscina"
+  },
+  { "id": "i-places-21", "category": "places", "en": "Bank", "es": "Banco", "pt-BR": "Banco" },
+  {
+    "id": "i-places-22",
+    "category": "places",
+    "en": "Post office",
+    "es": "Oficina postal",
+    "pt-BR": "Correio"
+  },
+  { "id": "i-places-23", "category": "places", "en": "Circus", "es": "Circo", "pt-BR": "Circo" },
+  {
+    "id": "i-places-24",
+    "category": "places",
+    "en": "Aquarium",
+    "es": "Acuario",
+    "pt-BR": "Aquário"
+  },
+  {
+    "id": "i-places-25",
+    "category": "places",
+    "en": "Playground",
+    "es": "Área de juegos",
+    "pt-BR": "Parquinho"
+  },
+  { "id": "i-places-26", "category": "places", "en": "Market", "es": "Mercado", "pt-BR": "Feira" },
+  {
+    "id": "i-places-27",
+    "category": "places",
+    "en": "Office",
+    "es": "Oficina",
+    "pt-BR": "Escritório"
+  },
+  {
+    "id": "i-places-28",
+    "category": "places",
+    "en": "Bookshop",
+    "es": "Librería",
+    "pt-BR": "Livraria"
+  },
+  {
+    "id": "i-places-29",
+    "category": "places",
+    "en": "Campsite",
+    "es": "Campamento",
+    "pt-BR": "Acampamento"
+  },
+  {
+    "id": "i-places-30",
+    "category": "places",
+    "en": "Fountain",
+    "es": "Fuente",
+    "pt-BR": "Chafariz"
+  },
+  {
+    "id": "i-home-01",
+    "category": "home",
+    "en": "Pillow",
+    "es": "Almohada",
+    "pt-BR": "Travesseiro"
+  },
+  { "id": "i-home-02", "category": "home", "en": "Blanket", "es": "Manta", "pt-BR": "Cobertor" },
+  { "id": "i-home-03", "category": "home", "en": "Bed", "es": "Cama", "pt-BR": "Cama" },
+  { "id": "i-home-04", "category": "home", "en": "Chair", "es": "Silla", "pt-BR": "Cadeira" },
+  { "id": "i-home-05", "category": "home", "en": "Table", "es": "Mesa", "pt-BR": "Mesa" },
+  { "id": "i-home-06", "category": "home", "en": "Sofa", "es": "Sofá", "pt-BR": "Sofá" },
+  { "id": "i-home-07", "category": "home", "en": "Lamp", "es": "Lámpara", "pt-BR": "Abajur" },
+  { "id": "i-home-08", "category": "home", "en": "Mirror", "es": "Espejo", "pt-BR": "Espelho" },
+  {
+    "id": "i-home-09",
+    "category": "home",
+    "en": "Fridge",
+    "es": "Refrigerador",
+    "pt-BR": "Geladeira"
+  },
+  { "id": "i-home-10", "category": "home", "en": "Oven", "es": "Horno", "pt-BR": "Forno" },
+  { "id": "i-home-11", "category": "home", "en": "Kettle", "es": "Tetera", "pt-BR": "Chaleira" },
+  { "id": "i-home-12", "category": "home", "en": "Spoon", "es": "Cuchara", "pt-BR": "Colher" },
+  { "id": "i-home-13", "category": "home", "en": "Fork", "es": "Tenedor", "pt-BR": "Garfo" },
+  { "id": "i-home-14", "category": "home", "en": "Plate", "es": "Plato", "pt-BR": "Prato" },
+  { "id": "i-home-15", "category": "home", "en": "Cup", "es": "Taza", "pt-BR": "Xícara" },
+  {
+    "id": "i-home-16",
+    "category": "home",
+    "en": "Toothbrush",
+    "es": "Cepillo dental",
+    "pt-BR": "Escova de dentes"
+  },
+  { "id": "i-home-17", "category": "home", "en": "Soap", "es": "Jabón", "pt-BR": "Sabonete" },
+  { "id": "i-home-18", "category": "home", "en": "Towel", "es": "Toalla", "pt-BR": "Toalha" },
+  { "id": "i-home-19", "category": "home", "en": "Shower", "es": "Ducha", "pt-BR": "Chuveiro" },
+  { "id": "i-home-20", "category": "home", "en": "Window", "es": "Ventana", "pt-BR": "Janela" },
+  { "id": "i-home-21", "category": "home", "en": "Door", "es": "Puerta", "pt-BR": "Porta" },
+  { "id": "i-home-22", "category": "home", "en": "Carpet", "es": "Alfombra", "pt-BR": "Tapete" },
+  { "id": "i-home-23", "category": "home", "en": "Curtain", "es": "Cortina", "pt-BR": "Cortina" },
+  {
+    "id": "i-home-24",
+    "category": "home",
+    "en": "Clock",
+    "es": "Reloj de pared",
+    "pt-BR": "Relógio"
+  },
+  { "id": "i-home-25", "category": "home", "en": "Broom", "es": "Escoba", "pt-BR": "Vassoura" },
+  { "id": "i-home-26", "category": "home", "en": "Bucket", "es": "Balde", "pt-BR": "Balde" },
+  { "id": "i-home-27", "category": "home", "en": "Stairs", "es": "Escaleras", "pt-BR": "Escada" },
+  { "id": "i-home-28", "category": "home", "en": "Candle", "es": "Vela", "pt-BR": "Vela" },
+  {
+    "id": "i-home-29",
+    "category": "home",
+    "en": "Vase",
+    "es": "Florero",
+    "pt-BR": "Vaso de flores"
+  },
+  {
+    "id": "i-home-30",
+    "category": "home",
+    "en": "Washing machine",
+    "es": "Lavadora",
+    "pt-BR": "Máquina de lavar"
+  },
+  { "id": "i-clothes-01", "category": "clothes", "en": "Hat", "es": "Sombrero", "pt-BR": "Chapéu" },
+  { "id": "i-clothes-02", "category": "clothes", "en": "Cap", "es": "Gorra", "pt-BR": "Boné" },
+  {
+    "id": "i-clothes-03",
+    "category": "clothes",
+    "en": "Scarf",
+    "es": "Bufanda",
+    "pt-BR": "Cachecol"
+  },
+  {
+    "id": "i-clothes-04",
+    "category": "clothes",
+    "en": "Gloves",
+    "es": "Guantes",
+    "pt-BR": "Luvas"
+  },
+  {
+    "id": "i-clothes-05",
+    "category": "clothes",
+    "en": "Socks",
+    "es": "Calcetines",
+    "pt-BR": "Meias"
+  },
+  {
+    "id": "i-clothes-06",
+    "category": "clothes",
+    "en": "Shoes",
+    "es": "Zapatos",
+    "pt-BR": "Sapatos"
+  },
+  { "id": "i-clothes-07", "category": "clothes", "en": "Boots", "es": "Botas", "pt-BR": "Botas" },
+  {
+    "id": "i-clothes-08",
+    "category": "clothes",
+    "en": "Sandals",
+    "es": "Sandalias",
+    "pt-BR": "Sandálias"
+  },
+  {
+    "id": "i-clothes-09",
+    "category": "clothes",
+    "en": "Slippers",
+    "es": "Pantuflas",
+    "pt-BR": "Chinelos"
+  },
+  {
+    "id": "i-clothes-10",
+    "category": "clothes",
+    "en": "Trainers",
+    "es": "Tenis",
+    "pt-BR": "Tênis"
+  },
+  { "id": "i-clothes-11", "category": "clothes", "en": "Shirt", "es": "Camisa", "pt-BR": "Camisa" },
+  {
+    "id": "i-clothes-12",
+    "category": "clothes",
+    "en": "T-shirt",
+    "es": "Camiseta",
+    "pt-BR": "Camiseta"
+  },
+  {
+    "id": "i-clothes-13",
+    "category": "clothes",
+    "en": "Sweater",
+    "es": "Suéter",
+    "pt-BR": "Suéter"
+  },
+  {
+    "id": "i-clothes-14",
+    "category": "clothes",
+    "en": "Jacket",
+    "es": "Chaqueta",
+    "pt-BR": "Jaqueta"
+  },
+  {
+    "id": "i-clothes-15",
+    "category": "clothes",
+    "en": "Raincoat",
+    "es": "Impermeable",
+    "pt-BR": "Capa de chuva"
+  },
+  { "id": "i-clothes-16", "category": "clothes", "en": "Coat", "es": "Abrigo", "pt-BR": "Casaco" },
+  {
+    "id": "i-clothes-17",
+    "category": "clothes",
+    "en": "Dress",
+    "es": "Vestido",
+    "pt-BR": "Vestido"
+  },
+  { "id": "i-clothes-18", "category": "clothes", "en": "Skirt", "es": "Falda", "pt-BR": "Saia" },
+  {
+    "id": "i-clothes-19",
+    "category": "clothes",
+    "en": "Trousers",
+    "es": "Pantalones",
+    "pt-BR": "Calça"
+  },
+  {
+    "id": "i-clothes-20",
+    "category": "clothes",
+    "en": "Shorts",
+    "es": "Bermudas",
+    "pt-BR": "Bermuda"
+  },
+  {
+    "id": "i-clothes-21",
+    "category": "clothes",
+    "en": "Pyjamas",
+    "es": "Pijama",
+    "pt-BR": "Pijama"
+  },
+  {
+    "id": "i-clothes-22",
+    "category": "clothes",
+    "en": "Swimsuit",
+    "es": "Traje de baño",
+    "pt-BR": "Maiô"
+  },
+  { "id": "i-clothes-23", "category": "clothes", "en": "Tie", "es": "Corbata", "pt-BR": "Gravata" },
+  { "id": "i-clothes-24", "category": "clothes", "en": "Belt", "es": "Cinturón", "pt-BR": "Cinto" },
+  {
+    "id": "i-clothes-25",
+    "category": "clothes",
+    "en": "Glasses",
+    "es": "Lentes",
+    "pt-BR": "Óculos"
+  },
+  {
+    "id": "i-clothes-26",
+    "category": "clothes",
+    "en": "Apron",
+    "es": "Delantal",
+    "pt-BR": "Avental"
+  },
+  {
+    "id": "i-clothes-27",
+    "category": "clothes",
+    "en": "Helmet",
+    "es": "Casco",
+    "pt-BR": "Capacete"
+  },
+  { "id": "i-clothes-28", "category": "clothes", "en": "Ring", "es": "Anillo", "pt-BR": "Anel" },
+  {
+    "id": "i-clothes-29",
+    "category": "clothes",
+    "en": "Necklace",
+    "es": "Collar",
+    "pt-BR": "Colar"
+  },
+  {
+    "id": "i-clothes-30",
+    "category": "clothes",
+    "en": "Backpack",
+    "es": "Mochila",
+    "pt-BR": "Mochila"
+  },
+  { "id": "i-jobs-01", "category": "jobs", "en": "Teacher", "es": "Maestro", "pt-BR": "Professor" },
+  { "id": "i-jobs-02", "category": "jobs", "en": "Chef", "es": "Cocinero", "pt-BR": "Cozinheiro" },
+  { "id": "i-jobs-03", "category": "jobs", "en": "Baker", "es": "Panadero", "pt-BR": "Padeiro" },
+  {
+    "id": "i-jobs-04",
+    "category": "jobs",
+    "en": "Farmer",
+    "es": "Granjero",
+    "pt-BR": "Fazendeiro"
+  },
+  {
+    "id": "i-jobs-05",
+    "category": "jobs",
+    "en": "Firefighter",
+    "es": "Bombero",
+    "pt-BR": "Bombeiro"
+  },
+  { "id": "i-jobs-06", "category": "jobs", "en": "Pilot", "es": "Piloto", "pt-BR": "Piloto" },
+  { "id": "i-jobs-07", "category": "jobs", "en": "Dentist", "es": "Dentista", "pt-BR": "Dentista" },
+  {
+    "id": "i-jobs-08",
+    "category": "jobs",
+    "en": "Vet",
+    "es": "Veterinario",
+    "pt-BR": "Veterinário"
+  },
+  { "id": "i-jobs-09", "category": "jobs", "en": "Painter", "es": "Pintor", "pt-BR": "Pintor" },
+  {
+    "id": "i-jobs-10",
+    "category": "jobs",
+    "en": "Carpenter",
+    "es": "Carpintero",
+    "pt-BR": "Carpinteiro"
+  },
+  { "id": "i-jobs-11", "category": "jobs", "en": "Plumber", "es": "Plomero", "pt-BR": "Encanador" },
+  {
+    "id": "i-jobs-12",
+    "category": "jobs",
+    "en": "Electrician",
+    "es": "Electricista",
+    "pt-BR": "Eletricista"
+  },
+  {
+    "id": "i-jobs-13",
+    "category": "jobs",
+    "en": "Gardener",
+    "es": "Jardinero",
+    "pt-BR": "Jardineiro"
+  },
+  {
+    "id": "i-jobs-14",
+    "category": "jobs",
+    "en": "Mechanic",
+    "es": "Mecánico",
+    "pt-BR": "Mecânico"
+  },
+  {
+    "id": "i-jobs-15",
+    "category": "jobs",
+    "en": "Hairdresser",
+    "es": "Peluquero",
+    "pt-BR": "Cabeleireiro"
+  },
+  {
+    "id": "i-jobs-16",
+    "category": "jobs",
+    "en": "Photographer",
+    "es": "Fotógrafo",
+    "pt-BR": "Fotógrafo"
+  },
+  { "id": "i-jobs-17", "category": "jobs", "en": "Singer", "es": "Cantante", "pt-BR": "Cantor" },
+  { "id": "i-jobs-18", "category": "jobs", "en": "Dancer", "es": "Bailarín", "pt-BR": "Dançarino" },
+  { "id": "i-jobs-19", "category": "jobs", "en": "Actor", "es": "Actor", "pt-BR": "Ator" },
+  { "id": "i-jobs-20", "category": "jobs", "en": "Writer", "es": "Escritor", "pt-BR": "Escritor" },
+  {
+    "id": "i-jobs-21",
+    "category": "jobs",
+    "en": "Architect",
+    "es": "Arquitecto",
+    "pt-BR": "Arquiteto"
+  },
+  {
+    "id": "i-jobs-22",
+    "category": "jobs",
+    "en": "Scientist",
+    "es": "Científico",
+    "pt-BR": "Cientista"
+  },
+  {
+    "id": "i-jobs-23",
+    "category": "jobs",
+    "en": "Astronomer",
+    "es": "Astrónomo",
+    "pt-BR": "Astrônomo"
+  },
+  {
+    "id": "i-jobs-24",
+    "category": "jobs",
+    "en": "Lifeguard",
+    "es": "Salvavidas",
+    "pt-BR": "Salva-vidas"
+  },
+  { "id": "i-jobs-25", "category": "jobs", "en": "Waiter", "es": "Mesero", "pt-BR": "Garçom" },
+  {
+    "id": "i-jobs-26",
+    "category": "jobs",
+    "en": "Bus driver",
+    "es": "Chofer de bus",
+    "pt-BR": "Motorista"
+  },
+  { "id": "i-jobs-27", "category": "jobs", "en": "Postman", "es": "Cartero", "pt-BR": "Carteiro" },
+  {
+    "id": "i-jobs-28",
+    "category": "jobs",
+    "en": "Librarian",
+    "es": "Bibliotecario",
+    "pt-BR": "Bibliotecário"
+  },
+  {
+    "id": "i-jobs-29",
+    "category": "jobs",
+    "en": "Fisherman",
+    "es": "Pescador",
+    "pt-BR": "Pescador"
+  },
+  { "id": "i-jobs-30", "category": "jobs", "en": "Clown", "es": "Payaso", "pt-BR": "Palhaço" },
+  { "id": "i-travel-01", "category": "travel", "en": "Suitcase", "es": "Maleta", "pt-BR": "Mala" },
+  {
+    "id": "i-travel-02",
+    "category": "travel",
+    "en": "Passport",
+    "es": "Pasaporte",
+    "pt-BR": "Passaporte"
+  },
+  { "id": "i-travel-03", "category": "travel", "en": "Map", "es": "Mapa", "pt-BR": "Mapa" },
+  {
+    "id": "i-travel-04",
+    "category": "travel",
+    "en": "Compass",
+    "es": "Brújula",
+    "pt-BR": "Bússola"
+  },
+  {
+    "id": "i-travel-05",
+    "category": "travel",
+    "en": "Ticket",
+    "es": "Boleto",
+    "pt-BR": "Passagem"
+  },
+  { "id": "i-travel-06", "category": "travel", "en": "Airplane", "es": "Avión", "pt-BR": "Avião" },
+  { "id": "i-travel-07", "category": "travel", "en": "Train", "es": "Tren", "pt-BR": "Trem" },
+  { "id": "i-travel-08", "category": "travel", "en": "Bus", "es": "Autobús", "pt-BR": "Ônibus" },
+  { "id": "i-travel-09", "category": "travel", "en": "Car", "es": "Carro", "pt-BR": "Carro" },
+  { "id": "i-travel-10", "category": "travel", "en": "Taxi", "es": "Taxi", "pt-BR": "Táxi" },
+  {
+    "id": "i-travel-11",
+    "category": "travel",
+    "en": "Bicycle",
+    "es": "Bicicleta",
+    "pt-BR": "Bicicleta"
+  },
+  {
+    "id": "i-travel-12",
+    "category": "travel",
+    "en": "Motorcycle",
+    "es": "Motocicleta",
+    "pt-BR": "Moto"
+  },
+  { "id": "i-travel-13", "category": "travel", "en": "Boat", "es": "Bote", "pt-BR": "Barco" },
+  {
+    "id": "i-travel-14",
+    "category": "travel",
+    "en": "Cruise ship",
+    "es": "Crucero",
+    "pt-BR": "Navio"
+  },
+  {
+    "id": "i-travel-15",
+    "category": "travel",
+    "en": "Submarine",
+    "es": "Submarino",
+    "pt-BR": "Submarino"
+  },
+  {
+    "id": "i-travel-16",
+    "category": "travel",
+    "en": "Helicopter",
+    "es": "Helicóptero",
+    "pt-BR": "Helicóptero"
+  },
+  {
+    "id": "i-travel-17",
+    "category": "travel",
+    "en": "Balloon ride",
+    "es": "Paseo en globo",
+    "pt-BR": "Passeio de balão"
+  },
+  { "id": "i-travel-18", "category": "travel", "en": "Subway", "es": "Metro", "pt-BR": "Metrô" },
+  { "id": "i-travel-19", "category": "travel", "en": "Tent", "es": "Carpa", "pt-BR": "Barraca" },
+  {
+    "id": "i-travel-20",
+    "category": "travel",
+    "en": "Sunscreen",
+    "es": "Protector solar",
+    "pt-BR": "Protetor solar"
+  },
+  {
+    "id": "i-travel-21",
+    "category": "travel",
+    "en": "Souvenir",
+    "es": "Recuerdo",
+    "pt-BR": "Lembrancinha"
+  },
+  {
+    "id": "i-travel-22",
+    "category": "travel",
+    "en": "Postcard",
+    "es": "Postal",
+    "pt-BR": "Cartão-postal"
+  },
+  { "id": "i-travel-23", "category": "travel", "en": "Bridge", "es": "Puente", "pt-BR": "Ponte" },
+  { "id": "i-travel-24", "category": "travel", "en": "Tunnel", "es": "Túnel", "pt-BR": "Túnel" },
+  {
+    "id": "i-travel-25",
+    "category": "travel",
+    "en": "Road",
+    "es": "Carretera",
+    "pt-BR": "Estrada"
+  },
+  {
+    "id": "i-travel-26",
+    "category": "travel",
+    "en": "Traffic light",
+    "es": "Semáforo",
+    "pt-BR": "Semáforo"
+  },
+  { "id": "i-travel-27", "category": "travel", "en": "Anchor", "es": "Ancla", "pt-BR": "Âncora" },
+  {
+    "id": "i-travel-28",
+    "category": "travel",
+    "en": "Guidebook",
+    "es": "Guía de viaje",
+    "pt-BR": "Guia de viagem"
+  },
+  {
+    "id": "i-travel-29",
+    "category": "travel",
+    "en": "Elevator",
+    "es": "Elevador",
+    "pt-BR": "Elevador"
+  },
+  {
+    "id": "i-travel-30",
+    "category": "travel",
+    "en": "Skateboard",
+    "es": "Patineta",
+    "pt-BR": "Skate"
+  },
+  {
+    "id": "i-nature-01",
+    "category": "nature",
+    "en": "Rainbow",
+    "es": "Arcoíris",
+    "pt-BR": "Arco-íris"
+  },
+  {
+    "id": "i-nature-02",
+    "category": "nature",
+    "en": "Mountain",
+    "es": "Montaña",
+    "pt-BR": "Montanha"
+  },
+  { "id": "i-nature-03", "category": "nature", "en": "River", "es": "Río", "pt-BR": "Rio" },
+  { "id": "i-nature-04", "category": "nature", "en": "Lake", "es": "Lago", "pt-BR": "Lago" },
+  { "id": "i-nature-05", "category": "nature", "en": "Sea", "es": "Mar", "pt-BR": "Mar" },
+  { "id": "i-nature-06", "category": "nature", "en": "Island", "es": "Isla", "pt-BR": "Ilha" },
+  {
+    "id": "i-nature-07",
+    "category": "nature",
+    "en": "Desert",
+    "es": "Desierto",
+    "pt-BR": "Deserto"
+  },
+  {
+    "id": "i-nature-08",
+    "category": "nature",
+    "en": "Forest",
+    "es": "Bosque",
+    "pt-BR": "Floresta"
+  },
+  { "id": "i-nature-09", "category": "nature", "en": "Volcano", "es": "Volcán", "pt-BR": "Vulcão" },
+  {
+    "id": "i-nature-10",
+    "category": "nature",
+    "en": "Waterfall",
+    "es": "Cascada",
+    "pt-BR": "Cachoeira"
+  },
+  { "id": "i-nature-11", "category": "nature", "en": "Cave", "es": "Cueva", "pt-BR": "Caverna" },
+  { "id": "i-nature-12", "category": "nature", "en": "Cloud", "es": "Nube", "pt-BR": "Nuvem" },
+  { "id": "i-nature-13", "category": "nature", "en": "Rain", "es": "Lluvia", "pt-BR": "Chuva" },
+  { "id": "i-nature-14", "category": "nature", "en": "Snow", "es": "Nieve", "pt-BR": "Neve" },
+  { "id": "i-nature-15", "category": "nature", "en": "Wind", "es": "Viento", "pt-BR": "Vento" },
+  { "id": "i-nature-16", "category": "nature", "en": "Lightning", "es": "Rayo", "pt-BR": "Raio" },
+  { "id": "i-nature-17", "category": "nature", "en": "Sun", "es": "Sol", "pt-BR": "Sol" },
+  { "id": "i-nature-18", "category": "nature", "en": "Moon", "es": "Luna", "pt-BR": "Lua" },
+  { "id": "i-nature-19", "category": "nature", "en": "Star", "es": "Estrella", "pt-BR": "Estrela" },
+  { "id": "i-nature-20", "category": "nature", "en": "Tree", "es": "Árbol", "pt-BR": "Árvore" },
+  { "id": "i-nature-21", "category": "nature", "en": "Flower", "es": "Flor", "pt-BR": "Flor" },
+  { "id": "i-nature-22", "category": "nature", "en": "Leaf", "es": "Hoja", "pt-BR": "Folha" },
+  { "id": "i-nature-23", "category": "nature", "en": "Cactus", "es": "Cactus", "pt-BR": "Cacto" },
+  {
+    "id": "i-nature-24",
+    "category": "nature",
+    "en": "Sunflower",
+    "es": "Girasol",
+    "pt-BR": "Girassol"
+  },
+  { "id": "i-nature-25", "category": "nature", "en": "Sand", "es": "Arena", "pt-BR": "Areia" },
+  { "id": "i-nature-26", "category": "nature", "en": "Stone", "es": "Piedra", "pt-BR": "Pedra" },
+  { "id": "i-nature-27", "category": "nature", "en": "Fire", "es": "Fuego", "pt-BR": "Fogo" },
+  { "id": "i-nature-28", "category": "nature", "en": "Ice", "es": "Hielo", "pt-BR": "Gelo" },
+  { "id": "i-nature-29", "category": "nature", "en": "Wave", "es": "Ola", "pt-BR": "Onda" },
+  { "id": "i-nature-30", "category": "nature", "en": "Pearl", "es": "Perla", "pt-BR": "Pérola" },
+  {
+    "id": "i-sports-01",
+    "category": "sports",
+    "en": "Football",
+    "es": "Fútbol",
+    "pt-BR": "Futebol"
+  },
+  {
+    "id": "i-sports-02",
+    "category": "sports",
+    "en": "Basketball",
+    "es": "Baloncesto",
+    "pt-BR": "Basquete"
+  },
+  {
+    "id": "i-sports-03",
+    "category": "sports",
+    "en": "Volleyball",
+    "es": "Voleibol",
+    "pt-BR": "Vôlei"
+  },
+  {
+    "id": "i-sports-04",
+    "category": "sports",
+    "en": "Tennis",
+    "es": "Tenis de campo",
+    "pt-BR": "Jogo de tênis"
+  },
+  {
+    "id": "i-sports-05",
+    "category": "sports",
+    "en": "Table tennis",
+    "es": "Ping-pong",
+    "pt-BR": "Pingue-pongue"
+  },
+  {
+    "id": "i-sports-06",
+    "category": "sports",
+    "en": "Swimming",
+    "es": "Natación",
+    "pt-BR": "Natação"
+  },
+  {
+    "id": "i-sports-07",
+    "category": "sports",
+    "en": "Running",
+    "es": "Correr",
+    "pt-BR": "Corrida"
+  },
+  {
+    "id": "i-sports-08",
+    "category": "sports",
+    "en": "Cycling",
+    "es": "Ciclismo",
+    "pt-BR": "Ciclismo"
+  },
+  { "id": "i-sports-09", "category": "sports", "en": "Skiing", "es": "Esquí", "pt-BR": "Esqui" },
+  { "id": "i-sports-10", "category": "sports", "en": "Surfing", "es": "Surf", "pt-BR": "Surfe" },
+  {
+    "id": "i-sports-11",
+    "category": "sports",
+    "en": "Skating",
+    "es": "Patinaje",
+    "pt-BR": "Patinação"
+  },
+  {
+    "id": "i-sports-12",
+    "category": "sports",
+    "en": "Bowling",
+    "es": "Boliche",
+    "pt-BR": "Boliche"
+  },
+  { "id": "i-sports-13", "category": "sports", "en": "Golf", "es": "Golf", "pt-BR": "Golfe" },
+  {
+    "id": "i-sports-14",
+    "category": "sports",
+    "en": "Baseball",
+    "es": "Béisbol",
+    "pt-BR": "Beisebol"
+  },
+  {
+    "id": "i-sports-15",
+    "category": "sports",
+    "en": "Gymnastics",
+    "es": "Gimnasia",
+    "pt-BR": "Ginástica"
+  },
+  {
+    "id": "i-sports-16",
+    "category": "sports",
+    "en": "Climbing",
+    "es": "Escalada",
+    "pt-BR": "Escalada"
+  },
+  { "id": "i-sports-17", "category": "sports", "en": "Rowing", "es": "Remo", "pt-BR": "Remo" },
+  {
+    "id": "i-sports-18",
+    "category": "sports",
+    "en": "Sailing",
+    "es": "Vela deportiva",
+    "pt-BR": "Iatismo"
+  },
+  {
+    "id": "i-sports-19",
+    "category": "sports",
+    "en": "Fishing",
+    "es": "Pesca",
+    "pt-BR": "Pescaria"
+  },
+  { "id": "i-sports-20", "category": "sports", "en": "Chess", "es": "Ajedrez", "pt-BR": "Xadrez" },
+  {
+    "id": "i-sports-21",
+    "category": "sports",
+    "en": "Hide and seek",
+    "es": "Escondite",
+    "pt-BR": "Esconde-esconde"
+  },
+  {
+    "id": "i-sports-22",
+    "category": "sports",
+    "en": "Hopscotch",
+    "es": "Rayuela",
+    "pt-BR": "Amarelinha"
+  },
+  {
+    "id": "i-sports-23",
+    "category": "sports",
+    "en": "Jump rope",
+    "es": "Saltar la cuerda",
+    "pt-BR": "Pular corda"
+  },
+  {
+    "id": "i-sports-24",
+    "category": "sports",
+    "en": "Jigsaw puzzle",
+    "es": "Rompecabezas",
+    "pt-BR": "Quebra-cabeça"
+  },
+  { "id": "i-sports-25", "category": "sports", "en": "Kite", "es": "Cometa", "pt-BR": "Pipa" },
+  { "id": "i-sports-26", "category": "sports", "en": "Yo-yo", "es": "Yoyó", "pt-BR": "Ioiô" },
+  {
+    "id": "i-sports-27",
+    "category": "sports",
+    "en": "Marbles",
+    "es": "Canicas",
+    "pt-BR": "Bolinhas de gude"
+  },
+  { "id": "i-sports-28", "category": "sports", "en": "Hockey", "es": "Hockey", "pt-BR": "Hóquei" },
+  { "id": "i-sports-29", "category": "sports", "en": "Yoga", "es": "Yoga", "pt-BR": "Ioga" },
+  {
+    "id": "i-sports-30",
+    "category": "sports",
+    "en": "Video game",
+    "es": "Videojuego",
+    "pt-BR": "Videogame"
+  },
+  {
+    "id": "i-tools-01",
+    "category": "tools",
+    "en": "Umbrella",
+    "es": "Paraguas",
+    "pt-BR": "Guarda-chuva"
+  },
+  { "id": "i-tools-02", "category": "tools", "en": "Hammer", "es": "Martillo", "pt-BR": "Martelo" },
+  {
+    "id": "i-tools-03",
+    "category": "tools",
+    "en": "Screwdriver",
+    "es": "Destornillador",
+    "pt-BR": "Chave de fenda"
+  },
+  {
+    "id": "i-tools-04",
+    "category": "tools",
+    "en": "Wrench",
+    "es": "Llave inglesa",
+    "pt-BR": "Chave inglesa"
+  },
+  {
+    "id": "i-tools-05",
+    "category": "tools",
+    "en": "Ladder",
+    "es": "Escalera de mano",
+    "pt-BR": "Escada de mão"
+  },
+  {
+    "id": "i-tools-06",
+    "category": "tools",
+    "en": "Scissors",
+    "es": "Tijeras",
+    "pt-BR": "Tesoura"
+  },
+  {
+    "id": "i-tools-07",
+    "category": "tools",
+    "en": "Glue",
+    "es": "Pegamento",
+    "pt-BR": "Cola branca"
+  },
+  {
+    "id": "i-tools-08",
+    "category": "tools",
+    "en": "Tape",
+    "es": "Cinta adhesiva",
+    "pt-BR": "Fita adesiva"
+  },
+  { "id": "i-tools-09", "category": "tools", "en": "Ruler", "es": "Regla", "pt-BR": "Régua" },
+  { "id": "i-tools-10", "category": "tools", "en": "Pencil", "es": "Lápiz", "pt-BR": "Lápis" },
+  {
+    "id": "i-tools-11",
+    "category": "tools",
+    "en": "Paintbrush",
+    "es": "Brocha",
+    "pt-BR": "Pincel"
+  },
+  { "id": "i-tools-12", "category": "tools", "en": "Needle", "es": "Aguja", "pt-BR": "Agulha" },
+  {
+    "id": "i-tools-13",
+    "category": "tools",
+    "en": "Flashlight",
+    "es": "Linterna",
+    "pt-BR": "Lanterna"
+  },
+  { "id": "i-tools-14", "category": "tools", "en": "Battery", "es": "Pila", "pt-BR": "Pilha" },
+  { "id": "i-tools-15", "category": "tools", "en": "Phone", "es": "Teléfono", "pt-BR": "Telefone" },
+  {
+    "id": "i-tools-16",
+    "category": "tools",
+    "en": "Computer",
+    "es": "Computadora",
+    "pt-BR": "Computador"
+  },
+  {
+    "id": "i-tools-17",
+    "category": "tools",
+    "en": "Keyboard",
+    "es": "Teclado",
+    "pt-BR": "Teclado"
+  },
+  {
+    "id": "i-tools-18",
+    "category": "tools",
+    "en": "Headphones",
+    "es": "Audífonos",
+    "pt-BR": "Fone de ouvido"
+  },
+  { "id": "i-tools-19", "category": "tools", "en": "Camera", "es": "Cámara", "pt-BR": "Câmera" },
+  {
+    "id": "i-tools-20",
+    "category": "tools",
+    "en": "Television",
+    "es": "Televisión",
+    "pt-BR": "Televisão"
+  },
+  { "id": "i-tools-21", "category": "tools", "en": "Radio", "es": "Radio", "pt-BR": "Rádio" },
+  {
+    "id": "i-tools-22",
+    "category": "tools",
+    "en": "Calculator",
+    "es": "Calculadora",
+    "pt-BR": "Calculadora"
+  },
+  {
+    "id": "i-tools-23",
+    "category": "tools",
+    "en": "Microscope",
+    "es": "Microscopio",
+    "pt-BR": "Microscópio"
+  },
+  {
+    "id": "i-tools-24",
+    "category": "tools",
+    "en": "Telescope",
+    "es": "Telescopio",
+    "pt-BR": "Telescópio"
+  },
+  {
+    "id": "i-tools-25",
+    "category": "tools",
+    "en": "Binoculars",
+    "es": "Binoculares",
+    "pt-BR": "Binóculo"
+  },
+  { "id": "i-tools-26", "category": "tools", "en": "Magnet", "es": "Imán", "pt-BR": "Ímã" },
+  { "id": "i-tools-27", "category": "tools", "en": "Key", "es": "Llave", "pt-BR": "Chave" },
+  { "id": "i-tools-28", "category": "tools", "en": "Padlock", "es": "Candado", "pt-BR": "Cadeado" },
+  {
+    "id": "i-tools-29",
+    "category": "tools",
+    "en": "Vacuum cleaner",
+    "es": "Aspiradora",
+    "pt-BR": "Aspirador"
+  },
+  {
+    "id": "i-tools-30",
+    "category": "tools",
+    "en": "Fan",
+    "es": "Ventilador",
+    "pt-BR": "Ventilador"
+  }
+]

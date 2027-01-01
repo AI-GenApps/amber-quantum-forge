@@ -5,6 +5,7 @@ import { dominoes } from "./dominoes";
 import { eights } from "./eights";
 import { grid } from "./grid";
 import { housie } from "./housie";
+import { impostor } from "./impostor";
 import { ludo } from "./ludo";
 import { parlour } from "./parlour";
 import { quiz } from "./quiz";
@@ -72,6 +73,7 @@ for (const theme of themes) {
     ["116-poker", p.poker],
     ["118-housie", housie(kit)],
     ["121-sketch-guess", sketch(kit)],
+    ["125-impostor", impostor(kit)],
     ["120-quiz-night", quiz(kit)],
     ["119-crazy-eights", eights(kit)],
     ["117-ludo", ludo(kit)],
@@ -115,4 +117,8 @@ copyFileSync(
 copyFileSync(
   "../two-player-shared/src/games/121-sketch-guess/artwork/pop/cover.svg",
   "../two-player-shared/src/assets/thumbs/sketch-guess.svg",
+);
+copyFileSync(
+  "../two-player-shared/src/games/125-impostor/artwork/pop/cover.svg",
+  "../two-player-shared/src/assets/thumbs/impostor.svg",
 );

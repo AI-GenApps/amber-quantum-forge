@@ -1,4 +1,5 @@
-import { type ContestGame, isContest, type TableGame } from "@repo/duo-protocol/games";
+import { type ContestGame, isContest, isTurnless, type TableGame } from "@repo/duo-protocol/games";
+import type { ContentLanguage } from "@repo/duo-protocol/saved-party";
 import { contestAction, type Move, tableView } from "@repo/duo-protocol/table";
 import { createRng } from "@web-games/kit/rng";
 import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
@@ -20,18 +21,22 @@ import { core as tintTwist } from "@web-games/two-player-core/games/123-tint-twi
 import { core as gomoku } from "@web-games/two-player-core/games/124-gomoku";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
+  actImpostor,
   answerQuiz,
   type Contest,
   claim,
   eightsView,
   housieView,
+  impostorView,
   newContest,
+  newImpostor,
   newQuiz,
   newSketch,
   playContest,
   quizView,
   sketchView,
 } from "@web-games/two-player-core/room";
+import impostorWords from "./impostor-words.json";
 import questions from "./questions.generated.json";
 import words from "./sketch-words.generated.json";
 import type { Highlight } from "./tv-table";
@@ -89,6 +94,7 @@ export function start(
   generation: number,
   saved = false,
   used: string[] = [],
+  content: ContentLanguage = "en",
 ): Round {
   const rng = generator();
   const first = (generation - 1) % seats.length;
@@ -97,8 +103,7 @@ export function start(
     const order = seats.slice(first).concat(seats.slice(0, first));
     return {
       ...base,
-      turn:
-        game === "sketch-guess" || game === "quiz-night" || game === "housie" ? null : base.turn,
+      turn: isTurnless(game) ? null : base.turn,
       game,
       seats: order,
       state:
@@ -106,7 +111,9 @@ export function start(
           ? newSketch(order, rng, words, used)
           : game === "quiz-night"
             ? newQuiz(order, rng, questions, used)
-            : newContest(game, order, rng),
+            : game === "impostor"
+              ? newImpostor(order, rng, impostorWords, used, content)
+              : newContest(game, order, rng),
       contest: true,
     };
   }
@@ -129,7 +136,25 @@ function boundedFlip(state: unknown) {
   const flipState = state as ReturnType<typeof flip.init>;
   return { ...flipState, history: flipState.history.slice(-128) };
 }
+/** Keeps the alarm on the deadline that the state holds itself. */
+export function settle(t: Extract<Round, { contest: true }>) {
+  const deadline = "deadline" in t.state ? t.state.deadline : undefined;
+  if (deadline) t.autoAt = deadline;
+  else delete t.autoAt;
+}
 export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
+  if ("contest" in t && t.state.game === "impostor") {
+    const a = contestAction.safeParse(c.action).data;
+    if (
+      (a?.type !== "seen" && a?.type !== "said" && a?.type !== "vote" && a?.type !== "name") ||
+      c.seq > t.seq ||
+      !actImpostor(t.state, seat, a, arrival)
+    )
+      return false;
+    settle(t);
+    t.seq++;
+    return true;
+  }
   if ("contest" in t && t.state.game === "quiz-night") {
     const a = contestAction.safeParse(c.action).data;
     if (
@@ -160,6 +185,10 @@ export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
       !action ||
       action.type === "answer" ||
       action.type === "claim" ||
+      action.type === "seen" ||
+      action.type === "said" ||
+      action.type === "vote" ||
+      action.type === "name" ||
       !playContest(t.state, action, rng)
     )
       return false;
@@ -219,6 +248,7 @@ export function contestView(t: Extract<Round, { contest: true }>, seat?: number)
   if (t.state.game === "sketch-guess") return sketchView(t.state, seat);
   if (t.state.game === "quiz-night") return quizView(t.state, t.autoAt, seat);
   if (t.state.game === "crazy-eights") return eightsView(t.state, seat);
+  if (t.state.game === "impostor") return impostorView(t.state, seat);
   return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
 }
 export function project(t: Round, seat?: number) {
@@ -290,18 +320,14 @@ export function promoteSeat(t: Round, prior: number) {
   c.seats = t.seats;
   c.order = c.order.map(replace);
   if (c.game === "housie") c.prizes = c.prizes.map((n) => (n === null ? null : replace(n)));
-  else if (c.game !== "sketch-guess" && c.game !== "quiz-night") c.turn = t.turn;
+  else if (c.game !== "sketch-guess" && c.game !== "quiz-night" && c.game !== "impostor")
+    c.turn = t.turn;
   c.winner = t.winner;
   for (const row of c.rows) row.seat = replace(row.seat);
   if (c.game === "dart-board") c.thrower = replace(c.thrower);
   else if (c.game === "dice-sheet") {
     if (c.choice) c.choice.seat = replace(c.choice.seat);
-  } else if (
-    c.game !== "sketch-guess" &&
-    c.game !== "quiz-night" &&
-    c.game !== "housie" &&
-    c.last
-  ) {
+  } else if ("last" in c && c.last) {
     c.last.seat = replace(c.last.seat);
     if (c.game === "ludo") c.last.captured = c.last.captured.map(replace);
   }

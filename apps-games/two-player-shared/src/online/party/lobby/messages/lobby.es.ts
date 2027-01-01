@@ -57,7 +57,7 @@ export default {
   back: "Atrás",
   roomMenu: "Menú de la sala",
   connectionLost: "Conexión perdida",
-  sketchNeeds: "Dibuja y adivina necesita al menos 3 personas conectadas.",
+  needsMore: "{game} necesita al menos {count} personas conectadas.",
   keepTab: "Deja esta pestaña abierta para seguir en el juego.",
   changeGame: "Cambiar juego · {game}",
   backToResult: "Volver al resultado",

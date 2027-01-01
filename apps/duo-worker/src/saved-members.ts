@@ -1,4 +1,5 @@
 import type { Profile } from "@repo/duo-protocol";
+import { isOpen } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
 import { random } from "./http";
@@ -84,7 +85,7 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
       temporary: !!p.temporary,
     });
     s.members.sort((a, b) => a.seat - b.seat);
-    if (!s.pair && s.selected !== "sketch-guess" && s.selected !== "quiz-night") reset(s);
+    if (!s.pair && !isOpen(s.selected)) reset(s);
     if (s.members.length === s.limit) s.pending = [];
   }
   s.pending = s.pending.filter((t) => t.id !== c.id);
@@ -107,7 +108,7 @@ export function editSettings(
 }
 
 function waiting(s: Saved) {
-  if (s.selected === "sketch-guess" || s.selected === "quiz-night") return false;
+  if (isOpen(s.selected)) return false;
   return (
     !duel(s.selected) && (s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game))
   );

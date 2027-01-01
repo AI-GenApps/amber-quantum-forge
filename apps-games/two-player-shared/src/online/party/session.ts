@@ -1,6 +1,8 @@
+import { isTurnless } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type SavedRoster } from "@repo/duo-protocol/party";
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { language } from "../../i18n";
 import { observe } from "../metrics";
 import { inviteLink } from "../origin";
 import { rememberGuest } from "../room";
@@ -219,7 +221,7 @@ export class Session extends RoomSocket {
       this.retrying ||
       !t ||
       this.roster?.phase !== "playing" ||
-      (t.game === "quiz-night" || t.game === "housie" ? this.watching : t.turn !== this.me?.seat) ||
+      (isTurnless(t.game) ? this.watching : t.turn !== this.me?.seat) ||
       this.ws?.readyState !== 1
     )
       return false;
@@ -235,7 +237,13 @@ export class Session extends RoomSocket {
   choose(game: Choice) {
     if (this.savedRoom?.defer(() => this.choose(game))) return;
     if (!this.host) this.metrics?.suggest(game);
-    this.send({ type: this.host ? "select" : "suggest", game, ...this.stamp() });
+    this.send({
+      type: this.host ? "select" : "suggest",
+      game,
+      ...this.stamp(),
+      // The room's secret words start in the language of the host who picks the first word game.
+      ...(game === "impostor" ? { content: language } : {}),
+    });
   }
   act(type: string, id?: string) {
     if (this.savedRoom?.defer(() => this.act(type, id), type)) return;

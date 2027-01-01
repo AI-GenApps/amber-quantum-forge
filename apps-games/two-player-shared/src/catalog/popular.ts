@@ -58,14 +58,17 @@ const ZONES: Record<string, string> = {
 };
 
 const WORLD =
-  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey gomoku";
+  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess impostor backgammon fleet-hunt dice-sheet air-hockey gomoku";
 
 /** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
 const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
-  ["US", "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker tint-twist"],
+  [
+    "US",
+    "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker tint-twist impostor",
+  ],
   [
     "CA AU NZ GB IE",
-    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker tint-twist",
+    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker tint-twist impostor",
   ],
   ["ZA", "ludo chess pool-8 tint-twist crazy-eights"],
   ["IN", "ludo chess carrom housie snakes-ladders tint-twist crazy-eights table-tennis"],
@@ -77,14 +80,14 @@ const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
   ["JP", "reversi tint-twist gomoku crazy-eights chess rock-paper-scissors"],
   ["KR", "chess gomoku tint-twist crazy-eights reversi rock-paper-scissors"],
   ["CN TW HK", "pool-8 gomoku chess table-tennis reversi rock-paper-scissors"],
-  ["BR PY", "chess ludo tint-twist dominoes checkers crazy-eights pool-8 mini-soccer"],
-  ["AR UY", "chess ludo tint-twist crazy-eights mini-soccer dice-sheet dominoes"],
-  ["CO VE EC PE BO CL", "ludo chess dominoes tint-twist crazy-eights mini-soccer pool-8"],
-  ["MX", "chess ludo dominoes tint-twist crazy-eights housie mini-soccer"],
-  ["ES", "chess ludo dominoes tint-twist crazy-eights mini-soccer"],
-  ["IT", "chess housie tint-twist crazy-eights poker dominoes mini-soccer"],
-  ["FR", "chess tint-twist crazy-eights poker sketch-guess dominoes"],
-  ["DE AT CH", "chess ludo tint-twist crazy-eights dice-sheet"],
+  ["BR PY", "chess ludo tint-twist dominoes checkers crazy-eights pool-8 mini-soccer impostor"],
+  ["AR UY", "chess ludo tint-twist crazy-eights mini-soccer dice-sheet dominoes impostor"],
+  ["CO VE EC PE BO CL", "ludo chess dominoes tint-twist crazy-eights mini-soccer pool-8 impostor"],
+  ["MX", "chess ludo dominoes tint-twist crazy-eights housie mini-soccer impostor"],
+  ["ES", "chess ludo dominoes tint-twist crazy-eights mini-soccer impostor"],
+  ["IT", "chess housie tint-twist crazy-eights poker dominoes mini-soccer impostor"],
+  ["FR", "chess tint-twist crazy-eights poker sketch-guess dominoes impostor"],
+  ["DE AT CH", "chess ludo tint-twist crazy-eights dice-sheet impostor"],
   ["PL", "chess ludo checkers tint-twist crazy-eights"],
   ["RU UA", "chess checkers fleet-hunt dominoes tint-twist crazy-eights backgammon"],
   ["TR", "chess backgammon housie tint-twist crazy-eights pool-8"],

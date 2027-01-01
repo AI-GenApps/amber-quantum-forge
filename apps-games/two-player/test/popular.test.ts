@@ -24,6 +24,11 @@ it("reads the country from the time zone first, then the language", () => {
   expect(countryOf(undefined, "en")).toBeNull();
 });
 
+it("finds Impostor by other names, without showing them", () => {
+  for (const query of ["impostor", "undercover", "infiltrado"])
+    expect(found(query)[0]).toBe("impostor");
+});
+
 it("puts a country's best known games first and keeps every game once", () => {
   expect(top("IN", 4)).toEqual(["ludo", "chess", "carrom", "housie"]);
   expect(top("US", 2)).toEqual(["chess", "four-in-a-row"]);

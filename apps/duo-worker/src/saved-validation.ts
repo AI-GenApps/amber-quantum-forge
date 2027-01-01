@@ -1,9 +1,11 @@
 import { profile } from "@repo/duo-protocol";
 import {
   isContest,
+  isOpen,
   isPairGame,
   isPhoneBoard,
   isRoomTable as isTable,
+  minPlayers,
 } from "@repo/duo-protocol/games";
 import { choice, grace, manifest } from "@repo/duo-protocol/party";
 import { roomStyle } from "@repo/duo-protocol/saved-party";
@@ -136,7 +138,7 @@ function match(s: Saved) {
     (!isContest(selected) ||
       !Array.isArray(s.participants) ||
       !unique(s.participants) ||
-      s.participants.length < (selected === "sketch-guess" ? 3 : 2) ||
+      s.participants.length < minPlayers(selected ?? "") ||
       (selected === "ludo" && s.participants.length > 4) ||
       playing(s).length !== s.participants.length)
   )
@@ -146,7 +148,10 @@ function match(s: Saved) {
   if (!selected || s.members.length < 2 || !s.generation || isTable(selected) !== (t !== undefined))
     return false;
   const seats = playing(s).map((m) => m.seat);
-  if (t !== undefined && (t.game !== selected || !validRound(t, seats, phase === "result")))
+  // A finished open match may be short of people already waiting to play the next one.
+  const dealt =
+    phase === "result" && isOpen(selected) ? seats.filter((n) => t?.seats.includes(n)) : seats;
+  if (t !== undefined && (t.game !== selected || !validRound(t, dealt, phase === "result")))
     return false;
   if (phase === "result") return a === null && selected === s.lastGame && id(s.afterMatchId);
   if (

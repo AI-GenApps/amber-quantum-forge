@@ -5,6 +5,7 @@ export const shapes = {
   "quiz-night": "G",
   "crazy-eights": "G",
   ludo: "G",
+  impostor: "G",
   "tic-tac-toe": "G",
   "palm-slap": "A",
   "air-hockey": "D",

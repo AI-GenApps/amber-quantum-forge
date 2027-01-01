@@ -22,6 +22,20 @@ const dart = z.strictObject({
   age: n.max(5184000),
 });
 const roll = z.strictObject({ type: z.literal("roll") });
+const round = n.min(1).max(5);
+export const impostorCategories = [
+  "animals",
+  "food",
+  "places",
+  "home",
+  "clothes",
+  "jobs",
+  "travel",
+  "nature",
+  "sports",
+  "tools",
+] as const;
+const secretWord = z.string().max(16);
 export const contestAction = z.union([
   z.strictObject({ type: z.literal("answer"), question: n.min(1).max(10), choice: n.max(3) }),
   z.strictObject({ type: z.literal("draw") }),
@@ -34,6 +48,10 @@ export const contestAction = z.union([
   roll,
   z.strictObject({ type: z.literal("hold"), die: n.max(4) }),
   z.strictObject({ type: z.literal("score"), row: n.max(12) }),
+  z.strictObject({ type: z.literal("seen"), round }),
+  z.strictObject({ type: z.literal("said"), round, step: n.max(9) }),
+  z.strictObject({ type: z.literal("vote"), round, seat }),
+  z.strictObject({ type: z.literal("name"), round, option: n.max(5) }),
 ]);
 const seats = z.array(seat).min(2).max(5);
 const base = {
@@ -98,6 +116,53 @@ export const contest = z
             ? v.answer !== null
             : v.answer === null && v.rows.every((r) => r.choice === null && !r.gain)),
       ),
+    z
+      .strictObject({
+        ...base,
+        game: z.literal("impostor"),
+        turn: z.null(),
+        phase: z.enum(["waiting", "look", "clues", "vote", "guess", "reveal", "result"]),
+        round,
+        rounds: n.min(4).max(5),
+        category: z.enum(impostorCategories),
+        duration: n.max(60000),
+        remaining: n.max(60000),
+        speaker: seat.nullable(),
+        lap: n.min(1).max(2).nullable(),
+        outcome: z.enum(["escaped", "named", "missed", "void"]).nullable(),
+        impostor: seat.nullable(),
+        word: secretWord.nullable(),
+        rows: rows(
+          z.strictObject({
+            seat,
+            points: n.max(15),
+            gain: n.max(3),
+            seen: z.boolean(),
+            voted: z.boolean(),
+            vote: seat.nullable(),
+          }),
+        ),
+        /** The viewer's own card. A null word means the viewer is the impostor. */
+        card: z.strictObject({ word: secretWord.nullable() }).nullable(),
+        mine: seat.nullable(),
+        options: z.array(secretWord).max(6),
+      })
+      .refine((v) => {
+        const open = v.phase === "look" || v.phase === "clues" || v.phase === "vote";
+        const shown = v.phase === "reveal" || v.phase === "result";
+        const told = shown || v.phase === "guess";
+        return (
+          (v.impostor !== null) === told &&
+          (v.word !== null) === shown &&
+          (v.outcome !== null) === shown &&
+          (v.speaker !== null) === (v.phase === "clues") &&
+          (v.lap !== null) === (v.phase === "clues") &&
+          (open || v.card === null) &&
+          (v.mine === null || told || v.phase === "vote") &&
+          (v.options.length === 0 || (v.phase === "guess" && v.options.length === 6)) &&
+          v.rows.every((r) => (shown || !r.gain) && (told || r.vote === null))
+        );
+      }),
     z.strictObject({
       ...base,
       game: z.literal("crazy-eights"),

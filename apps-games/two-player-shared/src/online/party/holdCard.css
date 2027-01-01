@@ -1,0 +1,11 @@
+.hold-card{position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:4px;box-sizing:border-box;width:min(100%,300px);height:210px;flex:none;align-self:center;padding:14px 8px;text-align:center;border:3px solid var(--wg-color-border);border-radius:var(--hold-radius,20px);background:var(--hold-paper,var(--wg-color-surface-raised));color:var(--wg-color-text);box-shadow:var(--depth,0 5px 0 #0003);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold-card>button{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.hold-card>button:focus-visible{outline:3px solid var(--wg-color-focus);outline-offset:3px}
+.hold-card>span,.hold-card>strong{pointer-events:none}
+.hold-label,.hold-note{font:700 14px/1.2 var(--wg-font-body);color:var(--wg-color-text-muted)}
+.hold-line,.hold-prompt{font:400 28px/1.15 var(--wg-font-display);overflow-wrap:anywhere;max-width:100%}
+.hold-prompt{font-size:22px;padding:10px 18px;border-radius:40px;border:3px dashed var(--wg-color-border)}
+.hold-card[data-small=true]{height:120px;padding:8px}
+.hold-card[data-small=true] .hold-prompt{font-size:18px;padding:5px 14px}
+@media(prefers-reduced-motion:no-preference){.hold-line{animation:hold-in .12s ease-out}}
+@keyframes hold-in{from{opacity:0}}

@@ -1,6 +1,8 @@
 import { profile } from "@repo/duo-protocol";
 import { type RoomStyle, roomName } from "@repo/duo-protocol/party";
+import { Suspense } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { lazy } from "../../../i18n/lazy";
 import { rich } from "../../../i18n/rich";
 import { palette } from "../../Options";
 import { random } from "../access";
@@ -14,6 +16,9 @@ import { RoomSheet } from "./RoomSheet";
 import type { SettingsProps } from "./Settings";
 import "./settings.css";
 
+const WordLanguage = lazy(() =>
+  import("./WordLanguage").then((m) => ({ default: m.WordLanguage })),
+);
 type Draft = { mine: boolean; patch: RoomStyle };
 export function RoomSettings({ session: s, leave, close }: SettingsProps) {
   const room = s.savedRoom;
@@ -139,6 +144,11 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
             </button>
           )}
         </div>
+        {r.selected === "impostor" && (
+          <Suspense fallback={null}>
+            <WordLanguage session={s} />
+          </Suspense>
+        )}
         <ShowTv session={s} />
         <h3>{lobbyText.players}</h3>
         {data.players.map((p) => (

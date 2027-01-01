@@ -1,4 +1,4 @@
-import { isTable } from "@repo/duo-protocol/games";
+import { isTable, minPlayers } from "@repo/duo-protocol/games";
 import type { GameEntry } from "../catalog";
 import { enabled } from "./flags";
 
@@ -18,6 +18,7 @@ export const hidden = new Set([
   "housie",
   "sketch-guess",
   "quiz-night",
+  "impostor",
   "crazy-eights",
   "poker",
 ]);
@@ -35,7 +36,7 @@ export function capabilities(entry: GameEntry, flags?: string) {
     bot: entry.hasBot,
     privateInformation,
     multiple,
-    minPlayers: entry.slug === "sketch-guess" ? 3 : 2,
+    minPlayers: minPlayers(entry.slug),
     maxPlayers: entry.roomOnly ? entry.maxPlayers : group ? 5 : 2,
     kind: entry.slug === "ludo" || turns.has(entry.slug) ? "turn" : "realtime",
   };
