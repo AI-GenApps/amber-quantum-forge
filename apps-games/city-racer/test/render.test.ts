@@ -10,8 +10,10 @@ import { PAINT } from "../src/render/carShapes";
 import type { Cells } from "../src/render/cells";
 import { buildFurniture } from "../src/render/furniture";
 import { Builder } from "../src/render/geometry";
+import { buildLandmark } from "../src/render/landmarks";
 import { groundOf } from "../src/render/placing";
 import { SHADE_AREA, shadeVolume } from "../src/render/shadeMap";
+import { inside, toMetres, type XZ } from "../src/render/shapes";
 import { prism } from "../src/render/skin";
 import { frameStats } from "../src/render/stats";
 import { rivalModels, trafficModels } from "../src/render/vehicleModels";
@@ -444,5 +446,37 @@ describe.each([
       expect(wrong, mesh.name).toBe(0);
     }
     own.dispose();
+  });
+});
+
+describe("landmarks", () => {
+  const away = ([x, z]: XZ, ring: readonly XZ[]) =>
+    inside(ring, [x, z])
+      ? 0
+      : Math.min(
+          ...ring.map(([ax, az], i) => {
+            const [bx, bz] = ring[(i + 1) % ring.length] as XZ;
+            const [dx, dz] = [bx - ax, bz - az];
+            const t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
+            const k = Math.min(1, Math.max(0, t));
+            return Math.hypot(x - ax - dx * k, z - az - dz * k);
+          }),
+        );
+
+  const named = city.buildings.filter((b) => b.landmark);
+
+  it.each(
+    named.map((b) => [b.landmark as string, b] as const),
+  )("keeps the street level of %s on its own plot, clear of the road", (name, building) => {
+    const ring = toMetres(building.ring, 0.01);
+    const holes = (building.holes ?? []).map((hole) => toMetres(hole, 0.01));
+    const b = new Builder();
+    buildLandmark(b, name, ring, building.roof, holes, building.height * 0.01);
+    let out = 0;
+    for (let i = 0; i < b.positions.length; i += 3) {
+      const [x, y, z] = b.positions.slice(i, i + 3) as [number, number, number];
+      if (y < 12) out = Math.max(out, away([x, z], ring));
+    }
+    expect(out).toBeLessThan(1.6);
   });
 });

@@ -1,7 +1,7 @@
 import type { Track } from "./track";
 
 /** A corner sharper than this needs slowing down for. */
-const TIGHT_RADIUS = 24;
+const TIGHT_RADIUS = 30;
 /** It begins and ends where the road is straighter than this. */
 const BEND_RADIUS = 45;
 

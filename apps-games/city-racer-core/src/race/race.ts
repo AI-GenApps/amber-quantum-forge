@@ -16,7 +16,7 @@ import { Lap } from "../lap/lap";
 import { rightOf, type Track, type TrackPosition } from "../track/track";
 import { type Box, collide, overlap } from "./contact";
 import { Driver, HALF_LENGTH, HALF_WIDTH, type Obstacle, wrap } from "./driver";
-import { CATCH_UP, LEVELS, type Level, PLAYERS, type Profile } from "./levels";
+import { CATCH_UP, LEVELS, type Level, PLAYERS, type Profile, ROUTE_PACE } from "./levels";
 import { random } from "./random";
 import { order, Progress } from "./standings";
 import { Traffic, type Vehicle } from "./traffic";
@@ -123,13 +123,20 @@ export class Race {
     player: { car: Car; racer: Racer; lap: Lap },
   ) {
     this.level = LEVELS[setup.difficulty];
+    const faster = ROUTE_PACE[track.circuit.id]?.[setup.difficulty];
     const rng = random(setup.seed);
     this.player = this.entrant("player", player.car, player.racer, player.lap);
     this.rivals = RIVALS.map((id, i) => {
       const car = createCar(physics, RACER, gridSlot(track, i));
       const racer = new Racer(physics, car, track);
       const own = random(Math.floor(rng() * 4294967296));
-      const profile = { line: 0.5, ...this.level.rivals[i as 0 | 1 | 2] };
+      const pace = this.level.rivals[i as 0 | 1 | 2];
+      const profile = {
+        line: 0.5,
+        ...pace,
+        corner: pace.corner * (faster?.corner ?? 1),
+        top: pace.top * (faster?.top ?? 1),
+      };
       const entrant = this.entrant(id, car, racer, new Lap(track));
       return {
         ...entrant,

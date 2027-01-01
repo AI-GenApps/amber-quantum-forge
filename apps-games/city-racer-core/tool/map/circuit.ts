@@ -173,7 +173,7 @@ function room(walls: SegmentGrid<unknown>, p: Pt, d: Pt, side: 1 | -1): number {
 }
 
 /** Moves the line toward the middle of the street where a wall is close. */
-function centre(path: Ring, walls: SegmentGrid<unknown>): Ring {
+function centre(path: Ring, walls: SegmentGrid<unknown>, easing: number): Ring {
   let line = smooth(resample(path), 4 * M);
   for (let pass = 0; pass < 4; pass++) {
     const shift = line.map((p, i) => {
@@ -187,7 +187,7 @@ function centre(path: Ring, walls: SegmentGrid<unknown>): Ring {
       for (let j = -4; j <= 4; j++) sum += at(shift, i + j);
       return add(p, leftOf(direction(line, i)), (sum / 9) * 0.8);
     });
-    line = resample(smooth(moved, (pass === 0 ? 11 : 4) * M));
+    line = resample(smooth(moved, (pass === 0 ? easing : 4) * M));
   }
   return nudge(line, walls);
 }
@@ -269,6 +269,7 @@ export function buildCircuit(
   const centred = centre(
     legs.map((leg) => leg.a),
     walls,
+    config.circuit.easing ?? 11,
   );
   const start: Pt = [config.circuit.start[0] * M, config.circuit.start[1] * M];
   let first = 0;

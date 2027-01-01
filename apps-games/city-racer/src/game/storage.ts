@@ -1,4 +1,5 @@
 import type { Difficulty, LapResult, RaceMode } from "@city-racer/core";
+import { isRoute, type RouteId } from "./routes";
 
 export const STORAGE_KEY = "games.city_racer.v1";
 
@@ -17,6 +18,7 @@ export interface Saved {
   races: Record<string, Partial<Record<Difficulty, RaceBest>>>;
   mode: RaceMode;
   difficulty: Difficulty;
+  route: RouteId;
   quality: QualitySetting;
   autoGas: boolean;
   /** Say when to brake and turn for the sharp corners. */
@@ -27,7 +29,7 @@ export interface Saved {
 }
 
 /** What the Settings screen changes. */
-export type Setting = "quality" | "autoGas" | "cornerSigns" | "autoBrake" | "sound";
+export type Setting = "quality" | "autoGas" | "cornerSigns" | "autoBrake" | "sound" | "route";
 
 export type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -38,6 +40,7 @@ export const defaults = (): Saved => ({
   races: {},
   mode: "race",
   difficulty: "easy",
+  route: "harbor-loop",
   quality: "auto",
   autoGas: true,
   cornerSigns: true,
@@ -70,6 +73,7 @@ export function load(store: Store | undefined): Saved {
       saved.quality = raw.quality;
     if (raw?.mode === "race" || raw?.mode === "trial") saved.mode = raw.mode;
     if (raw?.difficulty && DIFFICULTIES.includes(raw.difficulty)) saved.difficulty = raw.difficulty;
+    if (isRoute(raw?.route)) saved.route = raw.route;
     if (typeof raw?.autoGas === "boolean") saved.autoGas = raw.autoGas;
     if (typeof raw?.cornerSigns === "boolean") saved.cornerSigns = raw.cornerSigns;
     if (typeof raw?.sound === "boolean") saved.sound = raw.sound;

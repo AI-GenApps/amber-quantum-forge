@@ -18,7 +18,11 @@ export function buildMap(buildingsText: string, streetsText: string, config: Map
   const min: Pt = [minX * M, minN * M];
   const max: Pt = [maxX * M, maxN * M];
 
-  const buildings = buildBuildings(readBuildings(buildingsText), config);
+  const bridges = (config.circuit.footbridges ?? []).map(([x, n]): Pt => [x * M, n * M]);
+  const standing = readBuildings(buildingsText).filter(
+    (b) => !bridges.some((p) => inRing(p, b.outer)),
+  );
+  const buildings = buildBuildings(standing, config);
   const footprints = buildings.flatMap((b) => [b.outer, ...b.holes]);
   const walls = new SegmentGrid<null>();
   for (const ring of footprints) walls.addRing(ring, null);

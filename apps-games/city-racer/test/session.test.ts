@@ -74,6 +74,7 @@ describe("storage", () => {
       races: { loop: { hard: { place: 2, time: 192.4 } } },
       mode: "trial",
       difficulty: "hard",
+      route: "seaport-dash",
       quality: "low",
       autoGas: false,
       cornerSigns: false,

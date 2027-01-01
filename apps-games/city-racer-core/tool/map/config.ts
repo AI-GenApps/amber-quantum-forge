@@ -1,20 +1,27 @@
+/** One closed route through the streets. Metres, [x, north]. */
+interface RouteConfig {
+  id: string;
+  name: string;
+  /** Streets the route may use. */
+  streetNames: string[];
+  /** Points the route passes in order, each on the named street. The last equals the first. */
+  waypoints: [number, number, string][];
+  start: [number, number];
+  /** Distances along the line; the first is the start line. */
+  checkpoints: number[];
+  /** Metres the corners are eased over. */
+  easing?: number;
+  /** Points under footbridges, which the city's data holds as buildings standing in the road. */
+  footbridges?: [number, number][];
+}
+
 /** Everything about Lower Manhattan that the tool cannot read from the data. Metres, [x, north]. */
 export interface MapConfig {
   id: string;
   title: string;
   /** minX, minNorth, maxX, maxNorth. */
   bounds: [number, number, number, number];
-  circuit: {
-    id: string;
-    name: string;
-    /** Streets the route may use. */
-    streetNames: string[];
-    /** Points the route passes in order, each on the named street. The last equals the first. */
-    waypoints: [number, number, string][];
-    start: [number, number];
-    /** Distances along the line; the first is the start line. */
-    checkpoints: number[];
-  };
+  circuit: RouteConfig;
   /** City building number to hand-built landmark. */
   landmarks: Record<string, string>;
   /** Road whose bridge ways become the scenery deck. */
@@ -33,7 +40,7 @@ export function project(lon: number, lat: number): [number, number] {
   ];
 }
 
-export const LOWER_MANHATTAN: MapConfig = {
+const LOWER_MANHATTAN: MapConfig = {
   id: "lower-manhattan",
   title: "Lower Manhattan",
   bounds: [-900, -800, 900, 800],
@@ -84,3 +91,71 @@ export const LOWER_MANHATTAN: MapConfig = {
   },
   deckName: "FDR Drive",
 };
+
+/** The same streets with another route through them. Each is a map file of its own. */
+const withRoute = (circuit: RouteConfig): MapConfig => ({
+  ...LOWER_MANHATTAN,
+  id: `${LOWER_MANHATTAN.id}-${circuit.id}`,
+  circuit,
+});
+
+const HUDSON_RUN = withRoute({
+  id: "hudson-run",
+  name: "Hudson Run",
+  streetNames: [
+    "West Street",
+    "Vesey Street",
+    "Church Street",
+    "Trinity Place",
+    "Greenwich Street",
+    "Battery Place",
+  ],
+  waypoints: [
+    [-484, -14, "West Street"],
+    [-360, 440, "West Street"],
+    [-200, 710, "Vesey Street"],
+    [-128, 322, "Church Street"],
+    [-300, -18, "Trinity Place"],
+    [-404, -229, "Greenwich Street"],
+    [-484, -218, "Battery Place"],
+    [-484, -14, "West Street"],
+  ],
+  start: [-467, 42],
+  easing: 16,
+  footbridges: [[-200, 171]],
+  checkpoints: [0, 300, 600, 860, 1180, 1480, 1740, 2160],
+});
+
+const SEAPORT_DASH = withRoute({
+  id: "seaport-dash",
+  name: "Seaport Dash",
+  streetNames: [
+    "South Street",
+    "Peck Slip",
+    "Pearl Street",
+    "Frankfort Street",
+    "Park Row",
+    "Broadway",
+    "Fulton Street",
+    "Water Street",
+    "Maiden Lane",
+  ],
+  waypoints: [
+    [460, -174, "Maiden Lane"],
+    [600, -60, "South Street"],
+    [700, 150, "Peck Slip"],
+    [651, 226, "Peck Slip"],
+    [600, 420, "Frankfort Street"],
+    [130, 501, "Park Row"],
+    [95, 440, "Broadway"],
+    [300, 270, "Fulton Street"],
+    [450, 60, "Water Street"],
+    [400, -110, "Water Street"],
+    [460, -174, "Maiden Lane"],
+  ],
+  start: [560, -90],
+  easing: 17,
+  checkpoints: [0, 330, 620, 900, 1150, 1400, 1680, 1960],
+});
+
+export const MAPS = [LOWER_MANHATTAN, HUDSON_RUN, SEAPORT_DASH];

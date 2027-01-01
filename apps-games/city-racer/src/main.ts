@@ -10,8 +10,8 @@ import { GameSound } from "./audio/sound";
 import { makeSounds } from "./audio/synth";
 import { GAME_TITLE } from "./brand";
 import { loadMap } from "./game/load";
-import { FIXTURE_URL, MAP_URL } from "./game/mapUrl";
 import { createQuality, type Quality } from "./game/quality";
+import { FIXTURE_URL, isRoute, ROUTES, type RouteId, routeAddress } from "./game/routes";
 import { Session } from "./game/session";
 import { deviceStore, load } from "./game/storage";
 import { createControls } from "./input/controls";
@@ -54,7 +54,11 @@ async function start(): Promise<void> {
   }
   const params = new URLSearchParams(window.location.search);
   const dev = import.meta.env.DEV;
-  const url = dev && params.get("map") === "fixture" ? FIXTURE_URL : MAP_URL;
+  const store = deviceStore();
+  const saved = load(store);
+  const asked = params.get("route");
+  const route = isRoute(asked) ? asked : saved.route;
+  const url = dev && params.get("map") === "fixture" ? FIXTURE_URL : ROUTES[route].url;
   const loading = createLoading(host);
   stopLoading = loading.done;
   const map = await loadMap(url, fetch, (share) => loading.show("Loading the map...", 0.4 * share));
@@ -65,14 +69,12 @@ async function start(): Promise<void> {
   const coarse = media("(pointer: coarse)").matches;
   const reducedMotion = media("(prefers-reduced-motion: reduce)").matches;
   const touchUi = params.has("touch") || coarse;
-  const store = deviceStore();
   const device = {
     coarsePointer: coarse,
     memory: (navigator as { deviceMemory?: number }).deviceMemory,
     cores: navigator.hardwareConcurrency,
   };
   const forced = params.get("quality");
-  const saved = load(store);
   const quality: Quality = createQuality(
     forced === "low" || forced === "medium" || forced === "high" ? forced : saved.quality,
     device,
@@ -156,6 +158,11 @@ async function start(): Promise<void> {
     togglePause: () => session.togglePause(),
     open: (screen: "settings" | "credits") => session.open(screen),
     set: (change: Parameters<Session["set"]>[0]) => session.set(change),
+    route: (id: RouteId) => {
+      if (id === route) return;
+      session.set({ route: id });
+      window.location.replace(routeAddress(window.location.href, id));
+    },
     choose: (change: Parameters<Session["choose"]>[0]) => session.choose(change),
     rematch: (difficulty?: Difficulty) => {
       if (settled()) session.rematch(difficulty);
@@ -181,6 +188,7 @@ async function start(): Promise<void> {
           autoBrake: session.saved.autoBrake,
           sound: session.saved.sound,
           mode: session.saved.mode,
+          route,
           difficulty: session.saved.difficulty,
         },
         best: session.saved.races[map.circuit.id]?.[session.saved.difficulty],

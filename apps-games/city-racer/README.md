@@ -50,6 +50,10 @@ bun run city-racer:build      # apps-games/city-racer/dist
 
 Steering alone does not get round the four sharp corners at speed: brake to about 90 km/h, then hold Drift and steer in. `CornerGuide` in `@city-racer/core` works out when, a sign says what to press, and on a phone the buttons to press light up. Settings can turn the signs off, or brake for the player ("Brake for me at corners", off at first).
 
+## Routes
+
+Three circuits on the same streets, listed in `src/game/routes.ts`: Harbor Loop, Hudson Run (long straights) and Seaport Dash (tight). Each has its own map file, made from the same source data, and only the chosen one is loaded. Picking another on the title loads the page again with `?route=<id>`, and best times are kept per route. To add one, describe it in `tool/map/config.ts` of the core package, build its file, and add it to `routes.ts`.
+
 ## Sound
 
 Everything is made in code when the game loads (`src/audio/synth.ts`), so there are no sound files or licences. `mapping.ts` turns speed and gas into gears and revs, `stage.ts` is the Web Audio graph and `cues.ts` the beeps and chimes. It starts on the first press; M or Settings turns it off.

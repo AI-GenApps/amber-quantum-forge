@@ -40,6 +40,18 @@ export const LEVELS: Record<Difficulty, Level> = {
   },
 };
 
+/**
+ * How much more pace the rivals have on a circuit, by its id, as a multiple. Long straights would
+ * otherwise leave the slower levels far behind, and many sharp corners the fastest one.
+ */
+export const ROUTE_PACE: Record<
+  string,
+  Partial<Record<Difficulty, { top?: number; corner?: number }>>
+> = {
+  "hudson-run": { easy: { top: 1.1 }, medium: { top: 1.2 } },
+  "seaport-dash": { hard: { corner: 1.12 } },
+};
+
 /** A rival ahead of the player eases off, one behind hurries. Only its pace changes. */
 export const CATCH_UP = {
   /** Metres of gap where it starts and where it is full. */

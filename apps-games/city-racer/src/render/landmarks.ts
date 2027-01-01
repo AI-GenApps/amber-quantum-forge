@@ -56,14 +56,13 @@ const LANDMARKS: Readonly<Record<string, (site: Site) => void>> = {
   /** A square base that turns into a square a quarter turn round, and a mast. */
   "one-wtc": (site) => {
     const at = centroid(site.ring);
-    const half = radius(site.ring) * 0.72;
-    const base = square(at, half);
-    const top: XZ[] = [
-      [at[0], at[1] + half],
-      [at[0] + half, at[1]],
-      [at[0], at[1] - half],
-      [at[0] - half, at[1]],
-    ];
+    const base = site.ring;
+    const middle = (i: number): XZ => {
+      const [ax, az] = base[i] as XZ;
+      const [bx, bz] = base[(i + 1) % 4] as XZ;
+      return [(ax + bx) / 2, (az + bz) / 2];
+    };
+    const top = [0, 1, 2, 3].map(middle);
     const y0 = 56;
     const y1 = 417;
     walls(site.b, base, 0, y0, COLOR.blueGlass, facade(5, y0));
@@ -107,18 +106,27 @@ const LANDMARKS: Readonly<Record<string, (site: Site) => void>> = {
     walls(site.b, site.ring, 0, nave, stone, facade(2, nave));
     roof(site.b, [site.ring, ...site.holes], site.tris, nave, COLOR.trunk);
     pyramid(site.b, scaled(site.ring, 0.8), nave, nave + 9, COLOR.trunk);
-    // The tower and spire stand at the Broadway (east) end.
-    const east = Math.max(...site.ring.map((p) => p[0]));
-    const z = centroid(site.ring)[1];
-    const at: XZ = [east - 7, z];
-    walls(site.b, square(at, 6), 0, 44, stone, facade(2, 44));
-    for (const [dx, dz] of [
-      [-5.5, -5.5],
-      [5.5, -5.5],
-      [-5.5, 5.5],
-      [5.5, 5.5],
-    ] as const)
-      spire(site.b, [at[0] + dx, at[1] + dz], 1, 44, 53, stone);
+    // The tower and spire stand over the door, at the Broadway (east) end.
+    const fronts = site.ring.map((p, i) => [p, site.ring[(i + 1) % site.ring.length] as XZ]);
+    const east = ([p, q]: XZ[]) => (p?.[0] ?? 0) + (q?.[0] ?? 0);
+    const [p, q] = fronts.reduce((a, b) => (east(b) > east(a) ? b : a)) as [XZ, XZ];
+    const length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const along: XZ = [(q[0] - p[0]) / length, (q[1] - p[1]) / length];
+    const at: XZ = [(p[0] + q[0]) / 2 + along[1] * 7, (p[1] + q[1]) / 2 - along[0] * 7];
+    /** A square round the middle of the tower, turned the way the church is. */
+    const turned = (half: number) =>
+      (
+        [
+          [-half, -half],
+          [half, -half],
+          [half, half],
+          [-half, half],
+        ] as const
+      ).map(
+        ([u, v]): XZ => [at[0] + along[0] * u + along[1] * v, at[1] + along[1] * u - along[0] * v],
+      );
+    walls(site.b, turned(6), 0, 44, stone, facade(2, 44));
+    for (const corner of turned(5.5)) spire(site.b, corner, 1, 44, 53, stone);
     spire(site.b, at, 5, 44, 84, shaded(stone, 1.15));
   },
   "custom-house": (site) => {

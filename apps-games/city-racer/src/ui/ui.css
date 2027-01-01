@@ -301,6 +301,14 @@ fieldset button {
   padding-left: 8px;
   padding-right: 8px;
 }
+.routes button {
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 14px;
+}
+.about {
+  font-size: 14px;
+}
 .results {
   list-style: none;
   margin: 0;

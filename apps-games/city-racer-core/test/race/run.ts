@@ -1,4 +1,6 @@
 import cityJson from "../../content/maps/lower-manhattan.json";
+import hudsonJson from "../../content/maps/lower-manhattan-hudson-run.json";
+import seaportJson from "../../content/maps/lower-manhattan-seaport-dash.json";
 import type { CityMap } from "../../src/map/format";
 import { overlap } from "../../src/race/contact";
 import { wrap } from "../../src/race/driver";
@@ -8,6 +10,8 @@ import type { Difficulty } from "../../src/race/types";
 import { RaceSim } from "../../src/sim";
 
 export const city = cityJson as unknown as CityMap;
+export const hudson = hudsonJson as unknown as CityMap;
+export const seaport = seaportJson as unknown as CityMap;
 const idle = { throttle: 0, steer: 0, handbrake: false, reset: false };
 
 /** One race to the flag of everyone, with what went wrong on the way. */
@@ -15,8 +19,9 @@ export async function race(
   difficulty: Difficulty,
   who: keyof typeof PLAYERS | undefined,
   seed: number,
+  map: CityMap = city,
 ) {
-  const sim = await RaceSim.create(city, { mode: "race", difficulty, seed, laps: 3 });
+  const sim = await RaceSim.create(map, { mode: "race", difficulty, seed, laps: 3 });
   const pilot = who ? sim.script(who) : undefined;
   const { track } = sim;
   const costs: number[] = [];

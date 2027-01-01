@@ -3,6 +3,7 @@ import { TouchInput } from "@city-drive/app/src/input/touch";
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Results } from "../src/game/raceView";
+import { routeAddress } from "../src/game/routes";
 import type { HudView, Screen } from "../src/game/session";
 import { bindMenuKeys, createMenuPad, type MenuActions, pressInPanel } from "../src/input/pause";
 import { App, type AppProps } from "../src/ui/App";
@@ -64,6 +65,7 @@ const SAVED = {
   sound: true,
   mode: "race",
   difficulty: "easy",
+  route: "harbor-loop",
 } as const;
 
 const actions = () => ({
@@ -76,6 +78,7 @@ const actions = () => ({
   open: vi.fn(),
   set: vi.fn(),
   choose: vi.fn(),
+  route: vi.fn(),
   rematch: vi.fn(),
   quit: vi.fn(),
 });
@@ -311,6 +314,19 @@ describe("menu keys and pad", () => {
     expect(actions.togglePause).toHaveBeenCalledTimes(1);
     expect(actions.press).not.toHaveBeenCalled();
   });
+});
+
+it("offers the three routes and says what each is like", () => {
+  const props = show("title");
+  expect(button("Harbor Loop")?.getAttribute("aria-pressed")).toBe("true");
+  expect(host.textContent).toContain("four sharp corners");
+  button("Seaport Dash")?.click();
+  expect(props.actions.route).toHaveBeenCalledWith("seaport-dash");
+  show("title", { saved: { ...SAVED, route: "hudson-run" } });
+  expect(host.textContent).toContain("fast straights");
+  expect(routeAddress("https://a.test/?fps&route=x", "hudson-run")).toBe(
+    "https://a.test/?fps=&route=hudson-run",
+  );
 });
 
 describe("corner sign", () => {

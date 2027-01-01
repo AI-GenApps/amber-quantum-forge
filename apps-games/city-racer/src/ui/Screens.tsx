@@ -2,6 +2,7 @@ import type { Difficulty, RaceMode } from "@city-racer/core";
 import { GAME_TITLE } from "../brand";
 import { ordinal } from "../game/racers";
 import type { Results } from "../game/raceView";
+import { ROUTE_IDS, ROUTES, type RouteId } from "../game/routes";
 import type { Screen } from "../game/session";
 import type { RaceBest, Saved, Setting } from "../game/storage";
 import { Credits, MapCredit } from "./Credits";
@@ -18,6 +19,8 @@ export interface Actions {
   togglePause(): void;
   open(screen: "settings" | "credits"): void;
   set(change: Partial<Pick<Saved, Setting>>): void;
+  /** Another route: the page loads again with its map. */
+  route(id: RouteId): void;
   choose(change: { mode?: RaceMode; difficulty?: Difficulty }): void;
   rematch(difficulty?: Difficulty): void;
   quit(toLevels?: boolean): void;
@@ -66,11 +69,19 @@ export function Screens(props: Props) {
     return (
       <Panel key="title" title="Title">
         <h1>{GAME_TITLE}</h1>
-        <p>
-          {saved.mode === "race"
-            ? "Three laps of Lower Manhattan against three rivals."
-            : "Lower Manhattan at sunset, against the clock."}
-        </p>
+        <div class="row routes">
+          {ROUTE_IDS.map((id) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={saved.route === id}
+              onClick={() => actions.route(id)}
+            >
+              {ROUTES[id].name}
+            </button>
+          ))}
+        </div>
+        <p class="about">{ROUTES[saved.route].about}</p>
         <div class="row">
           {(Object.keys(MODES) as RaceMode[]).map((mode) => (
             <button
