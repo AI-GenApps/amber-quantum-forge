@@ -1,6 +1,6 @@
 import { Screen, Tabs } from "@web-games/kit";
 import type { ComponentChildren } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { GAME_TITLE } from "../brand";
 import {
   ARCHETYPES,
@@ -9,6 +9,7 @@ import {
   filterCatalog,
   type GameEntry,
 } from "../catalog";
+import { byPopularity, deviceCountry, popularGames, popularTitle } from "../catalog/popular";
 import { compatible } from "../online/capabilities";
 import { enabled } from "../online/flags";
 import type { Lobby } from "../online/lobby";
@@ -95,25 +96,27 @@ function Row({
   games,
   onSeeAll,
 }: {
-  id: ArchetypeId;
+  id: ArchetypeId | "popular";
   title: string;
   games: readonly GameEntry[];
-  onSeeAll(): void;
+  onSeeAll?(): void;
 }) {
   const { router } = useServices();
   return (
     <section class="row" data-testid={`row-${id}`} aria-label={title}>
       <header class="row__header">
         <h2 class="row__title">{title}</h2>
-        <button
-          type="button"
-          class="row__all"
-          data-testid={`see-all-${id}`}
-          aria-label={`See all: ${title}`}
-          onClick={onSeeAll}
-        >
-          See all
-        </button>
+        {onSeeAll && (
+          <button
+            type="button"
+            class="row__all"
+            data-testid={`see-all-${id}`}
+            aria-label={`See all: ${title}`}
+            onClick={onSeeAll}
+          >
+            See all
+          </button>
+        )}
       </header>
       <ul class="row__list">
         {games.slice(0, ROW_LIMIT).map((game) => (
@@ -146,11 +149,14 @@ export function Home({ games, room, leave, children }: HomeProps) {
   const [stars, setStars] = useState(false);
   const saved = useStore(services.favourites);
   const available = (g: GameEntry) => !room || compatible(g, room.room.friend ? 2 : 1, room.games);
+  const [country] = useState(deviceCountry);
+  const ordered = useMemo(
+    () => byPopularity(games ?? services.games, country),
+    [games, services, country],
+  );
   const list = room
-    ? services.games.filter(
-        (g) => (showAll || available(g)) && (!stars || saved.slugs.includes(g.slug)),
-      )
-    : (games ?? services.games);
+    ? ordered.filter((g) => (showAll || available(g)) && (!stars || saved.slugs.includes(g.slug)))
+    : ordered;
   const choose = (slug: string) => {
     if (!room || !enabled(slug)) return;
     if (room.host) room.select(slug);
@@ -162,6 +168,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
     }
   };
   const visible = filterCatalog(list, filter);
+  const popular = room ? [] : popularGames(list, country);
   const pick = room ? null : dailyPick(list, new Date());
 
   services.lobby.filter = filter;
@@ -195,7 +202,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
           {GAME_TITLE}
         </h1>
         <GameSearch
-          games={room ? services.games.filter(available) : list}
+          games={room ? ordered.filter(available) : list}
           choose={room ? choose : undefined}
         />
       </header>
@@ -227,6 +234,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
       )}
       {!room && Showcase && <Showcase />}
       {pick ? <DailyPick game={pick} /> : null}
+      {popular.length > 0 && <Row id="popular" title={popularTitle(country)} games={popular} />}
       {!room &&
         ROWS.map(({ id, title }) => {
           const inRow = filterCatalog(list, id);

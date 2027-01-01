@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME_TITLE } from "../../two-player-shared/src/brand";
 import { ARCHETYPES, CATALOG } from "../../two-player-shared/src/catalog";
+import { byPopularity, deviceCountry } from "../../two-player-shared/src/catalog/popular";
 import { ROW_LIMIT } from "../../two-player-shared/src/shell/Home";
 import { dailyPick } from "../../two-player-shared/src/shell/picks";
 import { SANDBOX_ENTRIES } from "../../two-player-shared/src/shell/sandbox";
@@ -171,7 +172,11 @@ describe("home screen", () => {
     for (const [label, slugs] of Object.entries(expected)) {
       click(tab(host, label));
       await settle();
-      expect(listed(), label).toEqual(slugs);
+      const inTab = CATALOG.filter((entry) => slugs.includes(entry.slug));
+      expect(inTab, label).toHaveLength(slugs.length);
+      expect(listed(), label).toEqual(
+        byPopularity(inTab, deviceCountry()).map((entry) => entry.slug),
+      );
     }
   });
 

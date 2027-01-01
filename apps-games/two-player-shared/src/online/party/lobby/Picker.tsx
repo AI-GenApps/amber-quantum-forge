@@ -1,7 +1,8 @@
 import { type Choice, choice } from "@repo/duo-protocol/party";
 import { memo } from "preact/compat";
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog, type GameEntry } from "../../../catalog";
+import { byPopularity, deviceCountry } from "../../../catalog/popular";
 import { GameSearch } from "../../../shell/GameSearch";
 import { GameGrid } from "../../../shell/GameTiles";
 import { useServices } from "../../../shell/services";
@@ -14,9 +15,10 @@ type Props = {
   choose: (game: Choice) => void;
   suggestion: Choice | null;
 };
-export const Picker = memo(function Picker({ games, count, host, choose, suggestion }: Props) {
+export const Picker = memo(function Picker({ games: all, count, host, choose, suggestion }: Props) {
   const { favourites } = useServices();
   const saved = useStore(favourites);
+  const games = useMemo(() => byPopularity(all, deviceCountry()), [all]);
   const [stars, setStars] = useState(false);
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const list = filterCatalog(

@@ -1,0 +1,128 @@
+import type { CatalogEntry } from "./types";
+
+/** Time zones by country. Chrome still reports some old names, such as Asia/Calcutta. */
+const ZONES: Record<string, string> = {
+  US: "America/New_York America/Chicago America/Denver America/Los_Angeles America/Phoenix America/Detroit America/Boise America/Anchorage America/Indiana America/Indianapolis America/Kentucky America/Louisville Pacific/Honolulu",
+  CA: "America/Toronto America/Vancouver America/Edmonton America/Winnipeg America/Halifax America/Regina America/St_Johns America/Moncton",
+  MX: "America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Hermosillo America/Chihuahua America/Mazatlan America/Ciudad_Juarez",
+  BR: "America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem America/Maceio America/Cuiaba America/Campo_Grande America/Porto_Velho America/Rio_Branco America/Araguaina America/Boa_Vista America/Santarem America/Noronha",
+  AR: "America/Argentina America/Buenos_Aires America/Cordoba America/Mendoza",
+  CO: "America/Bogota",
+  VE: "America/Caracas",
+  EC: "America/Guayaquil",
+  PE: "America/Lima",
+  BO: "America/La_Paz",
+  CL: "America/Santiago America/Punta_Arenas",
+  PY: "America/Asuncion",
+  UY: "America/Montevideo",
+  GB: "Europe/London",
+  IE: "Europe/Dublin",
+  ES: "Europe/Madrid Atlantic/Canary",
+  IT: "Europe/Rome",
+  FR: "Europe/Paris",
+  DE: "Europe/Berlin",
+  AT: "Europe/Vienna",
+  CH: "Europe/Zurich",
+  PL: "Europe/Warsaw",
+  RU: "Europe/Moscow Europe/Samara Europe/Volgograd Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Vladivostok",
+  UA: "Europe/Kyiv Europe/Kiev",
+  TR: "Europe/Istanbul",
+  IN: "Asia/Kolkata Asia/Calcutta",
+  PK: "Asia/Karachi",
+  BD: "Asia/Dhaka",
+  LK: "Asia/Colombo",
+  NP: "Asia/Kathmandu Asia/Katmandu",
+  ID: "Asia/Jakarta Asia/Makassar Asia/Jayapura Asia/Pontianak",
+  MY: "Asia/Kuala_Lumpur",
+  SG: "Asia/Singapore",
+  PH: "Asia/Manila",
+  TH: "Asia/Bangkok",
+  VN: "Asia/Ho_Chi_Minh Asia/Saigon",
+  JP: "Asia/Tokyo",
+  KR: "Asia/Seoul",
+  CN: "Asia/Shanghai Asia/Urumqi",
+  TW: "Asia/Taipei",
+  HK: "Asia/Hong_Kong",
+  SA: "Asia/Riyadh",
+  AE: "Asia/Dubai",
+  EG: "Africa/Cairo",
+  NG: "Africa/Lagos",
+  GH: "Africa/Accra",
+  KE: "Africa/Nairobi",
+  ZA: "Africa/Johannesburg",
+  AU: "Australia",
+  NZ: "Pacific/Auckland",
+};
+
+const WORLD =
+  "chess ludo four-in-a-row pool-8 checkers crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
+
+/** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
+const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
+  ["US", "chess four-in-a-row pool-8 fleet-hunt dice-sheet checkers poker"],
+  ["CA AU NZ GB IE", "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet checkers poker"],
+  ["ZA", "ludo chess pool-8 crazy-eights"],
+  ["IN", "ludo chess carrom housie snakes-ladders crazy-eights table-tennis"],
+  ["PK BD LK NP", "ludo chess carrom crazy-eights snakes-ladders"],
+  ["ID MY SG", "ludo chess crazy-eights carrom"],
+  ["PH", "chess crazy-eights housie pool-8"],
+  ["TH", "chess crazy-eights checkers"],
+  ["VN", "chess pool-8 table-tennis"],
+  ["JP", "reversi crazy-eights chess rock-paper-scissors"],
+  ["KR", "chess crazy-eights reversi rock-paper-scissors"],
+  ["CN TW HK", "pool-8 chess table-tennis reversi rock-paper-scissors"],
+  ["BR PY", "chess ludo checkers crazy-eights pool-8 mini-soccer"],
+  ["AR UY", "chess ludo crazy-eights mini-soccer dice-sheet"],
+  ["CO VE EC PE BO CL", "ludo chess crazy-eights mini-soccer pool-8"],
+  ["MX", "chess ludo crazy-eights housie mini-soccer"],
+  ["ES", "chess ludo crazy-eights mini-soccer"],
+  ["IT", "chess housie crazy-eights poker mini-soccer"],
+  ["FR", "chess crazy-eights poker sketch-guess"],
+  ["DE AT CH", "chess ludo crazy-eights dice-sheet"],
+  ["PL", "chess ludo checkers crazy-eights"],
+  ["RU UA", "chess checkers fleet-hunt crazy-eights backgammon"],
+  ["TR", "chess backgammon housie crazy-eights pool-8"],
+  ["SA AE EG", "ludo chess carrom backgammon crazy-eights"],
+  ["NG GH", "ludo chess checkers crazy-eights"],
+  ["KE", "ludo chess checkers mancala crazy-eights"],
+];
+
+/** The player's country from the device's time zone, then its language. Nothing leaves the device. */
+export function countryOf(zone: string | undefined, language: string | undefined): string | null {
+  if (zone) {
+    for (const [country, zones] of Object.entries(ZONES))
+      if (zones.split(" ").some((name) => zone === name || zone.startsWith(`${name}/`)))
+        return country;
+  }
+  return /[-_]([A-Z]{2})(?:[-_]|$)/.exec(language ?? "")?.[1] ?? null;
+}
+
+export const deviceCountry = (): string | null =>
+  countryOf(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language);
+
+const favourites = (country: string | null): readonly string[] => {
+  const local = FAVOURITES.find(([countries]) => country && countries.split(" ").includes(country));
+  return [...new Set(`${local?.[1] ?? ""} ${WORLD}`.trim().split(" "))];
+};
+
+/** The games best known in a country, most popular first. */
+export const popularGames = <T extends CatalogEntry>(
+  games: readonly T[],
+  country: string | null,
+): readonly T[] =>
+  favourites(country).flatMap((slug) => games.find((game) => game.slug === slug) ?? []);
+
+/** Every game, with the ones best known in a country first and the rest as they were. */
+export const byPopularity = <T extends CatalogEntry>(
+  games: readonly T[],
+  country: string | null,
+): readonly T[] => [...new Set([...popularGames(games, country), ...games])];
+
+/** "Popular in India", or "Popular games" where we have no list for the country. */
+export function popularTitle(country: string | null): string {
+  if (!country || !FAVOURITES.some(([countries]) => countries.split(" ").includes(country)))
+    return "Popular games";
+  const name = new Intl.DisplayNames(["en"], { type: "region" }).of(country);
+  const article = ["US", "GB", "PH", "AE"].includes(country) ? "the " : "";
+  return `Popular in ${article}${name}`;
+}

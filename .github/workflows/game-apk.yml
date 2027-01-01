@@ -44,6 +44,14 @@ on:
           - debug
           - release
           - both
+      server:
+        description: Server for a two-player-mobile debug APK (release builds always use production)
+        required: true
+        type: choice
+        default: staging
+        options:
+          - staging
+          - production
 
 concurrency:
   group: game-apk-${{ inputs.game }}
@@ -61,6 +69,7 @@ env:
   # Passed to scripts through the environment, never interpolated into shell text.
   GAME: ${{ inputs.game }}
   VARIANT: ${{ inputs.variant }}
+  SERVER: ${{ inputs.server }}
 
 jobs:
   plan:
@@ -81,6 +90,7 @@ jobs:
             *) echo "::error::Unknown game: $GAME" >&2; exit 1 ;;
           esac
           case "$VARIANT" in debug|release|both) ;; *) echo "::error::Unknown variant: $VARIANT" >&2; exit 1 ;; esac
+          case "$SERVER" in staging|production) ;; *) echo "::error::Unknown server: $SERVER" >&2; exit 1 ;; esac
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
 
   capacitor:
@@ -171,7 +181,7 @@ jobs:
           set -euo pipefail
           if [[ "$GAME" == two-player-mobile ]]; then
             mode=production
-            if [[ "$VARIANT" == debug ]]; then mode=staging; fi
+            if [[ "$VARIANT" == debug ]]; then mode="$SERVER"; fi
             bun run "build:$mode"
             bunx cap sync android
             node scripts/verify.mjs android "$mode"
@@ -209,7 +219,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/apk-out"
-          cp "apps-games/$GAME/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/apk-out/$GAME-debug.apk"
+          name="$GAME-debug"
+          if [[ "$GAME" == two-player-mobile && "$VARIANT" == debug ]]; then name="$GAME-$SERVER-debug"; fi
+          cp "apps-games/$GAME/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/apk-out/$name.apk"
       # The generated Gradle project has no release signing config: align, then sign here.
       - name: Align and sign the release APK
         if: inputs.variant != 'debug'

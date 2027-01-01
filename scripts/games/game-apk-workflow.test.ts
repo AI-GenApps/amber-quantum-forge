@@ -94,6 +94,16 @@ test("variant is debug, release or both and defaults to both", () => {
   );
 });
 
+test("a Thumbfoolery debug APK can use either server; staging is the default", () => {
+  expect(inputs.server?.options).toEqual(["staging", "production"]);
+  expect(inputs.server?.default).toBe("staging");
+  const build = workflow.jobs.capacitor?.steps.find(
+    (step) => step.name === "Build the web app and sync Android",
+  );
+  expect(build?.run).toContain("mode=production");
+  expect(build?.run).toContain('if [[ "$VARIANT" == debug ]]; then mode="$SERVER"; fi');
+});
+
 test("it is manual only, read-only, serialised per game and every action is pinned by SHA", () => {
   expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
   expect(workflow.permissions).toEqual({ contents: "read" });

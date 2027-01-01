@@ -1,10 +1,12 @@
 import { ARCHETYPES, type GameEntry } from "../catalog";
+import { ALIASES } from "./aliases";
 
+/** Letters and digits only, without accents, in any script. */
 export const searchKey = (text: string) =>
   text
     .normalize("NFD")
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
 export const gameType = (game: GameEntry) =>
   ARCHETYPES.find((type) => type.id === game.archetype)?.label ?? "";
 
@@ -36,8 +38,11 @@ function rank(game: GameEntry, key: string) {
     }
     return 2;
   }
-  if (searchKey(gameType(game)).includes(key)) return 3;
-  return key.length >= 4 && [name, ...words].some((word) => near(word, key)) ? 4 : -1;
+  const aliases = (ALIASES[game.slug] ?? []).map(searchKey);
+  if (aliases.includes(key)) return 2;
+  if (key.length >= 3 && aliases.some((alias) => alias.startsWith(key))) return 3;
+  if (searchKey(gameType(game)).includes(key)) return 4;
+  return key.length >= 4 && [name, ...words].some((word) => near(word, key)) ? 5 : -1;
 }
 
 export function searchGames(games: readonly GameEntry[], query: string) {

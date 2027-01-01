@@ -3,7 +3,9 @@ import type { GameEntry } from "../catalog";
 
 /** The game of the day: the same all day (local date) on every device with the same catalog. */
 export const dailyPick = (games: readonly GameEntry[], date: Date): GameEntry | null =>
-  games[hashString(`thumbfoolery|pick|${localDateKey(date)}`) % games.length] ?? null;
+  [...games].sort((a, b) => a.id - b.id)[
+    hashString(`thumbfoolery|pick|${localDateKey(date)}`) % games.length
+  ] ?? null;
 
 /** "Surprise us": a random game, never the one it gave last time when there is another. */
 export const createSurprise = (rng: Pick<Rng, "int">) => {

@@ -16,6 +16,9 @@ gh workflow run game-apk.yml -f game=solitaire -f variant=both
 # Only the debug APK (needs no secrets)
 gh workflow run game-apk.yml -f game=chess -f variant=debug
 
+# Thumbfoolery debug APK that plays on the live server (the default is staging)
+gh workflow run game-apk.yml -f game=two-player-mobile -f variant=debug -f server=production
+
 # Find the run, watch it, download the artifact
 gh run list --workflow game-apk.yml --limit 3
 gh run watch <run-id>
@@ -31,8 +34,9 @@ Inputs:
 
 | Input | Values |
 |---|---|
-| `game` | Capacitor games by folder slug: `chess`, `city-drive`, `cloud-observatory`, `crowd-cannon`, `dress-rehearsal`, `drop-fuse`, `element-forge`, `floodplain-dispatch`, `hex-hive`, `lantern-loops`, `lost-parcel-desk`, `merge-trails`, `solitaire`, `the-last-window`, `tide-tiles`. Flutter games by stable ID: `ludo`, `meme_court`, `merge_relay`, `pocket_biome`, `sixty_second_heist`, `snapquest`. |
+| `game` | Capacitor games by folder slug: `chess`, `city-drive`, `cloud-observatory`, `crowd-cannon`, `dress-rehearsal`, `drop-fuse`, `element-forge`, `floodplain-dispatch`, `hex-hive`, `lantern-loops`, `lost-parcel-desk`, `merge-trails`, `solitaire`, `the-last-window`, `tide-tiles`, `two-player-mobile`. Flutter games by stable ID: `ludo`, `meme_court`, `merge_relay`, `pocket_biome`, `sixty_second_heist`, `snapquest`. |
 | `variant` | `debug`, `release` or `both` (default). |
+| `server` | `staging` (default) or `production`. Only used by a `two-player-mobile` debug run; the APK name includes it. |
 
 Runs for the same game queue one behind another (concurrency group `game-apk-<game>`).
 
