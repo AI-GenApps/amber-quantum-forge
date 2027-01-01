@@ -474,7 +474,7 @@ Cover: three cut-corner cards in a fan (Sun, Wave, Bloom) with a curling arrow m
 - Hard makes 64 guesses, not 16.
 - The card just drawn starts selected, unless it is an Any card, which still needs a colour.
 - Four extra message keys: `noFit`, `onlyDrawn`, `drewFits` and `youTook`, plus the draw and pass lines and a label for the pile.
-- The normal suite plays 120 matches for each pair with a hard bot; `TINT_FULL=1` plays 400. Full run: hard beats easy 67%, medium beats easy 62%, hard beats medium 58%; the first seat wins 49%, 47% and 51% at equal levels.
+- The normal suite plays 120 matches for each pair with a hard bot. A one-off run with 400 each: hard beats easy 67%, medium beats easy 62%, hard beats medium 58%; the first seat wins 49%, 47% and 51% at equal levels.
 - The Any cards show their shapes in a two-by-two block: in a row they were unreadable at hand size.
 - Pictures are in `apps-games/two-player-docs/tint-twist/`.
 
