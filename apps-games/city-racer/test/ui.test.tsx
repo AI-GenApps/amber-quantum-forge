@@ -2,10 +2,11 @@
 import { TouchInput } from "@city-drive/app/src/input/touch";
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Results } from "../src/game/raceView";
 import type { HudView, Screen } from "../src/game/session";
 import { bindMenuKeys, createMenuPad, type MenuActions, pressInPanel } from "../src/input/pause";
 import { App, type AppProps } from "../src/ui/App";
-import { formatDelta, formatTime } from "../src/ui/format";
+import { formatDelta, formatGap, formatTime } from "../src/ui/format";
 
 const HUD: HudView = {
   kmh: 142,
@@ -25,7 +26,36 @@ const HUD: HudView = {
   fx: 0,
   fz: 1,
   nextCheckpoint: 1,
+  race: undefined,
 };
+
+const RACE: NonNullable<HudView["race"]> = {
+  place: 2,
+  of: 4,
+  lap: 2,
+  laps: 3,
+  time: 75.5,
+  gap: { name: "Vesper", seconds: 0.82 },
+  message: "Final lap",
+  behind: "juno",
+  rivals: [{ id: "vesper", x: 900, z: 0 }],
+  traffic: [{ x: 10, z: 10 }],
+};
+
+const RESULTS: Results = {
+  place: 1,
+  time: 192.4,
+  bestLap: 62.1,
+  rows: [
+    { id: "player", name: "You", place: 1, time: 192.4, estimated: false },
+    { id: "vesper", name: "Vesper", place: 2, time: 195, estimated: false },
+    { id: "juno", name: "Juno", place: 3, time: 201, estimated: true },
+    { id: "marlow", name: "Marlow", place: 4, time: undefined, estimated: false },
+  ],
+  next: "medium",
+};
+
+const SAVED = { quality: "auto", autoGas: true, mode: "race", difficulty: "easy" } as const;
 
 const actions = () => ({
   drive: vi.fn(),
@@ -36,6 +66,9 @@ const actions = () => ({
   togglePause: vi.fn(),
   open: vi.fn(),
   set: vi.fn(),
+  choose: vi.fn(),
+  rematch: vi.fn(),
+  quit: vi.fn(),
 });
 
 const host = document.createElement("div");
@@ -47,7 +80,7 @@ function show(screen: Screen, props: Partial<AppProps> = {}) {
     hud: HUD,
     shape: { path: "M0,0L1,1Z", checkpoints: [{ x: 0, z: 0 }] },
     actions: actions(),
-    saved: { quality: "auto", autoGas: true },
+    saved: SAVED,
     touch: new TouchInput(),
     touchUi: false,
     portrait: false,
@@ -71,6 +104,8 @@ it("writes times and splits", () => {
   expect(formatTime(5)).toBe("0:05.00");
   expect(formatDelta(-0.4)).toBe("-0.40");
   expect(formatDelta(1.25)).toBe("+1.25");
+  expect(formatGap(0.82)).toBe("+0.8 s");
+  expect(formatGap(-1.24)).toBe("-1.2 s");
 });
 
 describe("screens", () => {
@@ -95,6 +130,47 @@ describe("screens", () => {
     expect(button("Settings")).toBeDefined();
     expect(button("Credits")).toBeDefined();
     expect(host.querySelector(".map-credit")?.textContent).toContain("OpenStreetMap contributors");
+  });
+
+  it("shows place, lap, race time, the gap and who is close behind in a race", () => {
+    show("race", { hud: { ...HUD, race: RACE } });
+    for (const text of ["2nd", "of 4", "Lap 2/3", "1:15.50", "Vesper +0.8 s", "Final lap"])
+      expect(host.textContent).toContain(text);
+    expect(host.textContent).not.toContain("Best 1:01.00");
+    expect(host.textContent).not.toContain("-0.42");
+    expect(host.querySelector("[aria-label='Juno close behind']")).not.toBeNull();
+    expect(host.querySelectorAll(".minimap-traffic")).toHaveLength(1);
+    // A rival far away sits on the rim of the map.
+    expect(host.querySelector(".minimap-rival")?.parentElement?.getAttribute("transform")).toBe(
+      "translate(196.0 0.0)",
+    );
+  });
+
+  it("chooses the mode and level on the title and shows the best race", () => {
+    const props = show("title", { best: { place: 2, time: 192.4 } });
+    expect(host.textContent).toContain("Best: 2nd, 3:12.40");
+    button("Time Trial")?.click();
+    button("Hard")?.click();
+    expect(props.actions.choose).toHaveBeenNthCalledWith(1, { mode: "trial" });
+    expect(props.actions.choose).toHaveBeenNthCalledWith(2, { difficulty: "hard" });
+    expect(document.activeElement).not.toBe(button("Race"));
+    show("title", { saved: { ...SAVED, mode: "trial" } });
+    expect(button("Hard")).toBeUndefined();
+  });
+
+  it("lists the results and offers the next level after a win", () => {
+    const props = show("results", { results: RESULTS });
+    for (const text of ["1st place", "3:12.40", "1:02.10", "about 3:21.00", "racing"])
+      expect(host.textContent).toContain(text);
+    for (const name of ["Try Medium", "Rematch", "Change level", "Title"]) button(name)?.click();
+    expect(props.actions.rematch).toHaveBeenNthCalledWith(1, "medium");
+    expect(props.actions.rematch).toHaveBeenNthCalledWith(2);
+    expect(props.actions.quit).toHaveBeenNthCalledWith(1, true);
+    expect(props.actions.quit).toHaveBeenNthCalledWith(2);
+    expect(host.querySelector(".spoken")?.textContent).toBe("1st place");
+    expect(host.querySelector(".map-credit")).not.toBeNull();
+    // Keys reach every button: all are buttons of the panel.
+    expect(host.querySelectorAll(".panel button")).toHaveLength(4);
   });
 
   it("offers Resume, Restart, Settings and Credits when paused", () => {
@@ -134,7 +210,7 @@ describe("screens", () => {
     press("Steer right", "pointerup", 1);
     expect(touch.isHeld("right")).toBe(false);
     expect(touch.isHeld("handbrake")).toBe(true);
-    show("race", { touch, touchUi: true, saved: { quality: "auto", autoGas: false } });
+    show("race", { touch, touchUi: true, saved: { ...SAVED, autoGas: false } });
     expect(button("Gas")).toBeDefined();
   });
 

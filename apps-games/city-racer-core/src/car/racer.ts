@@ -6,6 +6,7 @@ import {
   type PhysicsWorld,
   rotateVec,
 } from "@city-drive/core";
+import type { Box } from "../race/contact";
 import { rightOf, type Track, type TrackPosition } from "../track/track";
 import { type WallContact, wallContact } from "../track/walls";
 
@@ -116,6 +117,47 @@ export class Racer {
     this.touching = false;
     this.lastDirection = undefined;
     this.position = undefined;
+  }
+
+  /** Hit by another vehicle: like a wall, it ends the reward of a drift. */
+  knock(): void {
+    this.clean = false;
+    this.boost = 0;
+  }
+
+  /** A push in plan view, N*s, as a slipstream gives. */
+  impulse(x: number, z: number): void {
+    this.physics.world.getRigidBody(this.car.bodyHandle).applyImpulse({ x, y: 0, z }, true);
+  }
+
+  /** The car as seen from above, for contacts between vehicles. */
+  box(): Box {
+    const body = this.physics.world.getRigidBody(this.car.bodyHandle);
+    const at = body.translation();
+    const v = body.linvel();
+    const nose = rotateVec(body.rotation(), FORWARD);
+    const size = Math.sqrt(nose.x * nose.x + nose.z * nose.z) || 1;
+    return {
+      x: at.x,
+      z: at.z,
+      fx: nose.x / size,
+      fz: nose.z / size,
+      halfWidth: 0.9,
+      halfLength: 2.15,
+      vx: v.x,
+      vz: v.z,
+      w: body.angvel().y,
+      mass: this.car.spec.mass,
+    };
+  }
+
+  /** Take the place, speed and turn a contact left the car with, never up or down. */
+  shove(box: Box): void {
+    const body = this.physics.world.getRigidBody(this.car.bodyHandle);
+    const w = body.angvel();
+    body.setTranslation({ x: box.x, y: body.translation().y, z: box.z }, true);
+    body.setLinvel({ x: box.vx, y: body.linvel().y, z: box.vz }, true);
+    body.setAngvel({ x: w.x, y: box.w, z: w.z }, true);
   }
 
   /** What the driver asks for this step, with where the car is on the road. */
@@ -235,12 +277,24 @@ export class Racer {
     body.applyImpulse({ x: fx * push, y: 0, z: fz * push }, true);
   }
 
-  /** Stop the car at the walls, and turn a glancing nose along them. */
-  private collide(dt: number, fx: number, fz: number): void {
-    this.hit = 0;
-    this.touching = false;
-    const p = this.position;
-    if (!p) return;
+  /** Back inside the walls, after another vehicle has shoved the car. */
+  keepInside(hint: number): void {
+    const body = this.physics.world.getRigidBody(this.car.bodyHandle);
+    const nose = rotateVec(body.rotation(), FORWARD);
+    const size = Math.sqrt(nose.x * nose.x + nose.z * nose.z) || 1;
+    const worst = this.deepest(0, nose.x / size, nose.z / size, hint);
+    if (!worst || worst.depth <= 0) return;
+    const { nx, nz, depth } = worst;
+    const at = body.translation();
+    const linear = body.linvel();
+    const into = linear.x * nx + linear.z * nz;
+    body.setTranslation({ x: at.x - nx * depth, y: at.y, z: at.z - nz * depth }, true);
+    if (into > 0)
+      body.setLinvel({ x: linear.x - into * nx, y: linear.y, z: linear.z - into * nz }, true);
+  }
+
+  /** The corner of the car furthest into a wall, or nearest to one. */
+  private deepest(dt: number, fx: number, fz: number, hint: number): WallContact | undefined {
     const body = this.physics.world.getRigidBody(this.car.bodyHandle);
     const h = this.car.spec.chassisHalfExtents;
     const at = body.translation();
@@ -253,10 +307,23 @@ export class Racer {
           x: at.x + r.x * across + fx * along,
           z: at.z + r.z * across + fz * along,
         };
-        const contact = wallContact(this.track, corner, linear, dt, p.index);
+        const contact = wallContact(this.track, corner, linear, dt, hint);
         if (!worst || contact.next > worst.next) worst = contact;
       }
     }
+    return worst;
+  }
+
+  /** Stop the car at the walls, and turn a glancing nose along them. */
+  private collide(dt: number, fx: number, fz: number): void {
+    this.hit = 0;
+    this.touching = false;
+    const p = this.position;
+    if (!p) return;
+    const body = this.physics.world.getRigidBody(this.car.bodyHandle);
+    const at = body.translation();
+    const linear = body.linvel();
+    const worst = this.deepest(dt, fx, fz, p.index);
     if (!worst || worst.next < -WALL.reach) return;
     this.touching = true;
     const { nx, nz, depth, next } = worst;

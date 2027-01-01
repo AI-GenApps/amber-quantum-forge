@@ -1,167 +1,189 @@
 import type { Mesh } from "@babylonjs/core/Meshes/mesh.js";
+import "@babylonjs/core/Meshes/thinInstanceMesh.js";
 import type { Scene } from "@babylonjs/core/scene.js";
+import {
+  bodySection,
+  CHROME,
+  DARK,
+  GLASS,
+  gloss,
+  HEAD,
+  matte,
+  PAINT,
+  REVERSE,
+  type Shape,
+  shell,
+  TAIL,
+} from "./carShapes";
+import { cityMaterial } from "./cityPlugin";
+import { pool } from "./furniture";
 import { Builder, type P3 } from "./geometry";
-import { lit, unlit } from "./materials";
-import { COLOR, type Rgb, rgb, shaded } from "./palette";
+import { glow } from "./materials";
+import { rgb } from "./palette";
+import { block, end, type Finish, sides } from "./skin";
+import { wheel } from "./wheels";
 
-/** Side view, z forward and y up from the chassis centre, going round the outline. */
-type Profile = readonly (readonly [number, number, number])[];
+/** How far the road is below the chassis centre, where the physics car stands. */
+export const RIDE = 0.87;
+export const PAINT_RED = rgb("#D9221A");
+const TAIL_CORE = rgb("#FF8060");
 
-/**
- * A profile of [z, bottom, top] stations pulled across the car. `half` gives the half width at each
- * station, so the nose and tail can narrow.
- */
-function loft(b: Builder, stations: Profile, half: readonly number[], color: Rgb, roof = color) {
-  for (let i = 0; i + 1 < stations.length; i++) {
-    const [z0, low0, high0] = stations[i] as [number, number, number];
-    const [z1, low1, high1] = stations[i + 1] as [number, number, number];
-    const w0 = half[i] as number;
-    const w1 = half[i + 1] as number;
-    // The stations run from tail to nose.
-    b.quad([w0, high0, z0], [-w0, high0, z0], [-w1, high1, z1], [w1, high1, z1], roof);
-    b.quad([-w0, low0, z0], [w0, low0, z0], [w1, low1, z1], [-w1, low1, z1], shaded(color, 0.5));
-    b.quad([w0, low0, z0], [w0, high0, z0], [w1, high1, z1], [w1, low1, z1], color);
-    b.quad([-w0, high0, z0], [-w0, low0, z0], [-w1, low1, z1], [-w1, high1, z1], color);
+/** A low rounded coupe: long roof down to a small lip, full rear hips, round arches, short nose. */
+const COUPE: Shape = {
+  body: [
+    [-2.18, 0.8, 0.52, 0.9, 0.95],
+    [-2.02, 0.9, 0.42, 1.0, 1.05],
+    [-1.2, 0.98, 0.36, 1.01, 1.06],
+    [-0.4, 0.92, 0.31, 0.93, 1.01],
+    [0.5, 0.9, 0.31, 0.89, 0.96],
+    [1.3, 0.95, 0.36, 0.9, 0.91],
+    [1.9, 0.85, 0.34, 0.75, 0.78],
+    [2.17, 0.62, 0.44, 0.63, 0.65],
+  ],
+  cabin: [
+    [-1.76, 1.05, 0.54],
+    [-1.0, 1.28, 0.65],
+    [-0.35, 1.37, 0.66],
+    [0.15, 1.365, 0.66],
+    [0.65, 1.2, 0.69],
+    [1.08, 0.93, 0.72],
+  ],
+  roof: [-0.85, 0.25],
+  pillars: [-0.6],
+  arches: [
+    [1.3, 0.43, 0.82],
+    [-1.2, 0.43, 0.82],
+  ],
+};
+
+/** A thin dark line across the body, for the shut lines of doors, bonnet and boot. */
+function seam(b: Builder, z: number, from: number, to: number): void {
+  const lift = (p: P3): P3 => [p[0] * 1.004, p[1] + 0.005, p[2]];
+  const a = bodySection(COUPE, z - 0.008).map(lift);
+  const c = bodySection(COUPE, z + 0.008).map(lift);
+  const middle = (a.length - 1) / 2;
+  for (let j = 0; j + 1 < a.length; j++) {
+    const edge = Math.min(j, a.length - 2 - j);
+    if (edge < from || edge >= to) continue;
+    const side = j < middle ? 1 : -1;
+    b.face(
+      a[j] as P3,
+      a[j + 1] as P3,
+      c[j + 1] as P3,
+      c[j] as P3,
+      DARK[0],
+      [side * (edge < 5 ? 1 : 0), edge < 5 ? 0 : 1, 0],
+      DARK[1],
+    );
   }
-  const cap = (i: number, back: boolean) => {
-    const [z, low, high] = stations[i] as [number, number, number];
-    const w = half[i] as number;
-    const corners: P3[] = [
-      [-w, low, z],
-      [w, low, z],
-      [w, high, z],
-      [-w, high, z],
-    ];
-    const [p, q, r, s] = (back ? [...corners].reverse() : corners) as [P3, P3, P3, P3];
-    b.quad(p, q, r, s, shaded(color, 0.85));
-  };
-  cap(0, true);
-  cap(stations.length - 1, false);
+}
+
+/** A round lamp or pipe end on the back. */
+function disc(
+  b: Builder,
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  [color, id]: Finish,
+): void {
+  const rim = (i: number): P3 => [
+    x + Math.cos((i * Math.PI) / 6) * radius,
+    y + Math.sin((i * Math.PI) / 6) * radius,
+    z,
+  ];
+  for (let i = 0; i < 12; i++)
+    b.tri([x, y, z], rim(i + 1), rim(i), color, undefined, undefined, id);
+}
+
+function body(): Builder {
+  const b = new Builder();
+  const cream = gloss(rgb("#D8CBB0"));
+  shell(b, COUPE, 45, {
+    paint: (_, edge) => (edge === 7 ? cream : PAINT),
+    top: (_, edge) => (edge >= 4 ? cream : PAINT),
+  });
+  for (const z of [0.78, -0.72]) seam(b, z, 1, 5);
+  seam(b, -1.78, 5, 8);
+  seam(b, 1.28, 5, 8);
+  // Side skirts, mirrors and door handles.
+  for (const s of [-1, 1]) {
+    block(b, s * 0.9, 0.34, 0.05, 0.05, 0.05, 0.78, DARK);
+    block(b, s * 0.91, 1.02, 0.72, 0.08, 0.045, 0.06, PAINT);
+    block(b, s * 0.86, 0.98, 0.76, 0.04, 0.025, 0.04, DARK);
+    block(b, s * 0.93, 0.8, -0.38, 0.012, 0.018, 0.09, CHROME);
+  }
+  // A small fixed lip on the tail.
+  block(b, 0, 1.065, -2.04, 0.84, 0.022, 0.1, PAINT);
+  // The rear: a dark panel, a full-width red bar above two round lamps each side.
+  end(b, -2.184, -1, -0.78, 0.78, 0.62, 0.92, DARK);
+  end(b, -2.19, -1, -0.76, 0.76, 0.865, 0.9, TAIL);
+  for (const x of [-0.62, -0.38, 0.38, 0.62]) {
+    disc(b, x, 0.74, -2.19, 0.1, CHROME);
+    disc(b, x, 0.74, -2.194, 0.078, TAIL);
+    disc(b, x, 0.74, -2.196, 0.028, [TAIL_CORE, TAIL[1]]);
+  }
+  for (const s of [-1, 1]) end(b, -2.19, -1, s * 0.08, s * 0.2, 0.69, 0.75, REVERSE);
+  end(b, -2.192, -1, -0.16, 0.16, 0.76, 0.84, matte(rgb("#8E8A84")));
+  // Diffuser with five fins, and twin round pipes.
+  block(b, 0, 0.5, -2.08, 0.76, 0.09, 0.07, DARK);
+  for (let i = -2; i <= 2; i++)
+    block(b, i * 0.2, 0.47, -2.12, 0.012, 0.035, 0.08, matte(rgb("#2A2830")));
+  for (const s of [-1, 1]) {
+    disc(b, s * 0.55, 0.52, -2.156, 0.075, CHROME);
+    disc(b, s * 0.55, 0.52, -2.16, 0.05, DARK);
+  }
+  // Nose: white lamps and a grille.
+  for (const s of [-1, 1]) end(b, 2.178, 1, s * 0.28, s * 0.54, 0.55, 0.62, HEAD);
+  end(b, 2.178, 1, -0.24, 0.24, 0.45, 0.55, DARK);
+  block(b, 0, 0.38, 2.08, 0.62, 0.03, 0.1, DARK);
+  sides(b, 0.5, -0.1, 0.5, 0.94, 0.95, GLASS);
+  return b;
+}
+
+function caliper(): Builder {
+  const b = new Builder();
+  block(b, 0.06, 0.02, -0.16, 0.02, 0.12, 0.06, [rgb("#E0352A"), 0.9]);
+  return b;
 }
 
 export interface CarMeshes {
   body: Mesh;
-  /** Brake and tail lights, whose glow changes. */
-  lights: Mesh;
-  wheels: Mesh[];
-  shadow: Mesh;
+  wheels: Mesh;
+  /** The smooth rim shown instead at speed. */
+  blurred: Mesh;
+  calipers: Mesh;
+  /** Red light thrown on the road under braking. */
+  brakeGlow: Mesh;
 }
 
-/** An original low wedge coupe: wide rear arches, one cream stripe, round tail lights, a ducktail. */
 export function buildCar(scene: Scene): CarMeshes {
-  const b = new Builder();
-  const glass = COLOR.ink;
-  const shell: Profile = [
-    [-2.15, -0.42, 0.06],
-    [-1.75, -0.55, 0.1],
-    [-0.7, -0.55, 0.04],
-    [0.7, -0.55, 0.0],
-    [1.65, -0.55, -0.16],
-    [2.15, -0.45, -0.28],
-  ];
-  loft(b, shell, [0.84, 0.92, 0.88, 0.9, 0.86, 0.68], COLOR.carBody);
-  // Cabin: dark glass with a body-colour roof.
-  const cabin: Profile = [
-    [-1.35, 0.0, 0.12],
-    [-0.7, 0.0, 0.52],
-    [0.1, 0.0, 0.52],
-    [0.95, -0.04, 0.02],
-  ];
-  loft(b, cabin, [0.68, 0.64, 0.64, 0.7], glass);
-  b.box(0, 0.525, -0.3, 0.6, 0.025, 0.42, COLOR.carBody);
-  // One stripe from nose to tail, and a dark panel behind the tail lights.
-  const stripe = (z0: number, y0: number, z1: number, y1: number) =>
-    b.quad([0.16, y0, z0], [-0.16, y0, z0], [-0.16, y1, z1], [0.16, y1, z1], COLOR.cream);
-  stripe(-2.18, 0.189, -1.86, 0.189);
-  stripe(-1.84, 0.098, -1.35, 0.084);
-  stripe(-0.72, 0.556, 0.12, 0.556);
-  stripe(0.92, 0.012, 1.65, -0.148);
-  stripe(1.65, -0.148, 2.15, -0.268);
-  b.quad(
-    [-0.78, 0.035, -2.158],
-    [0.78, 0.035, -2.158],
-    [0.78, -0.24, -2.158],
-    [-0.78, -0.24, -2.158],
-    glass,
-  );
-  // Wide arches over the wheels, wider at the back.
-  for (const side of [-1, 1]) {
-    b.box(side * 0.96, -0.04, -1.2, 0.14, 0.1, 0.55, COLOR.carBody);
-    b.box(side * 0.89, -0.18, 1.3, 0.13, 0.07, 0.48, COLOR.carBody);
-    b.box(side * 0.83, 0.04, 0.55, 0.12, 0.05, 0.09, glass);
-    b.box(side * 0.55, -0.2, 2.12, 0.18, 0.05, 0.05, rgb("#FFF1C4"));
-  }
-  // Ducktail and bumpers.
-  b.box(0, 0.14, -2.02, 0.82, 0.045, 0.16, COLOR.carBody);
-  b.box(0, -0.4, -2.16, 0.78, 0.09, 0.05, glass);
-  b.box(0, -0.45, 2.13, 0.7, 0.07, 0.07, glass);
-  const paint = lit(scene, "car-body");
-  // A little of its own light, so the car still reads in the shade.
-  paint.emissiveColor.set(0.25, 0.22, 0.22);
-  const body = b.mesh("car-body", scene, paint);
-
-  const tail = new Builder();
-  for (const x of [-0.62, -0.38, 0.38, 0.62]) {
-    const rim = (i: number): P3 => [
-      x + Math.cos((i * Math.PI) / 4) * 0.1,
-      -0.1 + Math.sin((i * Math.PI) / 4) * 0.1,
-      -2.165,
-    ];
-    for (let i = 0; i < 8; i++) tail.tri([x, -0.1, -2.165], rim(i + 1), rim(i), [1, 0.3, 0.2]);
-  }
-  const glow = unlit(scene, "car-lights");
-  glow.backFaceCulling = false;
-  const lights = tail.mesh("car-lights", scene, glow);
-
-  const wheelMaterial = lit(scene, "wheel");
-  const wheels = [0, 1, 2, 3].map((n) => buildWheel(n).mesh(`wheel-${n}`, scene, wheelMaterial));
-
-  const blob = new Builder();
-  // A rounded rectangle, about the car's own outline.
-  const round = (v: number) => Math.sign(v) * Math.sqrt(Math.abs(v));
-  const edge = (i: number): P3 => [
-    round(Math.cos((i * Math.PI) / 8)) * 1.08,
-    0,
-    round(Math.sin((i * Math.PI) / 8)) * 2.25,
-  ];
-  for (let i = 0; i < 16; i++)
-    blob.tri([0, 0, 0], edge(i + 1), edge(i), [0, 0, 0], undefined, undefined);
-  const dark = unlit(scene, "blob");
-  dark.alpha = 0.38;
-  dark.zOffset = -6;
-  dark.disableDepthWrite = true;
-  const shadow = blob.mesh("car-shadow", scene, dark);
-  return { body, lights, wheels, shadow };
-}
-
-/** A ten-sided tyre with a pale five-spoke face, turning about x. */
-function buildWheel(n: number): Builder {
-  const b = new Builder();
-  const radius = 0.35;
-  const half = 0.15;
-  const out = n % 2 === 0 ? 1 : -1;
-  const rim = (i: number, x: number, r: number): P3 => [
-    x,
-    Math.cos((i * Math.PI) / 5) * r,
-    Math.sin((i * Math.PI) / 5) * r,
-  ];
-  const tyre = rgb("#17151D");
-  for (let i = 0; i < 10; i++) {
-    b.quad(
-      rim(i, -half, radius),
-      rim(i + 1, -half, radius),
-      rim(i + 1, half, radius),
-      rim(i, half, radius),
-      tyre,
-    );
-    b.tri([half, 0, 0], rim(i, half, radius), rim(i + 1, half, radius), tyre);
-    b.tri([-half, 0, 0], rim(i + 1, -half, radius), rim(i, -half, radius), tyre);
-    const face = out * (half + 0.006);
-    const silver = i % 2 === 0 ? COLOR.cream : shaded(COLOR.cream, 0.45);
-    const a = rim(i, face, 0.23);
-    const c = rim(i + 1, face, 0.23);
-    if (out === 1) b.tri([face, 0, 0], a, c, silver);
-    else b.tri([face, 0, 0], c, a, silver);
-  }
-  return b;
+  const material = cityMaterial(scene, "paint", "paint");
+  const paint = new Float32Array([...PAINT_RED, 0]);
+  const make = (name: string, b: Builder, count: number) => {
+    const mesh = b.mesh(name, scene, material);
+    mesh.thinInstanceSetBuffer("matrix", new Float32Array(count * 16), 16, false);
+    const data = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) data.set(paint, i * 4);
+    mesh.thinInstanceSetBuffer("cityPaint", data, 4, false);
+    mesh.alwaysSelectAsActiveMesh = true;
+    return mesh;
+  };
+  const tyre = (spokes: number) => {
+    const b = new Builder();
+    wheel(b, [0, 0, 0], 0.35, 0.29, 24, 1, spokes);
+    return b;
+  };
+  const red = new Builder();
+  pool(red, 0, 0.03, -2.15, 1.25, [1, 0.08, 0.04], 0.2, 0.85);
+  const brakeGlow = red.mesh("brake-glow", scene, glow(scene, "brake-glow"));
+  brakeGlow.hasVertexAlpha = true;
+  brakeGlow.setEnabled(false);
+  return {
+    body: make("car-body", body(), 1),
+    wheels: make("car-wheels", tyre(5), 4),
+    blurred: make("car-blur", tyre(0), 4),
+    calipers: make("car-calipers", caliper(), 4),
+    brakeGlow,
+  };
 }

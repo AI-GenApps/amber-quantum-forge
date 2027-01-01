@@ -30,7 +30,7 @@ export function buildGates(scene: Scene, track: Track): Gates {
     for (let j = 0; j < 2; j++) {
       const at = (u: number, v: number): [number, number, number] => [
         left.x + r.x * ((width * u) / columns) + d.x * (v - 1),
-        0.09,
+        0.03,
         left.z + r.z * ((width * u) / columns) + d.z * (v - 1),
       ];
       const color = (i + j) % 2 === 0 ? COLOR.cream : COLOR.ink;

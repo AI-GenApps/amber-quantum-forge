@@ -1,9 +1,13 @@
-import type { ComponentChildren } from "preact";
-import { useEffect, useRef } from "preact/hooks";
+import type { Difficulty, RaceMode } from "@city-racer/core";
 import { GAME_TITLE } from "../brand";
+import { ordinal } from "../game/racers";
+import type { Results } from "../game/raceView";
 import type { Screen } from "../game/session";
-import type { Saved } from "../game/storage";
+import type { RaceBest, Saved } from "../game/storage";
 import { Credits, MapCredit } from "./Credits";
+import { formatTime } from "./format";
+import { Panel } from "./Panel";
+import { ResultsPanel } from "./Results";
 
 export interface Actions {
   drive(): void;
@@ -14,31 +18,31 @@ export interface Actions {
   togglePause(): void;
   open(screen: "settings" | "credits"): void;
   set(change: Partial<Pick<Saved, "quality" | "autoGas">>): void;
+  choose(change: { mode?: RaceMode; difficulty?: Difficulty }): void;
+  rematch(difficulty?: Difficulty): void;
+  quit(toLevels?: boolean): void;
 }
+
+export type Menu = Pick<Saved, "quality" | "autoGas" | "mode" | "difficulty">;
 
 interface Props {
   screen: Screen;
   actions: Actions;
-  saved: Pick<Saved, "quality" | "autoGas">;
+  saved: Menu;
+  /** The best race on the chosen level. */
+  best?: RaceBest | undefined;
+  results?: Results | undefined;
+  /** Start the title on the level buttons. */
+  focusLevel?: boolean | undefined;
   mapUrl: string;
 }
 
-/** A menu panel. Its first button takes the focus, for keyboard and gamepad. */
-function Panel({ title, children }: { title: string; children: ComponentChildren }) {
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    panel.current?.querySelector("button")?.focus();
-  }, []);
-  return (
-    <div class="panel" ref={panel} role="dialog" aria-label={title}>
-      {children}
-    </div>
-  );
-}
+const QUALITY = { auto: "Auto", high: "High", medium: "Medium", low: "Low" } as const;
+const MODES = { race: "Race", trial: "Time Trial" } as const;
+const LEVELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
-const QUALITY = ["auto", "high", "low"] as const;
-
-export function Screens({ screen, actions, saved, mapUrl }: Props) {
+export function Screens(props: Props) {
+  const { screen, actions, saved, mapUrl, best } = props;
   if (screen === "race") return null;
   if (screen === "intro")
     return (
@@ -46,21 +50,59 @@ export function Screens({ screen, actions, saved, mapUrl }: Props) {
         <span>Press to skip</span>
       </button>
     );
+  if (screen === "results")
+    return props.results ? <ResultsPanel results={props.results} actions={actions} /> : null;
   const more = (
-    <>
+    <div class="row">
       <button type="button" onClick={() => actions.open("settings")}>
         Settings
       </button>
       <button type="button" onClick={() => actions.open("credits")}>
         Credits
       </button>
-    </>
+    </div>
   );
   if (screen === "title")
     return (
       <Panel key="title" title="Title">
         <h1>{GAME_TITLE}</h1>
-        <p>One lap of Lower Manhattan at sunset.</p>
+        <p>
+          {saved.mode === "race"
+            ? "Three laps of Lower Manhattan against three rivals."
+            : "Lower Manhattan at sunset, against the clock."}
+        </p>
+        <div class="row">
+          {(Object.keys(MODES) as RaceMode[]).map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={saved.mode === mode}
+              onClick={() => actions.choose({ mode })}
+            >
+              {MODES[mode]}
+            </button>
+          ))}
+        </div>
+        {saved.mode === "race" && (
+          <div class="row">
+            {(Object.keys(LEVELS) as Difficulty[]).map((difficulty) => (
+              <button
+                type="button"
+                key={difficulty}
+                aria-pressed={saved.difficulty === difficulty}
+                data-focus={(props.focusLevel && saved.difficulty === difficulty) || undefined}
+                onClick={() => actions.choose({ difficulty })}
+              >
+                {LEVELS[difficulty]}
+              </button>
+            ))}
+          </div>
+        )}
+        {saved.mode === "race" && best && (
+          <p class="best">
+            Best: {ordinal(best.place)}, {formatTime(best.time)}
+          </p>
+        )}
         <button type="button" class="primary" onClick={actions.drive}>
           Drive
         </button>
@@ -79,6 +121,9 @@ export function Screens({ screen, actions, saved, mapUrl }: Props) {
         <button type="button" onClick={actions.restart}>
           Restart
         </button>
+        <button type="button" onClick={() => actions.quit()}>
+          Title
+        </button>
         {more}
         <MapCredit />
       </Panel>
@@ -89,14 +134,14 @@ export function Screens({ screen, actions, saved, mapUrl }: Props) {
         <h2>Settings</h2>
         <fieldset>
           <legend>Picture quality</legend>
-          {QUALITY.map((q) => (
+          {(Object.keys(QUALITY) as (keyof typeof QUALITY)[]).map((q) => (
             <button
               type="button"
               key={q}
               aria-pressed={saved.quality === q}
               onClick={() => actions.set({ quality: q })}
             >
-              {q === "auto" ? "Auto" : q === "high" ? "High" : "Low"}
+              {QUALITY[q]}
             </button>
           ))}
         </fieldset>

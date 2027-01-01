@@ -1,10 +1,21 @@
 import type { PlayerInput } from "@city-drive/app/src/input/types";
 import { type CarState, FIXED_DT } from "@city-drive/core";
-import type { RaceSim, RaceState } from "@city-racer/core";
+import {
+  type ContactEvent,
+  type Difficulty,
+  type RaceMode,
+  type RaceSetup,
+  type RaceSim,
+  type RaceState,
+  type RivalState,
+  rightOf,
+  type TrafficState,
+} from "@city-racer/core";
 import { FLYOVER_SECONDS } from "../render/camera";
+import { type RaceHud, RaceWatch, type Results, results } from "./raceView";
 import { load, type QualitySetting, type Saved, type Store, save } from "./storage";
 
-export type Screen = "title" | "intro" | "race" | "pause" | "settings" | "credits";
+export type Screen = "title" | "intro" | "race" | "pause" | "settings" | "credits" | "results";
 
 export interface HudView {
   kmh: number;
@@ -27,6 +38,8 @@ export interface HudView {
   fx: number;
   fz: number;
   nextCheckpoint: number;
+  /** Nothing in a time trial. */
+  race: RaceHud | undefined;
 }
 
 const HZ = 60;
@@ -34,6 +47,11 @@ const SHOW_TICKS = 3 * HZ;
 const GO_TICKS = HZ;
 const RESUME_TICKS = 3 * HZ;
 const STUCK_TICKS = 2 * HZ;
+/** The car drives on this long after the flag before the results come up. */
+const RESULTS_TICKS = 3 * HZ;
+/** Sparks come from a wall that takes off more than this, m/s. */
+const SCRAPE = 4;
+const LAPS = 3;
 
 export interface SessionOptions {
   sim: RaceSim;
@@ -47,6 +65,8 @@ export interface SessionOptions {
   onRestart?: () => void;
   /** True while something hides the game, so nothing may move. */
   covered?: () => boolean;
+  /** A new number for each new race. */
+  seed?: () => number;
 }
 
 /** Which screen is up, the fixed step, and what the HUD says. It draws nothing. */
@@ -58,6 +78,17 @@ export class Session {
   /** Seconds into the opening shot. */
   introTime = 0;
   braking = false;
+  previousRivals: RivalState[] = [];
+  rivals: RivalState[] = [];
+  previousTraffic: TrafficState[] = [];
+  traffic: TrafficState[] = [];
+  /** The button the title should start on, after "Change level". */
+  focusLevel = false;
+  private knocks: ContactEvent[] = [];
+  private watch = new RaceWatch();
+  private result: Results | undefined;
+  private homeTicks = 0;
+  private seed: number;
   private returnTo: "title" | "pause" = "title";
   private introDue: boolean;
   private resumeTicks = 0;
@@ -72,8 +103,11 @@ export class Session {
   constructor(private readonly options: SessionOptions) {
     this.saved = load(options.store);
     this.introDue = options.intro;
+    this.seed = options.seed?.() ?? 1;
+    if (this.saved.mode === "race") options.sim.restart(this.setup());
     this.current = options.sim.state().car;
     this.previous = this.current;
+    this.followOthers(options.sim.state());
   }
 
   get sim(): RaceSim {
@@ -88,6 +122,81 @@ export class Session {
   private go(screen: Screen): void {
     this.screen = screen;
     this.options.onChange();
+  }
+
+  private setup(): RaceSetup {
+    const { mode, difficulty } = this.saved;
+    return { mode, difficulty, seed: this.seed, laps: LAPS };
+  }
+
+  /** The mode or level picked on the title: the grid behind it changes with it. */
+  choose(change: { mode?: RaceMode; difficulty?: Difficulty }): void {
+    if (this.screen !== "title") return;
+    Object.assign(this.saved, change);
+    save(this.options.store, this.saved);
+    this.reset(this.setup());
+    this.options.onChange();
+  }
+
+  /** The same level again with new rivals' luck, or the level up from it. */
+  rematch(difficulty = this.saved.difficulty): void {
+    if (this.screen !== "results") return;
+    this.saved.difficulty = difficulty;
+    save(this.options.store, this.saved);
+    this.seed = this.options.seed?.() ?? this.seed + 1;
+    this.reset(this.setup());
+    this.go("race");
+  }
+
+  /** Back to the title with a fresh grid. */
+  quit(toLevels = false): void {
+    if (this.screen !== "results" && this.screen !== "pause") return;
+    this.focusLevel = toLevels;
+    this.seed = this.options.seed?.() ?? this.seed + 1;
+    this.reset(this.setup());
+    this.go("title");
+  }
+
+  results(): Results | undefined {
+    return this.result;
+  }
+
+  /** Knocks between vehicles since this was last asked. */
+  takeKnocks(): ContactEvent[] {
+    const taken = this.knocks;
+    this.knocks = [];
+    return taken;
+  }
+
+  private reset(setup: RaceSetup): void {
+    this.sim.restart(setup);
+    const state = this.sim.state();
+    this.previous = this.current = state.car;
+    this.rivals = [];
+    this.traffic = [];
+    this.followOthers(state);
+    this.knocks = [];
+    this.watch = new RaceWatch();
+    this.result = undefined;
+    this.homeTicks = 0;
+    this.resumeTicks = 0;
+    this.goTicks = 0;
+    this.stuckTicks = 0;
+    this.split = undefined;
+    this.banner = undefined;
+    this.street = { name: "", ticks: 0 };
+    this.splitsSeen = 0;
+    this.lapSeen = 1;
+    this.braking = false;
+    this.options.onRestart?.();
+  }
+
+  /** Keep the last two states of the others, to draw between them. */
+  private followOthers(state: RaceState): void {
+    this.previousRivals = this.rivals.length ? this.rivals : state.rivals;
+    this.previousTraffic = this.traffic.length ? this.traffic : state.traffic;
+    this.rivals = state.rivals;
+    this.traffic = state.traffic;
   }
 
   drive(): void {
@@ -117,17 +226,7 @@ export class Session {
   }
 
   restart(): void {
-    this.sim.restart();
-    this.previous = this.current = this.sim.state().car;
-    this.resumeTicks = 0;
-    this.goTicks = 0;
-    this.stuckTicks = 0;
-    this.split = undefined;
-    this.banner = undefined;
-    this.street = { name: "", ticks: 0 };
-    this.splitsSeen = 0;
-    this.lapSeen = 1;
-    this.options.onRestart?.();
+    this.reset(this.setup());
     this.go("race");
   }
 
@@ -157,13 +256,15 @@ export class Session {
   /** One fixed step of 1/60 s. */
   step(): void {
     this.previous = this.current;
+    this.previousRivals = this.rivals;
+    this.previousTraffic = this.traffic;
     if (this.options.covered?.()) return;
     if (this.screen === "intro") {
       this.introTime += FIXED_DT;
       if (this.introTime >= FLYOVER_SECONDS) this.skipIntro();
       return;
     }
-    if (this.screen !== "race") return;
+    if (this.screen !== "race" && this.screen !== "results") return;
     if (this.resumeTicks > 0) {
       this.resumeTicks--;
       return;
@@ -176,16 +277,59 @@ export class Session {
     const state = this.sim.state();
     this.current = state.car;
     if (state.respawned) this.previous = this.current;
-    this.braking = throttle < 0 && state.car.speedKmh > 2;
+    this.braking = throttle < 0 && state.car.speedKmh > 2 && !state.finished;
+    this.followOthers(state);
+    this.knocks.push(...state.contacts);
+    this.scrape(state.hit, state.car, true);
+    for (const rival of state.rivals) this.scrape(rival.hit, rival.car, false);
+    if (this.knocks.length > 20) this.knocks.splice(0, this.knocks.length - 20);
     if (before > 0 && state.lap.countdown === 0) this.goTicks = GO_TICKS;
-    this.follow(state);
+    if (this.saved.mode === "race") this.followRace(state, before > 0);
+    else this.follow(state);
   }
 
-  /** Splits, finished laps and street names. */
-  private follow(state: RaceState): void {
+  /** A hard touch of a wall throws sparks from that side of the car. */
+  private scrape(hit: number, { position }: CarState, player: boolean): void {
+    if (hit < SCRAPE) return;
+    const { offset, tx, tz } = this.sim.track.locate(position.x, position.z);
+    const side = rightOf(tx, tz);
+    const out = Math.sign(offset);
+    this.knocks.push({
+      x: position.x + side.x * out,
+      z: position.z + side.z * out,
+      speed: hit,
+      player,
+    });
+  }
+
+  /** Places, messages and the results once the flag has fallen. */
+  private followRace(state: RaceState, counting: boolean): void {
     if (this.goTicks > 0) this.goTicks--;
-    if (this.split && --this.split.ticks <= 0) this.split = undefined;
-    if (this.banner && --this.banner.ticks <= 0) this.banner = undefined;
+    this.followStreet(state, 2 * HZ);
+    this.watch.step(state, counting, LAPS);
+    if (!state.finished) return;
+    // The others' times come in behind the panel.
+    const first = this.result === undefined;
+    this.result = results(state, this.saved.difficulty);
+    if (first) this.record(this.result);
+    if (this.screen === "race" && ++this.homeTicks >= RESULTS_TICKS) this.go("results");
+  }
+
+  private record({ place, time }: Results): void {
+    const { id } = this.sim.track.circuit;
+    const level = this.saved.difficulty;
+    const best = this.saved.races[id]?.[level];
+    this.saved.races[id] = {
+      ...this.saved.races[id],
+      [level]: {
+        place: Math.min(place, best?.place ?? place),
+        time: Math.min(time, best?.time ?? time),
+      },
+    };
+    save(this.options.store, this.saved);
+  }
+
+  private followStreet(state: RaceState, ticks: number): void {
     if (this.street.ticks > 0) this.street.ticks--;
     if (state.pinned) this.stuckTicks = STUCK_TICKS;
     else if (this.stuckTicks > 0) this.stuckTicks--;
@@ -194,8 +338,17 @@ export class Session {
     let name = circuit.streets[0]?.name ?? "";
     for (const street of circuit.streets)
       if (street.from <= state.position.index) name = street.name;
-    if (name !== this.street.name) this.street = { name, ticks: SHOW_TICKS };
+    if (name !== this.street.name) this.street = { name, ticks };
+  }
 
+  /** Splits, finished laps and street names. */
+  private follow(state: RaceState): void {
+    if (this.goTicks > 0) this.goTicks--;
+    if (this.split && --this.split.ticks <= 0) this.split = undefined;
+    if (this.banner && --this.banner.ticks <= 0) this.banner = undefined;
+    this.followStreet(state, SHOW_TICKS);
+
+    const { circuit } = this.sim.track;
     const { lap } = state;
     const best = this.saved.best[circuit.id];
     if (lap.lap > this.lapSeen && lap.last) {
@@ -217,7 +370,8 @@ export class Session {
   }
 
   hud(): HudView {
-    const { lap, car } = this.sim.state();
+    const state = this.sim.state();
+    const { lap, car } = state;
     const { x, y, z, w } = car.rotation;
     const resuming = Math.ceil(this.resumeTicks / HZ);
     return {
@@ -238,6 +392,7 @@ export class Session {
       fx: 2 * (x * z + w * y),
       fz: 1 - 2 * (x * x + y * y),
       nextCheckpoint: lap.next,
+      race: this.saved.mode === "race" ? this.watch.hud(state, LAPS) : undefined,
     };
   }
 }

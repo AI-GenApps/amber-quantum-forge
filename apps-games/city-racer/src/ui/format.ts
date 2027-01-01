@@ -9,3 +9,8 @@ export function formatTime(seconds: number): string {
 export function formatDelta(seconds: number): string {
   return `${seconds < 0 ? "-" : "+"}${Math.abs(seconds).toFixed(2)}`;
 }
+
+/** A gap in a race: 0.84 -> "+0.8 s" */
+export function formatGap(seconds: number): string {
+  return `${seconds < 0 ? "-" : "+"}${Math.abs(seconds).toFixed(1)} s`;
+}

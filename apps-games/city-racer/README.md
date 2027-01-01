@@ -1,12 +1,28 @@
 # Harbor Sprint
 
-A 3D racing game for the browser: one lap of Lower Manhattan at sunset, against the clock. The streets and buildings come from public map data; the car, art and text are original.
+A 3D racing game for the browser on the streets of Lower Manhattan at sunset. The streets and buildings come from public map data; the car, art and text are original.
 
-![On South Street, the Brooklyn Bridge ahead](screenshots/south-street.png)
+![Racing off South Street, the Brooklyn Bridge ahead](screenshots/south-street.png)
 
 | Title | Maiden Lane | State Street |
 |---|---|---|
 | ![Title screen](screenshots/title.png) | ![Maiden Lane](screenshots/maiden-lane.png) | ![State Street](screenshots/state-street.png) |
+
+## Modes
+
+| | Race | Time Trial |
+|---|---|---|
+| Road | three rivals and city traffic | empty |
+| Length | three laps | endless flying laps |
+| Saved on the device | best place and total time per difficulty | best lap with splits |
+
+Race has Easy, Medium and Hard. The rivals drive the same car as the player; the level sets how hard they drive, and they ease off or hurry a little by how far they are from you.
+
+Places, the gap to the car ahead or behind, the last lap and the rivals on the small map are on screen. A rival close behind shows as an arrow in its colour. After the flag: the results, then Rematch, Change level or Title; after a win on Easy or Medium, the next level.
+
+## Picture quality
+
+Settings offers Auto, High, Medium and Low. Auto starts from the device and steps down when frames are slow. High adds bloom and shadows from all nearby vehicles, Medium shadows from the racers, Low a soft patch under each vehicle. A change made by Auto waits for the car to slow down, at most 3 s.
 
 ## Run it
 
@@ -32,12 +48,14 @@ bun run city-racer:build      # apps-games/city-racer/dist
 
 ## Address flags
 
-`?fps` shows frame rate, draw calls and triangles. `?quality=low|high`, `?touch` and `?skipintro` force those. In the dev server only, `?map=fixture` loads a small test map and `?auto` drives the car.
+`?fps` shows frame rate, draw calls and triangles. `?quality=low|medium|high`, `?touch` and `?skipintro` force those. In the dev server only, `?map=fixture` loads a small test map and `?auto` drives the car, in a race too.
 
 ## Layout
 
 - `apps-games/city-racer`: Babylon.js scene, Preact overlay, input and saving.
-- `apps-games/city-racer-core`: the fixed-step simulation, the map format and the map tool. No Babylon, no DOM.
+- `apps-games/city-racer-core`: the fixed-step simulation, the map format and the map tool. No Babylon, no DOM. `src/race/` holds the rivals, traffic, contacts and places.
+
+`test/race/balance.test.ts` runs fifty seeded races with scripted players. Tune the level table in `src/race/levels.ts` against it.
 
 It reuses car physics, input, the game loop and the scene setup from Street Royale (`city-drive`, `city-drive-core`), so check this game when changing those.
 

@@ -18,13 +18,16 @@ function memory(initial?: string): Store & { value: string | undefined } {
   return store;
 }
 
+/** These drive a time trial; the races have their own tests below. */
+const trialStore = () => memory('{"mode":"trial"}');
+
 async function session(options: Partial<SessionOptions> = {}) {
   const sim = await RaceSim.create(fixture);
   let held: PlayerInput = NO_INPUT;
   const s = new Session({
     sim,
     input: () => held,
-    store: memory(),
+    store: trialStore(),
     touch: false,
     intro: false,
     onChange: () => {},
@@ -68,6 +71,9 @@ describe("storage", () => {
     const store = memory();
     const saved = {
       best: { loop: { time: 60, splits: [30, 60] } },
+      races: { loop: { hard: { place: 2, time: 192.4 } } },
+      mode: "trial",
+      difficulty: "hard",
       quality: "low",
       autoGas: false,
     };
@@ -157,7 +163,7 @@ describe("session", () => {
   });
 
   it("saves the best lap with its splits and shows the split against it", async () => {
-    const store = memory();
+    const store = trialStore();
     const sim = await RaceSim.create(fixture);
     const pilot = createAutopilot(sim.track, RACER);
     const s = new Session({
@@ -196,5 +202,99 @@ describe("a covered screen", () => {
     run(600);
     expect(s.screen).toBe("race");
     expect(sim.state().car.speedKmh).toBeGreaterThan(20);
+  });
+});
+
+describe("a race in the session", () => {
+  const racing = async (options: Partial<SessionOptions> = {}) => {
+    let seed = 0;
+    const out = await session({ store: memory(), seed: () => ++seed, ...options });
+    return out;
+  };
+
+  it("lines up the grid from the title and follows the chosen mode and level", async () => {
+    const store = memory();
+    const { s, sim } = await racing({ store });
+    expect(sim.setup).toMatchObject({ mode: "race", difficulty: "easy", laps: 3 });
+    expect(s.hud().race).toMatchObject({ place: 4, of: 4, lap: 1 });
+    expect(s.traffic).toHaveLength(6);
+    s.choose({ difficulty: "hard" });
+    expect(s.traffic).toHaveLength(10);
+    s.choose({ mode: "trial" });
+    expect(s.hud().race).toBeUndefined();
+    expect([s.rivals, s.traffic]).toEqual([[], []]);
+    expect(load(store)).toMatchObject({ mode: "trial", difficulty: "hard" });
+  });
+
+  it("restarts the same race from pause, and can leave for the title", async () => {
+    const { s, sim, run } = await racing();
+    s.drive();
+    run(600);
+    const { seed } = sim.setup;
+    s.pause();
+    s.restart();
+    expect(sim.setup.seed).toBe(seed);
+    expect(s.hud()).toMatchObject({ countdown: 3, race: { time: 0 } });
+    s.pause();
+    s.quit();
+    expect(s.screen).toBe("title");
+    expect(sim.setup.seed).not.toBe(seed);
+  });
+
+  it("runs three laps to the results, saves the best and starts anew on a rematch", async () => {
+    const store = memory();
+    const sim = await RaceSim.create(fixture);
+    let pilot: ReturnType<RaceSim["script"]> | undefined;
+    let seed = 0;
+    const s = new Session({
+      sim,
+      input: () => {
+        pilot ??= sim.script("expert");
+        return { ...pilot(), reset: false };
+      },
+      store,
+      touch: false,
+      intro: false,
+      onChange: () => {},
+      onRestart: () => {
+        pilot = undefined;
+      },
+      seed: () => ++seed,
+    });
+    s.drive();
+    const messages = new Set<string>();
+    for (let i = 0; i < 60 * 300 && s.screen !== "results"; i++) {
+      s.step();
+      const message = s.hud().race?.message;
+      if (message) messages.add(message);
+    }
+    expect(s.screen).toBe("results");
+    expect(messages).toContain("Final lap");
+    expect([...messages].some((m) => m.endsWith("place"))).toBe(true);
+    const result = s.results();
+    expect(result?.rows).toHaveLength(4);
+    expect(result?.bestLap).toBeGreaterThan(0);
+    expect(load(store).races.fixture?.easy).toEqual({ place: result?.place, time: result?.time });
+    // The trial's record is left alone.
+    expect(load(store).best).toEqual({});
+    const before = sim.setup.seed;
+    s.rematch("medium");
+    expect(s.screen).toBe("race");
+    expect(sim.setup).toMatchObject({ difficulty: "medium" });
+    expect(sim.setup.seed).not.toBe(before);
+    expect(s.results()).toBeUndefined();
+    expect(s.hud()).toMatchObject({ countdown: 3, race: { time: 0, lap: 1 } });
+  });
+
+  it("reads a save from before races existed and keeps its laps", () => {
+    const old = '{"best":{"a":{"time":61,"splits":[61]}},"quality":"high","autoGas":false}';
+    expect(load(memory(old))).toMatchObject({
+      best: { a: { time: 61 } },
+      quality: "high",
+      autoGas: false,
+      mode: "race",
+      difficulty: "easy",
+      races: {},
+    });
   });
 });

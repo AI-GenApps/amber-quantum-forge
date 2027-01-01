@@ -18,10 +18,12 @@ const DOWN = 13;
 const LEFT = 14;
 const RIGHT = 15;
 
-/** Click the focused control of the open menu, or its first button when focus is elsewhere. */
+/** Click the focused control of the open menu, or its main button when focus is elsewhere. */
 export function pressInPanel(root: ParentNode, active: Element | null): void {
   const panel = root.querySelector(".panel");
-  const target = panel?.contains(active) ? active : panel?.querySelector("button");
+  const target = panel?.contains(active)
+    ? active
+    : (panel?.querySelector("button.primary") ?? panel?.querySelector("button"));
   (target as HTMLElement | null | undefined)?.click();
 }
 

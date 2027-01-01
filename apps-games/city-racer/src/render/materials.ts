@@ -2,18 +2,22 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js"
 import { Color3 } from "@babylonjs/core/Maths/math.color.js";
 import type { Scene } from "@babylonjs/core/scene.js";
 
-/** Vertex colours under the sun and sky. */
-export function lit(scene: Scene, name: string): StandardMaterial {
+/** Vertex colours exactly as given: lamps, signs and far silhouettes. */
+export function unlit(scene: Scene, name: string): StandardMaterial {
   const material = new StandardMaterial(name, scene);
   material.specularColor = Color3.Black();
-  return material;
-}
-
-/** Vertex colours exactly as given. */
-export function unlit(scene: Scene, name: string): StandardMaterial {
-  const material = lit(scene, name);
   material.disableLighting = true;
   material.diffuseColor = Color3.Black();
   material.emissiveColor = Color3.White();
+  return material;
+}
+
+/** Added on top of the picture, by the vertex's alpha: glows and light pools. */
+export function glow(scene: Scene, name: string): StandardMaterial {
+  const material = unlit(scene, name);
+  material.alphaMode = 1;
+  material.disableDepthWrite = true;
+  material.backFaceCulling = false;
+  material.zOffset = -6;
   return material;
 }

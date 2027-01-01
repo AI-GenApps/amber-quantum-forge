@@ -38,5 +38,6 @@ Steps 1 and 2 are the first workflow. The owner drives it on real devices before
 
 ## Working notes
 - Steps 1 and 2 are done and live at https://w3games-city-racer.apis.workers.dev. The owner drove it on 2027-01-01: smooth, steering sometimes too sharp (fixed), small drift reward wanted (done).
-- Next, asked by the owner the same day: better graphics, and vehicles on the track. That means three rival racers plus light city traffic, with an empty-road time trial kept as a choice. More routes, sound and online play come after.
+- Stage 2 done 2027-01-01 (`design-2-look-and-vehicles.md`): new look with three quality levels, Race (3 laps, three rivals, traffic, three difficulty levels) and Time Trial. Waiting for the owner's verdict on speed on a real phone, difficulty and looks.
+- After that: more routes and sound. Online play later.
 - Licences checked 2027-01-01. OpenStreetMap's attribution guidelines accept a game's menu or credits page, and the map file we serve is offered under the ODbL. The NYC Open Data FAQ and the city's open data law (Administrative Code 23-504) say public data sets carry no restrictions on use. The credits name both.

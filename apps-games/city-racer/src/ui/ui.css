@@ -93,6 +93,12 @@ fieldset {
 legend {
   margin-bottom: 6px;
 }
+/* Four choices in one row of the panel. */
+fieldset button {
+  flex: 1;
+  padding-left: 4px;
+  padding-right: 4px;
+}
 .intro-skip {
   position: absolute;
   inset: 0;
@@ -229,6 +235,101 @@ legend {
 .minimap-car {
   fill: var(--accent);
 }
+.row {
+  display: flex;
+  gap: 8px;
+}
+.row button {
+  flex: 1;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.results li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.results li.me {
+  background: rgb(255 243 223 / 0.18);
+  font-weight: 800;
+}
+.results .name {
+  flex: 1;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--cream);
+}
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hud-place {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: var(--edge);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 14px 2px;
+  background: rgb(31 37 71 / 0.6);
+  border-radius: 12px;
+}
+.hud-place strong {
+  font-size: clamp(30px, 9vh, 56px);
+  font-style: italic;
+  font-weight: 900;
+}
+.hud-message {
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 900;
+}
+.hud-behind {
+  position: absolute;
+  bottom: max(4px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 14px solid transparent;
+  border-top-width: 20px;
+  border-bottom: 0;
+  filter: drop-shadow(0 0 2px var(--cream));
+}
+.minimap-traffic {
+  fill: #b9b9c4;
+}
+.minimap-rival {
+  stroke: var(--ink);
+  stroke-width: 7;
+}
+.minimap-letter {
+  display: none;
+  fill: var(--cream);
+  stroke: var(--ink);
+  stroke-width: 4;
+  paint-order: stroke;
+  text-anchor: middle;
+  font-size: 28px;
+  font-weight: 900;
+}
+@media (min-width: 1001px) {
+  .minimap-letter {
+    display: inline;
+  }
+}
 .pause-button {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
@@ -249,11 +350,22 @@ legend {
   top: max(8px, env(safe-area-inset-top));
   left: calc(var(--edge) + clamp(80px, 22vh, 130px) + 12px);
 }
+.touch-ui .hud-place {
+  left: calc(var(--edge) + clamp(80px, 22vh, 130px) + 12px);
+}
+/* In a race the speed sits under the place. */
+.touch-ui .hud-place ~ .hud-speed {
+  top: calc(max(8px, env(safe-area-inset-top)) + clamp(30px, 9vh, 56px) + 24px);
+}
 /* A narrow phone has no room beside the map: the speed goes under it and the times stack. */
 @media (max-width: 799px) {
   .touch-ui .hud-speed {
     left: var(--edge);
     top: calc(max(8px, env(safe-area-inset-top)) + clamp(80px, 22vh, 130px) + 6px);
+  }
+  .touch-ui .hud-place ~ .hud-speed {
+    top: calc(max(8px, env(safe-area-inset-top)) + clamp(80px, 22vh, 130px) + 6px);
+    left: var(--edge);
   }
   .touch-ui .hud-speed strong {
     font-size: 32px;
@@ -262,6 +374,13 @@ legend {
     flex-direction: column;
     align-items: center;
     gap: 0;
+  }
+}
+/* The narrowest phones: the place must not reach the times, nor its message the street. */
+@media (max-width: 599px) {
+  .touch-ui .hud-place span,
+  .touch-ui .hud-top.with-message .hud-street {
+    display: none;
   }
 }
 .pad {
@@ -324,4 +443,19 @@ legend {
   gap: 16px;
   padding: 24px;
   text-align: center;
+}
+.notice progress {
+  width: min(320px, 70vw);
+  accent-color: var(--accent);
+}
+/* A phone on its side: every menu fits without scrolling. */
+@media (max-height: 430px) {
+  .panel {
+    gap: 5px;
+    padding: 12px 16px;
+  }
+  .panel button {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
 }

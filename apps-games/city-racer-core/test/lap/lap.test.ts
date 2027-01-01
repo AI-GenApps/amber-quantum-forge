@@ -60,6 +60,15 @@ describe("lap rules", () => {
     expect(lap.state().next).toBe(1);
   });
 
+  it("counts a checkpoint the race moves a car past", () => {
+    const { track, lap } = started();
+    drive(lap, track, -12, 40);
+    const cp = track.alongAt(map.circuit.checkpoints[1] as number);
+    drive(lap, track, cp - 40, 20);
+    lap.jump(cp + 30);
+    expect(lap.state().next).toBe(2);
+  });
+
   it("ignores the line crossed backwards", () => {
     const { track, lap } = started();
     drive(lap, track, 10, -30);

@@ -1,9 +1,11 @@
 import type { TouchInput } from "@city-drive/app/src/input/touch";
+import { ordinal } from "../game/racers";
+import type { Results } from "../game/raceView";
 import type { HudView, Screen } from "../game/session";
-import type { Saved } from "../game/storage";
+import type { RaceBest, Saved } from "../game/storage";
 import { Hud } from "./Hud";
 import type { MapShape } from "./Minimap";
-import { type Actions, Screens } from "./Screens";
+import { type Actions, type Menu, Screens } from "./Screens";
 import { Touch } from "./Touch";
 
 export interface AppProps {
@@ -11,7 +13,10 @@ export interface AppProps {
   hud: HudView;
   shape: MapShape;
   actions: Actions;
-  saved: Pick<Saved, "quality" | "autoGas">;
+  saved: Menu & Pick<Saved, "autoGas">;
+  best?: RaceBest | undefined;
+  results?: Results | undefined;
+  focusLevel?: boolean | undefined;
   touch: TouchInput;
   touchUi: boolean;
   portrait: boolean;
@@ -24,7 +29,7 @@ export function App(props: AppProps) {
   const { screen, touchUi } = props;
   return (
     <div class={touchUi ? "app touch-ui" : "app"}>
-      {(screen === "race" || screen === "pause") && <Hud hud={props.hud} shape={props.shape} />}
+      {screen === "race" && <Hud hud={props.hud} shape={props.shape} />}
       {screen === "race" && (
         <button
           type="button"
@@ -36,7 +41,19 @@ export function App(props: AppProps) {
         </button>
       )}
       {screen === "race" && touchUi && <Touch input={props.touch} autoGas={props.saved.autoGas} />}
-      <Screens screen={screen} actions={props.actions} saved={props.saved} mapUrl={props.mapUrl} />
+      <Screens
+        screen={screen}
+        actions={props.actions}
+        saved={props.saved}
+        best={props.best}
+        results={props.results}
+        focusLevel={props.focusLevel}
+        mapUrl={props.mapUrl}
+      />
+      {/* Always here, so that what arrives in it is read out. */}
+      <div class="spoken" aria-live="polite">
+        {screen === "results" && props.results && `${ordinal(props.results.place)} place`}
+      </div>
       {props.portrait && <div class="cover">Turn your phone sideways</div>}
       {props.lost && (
         <div class="cover" role="alert">

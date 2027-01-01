@@ -87,6 +87,19 @@ export class Lap {
     const length = this.track.length;
     const moved = (((position.along - previous) % length) + length) % length;
     if (moved <= 0 || moved > MAX_STEP_METRES) return;
+    this.pass(previous, moved);
+  }
+
+  /** The race moved a car up the road: a checkpoint jumped over counts as passed. */
+  jump(to: number): void {
+    const { length } = this.track;
+    const moved = this.previous === undefined ? 0 : (to - this.previous + length) % length;
+    if (moved > 0 && moved < length / 2) this.pass(this.previous as number, moved);
+    this.relocate();
+  }
+
+  private pass(previous: number, moved: number): void {
+    const { length } = this.track;
     const { checkpoints } = this.track.circuit;
     const gate = this.track.alongAt(checkpoints[this.next] as number);
     const ahead = (((gate - previous) % length) + length) % length;

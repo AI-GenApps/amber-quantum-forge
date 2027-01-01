@@ -22,6 +22,8 @@ export class Builder {
   readonly facadeInfo: number[] = [];
   readonly indices: number[] = [];
   private facade = false;
+  /** Set once a triangle carries its own `uv`, so the buffer is uploaded. */
+  private mapped = false;
 
   get triangles(): number {
     return this.indices.length / 3;
@@ -50,11 +52,44 @@ export class Builder {
     alpha = 1,
   ): void {
     const n = normal(a, b, c);
+    // A corner given twice makes a sliver with no face, which is left out.
+    if (n[0] === 0 && n[1] === 0 && n[2] === 0) return;
     if (facade) this.facade = true;
     const i = this.vertex(a, n, color, alpha, uv[0] ?? 0, uv[1] ?? 0, facade);
     const j = this.vertex(b, n, color, alpha, uv[2] ?? 0, uv[3] ?? 0, facade);
     const k = this.vertex(c, n, color, alpha, uv[4] ?? 0, uv[5] ?? 0, facade);
     this.indices.push(i, k, j);
+  }
+
+  /** A triangle with its own normals and `uv`, for smooth skins and leaf cards. */
+  soft(
+    points: readonly [P3, P3, P3],
+    normals: readonly [P3, P3, P3],
+    color: Rgb,
+    alpha = 1,
+    uv?: readonly number[],
+  ): void {
+    if (uv) this.mapped = true;
+    const [i, j, k] = [0, 1, 2].map((n) =>
+      this.vertex(
+        points[n] as P3,
+        normals[n] as P3,
+        color,
+        alpha,
+        uv?.[n * 2] ?? -9,
+        uv?.[n * 2 + 1] ?? -9,
+      ),
+    ) as [number, number, number];
+    this.indices.push(i, k, j);
+  }
+
+  /** A quad turned, if need be, so that it faces the way of `out`. */
+  face(a: P3, b: P3, c: P3, d: P3, color: Rgb, out: P3, alpha = 1): void {
+    const n = normal(a, b, c);
+    const m = normal(a, c, d);
+    if ((n[0] + m[0]) * out[0] + (n[1] + m[1]) * out[1] + (n[2] + m[2]) * out[2] < 0)
+      this.quad(d, c, b, a, color, alpha);
+    else this.quad(a, b, c, d, color, alpha);
   }
 
   quad(a: P3, b: P3, c: P3, d: P3, color: Rgb, alpha = 1): void {
@@ -72,14 +107,15 @@ export class Builder {
     y1: number,
     color: Rgb,
     facade?: Facade,
+    alpha = 1,
   ): void {
     const length = Math.hypot(bx - ax, bz - az);
     const a: P3 = [ax, y0, az];
     const b: P3 = [bx, y0, bz];
     const c: P3 = [bx, y1, bz];
     const d: P3 = [ax, y1, az];
-    this.tri(a, b, c, color, facade, [0, y0, length, y0, length, y1]);
-    this.tri(a, c, d, color, facade, [0, y0, length, y1, 0, y1]);
+    this.tri(a, b, c, color, facade, [0, y0, length, y0, length, y1], alpha);
+    this.tri(a, c, d, color, facade, [0, y0, length, y1, 0, y1], alpha);
   }
 
   /** A box turned so that its length (`hz`) runs along the unit direction (dx, dz). */
@@ -93,6 +129,7 @@ export class Builder {
     color: Rgb,
     dx = 0,
     dz = 1,
+    alpha = 1,
   ): void {
     const at = (sx: number, sz: number): [number, number] => [
       x + dz * sx * hx + dx * sz * hz,
@@ -102,7 +139,7 @@ export class Builder {
     for (let i = 0; i < 4; i++) {
       const [ax, az] = ring[i] as [number, number];
       const [bx, bz] = ring[(i + 1) % 4] as [number, number];
-      this.wall(ax, az, bx, bz, y - hy, y + hy, color);
+      this.wall(ax, az, bx, bz, y - hy, y + hy, color, undefined, alpha);
     }
     const [a, b, c, d] = ring as [
       [number, number],
@@ -116,6 +153,7 @@ export class Builder {
       [c[0], y + hy, c[1]],
       [d[0], y + hy, d[1]],
       color,
+      alpha,
     );
     this.quad(
       [d[0], y - hy, d[1]],
@@ -123,7 +161,30 @@ export class Builder {
       [b[0], y - hy, b[1]],
       [a[0], y - hy, a[1]],
       color,
+      alpha,
     );
+  }
+
+  /** An upright round post, tapering from `r0` to `r1`, closed at the top. */
+  post(
+    x: number,
+    z: number,
+    y0: number,
+    y1: number,
+    r0: number,
+    r1: number,
+    color: Rgb,
+    sides = 6,
+  ): void {
+    const ring = (i: number, r: number, y: number): P3 => [
+      x + Math.cos((i / sides) * Math.PI * 2) * r,
+      y,
+      z - Math.sin((i / sides) * Math.PI * 2) * r,
+    ];
+    for (let i = 0; i < sides; i++) {
+      this.quad(ring(i, r0, y0), ring(i + 1, r0, y0), ring(i + 1, r1, y1), ring(i, r1, y1), color);
+      this.tri(ring(i, r1, y1), ring(i + 1, r1, y1), [x, y1, z], color);
+    }
   }
 
   mesh(name: string, scene: Scene, material: Material, updatable = false): Mesh {
@@ -134,17 +195,15 @@ export class Builder {
     data.colors = this.colors;
     data.indices = this.indices;
     data.applyToMesh(mesh, updatable);
-    if (this.facade) {
-      mesh.setVerticesData("facadeUv", this.facadeUv, false, 2);
-      mesh.setVerticesData("facadeInfo", this.facadeInfo, false, 3);
-    }
+    if (this.facade || this.mapped) mesh.setVerticesData("facadeUv", this.facadeUv, false, 2);
+    if (this.facade) mesh.setVerticesData("facadeInfo", this.facadeInfo, false, 3);
     mesh.material = material;
     mesh.isPickable = false;
     return mesh;
   }
 }
 
-function normal(a: P3, b: P3, c: P3): P3 {
+export function normal(a: P3, b: P3, c: P3): P3 {
   const ux = b[0] - a[0];
   const uy = b[1] - a[1];
   const uz = b[2] - a[2];

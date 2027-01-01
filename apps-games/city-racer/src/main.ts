@@ -1,9 +1,10 @@
 import { Engine } from "@babylonjs/core/Engines/engine.js";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { interpolateCar } from "@city-drive/app/src/game/interpolate";
 import { GameLoop } from "@city-drive/app/src/game/loop";
 import type { PlayerInput } from "@city-drive/app/src/input/types";
-import { quatFromForward } from "@city-drive/core";
-import { createAutopilot, RACER, RaceSim } from "@city-racer/core";
+import { type CarInput, quatFromForward } from "@city-drive/core";
+import { createAutopilot, type Difficulty, RACER, RaceSim, rightOf } from "@city-racer/core";
 import { h, render } from "preact";
 import { GAME_TITLE } from "./brand";
 import { loadMap } from "./game/load";
@@ -14,8 +15,10 @@ import { deviceStore, load } from "./game/storage";
 import { createControls } from "./input/controls";
 import { bindMenuKeys, createMenuPad, type MenuActions, pressInPanel } from "./input/pause";
 import { frameStats } from "./render/stats";
-import { buildWorld, DETAIL } from "./render/world";
+import type { RivalFrame } from "./render/vehicles";
+import { buildWorld, DETAIL, prepareWorld } from "./render/world";
 import { App } from "./ui/App";
+import { createLoading } from "./ui/Loading";
 import type { MapShape } from "./ui/Minimap";
 import "./ui/ui.css";
 
@@ -37,6 +40,9 @@ function notice(host: HTMLElement, text: string, retry?: () => void): void {
   );
 }
 
+/** Stops the loading bar from drawing over whatever comes next. */
+let stopLoading = () => {};
+
 async function start(): Promise<void> {
   const canvas = element("game") as HTMLCanvasElement;
   const host = element("ui");
@@ -47,8 +53,10 @@ async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const dev = import.meta.env.DEV;
   const url = dev && params.get("map") === "fixture" ? FIXTURE_URL : MAP_URL;
-  notice(host, "Loading the city...");
-  const map = await loadMap(url);
+  const loading = createLoading(host);
+  stopLoading = loading.done;
+  const map = await loadMap(url, fetch, (share) => loading.show("Loading the map...", 0.4 * share));
+  await loading.next("Laying out the streets...", 0.4);
   const sim = await RaceSim.create(map);
 
   const media = (query: string) => window.matchMedia(query);
@@ -64,11 +72,12 @@ async function start(): Promise<void> {
   const forced = params.get("quality");
   const saved = load(store);
   const quality: Quality = createQuality(
-    forced === "low" || forced === "high" ? forced : saved.quality,
+    forced === "low" || forced === "medium" || forced === "high" ? forced : saved.quality,
     device,
   );
 
-  const engine = new Engine(canvas, quality.tier.level === "high", { stencil: false }, false);
+  const engine = new Engine(canvas, quality.tier.level !== "low", { stencil: false }, false);
+  await loading.next("Building the city...", 0.55);
   const world = buildWorld(engine, map);
   world.camera.reducedMotion = reducedMotion;
   const applyQuality = () => {
@@ -79,22 +88,37 @@ async function start(): Promise<void> {
   applyQuality();
 
   const { input, touch } = createControls(window, navigator);
-  const pilot = dev && params.has("auto") ? createAutopilot(sim.track, RACER) : undefined;
+  const auto = dev && params.has("auto");
+  const trialPilot = auto ? createAutopilot(sim.track, RACER) : undefined;
+  let racePilot: (() => CarInput) | undefined;
+  const pilot = auto
+    ? () => {
+        if (session.saved.mode === "trial") return trialPilot?.(sim.state().car);
+        racePilot ??= sim.script("quick");
+        return racePilot();
+      }
+    : undefined;
   const readInput = (dt: number): PlayerInput => {
     const read = input.read(dt);
-    return pilot ? { ...pilot(sim.state().car), reset: read.reset } : read;
+    const driven = pilot?.();
+    return driven ? { ...driven, reset: read.reset } : read;
   };
 
   const portraitQuery = media("(orientation: portrait)");
   let contextLost = false;
   let chosen = saved.quality;
+  /** When the results came up: a thumb or Space still racing must not press a button there. */
+  let resultsAt: number | undefined;
+  const settled = () => resultsAt === undefined || performance.now() - resultsAt > 900;
   const session = new Session({
     sim,
     input: readInput,
     store,
     touch: touchUi && !pilot,
     intro: !params.has("skipintro") && !reducedMotion,
+    seed: () => Date.now() % 2147483647,
     onChange: () => {
+      resultsAt = session.screen === "results" ? (resultsAt ?? performance.now()) : undefined;
       // Only a change in Settings overrides `?quality`.
       if (session.saved.quality !== chosen) {
         chosen = session.saved.quality;
@@ -104,6 +128,7 @@ async function start(): Promise<void> {
       draw();
     },
     onRestart: () => {
+      racePilot = undefined;
       world.effects.clear();
       world.camera.snap();
     },
@@ -124,6 +149,13 @@ async function start(): Promise<void> {
     togglePause: () => session.togglePause(),
     open: (screen: "settings" | "credits") => session.open(screen),
     set: (change: Parameters<Session["set"]>[0]) => session.set(change),
+    choose: (change: Parameters<Session["choose"]>[0]) => session.choose(change),
+    rematch: (difficulty?: Difficulty) => {
+      if (settled()) session.rematch(difficulty);
+    },
+    quit: (toLevels?: boolean) => {
+      if (settled()) session.quit(toLevels);
+    },
   };
 
   function draw(): void {
@@ -133,7 +165,15 @@ async function start(): Promise<void> {
         hud: session.hud(),
         shape,
         actions,
-        saved: { quality: session.saved.quality, autoGas: session.saved.autoGas },
+        saved: {
+          quality: session.saved.quality,
+          autoGas: session.saved.autoGas,
+          mode: session.saved.mode,
+          difficulty: session.saved.difficulty,
+        },
+        best: session.saved.races[map.circuit.id]?.[session.saved.difficulty],
+        results: session.results(),
+        focusLevel: session.focusLevel,
         touch,
         touchUi,
         portrait: touchUi && portraitQuery.matches,
@@ -186,7 +226,10 @@ async function start(): Promise<void> {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) session.pause();
   });
-  window.addEventListener("resize", () => engine.resize());
+  window.addEventListener("resize", () => {
+    engine.resize();
+    applyQuality();
+  });
 
   const readout = params.has("fps")
     ? document.body.appendChild(document.createElement("div"))
@@ -195,7 +238,76 @@ async function start(): Promise<void> {
     readout.style.cssText =
       "position:fixed;left:8px;top:45%;font:12px monospace;color:#9f9;background:#0008;padding:4px;pointer-events:none";
 
+  /** The others, between their last two steps. */
+  const hints = new Map<string, number>();
+  const showOthers = (alpha: number) => {
+    const rivals: RivalFrame[] = session.rivals.map((rival, i) => {
+      const before = rival.respawned ? rival : (session.previousRivals[i] ?? rival);
+      const pose = interpolateCar(before.car, rival.car, alpha);
+      const { index } = sim.track.locate(pose.position.x, pose.position.z, hints.get(rival.id));
+      hints.set(rival.id, index);
+      return {
+        id: rival.id,
+        pose,
+        braking: rival.braking,
+        ghost: rival.ghost,
+        shaded: world.shadedAt(index),
+      };
+    });
+    const mix = (a: number, b: number) => a + (b - a) * alpha;
+    const traffic = session.traffic.map((car, i) => {
+      const before = session.previousTraffic[i] ?? car;
+      return {
+        ...car,
+        x: mix(before.x, car.x),
+        z: mix(before.z, car.z),
+        fx: mix(before.fx, car.fx),
+        fz: mix(before.fz, car.fz),
+      };
+    });
+    world.vehicles.update(rivals, traffic);
+    // For their tyre smoke and marks.
+    return rivals.map(({ pose, ghost }, i) => {
+      const rival = session.rivals[i] as (typeof session.rivals)[number];
+      const sliding = rival.drifting && rival.car.wheelContacts.some((c) => c);
+      return { pose, smoking: sliding && !ghost };
+    });
+  };
+
+  const orbit = new Vector3();
+  let circled = 0;
+  /** The camera goes round the car, which is kept clear of the panel on the left. */
+  const circle = (seconds: number, at: { x: number; y: number; z: number }) => {
+    if (!reducedMotion) circled += seconds;
+    const eye = world.camera.camera.position;
+    const x = at.x + Math.cos(circled * 0.4) * 7;
+    const z = at.z + Math.sin(circled * 0.4) * 7;
+    const near = sim.track.locate(x, z, hints.get("camera"));
+    hints.set("camera", near.index);
+    // Never beyond the walls, where the buildings stand.
+    const offset = Math.min(near.right - 0.5, Math.max(0.5 - near.left, near.offset));
+    const side = rightOf(near.tx, near.tz);
+    eye.set(x + side.x * (offset - near.offset), at.y + 1.8, z + side.z * (offset - near.offset));
+    const dx = at.x - eye.x;
+    const dz = at.z - eye.z;
+    const size = Math.hypot(dx, dz) || 1;
+    // Looking to one side of the car puts it right of the middle, clear of the panel.
+    orbit.set(at.x + (dz / size) * 2.2, at.y, at.z - (dx / size) * 2.2);
+    world.camera.camera.setTarget(orbit);
+  };
+
   let sinceDraw = 0;
+  /** Seconds a new quality level has waited for the car to slow, as compiling it can stutter. */
+  let held: number | undefined;
+  /** Metres the camera stands to the left, so a menu does not cover the car. */
+  let aside = 0;
+  const standAside = (seconds: number) => {
+    const wanted =
+      session.screen === "race" || engine.getAspectRatio(world.camera.camera) < 1 ? 0 : 2.2;
+    aside = reducedMotion ? wanted : aside + (wanted - aside) * Math.min(1, seconds * 5);
+    const { camera } = world.camera;
+    camera.position.subtractInPlace(camera.getDirection(Vector3.Right()).scale(aside));
+  };
   const loop = new GameLoop({
     step: () => session.step(),
     render(alpha, seconds) {
@@ -203,7 +315,14 @@ async function start(): Promise<void> {
       const pose = interpolateCar(session.previous, session.current, session.running ? alpha : 1);
       const state = sim.state();
       world.car.update(pose, session.braking, world.shadedAt(state.position.index));
-      if (session.screen === "intro") {
+      const others = showOthers(session.running || session.screen === "results" ? alpha : 1);
+      for (const knock of session.takeKnocks()) {
+        world.vehicles.sparks(knock.x, knock.z, knock.speed);
+        if (knock.player) world.camera.shake(knock.speed);
+      }
+      if (session.screen === "results") {
+        circle(seconds, pose.position);
+      } else if (session.screen === "intro") {
         world.camera.flyover(session.introTime / 5, pose, world.tower);
       } else {
         if (session.running && state.hit > 1) world.camera.shake(state.hit);
@@ -213,17 +332,27 @@ async function start(): Promise<void> {
           state.car.velocity,
           state.drifting,
         );
+        standAside(seconds);
       }
-      if (session.running) {
+      world.chevrons.clear(world.camera.camera.position, pose.position);
+      if (session.running || session.screen === "results") {
         const smoking = state.drifting && state.car.wheelContacts.some((c) => c);
-        world.effects.update(seconds, pose, smoking, world.camera.camera);
-        if (quality.record(seconds * 1000)) applyQuality();
+        world.effects.update(seconds, pose, smoking, world.camera.camera, others);
+        if (quality.record(seconds * 1000)) held ??= 0;
+      }
+      if (held !== undefined) {
+        held += seconds;
+        if (!session.running || Math.abs(state.car.speedKmh) < 60 || held >= 3) {
+          held = undefined;
+          applyQuality();
+        }
       }
       world.gates.show(state.lap.next);
       world.update(session.screen === "pause" ? 0 : seconds);
       world.scene.render();
       sinceDraw += seconds;
-      if (session.screen === "race" && sinceDraw > 0.066) {
+      // The results keep changing while the others finish.
+      if ((session.screen === "race" || session.screen === "results") && sinceDraw > 0.066) {
         sinceDraw = 0;
         draw();
       }
@@ -233,6 +362,10 @@ async function start(): Promise<void> {
       }
     },
   });
+  // The shade and reflections are drawn before the first frame; never wait on them for ever.
+  await loading.next("Lighting the evening...", 0.85);
+  await Promise.race([prepareWorld(world), new Promise((done) => setTimeout(done, 8000))]);
+  loading.done();
   draw();
   onPortrait();
   engine.runRenderLoop(() => loop.frame(performance.now()));
@@ -267,6 +400,7 @@ async function start(): Promise<void> {
 function boot(): void {
   start().catch((error: unknown) => {
     console.error(`${GAME_TITLE} could not start`, error);
+    stopLoading();
     notice(element("ui"), "The game could not load. Check your connection and try again.", () =>
       window.location.reload(),
     );

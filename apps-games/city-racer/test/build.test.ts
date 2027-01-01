@@ -14,7 +14,7 @@ const filesIn = (dir: string): string[] =>
     return statSync(path).isDirectory() ? filesIn(path) : [path];
   });
 
-it("builds to at most 7 MB, 2.6 MB gzipped", async () => {
+it("builds to at most 8.5 MB, 3.2 MB gzipped", async () => {
   const out = mkdtempSync(join(tmpdir(), "racer-build-"));
   try {
     await build({ root, logLevel: "error", build: { outDir: out, emptyOutDir: true } });
@@ -27,8 +27,8 @@ it("builds to at most 7 MB, 2.6 MB gzipped", async () => {
       packed += gzipSync(data).length;
     }
     console.info(`build: ${(raw / 1e6).toFixed(2)} MB, ${(packed / 1e6).toFixed(2)} MB gzipped`);
-    expect(raw).toBeLessThanOrEqual(7_000_000);
-    expect(packed).toBeLessThanOrEqual(2_600_000);
+    expect(raw).toBeLessThanOrEqual(8_500_000);
+    expect(packed).toBeLessThanOrEqual(3_200_000);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
