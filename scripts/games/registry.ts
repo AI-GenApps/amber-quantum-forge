@@ -26,6 +26,9 @@ export function isWebGame(game: GameRegistration): boolean {
 }
 
 export function webEngineMessage(game: GameRegistration): string {
+  if (game.id === "city_racer") {
+    return `${game.id} uses the web engine: use \`bun run city-racer:build\` (web only; Flutter games:* commands do not apply).`;
+  }
   if (game.id !== "city_drive") {
     const app = `@web-games/${game.paths.app.split("/").pop()}`;
     return `${game.id} uses the web engine: use \`bun run web-games:build\` or \`bun run --filter ${app} cap:sync\` (Flutter games:* commands do not apply).`;
@@ -37,7 +40,7 @@ function validateEngine(game: GameRegistration, root: string): string[] {
   const errors: string[] = [];
   if (game.engine !== "flutter" && game.engine !== "web") errors.push(`invalid engine: ${game.id}`);
   if (game.engine === "web") {
-    const expectedRendering = game.id === "city_drive" ? "babylon" : "dom";
+    const expectedRendering = ["city_drive", "city_racer"].includes(game.id) ? "babylon" : "dom";
     if (game.rendering !== expectedRendering)
       errors.push(`web game must use ${expectedRendering} rendering: ${game.id}`);
     for (const path of [game.paths.app, game.paths.rulesPackage]) {

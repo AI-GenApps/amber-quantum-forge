@@ -5,6 +5,7 @@ import { GAME_REGISTRY } from "./registry-games";
 const root = resolve(import.meta.dir, "../..");
 const slugs = [
   "city-drive",
+  "city-racer",
   "lantern-loops",
   "floodplain-dispatch",
   "cloud-observatory",

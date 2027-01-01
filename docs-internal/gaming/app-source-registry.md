@@ -13,6 +13,7 @@ The registry calls Hearthfold **Solitaire pack**. Glow Rescue and Peeklings keep
 | `snapquest` | Peeklings | `apps-native/games/snapquest` | `apps-native/games/packages/snapquest_rules` | Flutter | Find objects and discover creatures |
 | `ludo` | Ludo Vortex | `apps-native/games/ludo` | `apps-native/games/packages/ludo_rules` | Flutter | Race tokens and capture opponents |
 | `city_drive` | Street Royale | `apps-games/city-drive` | `apps-games/city-drive-core` | 4010 | Explore a 3D city and take driving missions |
+| `city_racer` | Harbor Sprint | `apps-games/city-racer` | `apps-games/city-racer-core` | 4070 | Race one lap of Lower Manhattan against the clock |
 | `lantern_loops` | Lantern Loops | `apps-games/lantern-loops` | `apps-games/lantern-loops-core` | 4011 | Route light through a grid to illuminate every lantern |
 | `floodplain_dispatch` | Floodplain Dispatch | `apps-games/floodplain-dispatch` | `apps-games/floodplain-dispatch-core` | 4012 | Supply a riverside town before flood season |
 | `cloud_observatory` | Cloud Observatory | `apps-games/cloud-observatory` | `apps-games/cloud-observatory-core` | 4013 | Collect starlight and chart constellations |

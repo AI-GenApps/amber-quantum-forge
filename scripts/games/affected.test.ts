@@ -171,6 +171,7 @@ test("full matrix lists Flutter games in apps and web games in web_apps", () => 
   expect(result.apps).not.toContain("city_drive");
   expect(result.web_apps).toEqual([
     "city_drive",
+    "city_racer",
     "lantern_loops",
     "floodplain_dispatch",
     "cloud_observatory",

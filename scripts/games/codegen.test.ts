@@ -21,6 +21,7 @@ test("generated Dart registry excludes web games and is left untouched when unch
   const after = readFileSync(registryPath, "utf8");
   expect(after).toBe(before);
   expect(after).not.toContain("city_drive");
+  expect(after).not.toContain("city_racer");
   expect(after).not.toContain("babylon");
   expect(after).not.toContain("'dom'");
   for (const id of [

@@ -31,6 +31,7 @@ Run `bun run games:list` at the repository root to see the registered IDs, title
 | Game and source | Port | Gameplay |
 | --- | ---: | --- |
 | [Street Royale](apps-games/city-drive/) | 4010 | Explore a 3D city and take driving missions |
+| [Harbor Sprint](apps-games/city-racer/) | 4070 | Race one lap of Lower Manhattan against the clock |
 | [Lantern Loops](apps-games/lantern-loops/) | 4011 | Route light through a grid to illuminate every lantern |
 | [Floodplain Dispatch](apps-games/floodplain-dispatch/) | 4012 | Supply a riverside town before flood season |
 | [Cloud Observatory](apps-games/cloud-observatory/) | 4013 | Collect starlight and chart constellations |
@@ -104,6 +105,7 @@ Run these commands from the repository root. Choose the scope that matches your 
 | Hex Hive rules | `bun run --filter @web-games/hex-hive-core test` |
 | Preact games and shared packages | `bun run web-games:typecheck`, `bun run web-games:test`, `bun run web-games:build` |
 | Street Royale | `bun run city-drive:typecheck`, `bun run city-drive:test`, `bun run city-drive:build` |
+| Harbor Sprint | `bun run city-racer:typecheck`, `bun run city-racer:test`, `bun run city-racer:build` |
 | Flutter games | `bun run games:analyze` and `bun run games:test` |
 | Game tooling | `bun run games:test:tooling` |
 | Hono API | `bun run test` runs the API suite only |

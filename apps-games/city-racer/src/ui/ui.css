@@ -1,0 +1,327 @@
+:root {
+  --ink: #1f2547;
+  --cream: #fff3df;
+  --accent: #ff5a36;
+  --good: #5fd0a5;
+  --edge: max(12px, env(safe-area-inset-left));
+  color: var(--cream);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.app {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button,
+a {
+  pointer-events: auto;
+  font: inherit;
+}
+button {
+  color: var(--cream);
+  background: rgb(31 37 71 / 0.85);
+  border: 2px solid rgb(255 243 223 / 0.35);
+  border-radius: 10px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+button.primary,
+button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 800;
+}
+.panel {
+  position: absolute;
+  top: 50%;
+  left: var(--edge);
+  transform: translateY(-50%);
+  width: min(360px, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: rgb(31 37 71 / 0.86);
+  border-radius: 16px;
+  pointer-events: auto;
+}
+h1,
+h2 {
+  margin: 0;
+  font-style: italic;
+  font-weight: 900;
+}
+h1 {
+  font-size: clamp(30px, 8vh, 46px);
+  color: var(--accent);
+}
+.panel p {
+  margin: 0;
+}
+.keys,
+.map-credit,
+.credits {
+  font-size: 13px;
+  color: rgb(255 243 223 / 0.75);
+}
+.touch-ui .keys {
+  display: none;
+}
+.credits p {
+  margin: 0 0 8px;
+}
+.panel a {
+  color: var(--cream);
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+legend {
+  margin-bottom: 6px;
+}
+.intro-skip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: linear-gradient(transparent 80%, rgb(31 37 71 / 0.75));
+  border: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+  text-shadow: 0 1px 4px var(--ink);
+}
+.hud {
+  position: absolute;
+  inset: 0;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgb(31 37 71 / 0.85);
+  font-variant-numeric: tabular-nums;
+}
+.hud-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  padding: 2px 16px 4px;
+  background: rgb(31 37 71 / 0.6);
+  border-radius: 12px;
+}
+.hud-lap {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.hud-time {
+  font-size: clamp(26px, 7vh, 40px);
+  font-style: italic;
+  font-weight: 900;
+}
+.hud-small {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+}
+.hud-split {
+  font-size: 20px;
+  padding: 0 10px;
+  border-radius: 6px;
+  text-shadow: none;
+  color: var(--ink);
+}
+.hud-split.ahead {
+  background: var(--good);
+}
+.hud-split.behind {
+  background: var(--accent);
+}
+.hud-street {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.hud-centre {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hud-count {
+  font-size: clamp(60px, 18vh, 130px);
+  font-style: italic;
+  font-weight: 900;
+}
+.hud-wrong {
+  font-size: 40px;
+  color: var(--accent);
+}
+.hud-stuck {
+  font-size: 18px;
+  padding: 4px 14px;
+  background: rgb(31 37 71 / 0.85);
+  border-radius: 10px;
+}
+.hud-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgb(31 37 71 / 0.85);
+  border-radius: 12px;
+  padding: 8px 24px;
+}
+.hud-banner strong {
+  font-size: 32px;
+  font-style: italic;
+}
+.hud-speed {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 14px 2px;
+  background: rgb(31 37 71 / 0.6);
+  border-radius: 12px;
+}
+.hud-speed strong {
+  font-size: clamp(36px, 11vh, 68px);
+  font-style: italic;
+  font-weight: 900;
+}
+.minimap {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: clamp(100px, 24vh, 180px);
+  aspect-ratio: 1;
+  background: rgb(31 37 71 / 0.6);
+  border-radius: 50%;
+}
+.minimap-road {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 18;
+  stroke-linejoin: round;
+}
+.minimap-gate {
+  fill: var(--good);
+}
+.minimap-car {
+  fill: var(--accent);
+}
+.pause-button {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  min-width: 48px;
+  min-height: 44px;
+  font-weight: 900;
+}
+.touch-ui .minimap {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+  width: clamp(80px, 22vh, 130px);
+}
+/* Beside the map: both bottom corners are under thumbs and the car is in the middle. */
+.touch-ui .hud-speed {
+  right: auto;
+  bottom: auto;
+  top: max(8px, env(safe-area-inset-top));
+  left: calc(var(--edge) + clamp(80px, 22vh, 130px) + 12px);
+}
+/* A narrow phone has no room beside the map: the speed goes under it and the times stack. */
+@media (max-width: 799px) {
+  .touch-ui .hud-speed {
+    left: var(--edge);
+    top: calc(max(8px, env(safe-area-inset-top)) + clamp(80px, 22vh, 130px) + 6px);
+  }
+  .touch-ui .hud-speed strong {
+    font-size: 32px;
+  }
+  .touch-ui .hud-small {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+.pad {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.pad-left {
+  left: var(--edge);
+}
+.pad-right {
+  right: max(12px, env(safe-area-inset-right));
+}
+.touch {
+  min-width: 78px;
+  min-height: 78px;
+  border-radius: 50%;
+  touch-action: none;
+  background: rgb(31 37 71 / 0.5);
+  font-weight: 800;
+}
+.touch.down {
+  background: var(--accent);
+  color: var(--ink);
+}
+.touch-handbrake {
+  min-width: 100px;
+  min-height: 100px;
+}
+.touch-reset {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: 76px;
+  min-width: 72px;
+  min-height: 72px;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--ink);
+  font-size: 22px;
+  pointer-events: auto;
+}
+.notice {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}

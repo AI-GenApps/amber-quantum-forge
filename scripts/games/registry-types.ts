@@ -6,6 +6,7 @@ export const GAME_IDS = [
   "snapquest",
   "ludo",
   "city_drive",
+  "city_racer",
   "lantern_loops",
   "floodplain_dispatch",
   "cloud_observatory",
@@ -39,7 +40,7 @@ export type GameCapability =
 
 type GameEngine = "flutter" | "web";
 
-type GamePlatform = "ios" | "android";
+type GamePlatform = "ios" | "android" | "web";
 export type GameEnvironment = "debug" | "staging" | "production";
 
 export interface GameCapabilities {

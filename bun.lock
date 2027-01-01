@@ -151,6 +151,39 @@
         "vitest": "5.0.5",
       },
     },
+    "apps-games/city-racer": {
+      "name": "@city-racer/app",
+      "version": "0.0.0",
+      "dependencies": {
+        "@babylonjs/core": "9.31.0",
+        "@city-drive/app": "workspace:*",
+        "@city-drive/core": "workspace:*",
+        "@city-racer/core": "workspace:*",
+        "preact": "11.0.1",
+      },
+      "devDependencies": {
+        "@types/node": "^20.11.17",
+        "happy-dom": "21.0.1",
+        "typescript": "5.9.3",
+        "vite": "8.3.4",
+        "vitest": "5.0.5",
+      },
+    },
+    "apps-games/city-racer-core": {
+      "name": "@city-racer/core",
+      "version": "0.0.0",
+      "dependencies": {
+        "@city-drive/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/clipper-lib": "6.4.0",
+        "@types/node": "^20.11.17",
+        "clipper-lib": "6.4.2",
+        "earcut": "3.2.5",
+        "typescript": "5.9.3",
+        "vitest": "5.0.5",
+      },
+    },
     "apps-games/cloud-observatory": {
       "name": "@web-games/cloud-observatory",
       "version": "0.0.0",
@@ -1361,6 +1394,10 @@
 
     "@city-drive/core": ["@city-drive/core@workspace:apps-games/city-drive-core"],
 
+    "@city-racer/app": ["@city-racer/app@workspace:apps-games/city-racer"],
+
+    "@city-racer/core": ["@city-racer/core@workspace:apps-games/city-racer-core"],
+
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.0", "", {}, "sha512-jxQYkj8dSIzc0cD6cMMNdOc1UVjqSqu8BZdor5s8cGjW2I8BjODt/kWPVdY+u9zj3ms75Q5qaZgnxUad83+eAg=="],
 
     "@cloudflare/unenv-preset": ["@cloudflare/unenv-preset@2.16.1", "", { "peerDependencies": { "unenv": "2.0.0-rc.24", "workerd": ">1.20260305.0 <2.0.0-0" }, "optionalPeers": ["workerd"] }, "sha512-ECxObrMfyTl5bhQf/lZCXwo5G6xX9IAUo+nDMKK4SZ8m4Jvvxp52vilxyySSWh2YTZz8+HQ07qGH/2rEom1vDw=="],
@@ -2485,6 +2522,8 @@
 
     "@types/chai": ["@types/chai@5.2.3", "", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
 
+    "@types/clipper-lib": ["@types/clipper-lib@6.4.0", "", {}, "sha512-y8WVQWLCIJobtcxk8SJj1f7OGVbQEL7RmfGtrWDkAKFxq2U6F0/7/hLYvDWlUnBayvnRYkq+QVZaUzm13mu+Ng=="],
+
     "@types/deep-eql": ["@types/deep-eql@4.0.2", "", {}, "sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw=="],
 
     "@types/earcut": ["@types/earcut@3.2.4", "", { "dependencies": { "earcut": "*" } }, "sha512-I688mi107oflZOpzhs4EwasCN4ycLlZHf7XAGhM6EQIHEJkRTEuTL08lemIZOQ1YAACJoNoCzAiSDCJujpJLHA=="],
@@ -2892,6 +2931,8 @@
     "cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
 
     "client-only": ["client-only@0.0.1", "", {}, "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA=="],
+
+    "clipper-lib": ["clipper-lib@6.4.2", "", {}, "sha512-knglhjQX5ihNj/XCIs6zCHrTemdvHY3LPZP9XB2nq2/3igyYMFueFXtfp84baJvEE+f8pO1ZS4UVeEgmLnAprQ=="],
 
     "cliui": ["cliui@8.0.1", "", { "dependencies": { "string-width": "^4.2.0", "strip-ansi": "^6.0.1", "wrap-ansi": "^7.0.0" } }, "sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ=="],
 

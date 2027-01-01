@@ -1,0 +1,59 @@
+name: City Racer CI
+
+# The app imports from city-drive, so changes there run this too.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps-games/city-racer/**"
+      - "apps-games/city-racer-core/**"
+      - "apps-games/city-drive/**"
+      - "apps-games/city-drive-core/**"
+      - "package.json"
+      - "bun.lock"
+      - "knip.json"
+      - "biome.json"
+      - "turbo.json"
+      - ".github/workflows/city-racer-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps-games/city-racer/**"
+      - "apps-games/city-racer-core/**"
+      - "apps-games/city-drive/**"
+      - "apps-games/city-drive-core/**"
+      - "package.json"
+      - "bun.lock"
+      - "knip.json"
+      - "biome.json"
+      - "turbo.json"
+      - ".github/workflows/city-racer-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: city-racer-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+  NODE_VERSION: "24"
+
+jobs:
+  quality:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bunx biome check apps-games/city-racer apps-games/city-racer-core
+      - run: bun run city-racer:typecheck
+      - run: bun run city-racer:test
+      - run: bun run city-racer:build

@@ -1,0 +1,28 @@
+{
+  "name": "@city-racer/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./map": "./src/map/index.ts",
+    "./maps/*": "./content/maps/*"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "map:build": "bun run tool/build-map.ts"
+  },
+  "dependencies": {
+    "@city-drive/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/clipper-lib": "6.4.0",
+    "@types/node": "^20.11.17",
+    "clipper-lib": "6.4.2",
+    "earcut": "3.2.5",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  }
+}

@@ -141,11 +141,13 @@ const NEW_WEB_GAMES = [
   },
 ] as const;
 
-const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
+// The two Babylon games (city_drive, city_racer) have their own cases.
+const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 2;
 
-test("city_drive and the fifteen web-games-kit games are the only web-engine games", () => {
+test("the two city games and the fifteen web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
+    "city_racer",
     ...NEW_WEB_GAMES.map((game) => game.id),
   ]);
   expect(flutterGames()).toHaveLength(GAME_REGISTRY.length - WEB_GAME_COUNT);
@@ -242,6 +244,24 @@ test("city_drive registers identity, namespaces, and a capability-free concept e
   expect(game.source.canonicalDrivePath).toBeNull();
 });
 
+test("city_racer registers as a web-only Babylon concept with its own build command", () => {
+  const game = gameById("city_racer");
+  if (!game) throw new Error("city_racer is not registered");
+  expect(isWebGame(game)).toBe(true);
+  expect(game.rendering).toBe("babylon");
+  expect(game.publicTitle).toBe("Harbor Sprint");
+  expect(game.platforms).toEqual(["web"]);
+  expect(game.namespaces.save).toBe("games.city_racer");
+  expect(game.paths).toEqual({
+    app: "apps-games/city-racer",
+    rulesPackage: "apps-games/city-racer-core",
+  });
+  expect(existsSync(join(ROOT, game.source.links.index))).toBe(true);
+  const result = cli(["build", "--app", "city_racer"]);
+  expect(result.code).toBe(0);
+  expect(result.out).toContain("bun run city-racer:build");
+});
+
 test("a web entry validates against the workspace package.json files", () => {
   expect(validateGameRegistry()).toEqual([]);
 });
@@ -331,7 +351,7 @@ test("device and native commands refuse the web game with a clear message", () =
   expect(metadata.out).toContain("city_drive uses the web engine");
 });
 
-test("games:list shows an engine column for all twenty-two games", () => {
+test("games:list shows an engine column for all twenty-three games", () => {
   const result = cli(["list"]);
   expect(result.code).toBe(0);
   const rows = result.out.trim().split("\n");
