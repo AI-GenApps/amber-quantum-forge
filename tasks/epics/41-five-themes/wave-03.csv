@@ -19,3 +19,8 @@ Wave,Batch,ID,Game,Slug,Family,Bot supported,Theme,Art brief,Thumbnail,In-game a
 03 Grid,03-01,96,Fleet Hunt,fleet-hunt,Grid,True,Club,Review,Review,Review,Review,In progress,Pending,"Board edges, legal moves, selected and last move",,08.md,
 03 Grid,03-01,96,Fleet Hunt,fleet-hunt,Grid,True,Puff,Review,Review,Review,Review,In progress,Pending,"Board edges, legal moves, selected and last move",,08.md,
 03 Grid,03-01,96,Fleet Hunt,fleet-hunt,Grid,True,Byte,Review,Review,Review,Review,In progress,Pending,"Board edges, legal moves, selected and last move",,08.md,
+03 Grid,03-01,124,Gomoku,gomoku,Grid,True,Pop,Review,Review,Review,Pending,In progress,Pending,"Board edges, point selection, last and winning stones",,../../../apps-games/two-player-docs/gomoku/README.md,
+03 Grid,03-01,124,Gomoku,gomoku,Grid,True,Rush,Review,Review,Review,Pending,In progress,Pending,"Board edges, point selection, last and winning stones",,../../../apps-games/two-player-docs/gomoku/README.md,
+03 Grid,03-01,124,Gomoku,gomoku,Grid,True,Club,Review,Review,Review,Pending,In progress,Pending,"Board edges, point selection, last and winning stones",,../../../apps-games/two-player-docs/gomoku/README.md,
+03 Grid,03-01,124,Gomoku,gomoku,Grid,True,Puff,Review,Review,Review,Pending,In progress,Pending,"Board edges, point selection, last and winning stones",,../../../apps-games/two-player-docs/gomoku/README.md,
+03 Grid,03-01,124,Gomoku,gomoku,Grid,True,Byte,Review,Review,Review,Pending,In progress,Pending,"Board edges, point selection, last and winning stones",,../../../apps-games/two-player-docs/gomoku/README.md,

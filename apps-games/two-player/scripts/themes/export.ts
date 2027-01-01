@@ -38,6 +38,7 @@ for (const theme of themes) {
   draw("73-air-hockey", kit.hockey, kit.paddle(kit.a), kit.paddle(kit.b));
   const g = grid(kit);
   const p = parlour(kit, table(kit), g);
+  draw("124-gomoku", g.gomoku, g.stone(kit.a), g.stone(kit.b));
   draw("26-backgammon", p.backgammon, g.piece(kit.a, "coin"), g.piece(kit.b, "coin"));
   for (const [name, art] of [
     ["9-super-tic-tac-toe", g.superGrid],

@@ -7,6 +7,7 @@ import {
   DEALS as TINT_DEALS,
   type TintState,
 } from "@web-games/two-player-core/games/123-tint-twist";
+import { CELLS, type GomokuState } from "@web-games/two-player-core/games/124-gomoku";
 import {
   ludoMoves,
   validEights,
@@ -270,6 +271,18 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
         !Number.isInteger(s.deal) ||
         s.deal < 1 ||
         s.deal > TINT_DEALS
+      )
+        return false;
+    }
+    if (t.game === "gomoku") {
+      const { cells, moves } = t.state as GomokuState;
+      if (!Array.isArray(cells) || cells.length !== CELLS) return false;
+      const ones = cells.filter((mark) => mark === 1).length;
+      const twos = cells.filter((mark) => mark === 2).length;
+      if (
+        !cells.every((mark) => mark === 0 || mark === 1 || mark === 2) ||
+        ones + twos !== moves ||
+        Math.abs(ones - twos) > 1
       )
         return false;
     }

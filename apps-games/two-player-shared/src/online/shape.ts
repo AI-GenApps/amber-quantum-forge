@@ -111,6 +111,7 @@ export const shapes = {
   "snakes-ladders": "G",
   dominoes: "F",
   "tint-twist": "F",
+  gomoku: "G",
 } satisfies Record<StageGame, "G" | "P" | "A" | "C" | "D" | "F">;
 const bounds: Partial<Record<StageGame, string>> = {
   chess: "calc(100cqw + 38px)",
@@ -124,6 +125,7 @@ const bounds: Partial<Record<StageGame, string>> = {
   "dart-board": "calc(106cqw + 40px)",
   "ten-pin-bowling": "calc(100cqw * 410 / 390)",
   mancala: "calc(43cqw + 52px)",
+  gomoku: "calc(100cqw + 112px)",
   "four-in-a-row": "calc(100cqw + 54px)",
   "mole-pop": "calc(100cqw + 78px)",
   "quick-shot": "calc(84cqw + 78px)",

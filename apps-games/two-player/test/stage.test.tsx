@@ -9,7 +9,7 @@ import { stageInfo } from "../../two-player-shared/src/online/stage";
 
 it("matches the actor in both seat views for the locally playable room catalog", async () => {
   const slugs = [...pairGames, ...tables, manifest.game];
-  expect(new Set(slugs).size).toBe(106);
+  expect(new Set(slugs).size).toBe(107);
   let scored = 0;
   for (const slug of slugs) {
     const entry = CATALOG.find((g) => g.slug === slug);

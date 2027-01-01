@@ -15,6 +15,7 @@ const illustrated = new Set<StageGame>([
   "card-chase",
   "backgammon",
   "fleet-hunt",
+  "gomoku",
 ]);
 const fixed = new Set<StageGame>([
   "brick-rally",

@@ -578,6 +578,19 @@ Instructions:
 
 Cover: a corner of a lined board with five stones in a diagonal, the fifth glowing, and two rival stones. Sprites: `p1.svg` (solid with a dot) and `p2.svg` (with a ring), 100 x 100, per theme. Use `piece()` in `WEB/scripts/themes/grid.ts` as the model.
 
+### 5.8 As built (Gomoku)
+
+- Hard scores a position by the stones in every five: 0, 2, 30, 100 for the side to move and 0, 2, 40, 400, 2000 for the side that has just moved. The first weights gave the first seat about 68% at hard against hard. With these it is balanced, so no opening rule was added.
+- A full run with 60 matches for each pair, about 90 s: hard beats easy 60 of 60, medium beats easy 59 of 60, hard beats medium 32 to 7 with 21 draws. At equal levels the first and second seat win 34 and 26 (easy), 30 and 17 (medium), 28 and 21 (hard).
+- The normal suite takes about 40 s, mostly hard against itself: 10 matches for each pair with a hard bot and 40 for hard against itself.
+- Against the bot, its side shows no countdown or result, and it is not turned.
+- The countdown, pause and result cover each player's controls, not the board.
+- In a room the controls say "Your stone" when the bar below already says whose turn it is. This is one extra message key, `yours`.
+- With nothing picked, an arrow starts from the last stone, or from the centre.
+- `GridBoard` with `roving` writes `tabindex` in lower case, because SVG attributes are case-sensitive. Other grid games write `tabIndex`, which browsers ignore on SVG.
+- Also added: `Stone.tsx`, `lines.ts`, `select.ts` and `status.ts`.
+- Pictures are in `apps-games/two-player-docs/gomoku/`. The online browser test is `online-e2e/gomoku.spec.ts`.
+
 ## 6. Files to create, per game
 
 `<dir>` is `122-dominoes`, `123-tint-twist` or `124-gomoku`.
@@ -587,8 +600,8 @@ Cover: a corner of a lined board with five stones in a diagonal, the fifth glowi
 - `SHARED/games/<dir>/artwork/{byte,club,pop,puff,rush}/cover.svg` plus the sprites above.
 - `SHARED/assets/thumbs/<slug>.webp`: the pop cover at 192 x 192, at most 8,000 bytes. It must be **webp**: the offline mobile build leaves out svg thumbnails.
 - `WEB/scripts/themes/<dominoes|tint|gomoku>.ts`: the drawings, registered in `export.ts`.
-- `WEB/e2e/batch-13.spec.ts` with drivers in `WEB/e2e/batch-13/`, modelled on batch 03.
-- `apps-games/two-player-docs/new-games/`: pictures and `README.md`.
+- `WEB/e2e/batch-13.spec.ts`, with its drivers in the same file.
+- `apps-games/two-player-docs/<slug>/`: pictures and `README.md`.
 
 Put text shared by Dominoes and Tint Twist (Next deal, Deal, waiting, scores) in `SHARED/kits/messages/deal.ts`, `deal.es.ts` and `deal.pt.ts`, beside the existing `grid.ts` messages.
 
@@ -743,7 +756,7 @@ If the full run takes more than 20 seconds, keep a smaller fixed set in the norm
 8. `bun run build:pilot`, then one at a time: `bun run e2e:pilot group.spec.ts`, `room.spec.ts`, `search.spec.ts`, `navigation.spec.ts`.
 9. `navigation.spec.ts` passes: cold Chess stays under 102,400 compressed bytes. Recent builds were about 101,200, so there is roughly 1,200 to spare for all three games. Game code loads only on demand. `PrivateTable` must be imported by the two games, never by the shell. If the limit is close, shorten aliases and schemas first. Never raise it.
 10. `bun run knip:ci` and `bunx biome check --write <files>` on your own files.
-11. Pictures in `apps-games/two-player-docs/new-games/`: `<slug>-friend.png`, `<slug>-bot.png`, `<slug>-online.png`, and for the hand games `<slug>-cover.png` and `<slug>-summary.png`. Link the folder from `apps-games/two-player-docs/README.md`.
+11. Pictures in `apps-games/two-player-docs/<slug>/`: start, play, result, one in Spanish and one online, and for the hand games the cover and the end of a deal. Link the folder from `apps-games/two-player-docs/README.md`.
 12. The report lists measured bot results, match length, the Chess size before and after, and everything not checked.
 
 ## 10. Points to confirm while building

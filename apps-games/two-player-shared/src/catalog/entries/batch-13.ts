@@ -22,4 +22,14 @@ export const BATCH_13: readonly GameEntry[] = [
     batch: 13,
     load: () => import("../../games/123-tint-twist"),
   },
+  {
+    id: 124,
+    slug: "gomoku",
+    name: "Gomoku",
+    archetype: "GT",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 13,
+    load: () => import("../../games/124-gomoku"),
+  },
 ];

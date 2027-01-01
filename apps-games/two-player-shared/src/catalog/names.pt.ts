@@ -105,6 +105,7 @@ export default {
   "ice-waddle": "Pinguins no Gelo",
   dominoes: "Dominó",
   "tint-twist": "Vira Cor",
+  gomoku: "Cinco em Linha",
   ludo: "Ludo",
   housie: "Bingo",
   "crazy-eights": "Oito Maluco",

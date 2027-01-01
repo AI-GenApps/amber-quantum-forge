@@ -135,6 +135,7 @@ export const boards = [
   "chess",
   "dice-sheet-2",
   "shut-the-box",
+  "gomoku",
 ] as const;
 export const tables = [
   ...boards,

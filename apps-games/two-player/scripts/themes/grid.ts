@@ -162,5 +162,46 @@ export function grid(k: ReturnType<typeof studio>) {
       ) +
       path("M-51 51L51 -51", ink, 4),
   );
-  return { superGrid, bubbles, mancala, boxes, reversi, four, piece };
+  // A stone for a point on a line: Red's has a dot and Blue's a ring.
+  const stone = (c: string) =>
+    material(
+      rim(42, ink) +
+        rim(36, c) +
+        (byte
+          ? path("M-24 -12v-8h8v-6h12v8h-12v6Z", light)
+          : path("M-25 -12Q-18 -27 -2 -28", light, puff ? 7 : 5)) +
+        (c === a ? rim(11, light) : rim(19, light) + rim(11, c)),
+    );
+  const wood = club
+    ? "#d7a466"
+    : rush
+      ? "#d4dde2"
+      : byte
+        ? "#d9cbff"
+        : puff
+          ? "#fffafd"
+          : "#fbe3ae";
+  const at = (i: number) => i * 40 - 80;
+  // The corner of a lined board: four stones in a diagonal and the fifth glowing into place.
+  const gomoku = panel(
+    place(
+      0,
+      0,
+      0.86,
+      0,
+      frame(-92, -92, 184, 184, ink, 16) +
+        frame(-87, -87, 174, 174, wood, 13) +
+        repeat(5, (i) => path(`M${at(i)} -87V87M-87 ${at(i)}H87`, ink, byte ? 4 : 3)) +
+        disc(at(4), at(0), 30, "#ffffff") +
+        disc(at(4), at(0), 25, "#ffd21f") +
+        repeat(5, (i) => place(at(i), at(4 - i), 0.45, 0, stone(a))) +
+        [
+          [1, 1],
+          [3, 3],
+        ]
+          .map(([x = 0, y = 0]) => place(at(x), at(y), 0.45, 0, stone(b)))
+          .join(""),
+    ),
+  );
+  return { superGrid, bubbles, mancala, boxes, reversi, four, piece, gomoku, stone };
 }

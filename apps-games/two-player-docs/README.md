@@ -6,6 +6,7 @@ Pictures of how the two-player games look, kept for later design and store work.
 - [Android TV](android-tv/README.md) shows the launcher, remote controls and offline screen in the native TV app.
 - [Dominoes](dominoes/README.md) shows the hidden hands, the chain, the deal count and the result.
 - [Tint Twist](tint-twist/README.md) shows the card table, the passed-phone cover, both hands at the end of a deal and the result.
+- [Gomoku](gomoku/README.md) shows the shared board, the picked point, the result and play in a room.
 
 Take pictures in the default Pop look: `bun run build:themes`, `bun run build:production` or the live site. `build:pilot` has the plain look that players never see.
 

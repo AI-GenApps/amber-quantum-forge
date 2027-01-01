@@ -432,6 +432,11 @@ export default {
     "Combine cor, número ou símbolo, ou compre uma carta. As cartas Qualquer cor deixam você escolher.",
     "Esvazie a mão para somar as cartas da outra.",
   ],
+  gomoku: [
+    "Forme uma linha de cinco pedras.",
+    "Toque um ponto, ajuste com as setas e aperte Colocar.",
+    "Valem linhas, colunas e diagonais. Tabuleiro cheio é empate.",
+  ],
   "fleet-hunt": [
     "Afunde primeiro os quatro navios escondidos.",
     "Posicione sua frota, depois mire e aperte Fogo.",

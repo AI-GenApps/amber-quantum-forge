@@ -433,6 +433,11 @@ export const stepText = messages("catalog/instructions", {
     "Match the colour, number or symbol, or draw one card. Any cards let you choose the colour.",
     "Empty your hand to score the cards left in the other hand.",
   ],
+  gomoku: [
+    "Make a line of five stones.",
+    "Tap a point, adjust it with the arrows, then press Place.",
+    "Rows, columns and diagonals count. A full board is a draw.",
+  ],
   "fleet-hunt": [
     "Sink all four hidden ships first.",
     "Place your fleet, then aim and press Fire.",

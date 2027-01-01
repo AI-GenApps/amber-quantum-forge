@@ -73,3 +73,10 @@
 [data-duo-theme] .fh-mark__burst {stroke:var(--tile)}
 [data-duo-theme] .wd-goal__stripe {fill:var(--tile);fill-opacity:.6}
 [data-duo-theme] .bd-tile--mine rect {stroke-width:3.5}
+[data-duo-theme] .gmk-board { background: color-mix(in srgb, var(--shade) 42%, var(--tile)); border-color: var(--trim); border-radius: min(var(--round), 14px); }
+[data-duo-theme] .gmk-board .grid-cell { fill: color-mix(in srgb, var(--shade) 42%, var(--tile)); }
+[data-duo-theme] :is(.gmk-line, .gmk-last) { stroke: var(--trim); }
+[data-duo-theme] .gmk-star { fill: var(--trim); }
+[data-duo-theme] .gmk-line { stroke-width: 4; }
+[data-duo-theme] .gmk-aim--p1 > circle { stroke: color-mix(in srgb, var(--duo-red) 72%, var(--trim)); }
+[data-duo-theme] .gmk-aim--p2 > circle { stroke: color-mix(in srgb, var(--duo-blue) 72%, var(--trim)); }

@@ -172,6 +172,8 @@ export const RULES: Readonly<Record<string, string>> = {
     "Match a tile to either end of the chain. If nothing fits, draw until a tile does; when the stock is empty, pass. Empty your hand to score the pips in the other hand. If nobody can play, the lower hand scores the difference. First to 30 points wins, or the leader after nine deals.",
   "tint-twist":
     "Match the colour, number or symbol of the top card, or draw one card and play it if it fits. Skip, Return and Add cards give you another turn. Any cards choose the colour; Any +3 needs a hand without the current colour. Empty your hand to score the other hand: numbers at face value, actions 10, Any cards 20. First to 50 points wins, or the leader after seven deals.",
+  gomoku:
+    "Take turns placing one stone on the 15 by 15 board. Five or more in an unbroken row, column or diagonal wins. A full board is a draw. The first move alternates between matches.",
   "fleet-hunt":
     "Each player secretly places four ships. Then take turns aiming at the other grid and pressing Fire. Sink the whole other fleet first to win. Pass the device when asked.",
   "animal-quiz":

@@ -19,7 +19,7 @@ export const boardActions = [
   z.strictObject(chessMove),
   walk,
   place,
-  z.strictObject({ cell: n.max(24) }),
+  z.strictObject({ cell: n.max(224) }),
   z.strictObject({ type: z.literal("roll") }),
   z.strictObject({
     type: z.literal("move"),
@@ -117,4 +117,13 @@ const box = z.strictObject({
   scores: both(n.nullable()),
   target: n.nullable(),
 });
-export const boards = [chess, checkers, dash, bloom, backgammon, sheet, box] as const;
+const gomoku = z.strictObject({
+  you: seat,
+  turn: seat.nullable(),
+  winner: grid.winner,
+  cells: z.array(n.max(2)).length(225),
+  moves: n.max(225),
+  last: n.max(224).nullable(),
+  line: z.array(n.max(224)).nullable(),
+});
+export const boards = [chess, checkers, dash, bloom, backgammon, sheet, box, gomoku] as const;

@@ -104,6 +104,7 @@ import { metadata as iceWaddle } from "@web-games/two-player-core/games/115-ice-
 import { meta as poker } from "@web-games/two-player-core/games/116-poker";
 import { meta as dominoes } from "@web-games/two-player-core/games/122-dominoes";
 import { meta as tintTwist } from "@web-games/two-player-core/games/123-tint-twist";
+import { meta as gomoku } from "@web-games/two-player-core/games/124-gomoku";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ARCHETYPES,
@@ -131,7 +132,7 @@ describe("catalog", () => {
       34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
       57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80,
       81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 96, 97, 98, 99, 100, 101, 102, 103, 104,
-      105, 106, 107, 108, 109, 110, 111, 112, 113, 115, 116, 122, 123,
+      105, 106, 107, 108, 109, 110, 111, 112, 113, 115, 116, 122, 123, 124,
     ]);
     const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
     expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
@@ -144,8 +145,8 @@ describe("catalog", () => {
     expect(batchOf(8)).toEqual([24, 29, 41, 46, 53, 54, 63, 65, 88, 107, 115]);
     expect(batchOf(9)).toEqual([19, 40, 48, 51, 52, 85, 99, 101, 102, 104, 111]);
     expect(batchOf(10)).toEqual([27, 36, 39, 62, 66, 86, 98, 106, 108, 112, 113]);
-    expect(batchOf(13)).toEqual([122, 123]);
-    expect(CATALOG).toHaveLength(106);
+    expect(batchOf(13)).toEqual([122, 123, 124]);
+    expect(CATALOG).toHaveLength(107);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -174,6 +175,7 @@ describe("catalog", () => {
       "reversi",
       "fleet-hunt",
       "four-in-a-row",
+      "gomoku",
     ]);
     expect(byTab("CD")).toEqual([
       "card-chase",
@@ -385,6 +387,7 @@ describe("catalog", () => {
       circuitCars,
       dominoes,
       tintTwist,
+      gomoku,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {

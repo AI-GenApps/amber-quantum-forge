@@ -109,4 +109,5 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 120,quiz-night,CD,false,room,room,true,room,dom+font,15,1,04-05,unassigned,ready+active+pause+result
 121,sketch-guess,CD,false,room,room,true,room,dom+canvas+font,16,2,04-05,unassigned,ready+active+pause+result
 122,dominoes,CD,true,full,shared,true,room,dom+svg+image+font,17,9,04-06,unassigned,ready+active+pause+result
-123,tint-twist,CD,true,full,shared,true,room,dom+svg+image+font,28,8,04-06,unassigned,ready+active+pause+result
+123,tint-twist,CD,true,full,shared,true,room,dom+svg+image+font,28,9,04-06,unassigned,ready+active+pause+result
+124,gomoku,GT,true,full,shared,false,room,dom+svg+font,15,6,03-01,unassigned,ready+active+pause+result

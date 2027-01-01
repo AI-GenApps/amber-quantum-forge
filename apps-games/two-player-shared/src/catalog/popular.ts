@@ -58,7 +58,7 @@ const ZONES: Record<string, string> = {
 };
 
 const WORLD =
-  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
+  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey gomoku";
 
 /** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
 const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
@@ -73,10 +73,10 @@ const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
   ["ID MY SG", "ludo chess tint-twist crazy-eights dominoes carrom"],
   ["PH", "chess crazy-eights tint-twist housie pool-8"],
   ["TH", "chess tint-twist crazy-eights dominoes checkers"],
-  ["VN", "chess pool-8 table-tennis"],
-  ["JP", "reversi tint-twist crazy-eights chess rock-paper-scissors"],
-  ["KR", "chess tint-twist crazy-eights reversi rock-paper-scissors"],
-  ["CN TW HK", "pool-8 chess table-tennis reversi rock-paper-scissors"],
+  ["VN", "chess gomoku pool-8 table-tennis"],
+  ["JP", "reversi tint-twist gomoku crazy-eights chess rock-paper-scissors"],
+  ["KR", "chess gomoku tint-twist crazy-eights reversi rock-paper-scissors"],
+  ["CN TW HK", "pool-8 gomoku chess table-tennis reversi rock-paper-scissors"],
   ["BR PY", "chess ludo tint-twist dominoes checkers crazy-eights pool-8 mini-soccer"],
   ["AR UY", "chess ludo tint-twist crazy-eights mini-soccer dice-sheet dominoes"],
   ["CO VE EC PE BO CL", "ludo chess dominoes tint-twist crazy-eights mini-soccer pool-8"],

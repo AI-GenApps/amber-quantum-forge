@@ -432,6 +432,11 @@ export default {
     "Coincide en color, número o símbolo, o roba una carta. Las cartas Cualquier color te dejan elegir.",
     "Vacía tu mano para sumar las cartas de la otra.",
   ],
+  gomoku: [
+    "Forma una línea de cinco piedras.",
+    "Toca un punto, ajústalo con las flechas y pulsa Colocar.",
+    "Valen filas, columnas y diagonales. Tablero lleno es empate.",
+  ],
   "fleet-hunt": [
     "Hunde antes los cuatro barcos ocultos.",
     "Coloca tu flota, apunta y pulsa Fuego.",

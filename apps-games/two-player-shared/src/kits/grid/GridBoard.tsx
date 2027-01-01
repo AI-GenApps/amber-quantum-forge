@@ -1,6 +1,7 @@
 import type { Board, Coord } from "@web-games/two-player-core/kits/grid";
 import { cellAt, coordKey, sameCoord } from "@web-games/two-player-core/kits/grid";
 import type { ComponentChildren } from "preact";
+import { useState } from "preact/hooks";
 import "./grid.css";
 import { fill } from "../../i18n";
 import { gridText } from "../messages/grid";
@@ -32,7 +33,19 @@ export interface GridBoardProps<T> {
   /** Accessible name of one cell, for screen readers and tests. */
   cellLabel?(value: T, at: Coord): string;
   testId?: string;
+  /**
+   * One tab stop for the whole board, moved with the arrow keys. For boards too big to tab through.
+   * A disabled roving board keeps its buttons, marked `aria-disabled`, so focus stays on it.
+   */
+  roving?: boolean;
 }
+
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 const defaultCellLabel = (_: unknown, at: Coord): string =>
   fill(gridText.cell, { row: at.y + 1, column: at.x + 1 });
@@ -53,11 +66,21 @@ export function GridBoard<T>({
   label = gridText.board,
   cellLabel = defaultCellLabel,
   testId = "grid-board",
+  roving = false,
 }: GridBoardProps<T>) {
+  const [stop, setStop] = useState<string | null>(null);
   const active = new Set(tappable === "all" ? undefined : tappable.map(coordKey));
   const isActive = (at: Coord): boolean =>
-    !disabled && onCellTap !== undefined && (tappable === "all" || active.has(coordKey(at)));
+    (roving || !disabled) &&
+    onCellTap !== undefined &&
+    (tappable === "all" || active.has(coordKey(at)));
+  const tap = (at: Coord) => {
+    if (!disabled) onCellTap?.(at);
+  };
   const cells = board.cells.map((_, i) => ({ x: i % board.width, y: Math.floor(i / board.width) }));
+  const taps = cells.filter(isActive);
+  const first = taps[Math.floor(taps.length / 2)];
+  const tabStop = taps.some((at) => coordKey(at) === stop) ? stop : first && coordKey(first);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: an svg board has no fieldset equivalent; the group names it
@@ -103,7 +126,7 @@ export function GridBoard<T>({
           )}
         </g>
       ))}
-      {cells.filter(isActive).map((at) => (
+      {taps.map((at) => (
         // biome-ignore lint/a11y/useSemanticElements: svg cannot hold a button element; role and key handling stand in
         <rect
           key={`tap-${coordKey(at)}`}
@@ -113,15 +136,26 @@ export function GridBoard<T>({
           width={CELL}
           height={CELL}
           role="button"
-          tabIndex={0}
+          // svg attribute names are case sensitive: only `tabindex` makes a rect focusable.
+          {...(roving ? { tabindex: coordKey(at) === tabStop ? 0 : -1 } : { tabIndex: 0 })}
+          onFocus={roving ? () => setStop(coordKey(at)) : undefined}
           aria-label={cellLabel(cellAt(board, at), at)}
+          aria-disabled={disabled ? "true" : undefined}
           data-testid={`${testId}-tap-${at.x}-${at.y}`}
-          onClick={() => onCellTap?.(at)}
+          onClick={() => tap(at)}
           onKeyDown={(event: KeyboardEvent) => {
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              onCellTap?.(at);
+              tap(at);
+              return;
             }
+            const step = roving ? ARROWS[event.key] : undefined;
+            if (!step) return;
+            event.preventDefault();
+            const next = `${testId}-tap-${at.x + step[0]}-${at.y + step[1]}`;
+            (event.currentTarget as Element).parentElement
+              ?.querySelector<SVGElement>(`[data-testid="${next}"]`)
+              ?.focus();
           }}
         />
       ))}

@@ -89,3 +89,45 @@ for (const slug of ["dominoes", "tint-twist"] as const) {
     errors.assertClean();
   });
 }
+
+/** The two friends build a line on rows 8 and 6; against the bot, Red takes the first free point. */
+async function stones(page: Page, mode: "friend" | "bot") {
+  const table = page.getByTestId("gomoku-table");
+  const over = page.locator("[data-testid='match'][data-phase='match-end']");
+  for (let i = 0; i < 225; i++) {
+    // Only the player to move has live arrows; against the bot that is always Red.
+    const ready = page.locator('[data-testid^="gomoku-left-"]:enabled');
+    await expect(over.or(ready)).toBeVisible({ timeout: 20_000 });
+    if (await over.isVisible()) return;
+    const seat = (await table.getAttribute("data-turn")) as "p1" | "p2";
+    const moved = Number(await table.getAttribute("data-moves"));
+    const free = page.locator('[data-testid^="gomoku-tap-"][aria-label$="empty"]');
+    const point =
+      mode === "bot"
+        ? free.first()
+        : page.getByTestId(`gomoku-tap-${3 + (i >> 1)}-${i % 2 ? 6 : 8}`);
+    await point.click();
+    await page.getByTestId(`gomoku-place-${seat}`).click();
+    await expect
+      .poll(async () => Number(await table.getAttribute("data-moves")))
+      .toBeGreaterThan(moved);
+    await fits(page);
+  }
+  throw new Error("no result");
+}
+
+for (const mode of ["friend", "bot"] as const) {
+  test(`gomoku ${mode === "bot" ? "against the bot" : "between friends"} reaches a result on one shared board`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const errors = watchConsole(page);
+    await openAndStart(page, "gomoku", mode === "bot" ? { mode, level: 3 } : {});
+    await waitForPlaying(page);
+    await stones(page, mode);
+    await expect(page.getByTestId("gomoku-win")).toHaveCount(1);
+    await expect(page.getByTestId("pass-device-ready")).toHaveCount(0);
+    await shot(page, `gomoku-${mode}.png`);
+    errors.assertClean();
+  });
+}

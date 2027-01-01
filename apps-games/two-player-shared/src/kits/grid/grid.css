@@ -4,6 +4,7 @@
 .grid-cell { fill: var(--wg-color-surface-raised, #23264a); stroke: var(--wg-color-border, #363a6b); stroke-width: 2; }
 .grid-cell--alt { fill: var(--wg-color-surface, #1b1e3a); }
 .grid-tap { fill: transparent; cursor: pointer; outline: none; }
+.grid-tap[aria-disabled="true"] { cursor: default; }
 .grid-tap:focus-visible { stroke: var(--wg-color-focus, #ffd166); stroke-width: 6; }
 .grid-hl { fill: none; stroke: none; }
 .grid-hl--select rect { fill: rgba(255, 209, 102, 0.22); stroke: var(--duo-butter, #ffd166); stroke-width: 5; }

@@ -17,6 +17,7 @@ import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz
 import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
 import { core as dominoes } from "@web-games/two-player-core/games/122-dominoes";
 import { core as tintTwist } from "@web-games/two-player-core/games/123-tint-twist";
+import { core as gomoku } from "@web-games/two-player-core/games/124-gomoku";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
   answerQuiz,
@@ -50,6 +51,7 @@ export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknow
   "card-chase": chase,
   dominoes,
   "tint-twist": tintTwist,
+  gomoku,
 };
 function random(max: number) {
   const bound = 2 ** 32 - (2 ** 32 % max);

@@ -1,0 +1,52 @@
+/* A pale wooden board with ink lines between two rows of controls. */
+.gmk { position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; color: var(--duo-paper); font-family: var(--wg-font-body); }
+.gmk--table { padding: var(--duo-inset-top) 0 var(--duo-inset-bottom); }
+.gmk-strip { flex: none; display: flex; justify-content: center; align-items: center; height: 48px; }
+.gmk-fit { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+.gmk-board { position: relative; box-sizing: content-box; width: calc(min(100cqw, 100cqh) - 16px); aspect-ratio: 1; padding: 3px; border: 3px solid #1d1730; border-radius: 10px; background: #e9c184; }
+.gmk-board .grid-board { width: 100%; height: 100%; }
+.gmk-board .grid-board[data-disabled="true"] { opacity: 1; }
+.gmk-board .grid-cell { fill: #e9c184; stroke: none; }
+.gmk-board .grid-tap:focus-visible { stroke: #1d1730; stroke-width: 10; }
+.gmk-line { stroke: #4a3418; stroke-width: 5; fill: none; }
+.gmk-star { fill: #4a3418; }
+.gmk-stone__body { stroke: #1d1730; stroke-width: 6; }
+.gmk-stone--p1 .gmk-stone__body { fill: var(--duo-red); }
+.gmk-stone--p2 .gmk-stone__body { fill: var(--duo-blue); }
+.gmk-stone__dot { fill: #fff8ee; }
+.gmk-stone__ring { fill: none; stroke: #fff8ee; stroke-width: 10; }
+.gmk-new { animation: gmk-drop 240ms ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes gmk-drop { from { transform: scale(1.5); opacity: 0.2; } }
+.gmk-marks { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gmk-last { stroke: #1d1730; stroke-width: 11; }
+.gmk-win { stroke: #ffd21f; stroke-width: 22; }
+.gmk-win--edge { stroke: #1d1730; stroke-width: 40; }
+.gmk-aim > path { stroke: #1d1730; stroke-width: 9; opacity: 0.55; }
+.gmk-aim > circle { stroke-width: 20; }
+.gmk-aim--p1 > circle { stroke: #c5301c; }
+.gmk-aim--p2 > circle { stroke: #1d54c4; }
+.gmk-ghost { opacity: 0.6; }
+.gmk-area { position: relative; flex: none; height: 112px; }
+.gmk-area--p2 { transform: rotate(180deg); }
+.gmk-controls { display: flex; flex-direction: column; justify-content: center; gap: 8px; box-sizing: border-box; height: 100%; max-width: 420px; margin: 0 auto; padding: 4px 10px; }
+.gmk-who { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 28px; white-space: nowrap; }
+.gmk-who svg { flex: none; width: 24px; height: 24px; }
+.gmk-who strong { overflow: hidden; text-overflow: ellipsis; font-family: var(--wg-font-display); font-size: 1.15rem; }
+.gmk-status { margin-left: auto; font-weight: 700; }
+.gmk--online .gmk-who { justify-content: center; }
+.gmk--online .gmk-status { margin-left: 0; }
+.gmk-buttons { display: flex; justify-content: center; gap: 6px; }
+.gmk-arrow { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
+.gmk-arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gmk-place { flex: 1; max-width: 140px; min-width: 110px; padding: 0 12px; font-size: 1.05rem; }
+.gmk-buttons .duo-button:disabled { opacity: 0.45; cursor: default; }
+/* Countdown, pause and result cover that player's controls only, so the board stays in view. */
+.gmk-over { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.gmk-over > * { pointer-events: auto; }
+.gmk-over > .duo-banner--clear { pointer-events: none; }
+.gmk-over > .duo-banner { gap: 6px; padding: 6px 16px; }
+.gmk-over > .duo-banner:not(.duo-banner--clear) { background: var(--duo-ink-raised); min-width: min(320px, 92%); }
+.gmk-over .duo-banner__title { font-size: 1.4rem; }
+.gmk-over .duo-banner__digit { font-size: 3.5rem; }
+.gmk-over .duo-banner__score, .gmk-over [data-kind="match-end"] .duo-banner__small { display: none; }
+.gmk-controls:has(~ .gmk-over .duo-banner) { visibility: hidden; }
