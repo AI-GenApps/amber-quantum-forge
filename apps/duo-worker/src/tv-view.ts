@@ -12,13 +12,18 @@ import { screen } from "./tv-table";
 export { screen };
 export function frame(s: Saved, db: Results, now: number) {
   const data = db.standings(s, true);
+  // A name nobody chose goes as "#" and the seat shown, which no player can type.
+  const shown = (id: string, name: string) =>
+    name === "Player" ? "#" + s.members.find((m) => m.id === id)!.displaySeat : name;
   const members = data.players.map(({ seat, profile, totals, id }) => {
     const { online, ready } = s.members.find((m) => m.id === id)!;
-    return { seat, name: profile.name, wins: totals.wins, online, ready };
+    return { seat, name: shown(id, profile.name), wins: totals.wins, online, ready };
   });
   const seat = (id: string) => s.members.find((m) => m.id === id)!.seat;
-  const name = (id: string) =>
-    data.players.find((m) => m.id === id)?.profile.name ?? "Former player";
+  const name = (id: string) => {
+    const player = data.players.find((m) => m.id === id);
+    return player ? shown(id, player.profile.name) : null;
+  };
   const game = s.phase === "result" && !s.participants ? null : (s.selected ?? null);
   const line =
     game && !duel(game)
@@ -42,7 +47,7 @@ export function frame(s: Saved, db: Results, now: number) {
       : remaining && streams(last?.game) && s.finished?.picture
         ? last?.matchId
         : undefined,
-    title: s.style?.name || members.map((m) => m.name).join(" & "),
+    title: s.style?.name ?? "",
     members,
     players: line.players.map(seat),
     waiting: line.waiting.map(seat),
@@ -68,6 +73,7 @@ export function frame(s: Saved, db: Results, now: number) {
       ? {
           game: last.game,
           winner: last.winnerId ? name(last.winnerId) : null,
+          formerWinner: last.winnerId && name(last.winnerId) === null ? true : undefined,
           players: last.playerIds.map((id) => data.players.find((p) => p.id === id)?.seat ?? null),
           remaining,
           contest:

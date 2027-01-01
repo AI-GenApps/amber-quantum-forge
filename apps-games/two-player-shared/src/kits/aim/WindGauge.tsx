@@ -1,4 +1,6 @@
 import { readWind, type Wind } from "@web-games/two-player-core/kits/aim";
+import { fill } from "../../i18n";
+import { aimText } from "../messages/aim";
 import { INK, PAPER, TRACK } from "./tone";
 
 export interface WindGaugeProps {
@@ -24,8 +26,10 @@ export function WindGauge({ wind, maxStrength }: WindGaugeProps) {
         role="img"
         aria-label={
           dir === 0
-            ? "No wind"
-            : `Wind ${dir > 0 ? "right" : "left"}, strength ${reading.bars} of 3`
+            ? aimText.noWind
+            : fill(dir > 0 ? aimText.windRightStrength : aimText.windLeftStrength, {
+                bars: reading.bars,
+              })
         }
       >
         {[0, 1, 2].map((i) => (
@@ -50,7 +54,7 @@ export function WindGauge({ wind, maxStrength }: WindGaugeProps) {
         )}
       </svg>
       <figcaption class="aim-meter__label">
-        {dir === 0 ? "Calm" : dir > 0 ? "Wind →" : "← Wind"}
+        {dir === 0 ? aimText.calm : dir > 0 ? aimText.windRight : aimText.windLeft}
       </figcaption>
     </figure>
   );

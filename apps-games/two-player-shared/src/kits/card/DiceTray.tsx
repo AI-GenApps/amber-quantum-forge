@@ -2,6 +2,8 @@ import type { DiceHand } from "@web-games/two-player-core/kits/card";
 import { hasRolled } from "@web-games/two-player-core/kits/card";
 import { DieFace } from "./DieFace";
 import "./card.css";
+import { fill } from "../../i18n";
+import { cardText } from "../messages/card";
 
 export interface DiceTrayProps {
   hand: DiceHand;
@@ -35,7 +37,9 @@ export function DiceTray({
               data-testid={`die-slot-${index}`}
               disabled={!holdable}
               aria-pressed={hand.held[index] === true}
-              aria-label={`Die ${index + 1}${hand.held[index] ? ", held" : ""}`}
+              aria-label={fill(hand.held[index] ? cardText.dieHeld : cardText.die, {
+                n: index + 1,
+              })}
               onClick={() => onToggle?.(index)}
             >
               <DieFace value={value} held={hand.held[index] === true} size={dieSize} />
@@ -50,7 +54,7 @@ export function DiceTray({
         disabled={!canRoll || hand.rollsLeft <= 0}
         onClick={() => onRoll?.()}
       >
-        {hasRolled(hand) ? "Roll again" : "Roll"} ({hand.rollsLeft} left)
+        {fill(hasRolled(hand) ? cardText.rollAgain : cardText.roll, { left: hand.rollsLeft })}
       </button>
     </div>
   );

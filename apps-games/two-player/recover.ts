@@ -1,3 +1,4 @@
+import { recoverText } from "../two-player-shared/src/messages/recover";
 import { release } from "../two-player-shared/src/online/release";
 
 export function installRecovery() {
@@ -37,11 +38,11 @@ export function installRecovery() {
     const local = !!document.querySelector(".duo-match");
     if (!local && reload(true)) return;
     keep.hidden = !local;
+    keep.textContent = recoverText.keep;
+    retry.textContent = recoverText.retry;
     dialog.querySelector("p")!.textContent =
-      (navigator.onLine
-        ? "Couldn’t load this screen. Try again to reload."
-        : "You’re offline. Reconnect and try again.") +
-      (local ? " Reloading may interrupt this match." : "");
+      (navigator.onLine ? recoverText.failed : recoverText.offline) +
+      (local ? " " + recoverText.interrupts : "");
     dialog.showModal();
   }
   dialog.oncancel = (e) => {
@@ -49,15 +50,16 @@ export function installRecovery() {
   };
   keep.onclick = () => dialog.close();
   retry.onclick = () => {
-    if (!reload(false))
-      dialog.querySelector("p")!.textContent = "You’re offline. Reconnect and try again.";
+    if (!reload(false)) dialog.querySelector("p")!.textContent = recoverText.offline;
   };
   release.recover = recover;
   window.addEventListener("vite:preloadError", (event) => {
     const error = "payload" in event ? event.payload : undefined;
     if (
       error instanceof Error &&
-      /\/assets\/(SearchResults|instructions)-[\w-]+\.js\b/.test(error.message)
+      /\/assets\/(SearchResults|instructions|rules|(?:[\w-]+\.)?(?:es|pt))-[\w-]+\.js\b/.test(
+        error.message,
+      )
     )
       return;
     recover();

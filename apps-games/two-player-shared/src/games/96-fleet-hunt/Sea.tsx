@@ -6,6 +6,7 @@ import {
   shipCells,
   sunkShips,
 } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { text } from "./messages";
 import { burstPath, ShipArt } from "./ShipArt";
 
 type SeaKind = "target" | "own";
@@ -114,7 +115,7 @@ export function Sea({
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={kind === "target" ? "Enemy waters" : "My fleet"}
+      aria-label={kind === "target" ? text.enemy : text.mine}
       data-testid={testId}
     >
       <rect class="fh-sea__water" width={size} height={size} rx={Math.max(4, cell * 0.2)} />

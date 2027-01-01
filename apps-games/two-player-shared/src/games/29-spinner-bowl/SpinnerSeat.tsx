@@ -23,6 +23,8 @@ import {
 import { Bowl, Dust, Pad, padY, Splash, Top } from "./SpinnerArt";
 import { makeStickSink } from "./stick";
 import "./spinnerBowl.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** Units from the rim at which a spinner is in danger and its ring turns red. */
 const DANGER_GAP = 14;
@@ -119,7 +121,10 @@ export function SpinnerSeat(props: SeatProps<SpinnerView, SpinnerAction>) {
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bowl seen by ${boardViewer(seat, props.online)}: your top is ${Math.max(0, Math.round(ownGap))} units from the rim`}
+        aria-label={fill(text.bowl, {
+          viewer: boardViewer(seat, props.online),
+          gap: Math.max(0, Math.round(ownGap)),
+        })}
       >
         <Pad
           y={padY(false)}
@@ -178,7 +183,7 @@ export function SpinnerSeat(props: SeatProps<SpinnerView, SpinnerAction>) {
       ) : null}
       {squeezing(view.radius) && view.winner === null ? (
         <TurnPrompt class="sb__warn" data-testid={`sb-warn-${seat}`}>
-          The bowl is closing in
+          {text.closing}
         </TurnPrompt>
       ) : null}
       <GameHint class={`sb__label--${label.tone}`} data-testid={`sb-label-${seat}`}>

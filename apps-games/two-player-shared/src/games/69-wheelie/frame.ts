@@ -6,6 +6,9 @@ import {
   LOOP_ANGLE,
   STEPS_PER_SECOND,
 } from "@web-games/two-player-core/games/69-wheelie";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { text as messageText } from "./messages";
 
 /** The virtual canvas every scene is drawn on; the svg fits it into the seat's region. */
 export const CANVAS = { width: 390, height: 380 } as const;
@@ -66,24 +69,27 @@ export const labelFor = (bike: BikeView, isBot: boolean, leadInLeft: number): La
   switch (bike.phase) {
     case "flat":
       return isBot
-        ? { text: "Bot is lifting off", tone: "idle" }
-        : { text: `Hold the throttle! ${Math.ceil(secondsOf(leadInLeft))}s`, tone: "go" };
+        ? { text: messageText.botLifting, tone: "idle" }
+        : {
+            text: fill(messageText.hold, { seconds: Math.ceil(secondsOf(leadInLeft)) }),
+            tone: "go",
+          };
     case "up":
       return isBot
-        ? { text: "Bot is balancing", tone: "idle" }
-        : { text: "Hold it up!", tone: "go" };
+        ? { text: messageText.botBalancing, tone: "idle" }
+        : { text: messageText.holdUp, tone: "go" };
     case "landed":
-      return { text: `Wheel down at ${clock(bike.time)}`, tone: "lost" };
+      return { text: fill(messageText.wheelDown, { time: clock(bike.time) }), tone: "lost" };
     case "over":
-      return { text: `Looped out at ${clock(bike.time)}`, tone: "lost" };
+      return { text: fill(messageText.looped, { time: clock(bike.time) }), tone: "lost" };
     case "capped":
-      return { text: `Full ${clock(bike.time)}!`, tone: "won" };
+      return { text: fill(messageText.full, { time: clock(bike.time) }), tone: "won" };
     default:
-      return { text: "Never lifted off", tone: "lost" };
+      return { text: messageText.neverLifted, tone: "lost" };
   }
 };
 
 /** Pitch angle shown on the gauge zone colours. */
 export const ZONES = { lift: LIFT_ANGLE, low: 20, high: 70, loop: LOOP_ANGLE, pivot: 45 } as const;
 
-export const seatName = (seat: Seat): string => (seat === "p1" ? "Red" : "Blue");
+export const seatName = (seat: Seat): string => (seat === "p1" ? seatText.red : seatText.blue);

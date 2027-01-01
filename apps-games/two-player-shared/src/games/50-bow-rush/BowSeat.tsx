@@ -24,6 +24,8 @@ import { Hud } from "./Hud";
 import { ArrowShape, Bow, LaneBackdrop, POP_LIFE, Pop, TargetDisc } from "./LaneArt";
 import { statusText } from "./status";
 import "./bowRush.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 interface PopMark {
   readonly x: number;
@@ -139,7 +141,7 @@ export function BowSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Lane: ${view.targets[view.you]} of ${view.goal} targets`}
+        aria-label={fill(text.lane, { hit: view.targets[view.you], total: view.goal })}
       >
         <LaneBackdrop seat={seat} />
         {view.discs.map((disc) => (
@@ -178,7 +180,7 @@ export function BowSeat({
         <Hud view={view} />
       </svg>
       <GameScore
-        label="Targets"
+        label={text.targets}
         value={view.targets[view.you]}
         of={view.goal}
         data-testid={`count-${view.you}`}

@@ -21,6 +21,8 @@ import {
   toPixels,
 } from "./geometry";
 import "./rocketBarrage.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const FIRE: FireAction = { type: "fire" };
 const DULL_TICKS = 14;
@@ -29,12 +31,12 @@ const AIM_LENGTH = 34;
 const label = (props: SeatProps<BarrageView, FireAction>): string => {
   const { view, phase, isBot, seat } = props;
   if (view.winner !== null) {
-    if (view.winner === "draw") return "All square";
-    return view.winner === seat ? "Barrage master!" : "Out-fired";
+    if (view.winner === "draw") return text.allSquare;
+    return view.winner === seat ? text.master : text.outFired;
   }
-  if (phase === "countdown") return "Get ready";
-  if (isBot) return "Bot fires here";
-  return view.me.readyIn > 0 ? "Reloading" : "Tap to fire";
+  if (phase === "countdown") return text.getReady;
+  if (isBot) return text.botFires;
+  return view.me.readyIn > 0 ? text.reloading : text.fire;
 };
 
 interface Pop {
@@ -159,7 +161,12 @@ export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`${view.hits[seat]} hits, ${opponentName(mode, seat)} ${view.hits[rival]}, first to ${view.target}`}
+        aria-label={fill(text.sky, {
+          own: view.hits[seat],
+          name: opponentName(mode, seat),
+          rival: view.hits[rival],
+          target: view.target,
+        })}
       >
         <SkyArt layout={layout} />
         {live ? (
@@ -262,11 +269,11 @@ export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
               {view.hits[rival]}
             </strong>
           </p>
-          <p class="rb-goal">First to {view.target}</p>
+          <p class="rb-goal">{fill(text.firstTo, { target: view.target })}</p>
         </div>
         <div>
           <p class="duo-hud duo-hud--score duo-hud--inline">
-            <span class="duo-hud__label">Hits</span>
+            <span class="duo-hud__label">{text.hits}</span>
             <strong
               class={dull ? "duo-hud__value rb-hits rb-hits--dull" : "duo-hud__value rb-hits"}
               data-testid={`rocket-hits-${seat}`}

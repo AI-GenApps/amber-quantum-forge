@@ -7,11 +7,13 @@ import {
 } from "@web-games/two-player-core/games/62-rag-kick";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { boardViewer, sideName } from "../../shell/seats";
+import { boardViewer, sideText } from "../../shell/seats";
 import { Arena, Clouds } from "./Arena";
 import { dirOf, frameFor, rivalOf, SEAT_COLOUR, SEAT_PALE, toPixel } from "./field";
+import { text } from "./messages";
 import { Player } from "./Player";
 import { inMyFrame } from "./rival";
 import { Zones } from "./Zones";
@@ -38,9 +40,9 @@ const useRagFeel = ({
 };
 
 const statusOf = (view: RagView, isBot: boolean, mode: SeatProps<RagView>["mode"]): string => {
-  if (view.result === "draw") return "No goal: round drawn";
-  if (view.result) return `Goal for ${sideName(mode, view.result)}`;
-  return isBot ? "Bot hops here" : "";
+  if (view.result === "draw") return text.noGoal;
+  if (view.result) return sideText(mode, view.result, text.youGoal, text.goal);
+  return isBot ? text.botHops : "";
 };
 
 /** One seat of Rag Kick: the whole pitch quarter-turned, this seat's own end at the bottom. */
@@ -92,7 +94,7 @@ export function RagSeat(props: SeatProps<RagView, RagAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Rag Kick pitch seen by ${boardViewer(seat, props.online)}`}
+        aria-label={fill(text.pitch, { name: boardViewer(seat, props.online) })}
       >
         <rect class="rag-sky-fill" x="0" y="0" width={size.width} height={size.height} />
         <Clouds width={size.width} height={size.height} reduced={reducedMotion} />

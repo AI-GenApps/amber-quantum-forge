@@ -45,11 +45,11 @@ test.each([3, 4, 5])("%i seats draw twice, timeouts choose first, tied leaders d
 test("normalization, simple plurals and single edit feedback", () => {
   for (const g of ["Àir-plane!", "planes", "aero plane", "Plane!"])
     expect(matchWord(["aeroplane", "airplane", "plane"], g)).toBe("right");
-  for (const g of ["mang", "mengo", "manggo"]) expect(matchWord(["mango"], g)).toBe("Very close!");
+  for (const g of ["mang", "mengo", "manggo"]) expect(matchWord(["mango"], g)).toBe("close");
   for (const g of ["mangoes", "mangos"]) expect(matchWord(["mango"], g)).toBe("right");
   expect(matchWord(["cherry"], "cherries")).toBe("right");
-  expect(matchWord(["kite"], "kit")).toBe("Try again");
-  expect(matchWord(["mango"], "mxxxx")).toBe("Try again");
+  expect(matchWord(["kite"], "kit")).toBe("wrong");
+  expect(matchWord(["mango"], "mxxxx")).toBe("wrong");
 });
 test("server hints, speed points, misses, early close and exact deadlines", () => {
   const c = start(4);
@@ -100,8 +100,8 @@ test("delta replay keeps strokes and undoable clear bounded", () => {
   expect(applyInk(full, [clear, undo])).toEqual(full);
 });
 test("short clues and neighbouring words do not score by similarity or substring", () => {
-  expect(matchWord(["boat"], "goat")).toBe("Try again");
-  expect(matchWord(["cat"], "caterpillar")).toBe("Try again");
-  expect(matchWord(["house"], "mouse")).toBe("Very close!");
-  expect(matchWord(["cricket bat"], "bat")).toBe("Try again");
+  expect(matchWord(["boat"], "goat")).toBe("wrong");
+  expect(matchWord(["cat"], "caterpillar")).toBe("wrong");
+  expect(matchWord(["house"], "mouse")).toBe("close");
+  expect(matchWord(["cricket bat"], "bat")).toBe("wrong");
 });

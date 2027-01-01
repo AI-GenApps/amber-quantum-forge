@@ -1,0 +1,31 @@
+import type { Translation } from "../../i18n";
+import type { text } from "./messages";
+
+export default {
+  settled: "Tudo parado",
+  outOfTime: "Tempo esgotado",
+  ranOut: "Acabou o tempo de {name}",
+  youFoul: "Você: falta, uma peça volta",
+  foul: "{name}: falta, uma peça volta",
+  youCovered: "Você cobriu a rainha",
+  covered: "{name} cobriu a rainha",
+  queenBack: "A rainha volta ao centro",
+  youQueen: "Rainha encaçapada, agora cubra",
+  queen: "{name} encaçapou a rainha, falta cobrir",
+  youPotted: "Você encaçapou {count}",
+  potted: "{name} encaçapou {count}",
+  youPottedTheirs: "Você encaçapou uma peça de {other}",
+  pottedTheirs: "{name} encaçapou uma peça de {other}",
+  noPot: "Nada caiu",
+  rolling: "Peças em movimento",
+  letGo: "Solte para bater",
+  pull: "Puxe mais",
+  coverQueen: "Cubra a rainha com a próxima peça",
+  slide: "Deslize o batedor e puxe para trás",
+  pullStriker: "Puxe o batedor",
+  pullFurther: "Puxe o batedor mais para trás",
+  board: "Tabuleiro de carrom: faltam {left} de {total} peças de {name}",
+  toPot: "faltam",
+  queenLabel: "Rainha",
+  queenNote: { board: "livre", pending: "cobrir", covered: "feito" },
+} satisfies Translation<typeof text>;

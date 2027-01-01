@@ -3,6 +3,9 @@ import type { ContestView } from "@repo/duo-protocol/table";
 import { applyInk, clear, fullCanvas } from "@web-games/two-player-core/room";
 import type { RefObject } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { text } from "./messages";
+
 export type View = Extract<ContestView, { game: "sketch-guess" }>;
 export const palette = [
   "#191a32",
@@ -15,7 +18,6 @@ export const palette = [
   "#ef529f",
   "#fff",
 ];
-export const names = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink"];
 export function Clock({ view: v }: { view: View }) {
   const [seconds, set] = useState(Math.ceil(v.remaining / 1000));
   useEffect(() => {
@@ -29,7 +31,7 @@ export function Clock({ view: v }: { view: View }) {
   }, [v.remaining, v.round, v.phase]);
   return (
     <b class="sk-time" data-urgent={v.phase === "draw" && seconds <= 10}>
-      {seconds}s
+      {fill(text.seconds, { n: seconds })}
     </b>
   );
 }
@@ -253,7 +255,7 @@ export function Canvas({ socket, round, matchId, tool, command, reduced, onFull 
         ref={ref}
         width={1024}
         height={1024}
-        aria-label={active ? "Draw here" : "Live drawing"}
+        aria-label={active ? text.drawHere : text.live}
       />
     </div>
   );

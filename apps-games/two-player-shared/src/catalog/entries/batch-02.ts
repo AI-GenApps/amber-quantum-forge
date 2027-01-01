@@ -10,14 +10,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Nine boards, one big line.",
-    steps: [
-      "Win three small boards in a row.",
-      "Your square picks the next board to be played.",
-      "Press, slide and lift to place a mark.",
-    ],
-    rules:
-      "Every mark sends the next player to the matching small board. Press, slide and lift to place a mark. Win three small boards in a row to win the match.",
     load: () => import("../../games/9-super-tic-tac-toe"),
   },
   {
@@ -28,14 +20,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Jump, capture and crown.",
-    steps: [
-      "Capture or block every opposing piece.",
-      "Tap a piece, then a dot. Jumps are forced.",
-      "Reach the far row to be crowned.",
-    ],
-    rules:
-      "Move pieces diagonally forward. Jumping is forced, and a piece that reaches the far row is crowned and can move both ways. Capture or block every opposing piece to win.",
     load: () => import("../../games/45-checkers"),
   },
   {
@@ -46,14 +30,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Trap discs and flip them.",
-    steps: [
-      "Own the most discs at the end.",
-      "Tap a ringed square to trap discs and flip them.",
-      "With no move you pass. A full board ends it.",
-    ],
-    rules:
-      "Place a disc so it brackets opposing discs in a straight line and they flip to your colour. With no move you pass. The most discs when the board is full wins.",
     load: () => import("../../games/90-reversi"),
   },
   {
@@ -64,14 +40,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Sow the stones and bank the most.",
-    steps: [
-      "Bank the most stones in your store.",
-      "Tap one of your pits to sow its stones.",
-      "End in your store to go again.",
-    ],
-    rules:
-      "Tap one of your pits and sow its stones counter-clockwise, one per pit, through your store. End in your store to go again. End in an empty pit of yours to capture across. The biggest store wins.",
     load: () => import("../../games/58-mancala"),
   },
   {
@@ -82,14 +50,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Close the boxes, keep the turn.",
-    steps: [
-      "Own more boxes than the other side.",
-      "Press near a gap and lift to draw a line.",
-      "Closing a box earns another turn.",
-    ],
-    rules:
-      "Take turns drawing one line between two dots. Draw the fourth side of a box to own it and move again. The most boxes wins.",
     load: () => import("../../games/84-dots-and-boxes"),
   },
   {
@@ -100,14 +60,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Press a run of bubbles, avoid the last one.",
-    steps: [
-      "Do not be the one to press the last bubble.",
-      "Slide along a row to push a run of bubbles.",
-      "First to 2 rounds wins.",
-    ],
-    rules:
-      "Press and slide along a row to push down a run of neighbouring bubbles. Whoever has to press the last bubble loses the round. First to 2 rounds wins.",
     load: () => import("../../games/55-bubble-nim"),
   },
   {
@@ -118,14 +70,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Grow dots, burst and flood the board.",
-    steps: [
-      "Take over every cell on the board.",
-      "Tap your cell to add a dot. At 4 it bursts.",
-      "First to 2 rounds wins.",
-    ],
-    rules:
-      "Tap one of your cells to add a dot. At 4 dots a cell bursts and floods its neighbours with your colour. Leave the other side with no cells to win the round. First to 2 rounds wins.",
     load: () => import("../../games/64-dot-bloom"),
   },
   {
@@ -136,14 +80,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Race to the far edge, drop walls to slow the other side.",
-    steps: [
-      "Reach the far edge first.",
-      "Step your pawn or place a wall each turn.",
-      "Walls slow others but never close the last path.",
-    ],
-    rules:
-      "On your turn step your pawn or place a wall. Walls may slow the other pawn but never close the last path. The first pawn to reach the far edge wins.",
     load: () => import("../../games/6-wall-dash"),
   },
   {
@@ -154,14 +90,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "The full classic game, with a bot.",
-    steps: [
-      "Checkmate the opposing king.",
-      "Tap a piece, then a dot to move it.",
-      "Stalemate and the draw rules end level.",
-    ],
-    rules:
-      "Standard chess: tap a piece, then a dot to move. Castling, en passant and promotion all work. Checkmate wins; stalemate and the draw rules end it level.",
     load: () => import("../../games/74-chess"),
   },
   {
@@ -172,14 +100,6 @@ export const BATCH_2: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 2,
-    blurb: "Hide your fleet, hunt theirs.",
-    steps: [
-      "Sink all four hidden ships first.",
-      "Place your fleet, then aim and press Fire.",
-      "Pass the device when asked.",
-    ],
-    rules:
-      "Each player secretly places four ships. Then take turns aiming at the other grid and pressing Fire. Sink the whole other fleet first to win. Pass the device when asked.",
     load: () => import("../../games/96-fleet-hunt"),
   },
 ];

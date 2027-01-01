@@ -1,3 +1,7 @@
+import { fill } from "../../../two-player-shared/src/i18n";
+import { plural } from "../../../two-player-shared/src/i18n/format";
+import { rich } from "../../../two-player-shared/src/i18n/rich";
+import { mobileText } from "../../../two-player-shared/src/messages/mobile";
 import "@fontsource/lilita-one/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import { profile } from "@repo/duo-protocol";
@@ -14,13 +18,13 @@ import "./welcome.css";
 export const welcomeKey = "thumb.welcome.1";
 const online = !!import.meta.env.VITE_DUO_GAMES;
 const choices = [
-  ["friend", "⇄", "One phone", "Play with a friend · Offline"],
-  ["bot", "✦", "Just me", "Play against a bot · Offline"],
-  ["host", "◎", "Multiple phones", "2–5 players · Internet required"],
+  ["friend", "⇄", "friendDetail"],
+  ["bot", "✦", "botDetail"],
+  ["host", "◎", "hostDetail"],
 ] as const;
 function Demo() {
   return (
-    <div class="demo" aria-label="X wins with three marks across the top row" role="img">
+    <div class="demo" aria-label={mobileText.welcome.demo} role="img">
       {[1, 3, 5, 0, 2, 0, 4, 0, 0].map((n, i) => (
         <div key={i}>
           {n > 0 && <b style={{ animationDelay: n * 320 + "ms" }}>{n % 2 ? "×" : "○"}</b>}
@@ -62,9 +66,11 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
       return true;
     });
   }, [step, mode, s, finish]);
+  const text = mobileText.welcome;
   const start = () => {
+    // english: "Player" is the stored default name, not shown here.
     if (mode === "host" && !saveProfile({ ...player, name: player.name.trim() || "Player" })) {
-      say("Try a shorter name using letters and numbers.");
+      say(text.nameError);
       return;
     }
     finish();
@@ -82,15 +88,16 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
       <header>
         {step ? (
           <button type="button" onClick={() => go(step - 1)}>
-            ‹ Back
+            {text.back}
           </button>
         ) : (
           <strong>
+            {/* english: the product name. */}
             Thumb<span>foolery</span>
           </strong>
         )}
         <button type="button" onClick={finish}>
-          Skip
+          {text.skip}
         </button>
       </header>
       <section key={step}>
@@ -102,28 +109,22 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
               ))}
               <Demo />
             </div>
-            <strong class="tag">{s.games.length} games · No account</strong>
+            <strong class="tag">{plural(text.games, s.games.length)}</strong>
             <h1 tabIndex={-1}>
-              Who’s up for
-              <br />
-              <span>a game?</span>
+              {rich(text.who, { break: <br />, game: <span>{text.whoGame}</span> })}
             </h1>
-            <p>
-              Share one phone, challenge a bot
-              {online ? " or invite friends on their own phones" : ""}.
-            </p>
+            <p>{online ? text.shareOnline : text.share}</p>
             <button type="button" onClick={() => stop(!still)}>
-              {still ? "Show animation" : "Reduce motion"}
+              {still ? text.showAnimation : text.reduceMotion}
             </button>
           </>
         ) : step === 1 ? (
           <>
             <h1 tabIndex={-1}>
-              How do you
-              <br /> want to <span>play?</span>
+              {rich(text.how, { break: <br />, play: <span>{text.howPlay}</span> })}
             </h1>
-            <p>You can switch anytime.</p>
-            {choices.slice(0, online ? 3 : 2).map(([id, icon, label, detail]) => (
+            <p>{text.switch}</p>
+            {choices.slice(0, online ? 3 : 2).map(([id, icon, detail]) => (
               <button
                 type="button"
                 class="pick"
@@ -133,18 +134,16 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
               >
                 <b>{icon}</b>
                 <strong>
-                  {label}
-                  <small>{detail}</small>
+                  {text[id]}
+                  <small>{text[detail]}</small>
                 </strong>
               </button>
             ))}
           </>
         ) : mode === "host" ? (
           <>
-            <h1 tabIndex={-1}>
-              Say <span>hello.</span>
-            </h1>
-            <p>Choose how friends see you in the room.</p>
+            <h1 tabIndex={-1}>{rich(text.say, { hello: <span>{text.hello}</span> })}</h1>
+            <p>{text.choose}</p>
             {profile.shape.avatar.options.map((avatar) => (
               <button
                 type="button"
@@ -156,9 +155,9 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
               </button>
             ))}
             <input
-              aria-label="Nickname"
+              aria-label={text.nickname}
               maxLength={20}
-              placeholder="Nickname (optional)"
+              placeholder={text.nicknameHint}
               value={player.name === "Player" ? "" : player.name}
               onInput={(e) => set({ ...player, name: e.currentTarget.value })}
             />
@@ -167,18 +166,13 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
         ) : (
           <>
             <Demo />
-            <h1 tabIndex={-1}>
-              Three in a <span>row.</span>
-            </h1>
-            <p>
-              Tap an empty square. Line up three marks across, down or diagonally to win a round.
-              First to three rounds wins.
-            </p>
+            <h1 tabIndex={-1}>{rich(text.three, { row: <span>{text.row}</span> })}</h1>
+            <p>{text.rules}</p>
           </>
         )}
       </section>
       <footer>
-        <div role="img" aria-label={"Step " + (step + 1) + " of 3"}>
+        <div role="img" aria-label={fill(text.step, { n: step + 1, total: 3 })}>
           {[0, 1, 2].map((n) => (
             <i key={n} class={n === step ? "current" : ""} />
           ))}
@@ -186,9 +180,14 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
         <button class="next" type="button" onClick={() => (step === 2 ? start() : go(step + 1))}>
           {
             [
-              "Let’s play →",
-              "Continue →",
-              mode === "host" ? "Set up a room →" : "Start Tic Tac Toe →",
+              text.play,
+              text.continue,
+              mode === "host"
+                ? text.room
+                : fill(text.start, {
+                    // english: used only if the game is missing from the list.
+                    game: s.games.find((g) => g.slug === "tic-tac-toe")?.name ?? "Tic Tac Toe",
+                  }),
             ][step]
           }
         </button>
@@ -200,11 +199,11 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
               s.router.push("multiplayer", { join: true });
             }}
           >
-            I have an invitation
+            {text.invited}
           </button>
         ) : (
           <button type="button" onClick={finish}>
-            Browse games instead
+            {text.browse}
           </button>
         )}
       </footer>

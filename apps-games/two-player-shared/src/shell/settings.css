@@ -5,7 +5,8 @@
 .settings-row+.settings-row{border-top:1px solid var(--wg-color-border)}
 .settings-row span:not([aria-hidden]){flex:1;overflow-wrap:anywhere}
 .settings-row small{display:block;color:var(--wg-color-text-muted);font-weight:400;font-size:.95rem}
-.settings-row span:last-child{font-size:1.6rem}
+.settings-row [aria-hidden]:last-child{font-size:1.6rem}
+.settings-row span+small{max-width:60%;text-align:right}
 .settings-icon{display:grid;place-items:center;background:var(--duo-butter);color:var(--duo-ink);width:40px;height:40px;border-radius:50%;font-size:24px}
 .settings-mode{padding:0 12px}
 .settings>*{flex-shrink:0}

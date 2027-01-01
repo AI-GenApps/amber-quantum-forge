@@ -19,3 +19,5 @@
 .stack[data-reduced="true"] .stack__jelly { animation: none; }
 .stack .duo-hud--hint { bottom: calc(var(--stack-bar) + 4px); white-space: nowrap; }
 .stack .duo-hud--score ~ .duo-hud--prompt, .stack .duo-hud--prompt, .stack .duo-hud--score { top: 6px; padding-block: 3px; }
+/* Room for "Vez de Vermelho" beside the piece count on a narrow phone. */
+@media (max-width: 380px) { .stack .duo-hud--prompt, .stack .duo-hud--score { font-size: 0.75rem; padding-inline: 8px; } }

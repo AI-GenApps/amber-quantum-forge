@@ -1,0 +1,32 @@
+import type { Translation } from "../../i18n";
+import type { text } from "./messages";
+
+export default {
+  forward: "Avance {n}",
+  back: "Volte 3",
+  swap: "Troca",
+  launch: "Saída",
+  moveOrLaunch: "Mova um peão {n} ou ponha um em jogo",
+  moveOrLaunchAgain: "Mova um peão {n} ou ponha um em jogo. Depois, compre de novo",
+  move: "Mova um peão {n}",
+  backHint: "Volte um peão 3 casas",
+  swapHint: "Troque um peão seu com um do outro lado",
+  launchHint: "Ponha em jogo um peão da base",
+  deck: "Baralho virado",
+  card: "Carta {name}",
+  drawnRace: "Corrida empatada",
+  youWinRace: "Você venceu a corrida",
+  winsRace: "{name} venceu a corrida",
+  getReady: "Prepare-se",
+  botThinking: "Bot pensando",
+  drawAgain: "Compre de novo",
+  tapDeck: "Toque no baralho",
+  board: "Tabuleiro da Corrida de Cartas, lado de {name}",
+  yourBase: "Sua base",
+  base: "Base de {name}",
+  left: "Restam {count}",
+  draw: "Comprar uma carta",
+  yourPawn: "Seu peão {n}",
+  pawn: "Peão {n} de {name}",
+  moveHere: "Mover para cá",
+} satisfies Translation<typeof text>;

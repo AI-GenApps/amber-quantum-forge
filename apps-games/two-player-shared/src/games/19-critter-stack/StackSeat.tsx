@@ -15,6 +15,9 @@ import { SEAT_COLOUR, type StackLook } from "./look";
 import { StackScene } from "./StackScene";
 import { makeStackSink } from "./sink";
 import "./stack.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { text } from "./messages";
 
 export interface StackSeatProps extends SeatProps<StackView, StackAction> {
   look: StackLook;
@@ -61,10 +64,10 @@ const useStackFeel = (
 const turnLabel = (props: StackSeatProps, mine: boolean): string => {
   const { view, mode, isBot, phase } = props;
   if (view.phase === "done" || phase !== "playing") return "";
-  if (view.phase === "settle") return "Settling...";
-  if (mine) return isBot ? "Bot's turn" : "Your turn";
+  if (view.phase === "settle") return text.settling;
+  if (mine) return isBot ? text.botTurn : seatText.yourTurn;
   const name = sideName(mode, view.active);
-  return name === "You" ? "Waiting" : `${name}'s turn`;
+  return name === seatText.you ? text.waiting : fill(seatText.turnOf, { name });
 };
 
 /**
@@ -93,7 +96,7 @@ export function StackSeat(props: StackSeatProps) {
   const scope = `${look.id}-${seat}`;
   const turnColour = SEAT_COLOUR[view.active];
   const label = turnLabel(props, mine);
-  const hint = live && view.turn <= 4 ? "Drag to slide, tap to turn" : "";
+  const hint = live && view.turn <= 4 ? text.hint : "";
 
   return (
     <div
@@ -126,14 +129,14 @@ export function StackSeat(props: StackSeatProps) {
         {label}
       </TurnPrompt>
       <GameScore
-        label="Pieces"
+        label={text.pieces}
         value={`${view.pieces.length}/${PIECE_CAP}`}
         data-testid={`count-${seat}`}
       />
       {hint ? <GameHint data-testid={`hint-${seat}`}>{hint}</GameHint> : null}
       {view.phase !== "done" ? (
         <div class="stack__next" data-testid={`next-${seat}`} data-hull={view.next}>
-          <span>Next</span>
+          <span>{text.next}</span>
           <svg viewBox="-10 -11 20 22" aria-hidden="true">
             {look.Defs ? (
               <defs>
@@ -150,13 +153,13 @@ export function StackSeat(props: StackSeatProps) {
           class="stack__drop"
           data-testid={`drop-${seat}`}
           disabled={!live}
-          aria-label="Drop the piece"
+          aria-label={text.dropLabel}
           onClick={() => {
             if (submit({ type: "drop" }))
               feel.emit("tap", { seat, x: size.width / 2, y: size.height });
           }}
         >
-          <span>{isBot ? "Bot" : "DROP"}</span>
+          <span>{isBot ? text.bot : text.drop}</span>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path
               d="M8 2v10M3.5 8l4.5 4.5L12.5 8"
@@ -171,7 +174,7 @@ export function StackSeat(props: StackSeatProps) {
       </div>
       {waiting ? (
         <div class="stack__dim" data-testid={`waiting-${seat}`} aria-hidden="true">
-          <span>Waiting</span>
+          <span>{text.waiting}</span>
         </div>
       ) : null}
     </div>

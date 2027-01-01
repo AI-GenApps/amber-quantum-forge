@@ -1,4 +1,5 @@
 import { useContext, useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
+import { fill } from "../i18n";
 import { Home } from "../shell/Home";
 import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
@@ -7,6 +8,7 @@ import { Interrupted } from "./Connection";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby, type Recovery } from "./lobby";
+import { onlineText } from "./messages/online";
 import { observe } from "./metrics";
 import { Editor } from "./Options";
 import { Owner } from "./Owner";
@@ -28,6 +30,7 @@ export function Online(props: Routes["online"]) {
   const [qr, setQR] = useState("");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
+  const invitationInput = useRef<HTMLInputElement>(null);
   const active = useRef(true);
   const host =
     current?.host ?? ("slug" in props || ("resume" in props && restoreGuest()?.seat === "p1"));
@@ -38,7 +41,7 @@ export function Online(props: Routes["online"]) {
     if (
       owner.current?.host &&
       owner.current.status !== "error" &&
-      !window.confirm("Close the room for both players? Room scores will be cleared.")
+      !window.confirm(onlineText.closeForBoth)
     )
       return;
     if (owner.current?.host)
@@ -63,13 +66,13 @@ export function Online(props: Routes["online"]) {
     metrics?.attempt();
     try {
       if (typeof RTCPeerConnection === "undefined")
-        throw new RoomError("Try opening the game in a different browser.", "unsupported");
-      if ("slug" in props && props.slug && !slug) throw new RoomError("This game is unavailable.");
+        throw new RoomError(onlineText.otherBrowser, "unsupported");
+      if ("slug" in props && props.slug && !slug) throw new RoomError(onlineText.gameUnavailable);
       const session =
         "resume" in props && !fresh
           ? restoreGuest()
           : await connect(slug, "invite" in props ? props.invite : undefined);
-      if (!session) throw new RoomError("This room has ended. Ask for a new code.", "expired");
+      if (!session) throw new RoomError(onlineText.roomEnded, "expired");
       metrics?.admitted(session.game);
       const saved: Recovery | undefined =
         "resume" in props && !fresh && host
@@ -101,11 +104,7 @@ export function Online(props: Routes["online"]) {
       metrics?.end(err instanceof RoomError ? err.category : "network");
       owner.close();
       rememberGuest(null);
-      setError(
-        err instanceof RoomError
-          ? err.message
-          : "Couldn’t connect. Check your internet and try again.",
-      );
+      setError(err instanceof RoomError ? err.message : onlineText.couldNotConnect);
     } finally {
       setBusy(false);
     }
@@ -159,18 +158,20 @@ export function Online(props: Routes["online"]) {
         {suggested && (
           <div class="phone-tools">
             <strong>
-              {host ? "Friend suggests" : "You suggested"} {title(suggested)}
+              {fill(host ? onlineText.friendSuggests : onlineText.youSuggested, {
+                game: title(suggested) ?? "",
+              })}
             </strong>
             {host && (
               <button type="button" class="duo-button" onClick={() => current.select(suggested)}>
-                Play this
+                {onlineText.playThis}
               </button>
             )}
           </div>
         )}
-        {!host && <p>Your friend will choose the game.</p>}
+        {!host && <p>{onlineText.friendChooses}</p>}
         <button type="button" class="duo-link" onClick={leave}>
-          {host ? "Close room" : "Leave room"}
+          {host ? onlineText.closeRoom : onlineText.leaveRoom}
         </button>
       </Home>
     );
@@ -179,18 +180,15 @@ export function Online(props: Routes["online"]) {
     <section class="duo-online">
       <header>
         <button type="button" class="duo-button duo-button--quiet" onClick={leave}>
-          {current ? "Leave" : "Back"}
+          {current ? onlineText.leave : onlineText.back}
         </button>
-        <strong>Multiple Phones</strong>
+        <strong>{onlineText.multiplePhones}</strong>
       </header>
       <main>
         {!current && !message && (
           <>
-            <h1>{host ? (title(slug) ?? "Create a room") : "Join a friend"}</h1>
-            <p>
-              Play with someone you trust. The host runs the game. Your phones may share network
-              addresses. Internet required.
-            </p>
+            <h1>{host ? (title(slug) ?? onlineText.createRoom) : onlineText.joinFriend}</h1>
+            <p>{onlineText.trust}</p>
             <Editor room={undefined} />
             <button
               type="button"
@@ -198,7 +196,7 @@ export function Online(props: Routes["online"]) {
               class="duo-button duo-button--primary"
               onClick={() => void begin()}
             >
-              {busy ? "Connecting…" : host ? "Create invite" : "Join"}
+              {busy ? onlineText.connecting : host ? onlineText.createInvite : onlineText.join}
             </button>
           </>
         )}
@@ -207,21 +205,24 @@ export function Online(props: Routes["online"]) {
             {!interrupted && <p role="alert">{message}</p>}
             {host && (
               <button type="button" class="duo-button" onClick={() => void begin(true)}>
-                New invite
+                {onlineText.newInvite}
               </button>
             )}
           </>
         )}
         {current?.status === "invite" && (
           <>
-            <h1>Scan to play</h1>
-            {qr && <img src={qr} alt="Scan this invitation with the other phone’s camera" />}
+            <h1>{onlineText.scanToPlay}</h1>
+            {qr && <img src={qr} alt={onlineText.scanWithOther} />}
             <p>
-              {title(current.game) ?? "Pick a game together"} ·{" "}
-              {Math.max(0, Math.ceil((current.deadline - performance.now()) / 1000))}s left
+              {fill(onlineText.timeLeft, {
+                game: title(current.game) ?? onlineText.pickTogether,
+                n: Math.max(0, Math.ceil((current.deadline - performance.now()) / 1000)),
+              })}
             </p>
             <input
-              aria-label="Invitation link"
+              aria-label={onlineText.invitationLink}
+              ref={invitationInput}
               readOnly
               value={link}
               onFocus={(e) => e.currentTarget.select()}
@@ -235,13 +236,11 @@ export function Online(props: Routes["online"]) {
                     await navigator.clipboard.writeText(link);
                     setCopied(true);
                   } catch {
-                    document
-                      .querySelector<HTMLInputElement>("[aria-label='Invitation link']")
-                      ?.select();
+                    invitationInput.current?.select();
                   }
                 }}
               >
-                {copied ? "Copied" : "Copy link"}
+                {copied ? onlineText.copied : onlineText.copyLink}
               </button>
               {typeof navigator.share === "function" && (
                 <button
@@ -250,14 +249,10 @@ export function Online(props: Routes["online"]) {
                   onClick={() =>
                     void navigator
                       .share({ url: link })
-                      .catch(() =>
-                        document
-                          .querySelector<HTMLInputElement>("[aria-label='Invitation link']")
-                          ?.select(),
-                      )
+                      .catch(() => invitationInput.current?.select())
                   }
                 >
-                  Share
+                  {onlineText.share}
                 </button>
               )}
             </div>
@@ -266,7 +261,7 @@ export function Online(props: Routes["online"]) {
         {interrupted ? (
           <Interrupted room={current} />
         ) : (
-          current?.status === "pairing" && <p role="status">Connecting phones…</p>
+          current?.status === "pairing" && <p role="status">{onlineText.connectingPhones}</p>
         )}
       </main>
     </section>

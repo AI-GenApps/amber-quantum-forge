@@ -1,4 +1,7 @@
 import type { TvFrame } from "@repo/duo-protocol/tv";
+import { rich } from "../../two-player-shared/src/i18n/rich";
+import { tvText } from "../../two-player-shared/src/messages/tv";
+import { seatText } from "../../two-player-shared/src/shell/messages/seats";
 import "./atmosphere.css";
 
 const symbols = {
@@ -82,7 +85,8 @@ export function Winner({
 }) {
   const { members, last } = f;
   const winner = members.find((m) => m.name === last?.winner);
-  if (!last?.winner) return "Draw";
+  const name = last?.formerWinner ? tvText.formerPlayer : last?.winner;
+  if (!last || !name) return seatText.draw;
   const side =
     winner && (last.board || last.phone || f.stream)
       ? last.players.indexOf(winner.seat) + 1
@@ -93,12 +97,12 @@ export function Winner({
         class="tv-avatar"
         aria-hidden="true"
         data-initial={
-          badge?.label ?? (f.stream && side ? (side === 1 ? "●" : "○") : Array.from(last.winner)[0])
+          badge?.label ?? (f.stream && side ? (side === 1 ? "●" : "○") : Array.from(name)[0])
         }
         data-seat={side}
         style={badge ? { background: badge.color, color: "var(--ink)" } : undefined}
       />
-      <span class="tv-cut">{last.winner}</span> wins
+      {rich(seatText.wins, { name: <span class="tv-cut">{name}</span> })}
     </span>
   );
 }

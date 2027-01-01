@@ -5,9 +5,11 @@ import {
 } from "@web-games/two-player-core/games/106-pinball-duel";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Ball, Flipper, Post, Table } from "./art";
 import { makeFlipSink } from "./flip";
 import {
@@ -19,6 +21,7 @@ import {
   type TableFrame,
   toPixel,
 } from "./frame";
+import { text } from "./messages";
 import "./pinball.css";
 
 type Props = SeatProps<PinballView, PinballAction>;
@@ -97,7 +100,13 @@ export function PinballSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pinball table seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.points.own} points, ${sideName(mode, rival)} ${view.points.rival}`}
+        aria-label={fill(text.table, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: view.points.own,
+          them: sideName(mode, rival),
+          theirs: view.points.rival,
+        })}
       >
         <Table frame={frame} own={own} rival={other} />
         {lit.map((age, i) => (
@@ -146,11 +155,11 @@ export function PinballSeat(props: Props) {
           style={{ borderColor: own }}
           aria-hidden="true"
         >
-          flip
+          {text.flip}
         </span>
       ))}
       <GameScore
-        label={`${sidePossessive(mode, seat)} points`}
+        label={sideText(mode, seat, playText.yourPoints, playText.theirPoints)}
         value={view.points.own}
         of={TARGET_POINTS}
         data-testid={`pd-pips-mine-${seat}`}
@@ -159,7 +168,7 @@ export function PinballSeat(props: Props) {
       />
       <GameScore
         corner="right"
-        label={`${sidePossessive(mode, rival)} points`}
+        label={sideText(mode, rival, playText.yourPoints, playText.theirPoints)}
         value={view.points.rival}
         of={TARGET_POINTS}
         data-testid={`pd-pips-rival-${seat}`}

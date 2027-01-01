@@ -1,3 +1,4 @@
+import { providerText } from "./messages/provider";
 import "./arcade.css";
 import "./table.css";
 import { attach, cover, loadTheme } from "./gallery";
@@ -82,7 +83,7 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
       }
     };
     return (
-      <section class="appearance" aria-label="Appearance">
+      <section class="appearance" aria-label={providerText.appearance}>
         <div class="samples">
           {themes.map((id) => (
             <button
@@ -96,7 +97,7 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
               <span style={{ color: palettes[id].players[0] }}>✕</span>
               <span style={{ color: palettes[id].players[1] }}>●</span>
               <br />
-              {palettes[id].name}
+              {providerText.looks[id]}
             </button>
           ))}
         </div>
@@ -114,10 +115,10 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
               <img key={slug} alt="" src={cover(draft, slug)} width="82" height="82" />
             ))}
           </div>
-          <strong>{preview.name}</strong>
-          <span>Player 1　×　Player 2</span>
+          <strong>{providerText.looks[draft]}</strong>
+          <span>{providerText.versus}</span>
         </div>
-        {error && <p role="alert">Couldn’t load your look. Try again.</p>}
+        {error && <p role="alert">{providerText.failed}</p>}
         <div class="choices">
           <button
             type="button"
@@ -128,7 +129,7 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
               warn(false);
             }}
           >
-            Cancel
+            {providerText.cancel}
           </button>
           <button
             type="button"
@@ -136,7 +137,7 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
             disabled={busy}
             onClick={apply}
           >
-            {error ? "Retry" : "Apply"}
+            {error ? providerText.retry : providerText.apply}
           </button>
         </div>
       </section>

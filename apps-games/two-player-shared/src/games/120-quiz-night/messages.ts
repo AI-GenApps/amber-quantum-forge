@@ -1,0 +1,32 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/120-quiz-night/messages", {
+  categories: {
+    world: "World & places",
+    science: "Science & nature",
+    screen: "Film, TV & music",
+    sport: "Sport & games",
+    life: "Food & everyday life",
+    history: "History & inventions",
+  },
+  shapes: ["triangle", "circle", "diamond", "square"],
+  final: "Final",
+  getReady: "Get ready!",
+  waitingPlayers: "Waiting for players",
+  correctAnswer: "correct answer",
+  wrongAnswer: "your wrong answer",
+  correct: "Correct!",
+  noAnswer: "No answer",
+  notThisTime: "Not this time",
+  notConfirmed: "Answer not confirmed. Try again",
+  sending: "Sending…",
+  notSent: "Answer not sent. Try again",
+  locked: "Locked",
+  result: "{verdict} +{points} pts · #{rank}",
+  answerWas: "Answer {letter}",
+  watching: "Watching",
+  answerLocked: "Answer locked · {letter}",
+  firstTap: "First tap is final",
+  choose: "Choose one answer",
+  correctWas: "Correct answer {letter}. {answer}",
+});

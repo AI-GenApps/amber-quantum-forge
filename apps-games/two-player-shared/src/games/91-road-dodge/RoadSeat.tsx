@@ -2,9 +2,12 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { RoadView, SteerAction } from "@web-games/two-player-core/games/91-road-dodge";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 import { Car, CrashPuff, PadHints, Row, Scenery, Skid } from "./RoadArt";
 import "./roadDodge.css";
 import {
@@ -101,7 +104,7 @@ export function RoadSeat(props: Props) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your car is in lane ${view.lane + 1} of 3 after ${timeText(view.survival[seat])} seconds`}
+        aria-label={fill(text.car, { lane: view.lane + 1, seconds: timeText(view.survival[seat]) })}
       >
         <Scenery offset={scroll.current.offset} />
         {view.rows.map((row) => (
@@ -121,7 +124,7 @@ export function RoadSeat(props: Props) {
         <PadHints />
       </svg>
       <GameScore
-        label="Time"
+        label={playText.time}
         value={timeText(view.survival[seat])}
         data-testid={`road-time-${seat}`}
       />

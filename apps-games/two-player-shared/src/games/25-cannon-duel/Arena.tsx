@@ -6,6 +6,7 @@ import {
 import type { Ref } from "preact";
 import { useMemo } from "preact/hooks";
 import { ARENA_VIEW, FAR_HILLS, groundEdge, groundPath, radToDeg, STARS } from "./geometry";
+import { text } from "./messages";
 
 export interface ArenaProps {
   view: CannonView;
@@ -106,7 +107,7 @@ export function Arena({ view, reducedMotion, svgRef }: ArenaProps) {
       viewBox={`0 0 ${ARENA_VIEW.width} ${ARENA_VIEW.height}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Cannon duel arena"
+      aria-label={text.arena}
       data-testid="arena"
     >
       <defs>

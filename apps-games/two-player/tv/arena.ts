@@ -1,4 +1,6 @@
 import type { PictureFrame, StreamGame } from "@repo/duo-protocol/stream";
+import { fill } from "../../two-player-shared/src/i18n";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 
 const lanes = new Set<StreamGame>(["cup-toss", "block-hop", "stampede", "flow-hoops", "wheelie"]);
 export const across = new Set<StreamGame>([
@@ -104,106 +106,106 @@ export function arenaScore(f: PictureFrame, side: "p1" | "p2") {
     you = side === "p1" ? "you" : "rival";
   switch (f.game) {
     case "splat-race":
-      return [Math.round((f.view.cells[side] * 100) / 1008) + "%", "Painted"];
+      return [Math.round((f.view.cells[side] * 100) / 1008) + "%", tvText.painted];
     case "snow-fight":
-      return [f.view.health[side], "Health"];
+      return [f.view.health[side], tvText.health];
     case "putt-shot":
     case "mini-golf":
     case "power-kick-golf":
-      return [f.view.score[side], f.game === "putt-shot" ? "Strokes" : "Points"];
+      return [f.view.score[side], f.game === "putt-shot" ? tvText.strokes : tvText.pointsLabel];
     case "flick-soccer":
     case "spot-kicks":
-      return [f.view.goals[side], "Goals"];
+      return [f.view.goals[side], tvText.goals];
     case "sling-puck":
-      return [f.view.home[side], "At home"];
+      return [f.view.home[side], tvText.atHome];
     case "hammer-strike":
-      return [f.view[side].totals[side], "Points"];
+      return [f.view[side].totals[side], tvText.pointsLabel];
     case "flip-runner":
-      return [Math.floor(f.view[side].distance / 40), "Metres"];
+      return [Math.floor(f.view[side].distance / 40), tvText.metres];
     case "mole-pop":
-      return [f.view[side].scores[side], "Points"];
+      return [f.view[side].scores[side], tvText.pointsLabel];
     case "fish-dash":
-      return [(f.view[side].distance / 10).toFixed(1), "Metres"];
+      return [(f.view[side].distance / 10).toFixed(1), tvText.metres];
     case "timber-tap":
-      return [f.view[side].chopped[side], "Chops"];
+      return [f.view[side].chopped[side], tvText.chops];
     case "cab-dash":
-      return [Math.floor(f.view[side].own.distance), "Metres"];
+      return [Math.floor(f.view[side].own.distance), tvText.metres];
     case "reel-race":
     case "castle-smash":
-      return [f.view[side].points[side], "Points"];
+      return [f.view[side].points[side], tvText.pointsLabel];
     case "spike-flap":
     case "road-dodge":
-      return [(f.view[side].survival[side] / 60).toFixed(1), "Seconds"];
+      return [(f.view[side].survival[side] / 60).toFixed(1), tvText.seconds];
     case "hoop-flap":
-      return [f.view[side].baskets[side], "Baskets"];
+      return [f.view[side].baskets[side], tvText.baskets];
     case "beat-match":
-      return [f.view[side].points[side], "Points"];
+      return [f.view[side].points[side], tvText.pointsLabel];
     case "cup-toss":
-      return [f.view.cupsLeft[side], "Cups left"];
+      return [f.view.cupsLeft[side], tvText.cupsLeft];
     case "bullseye-bow":
     case "bag-toss":
-      return [f.view.totals[side], "Points"];
+      return [f.view.totals[side], tvText.pointsLabel];
     case "critter-stack":
     case "wobble-stack":
-      return [f.view.dropped[side], "Drops"];
+      return [f.view.dropped[side], tvText.drops];
     case "bamboo-slice":
-      return [f.view.left[side], "Canes left"];
+      return [f.view.left[side], tvText.canesLeft];
     case "block-hop":
-      return [f.view.pads[side].points, "Points"];
+      return [f.view.pads[side].points, tvText.pointsLabel];
     case "wheelie":
-      return [(f.view.bikes[side].held / 60).toFixed(1), "Seconds"];
+      return [(f.view.bikes[side].held / 60).toFixed(1), tvText.seconds];
     case "flow-hoops":
-      return [f.view[me].count, "Hoops"];
+      return [f.view[me].count, tvText.hoops];
     case "stampede":
-      return [f.view.runners[side].cleared, "Cleared"];
+      return [f.view.runners[side].cleared, tvText.cleared];
     case "court-hop":
-      return [f.view.score[side], "Points"];
+      return [f.view.score[side], tvText.pointsLabel];
     case "cracking-ice":
-      return [f.view.reach[side], "Tiles left"];
+      return [f.view.reach[side], tvText.tilesLeft];
     case "spike-grid":
-      return [f.view.survived, "Waves"];
+      return [f.view.survived, tvText.waves];
     case "spinner-bowl": {
       const { x, y } = f.view[own];
-      return [Math.max(0, f.view.radius - Math.hypot(x, y)).toFixed(1), "To rim"];
+      return [Math.max(0, f.view.radius - Math.hypot(x, y)).toFixed(1), tvText.toRim];
     }
     case "tank-duel":
-      return [f.view[own].hp, "Health"];
+      return [f.view[own].hp, tvText.health];
     case "shield-fleet":
     case "rocket-barrage":
-      return [f.view.hits[side], "Hits"];
+      return [f.view.hits[side], tvText.hits];
     case "car-clash":
-      return [f.view.hits[own], "Hits"];
+      return [f.view.hits[own], tvText.hits];
     case "crab-volley":
     case "table-tennis":
     case "blade-toss":
-      return [f.view.points[side], "Points"];
+      return [f.view.points[side], tvText.pointsLabel];
     case "cop-and-robber":
       return [
         f.view.totals[you],
-        (f.view.role === "cop") === (side === "p1") ? "Cop · coins" : "Thief · coins",
+        (f.view.role === "cop") === (side === "p1") ? tvText.copCoins : tvText.thiefCoins,
       ];
     case "frog-flies":
-      return [f.view.points[you], "Flies"];
+      return [f.view.points[you], tvText.flies];
     case "crown-chase":
-      return [(f.view.banked[you] / 60).toFixed(1), "Seconds"];
+      return [(f.view.banked[you] / 60).toFixed(1), tvText.seconds];
     case "cheese-dash":
-      return [f.view.scores[side], "Cheese"];
+      return [f.view.scores[side], tvText.cheese];
     case "brick-rally":
     case "pinball-duel":
-      return [f.view.points[own], "Points"];
+      return [f.view.points[own], tvText.pointsLabel];
     case "star-catcher":
-      return [f.view[own].stars, "Stars"];
+      return [f.view[own].stars, tvText.stars];
     case "hoops-duel":
-      return [f.view.baskets[side], "Baskets"];
+      return [f.view.baskets[side], tvText.baskets];
     case "ice-waddle":
-      return [f.view.count[own], "Fish"];
+      return [f.view.count[own], tvText.fish];
     case "beach-ball":
     case "beetle-ball":
-      return [f.scores[side], "Rounds won"];
+      return [f.scores[side], tvText.roundsWon];
     case "rag-kick":
-      return [f.scores[side], "Goals"];
+      return [f.scores[side], tvText.goals];
     default:
-      return [f.scores[side], "Wins"];
+      return [f.scores[side], tvText.wins];
   }
 }
 
@@ -213,23 +215,23 @@ export function paired(f: PictureFrame) {
 export function progress(f: PictureFrame) {
   switch (f.game) {
     case "splat-race":
-      return Math.ceil(f.view.remaining / 60) + " s left";
+      return fill(tvText.secondsLeft, { n: Math.ceil(f.view.remaining / 60) });
     case "bag-toss":
-      return "Round " + f.view.round;
+      return fill(tvText.round, { n: f.view.round });
     case "spot-kicks":
-      return "Kick " + (f.view.kickIndex + 1);
+      return fill(tvText.kick, { n: f.view.kickIndex + 1 });
     case "hammer-strike":
-      return "Swing " + f.view.p1.swing;
+      return fill(tvText.swing, { n: f.view.p1.swing });
     case "putt-shot":
     case "mini-golf":
     case "power-kick-golf":
-      return "Hole " + f.view.holeNo;
+      return fill(tvText.hole, { n: f.view.holeNo });
     case "cop-and-robber":
-      return "Leg " + f.view.leg;
+      return fill(tvText.leg, { n: f.view.leg });
     case "bullseye-bow":
-      return f.view.sudden ? "Sudden death" : "End " + f.view.end;
+      return f.view.sudden ? tvText.suddenDeath : fill(tvText.end, { n: f.view.end });
     default:
-      return "Round " + f.round;
+      return fill(tvText.round, { n: f.round });
   }
 }
 export function locked(f: PictureFrame, side: "p1" | "p2") {

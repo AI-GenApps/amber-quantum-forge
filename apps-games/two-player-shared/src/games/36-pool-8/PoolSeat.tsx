@@ -20,6 +20,8 @@ import { makePoolSink } from "./pull";
 import { statusOf } from "./status";
 import { TableArt } from "./TableArt";
 import "./pool.css";
+import { plural } from "../../i18n/format";
+import { text } from "./messages";
 
 const colourOf = (ball: BallView, seat: PoolView["you"]): string => {
   if (ball.group === "cue") return "#f7f4ff";
@@ -93,7 +95,10 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pool table seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.left[seat]} balls left`}
+        aria-label={plural(text.table, view.left[seat], {
+          viewer: boardViewer(seat, props.online),
+          name: sideName(mode, seat),
+        })}
       >
         <TableArt seat={seat} />
         {aim && cue ? (
@@ -160,7 +165,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
         class="duo-hud duo-hud--hint duo-hud--keep pool__status"
         data-testid={`pool-status-${seat}`}
       >
-        {isBot && phase === "playing" && !view.yourTurn ? "Bot plays here" : status}
+        {isBot && phase === "playing" && !view.yourTurn ? text.botPlays : status}
       </p>
     </div>
   );

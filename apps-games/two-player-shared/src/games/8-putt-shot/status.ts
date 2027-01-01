@@ -1,4 +1,7 @@
 import type { PuttView, ShotRecord } from "@web-games/two-player-core/games/8-putt-shot";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { text } from "./messages";
 import type { PuttWords } from "./skin";
 
 /** What the seat calls itself and the other seat: "You" and "Rival", or "Bot" and "Player". */
@@ -10,13 +13,14 @@ export interface Names {
 const resultText = (last: ShotRecord, who: string, you: boolean): string => {
   switch (last.end) {
     case "holed":
-      return you ? "You holed it!" : `${who} holed it`;
+      return you ? text.youHoled : fill(text.holed, { name: who });
     case "out":
-      return `${who} went out of bounds`;
+      return fill(text.outOfBounds, { name: who });
     case "timeout":
-      return you ? "Out of time" : `${who} ran out of time`;
+      return you ? text.outOfTime : fill(text.ranOut, { name: who });
     default:
-      return last.lip ? `${who} lipped out` : you ? "Ball at rest" : `${who}'s ball at rest`;
+      if (last.lip) return fill(text.lipped, { name: who });
+      return you ? text.atRest : fill(text.nameAtRest, { name: who });
   }
 };
 
@@ -26,29 +30,30 @@ export const statusText = (
   playing: boolean,
   isBot: boolean,
   words: PuttWords,
-  names: Names = { own: "You", rival: "Rival" },
+  names: Names = { own: text.you, rival: text.rival },
 ): string => {
   if (view.winner !== null) {
-    if (view.winner === "draw") return "A draw";
+    if (view.winner === "draw") return seatText.aDraw;
     const who = view.winner === view.you ? names.own : names.rival;
-    return who === "You" ? "You win" : `${who} wins`;
+    return who === seatText.you ? seatText.youWin : fill(seatText.wins, { name: who });
   }
-  if (!playing) return "Get ready";
-  if (view.stage === "card") return "Hole done";
+  if (!playing) return text.getReady;
+  if (view.stage === "card") return text.holeDone;
   if (view.stage === "beat" && view.last) {
     const mine = view.last.seat === view.you;
-    return resultText(view.last, mine ? names.own : names.rival, mine && names.own === "You");
+    return resultText(
+      view.last,
+      mine ? names.own : names.rival,
+      mine && names.own === seatText.you,
+    );
   }
   if (view.stage === "flight") {
-    return view.turn === view.you
-      ? names.own === "You"
-        ? "Ball in flight"
-        : `${names.own}'s shot`
-      : `${names.rival}'s shot`;
+    if (view.turn !== view.you) return fill(seatText.shotOf, { name: names.rival });
+    return names.own === seatText.you ? text.inFlight : fill(seatText.shotOf, { name: names.own });
   }
   if (view.turn === view.you) {
-    if (isBot) return "Bot is aiming";
+    if (isBot) return text.botAiming;
     return view.shot !== null || view.holding ? words.armed : words.aim;
   }
-  return isBot ? "Wait for the player" : `${names.rival} is aiming`;
+  return isBot ? text.waitPlayer : fill(seatText.aiming, { name: names.rival });
 };

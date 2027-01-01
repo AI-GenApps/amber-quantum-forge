@@ -1,3 +1,4 @@
+import { ready } from "../i18n";
 import type { GameModule } from "./module";
 import type { CatalogEntry as GameEntry } from "./types";
 
@@ -11,7 +12,7 @@ export const loadGame = (entry: GameEntry): Promise<GameModule> => {
   if (entry.roomOnly) throw Error(entry.name + " requires a room");
   const cached = cache.get(entry.id);
   if (cached) return cached;
-  const pending = entry.load().then(({ game }) => {
+  const pending = entry.load().then(async ({ game }) => {
     if (!game?.core || !game.Seat) {
       throw new Error(
         `catalog: ${entry.id}-${entry.slug} did not export a game with core and Seat`,
@@ -24,6 +25,7 @@ export const loadGame = (entry: GameEntry): Promise<GameModule> => {
     if (entry.hasBot && !game.core.bot) {
       throw new Error(`catalog: ${expected} says it has a bot but its core has none`);
     }
+    await ready();
     return game;
   });
   // A failed load is not cached, so the player can try again.

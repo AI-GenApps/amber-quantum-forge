@@ -33,7 +33,8 @@ export function notify() {
 }
 export class Sync {
   view: AccountView;
-  message = "";
+  /** Why the last sync failed; the screen words it. */
+  message: "" | "changed" | "sync" = "";
   private queue = Promise.resolve();
   private listeners = new Set<() => void>();
   private stars = createStore(createMemoryAdapter(), favouritesSchema);
@@ -86,10 +87,7 @@ export class Sync {
         success = true;
       } catch (error) {
         if (error instanceof Error && error.message === "401") return location.reload();
-        this.message =
-          error instanceof Error && error.message === "409"
-            ? "Your profile changed elsewhere. Refresh before editing."
-            : "Couldn’t sync. Check your connection and try again.";
+        this.message = error instanceof Error && error.message === "409" ? "changed" : "sync";
       } finally {
         for (const fn of this.listeners) fn();
       }

@@ -4,6 +4,7 @@ import {
   type PuttView,
 } from "@web-games/two-player-core/games/8-putt-shot";
 import type { SeatProps } from "../../catalog";
+import { text } from "./messages";
 import { PullGizmo } from "./PullGizmo";
 import { PuttSeat } from "./PuttSeat";
 import { SideLayer } from "./SideCourse";
@@ -18,7 +19,15 @@ const SkinCourse = (props: LayerProps) => (
 const PUTT_SHOT_SKIN: PuttSkin = {
   name: "putt",
   config: PUTT_SHOT_CONFIG,
-  words: { aim: "Press the ball, pull back", armed: "Lift to hit", score: "strokes" },
+  words: {
+    get aim() {
+      return text.press;
+    },
+    get armed() {
+      return text.lift;
+    },
+    score: "strokes",
+  },
   Backdrop: Skyscape,
   Course: SkinCourse,
   Gizmo: PullGizmo,

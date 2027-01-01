@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { mobileText } from "../../two-player-shared/src/messages/mobile";
 import { android, ios } from "../release.json";
 
 export function Notice({
@@ -22,16 +23,16 @@ export function Notice({
         <h2>{message}</h2>
         {url && store && (
           <a class="duo-button duo-button--primary" href={store}>
-            Update
+            {mobileText.update}
           </a>
         )}
         {url && (
           <a class="duo-button" href={url}>
-            Open in browser
+            {mobileText.browser}
           </a>
         )}
         <button type="button" class="duo-link" onClick={close}>
-          Close
+          {mobileText.close}
         </button>
       </div>
     </dialog>

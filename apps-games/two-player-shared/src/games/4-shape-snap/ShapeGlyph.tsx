@@ -1,4 +1,6 @@
 import type { Item, Shape, Tint } from "@web-games/two-player-core/games/4-shape-snap";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** The five tints, in the shared palette, as fill colours. */
 const TINT_COLOUR: Readonly<Record<Tint, string>> = {
@@ -63,7 +65,7 @@ export function ShapeGlyph({ item, size }: ShapeGlyphProps) {
       width={size}
       height={size}
       role="img"
-      aria-label={`${item.tint} ${item.shape}`}
+      aria-label={fill(text.item, { tint: text.tints[item.tint], shape: text.shapes[item.shape] })}
       data-shape={item.shape}
       data-tint={item.tint}
     >

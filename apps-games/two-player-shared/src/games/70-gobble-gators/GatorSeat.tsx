@@ -8,11 +8,14 @@ import {
 } from "@web-games/two-player-core/games/70-gobble-gators";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { BallGlyph, Gator } from "./art";
 import { ballRadiusPx, pickBall, poolLayout, stretch, toPixel } from "./layout";
+import { text } from "./messages";
 import "./gators.css";
 
 /** A ball this old is about to vanish: it blinks (or just dims, with reduced motion). */
@@ -21,10 +24,11 @@ const FADING_AGE = 420;
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
 const caption = ({ view, phase, mode, isBot, seat }: SeatProps<GatorView, GatorAction>): string => {
-  if (phase === "countdown") return "Get ready";
-  if (view.scores[seat] >= POINTS_TO_WIN) return "Full tummy!";
-  if (view.scores[other(seat)] >= POINTS_TO_WIN) return `${opponentName(mode, seat)} is full`;
-  return isBot ? "Bot gobbles here" : "Tap your colour";
+  if (phase === "countdown") return playText.getReady;
+  if (view.scores[seat] >= POINTS_TO_WIN) return text.fullTummy;
+  if (view.scores[other(seat)] >= POINTS_TO_WIN)
+    return fill(text.isFull, { name: opponentName(mode, seat) });
+  return isBot ? text.botGobbles : text.tapColour;
 };
 
 /** Sound, buzz and sparks for what this seat's gator just ate. */
@@ -130,7 +134,7 @@ export function GatorSeat(props: SeatProps<GatorView, GatorAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="A pool of coloured balls with your gator at the bottom"
+        aria-label={text.pool}
       >
         <rect
           class="gators__pool"
@@ -198,7 +202,7 @@ export function GatorSeat(props: SeatProps<GatorView, GatorAction>) {
         ) : null}
       </svg>
       <GameScore
-        label="Points"
+        label={playText.points}
         value={view.scores[seat]}
         of={POINTS_TO_WIN}
         data-testid={`gators-score-${seat}`}

@@ -1,5 +1,7 @@
 import { manifest } from "@repo/duo-protocol/party";
 import { useLayoutEffect, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
@@ -16,6 +18,7 @@ import { HousieResult, MatchVote, PeerWait, RetryConnection, Scores, Waiting } f
 import { GameMenu } from "./GameMenu";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
+import { partyText } from "./messages/party";
 import { Requests } from "./Requests";
 import { RoomNotice } from "./roomNotices";
 import { useMenuBack } from "./Sheet";
@@ -42,7 +45,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const game = games.find((g) => g.slug === r.selected);
   const race = r.selected === manifest.game,
     peer = !race && !s.usesTable(r.selected);
-  const ended = s.error || l?.error || (r.ended ? "This match is no longer available." : "");
+  const ended = s.error || l?.error || (r.ended ? partyText.matchUnavailable : "");
   const pairing = l?.status === "pairing";
   const reconnect = !!(s.retrying || offline || pairing || (!r.table && !s.connected));
   const legacy = r.table && r.coordinated === undefined && r.phase === "paused";
@@ -85,16 +88,16 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     const away = !ended && (mine ? s.retrying : !m.online || absent?.id === m.id);
     const status = away
       ? s.players.length > 2 || (s.savedRoom && !m.until)
-        ? "Away"
+        ? partyText.away
         : offer
-          ? "Away · See menu"
-          : "Reconnecting…"
+          ? partyText.awayMenu
+          : partyText.reconnecting
       : !count && paused === m.seat
-        ? "Paused"
+        ? partyText.paused
         : (!hasMatch(s) || result) && ready
-          ? "Ready ✓"
+          ? partyText.readyTick
           : race && r.members.length === 2 && s.board
-            ? "Square " + (s.board.positions[s.board.seats.indexOf(m.seat)] ?? 0)
+            ? fill(partyText.square, { n: s.board.positions[s.board.seats.indexOf(m.seat)] ?? 0 })
             : undefined;
     return {
       role: s.savedRoom?.roster?.lineup ? index + 1 : m.seat,
@@ -129,12 +132,18 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   };
   const choose = s.host && !s.error && (
     <button class="duo-button" type="button" onClick={() => s.act("reset")}>
-      Choose another game
+      {partyText.chooseAnother}
     </button>
   );
   const exit = (
     <button class="duo-button exit-room" type="button" onClick={leave}>
-      {s.error ? "Back" : s.savedRoom ? "Back to games" : s.host ? "Close room" : "Leave room"}
+      {s.error
+        ? partyText.back
+        : s.savedRoom
+          ? partyText.backToGames
+          : s.host
+            ? partyText.closeRoom
+            : partyText.leaveRoom}
     </button>
   );
   const watchMenu = menu && (r.selected === "sketch-guess" || r.selected === "quiz-night");
@@ -179,7 +188,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
               {peer && !l?.room.friend ? <PeerWait session={s} /> : vote}
               {!menu && race && s.host && r.members.length < r.limit && (
                 <details>
-                  <summary>Invite players</summary>
+                  <summary>{partyText.invitePlayers}</summary>
                   <InvitePanel session={s} />
                 </details>
               )}
@@ -192,13 +201,13 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
         <div class="match-overlay" role={ended || s.exhausted ? "alert" : "status"}>
           {ended ? (
             <>
-              <strong>Match ended. {ended}</strong>
+              <strong>{fill(partyText.matchEnded, { reason: ended })}</strong>
               {choose}
               {exit}
             </>
           ) : s.exhausted ? (
             <>
-              <strong>Connection lost. You’re disconnected.</strong>
+              <strong>{partyText.connectionLost}</strong>
               <RetryConnection session={s} />
               {s.signalled && choose}
               {exit}
@@ -222,8 +231,10 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <>
               <strong>
                 {pauser
-                  ? (pauser.mine ? "You" : playerName(pauser)) + " paused the game"
-                  : "Game paused"}
+                  ? pauser.mine
+                    ? partyText.youPaused
+                    : fill(partyText.namePaused, { name: playerName(pauser)! })
+                  : partyText.gamePaused}
               </strong>
               {legacy ? (
                 vote
@@ -234,7 +245,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                   onClick={resume}
                   disabled={l?.mine}
                 >
-                  Resume
+                  {partyText.resume}
                 </button>
               )}
             </>
@@ -247,7 +258,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           leave={leave}
           key={r.generation}
           session={s}
-          title={game?.name ?? "Room"}
+          title={game?.name ?? partyText.room}
           back={back}
           active={!!(hasMatch(s) || s.savedRoom?.roster?.matchId) && !result && !ended}
         >
@@ -273,16 +284,16 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                 s.refresh();
               }}
             >
-              Room lobby
+              {partyText.roomLobby}
             </button>
           )}
           {s.host && (
             <>
               {watchMenu && <Requests session={s} menu />}
-              {!watchMenu && pending > 0 && <p>{pending} waiting for the next game</p>}
+              {!watchMenu && pending > 0 && <p>{plural(partyText.forNextGame, pending)}</p>}
               {r.members.length < r.limit && (
                 <details>
-                  <summary>Invite players</summary>
+                  <summary>{partyText.invitePlayers}</summary>
                   <InvitePanel session={s} />
                 </details>
               )}

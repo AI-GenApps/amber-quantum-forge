@@ -11,6 +11,7 @@ import { GameScore, TurnPrompt } from "../../layout";
 import { sideName } from "../../shell/seats";
 import { Arena, Beetle, Mite, MudBall } from "./art";
 import "./beetleBall.css";
+import { fill } from "../../i18n";
 import {
   alarmOf,
   DUST_SPEED,
@@ -23,6 +24,7 @@ import {
   secondsLeft,
   wordsFor,
 } from "./frame";
+import { text } from "./messages";
 import { makeStickSink } from "./sink";
 import { useBeetleFeel } from "./useBeetleFeel";
 
@@ -78,7 +80,14 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Arena seen by ${seatName(seat)}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rivalSeat)} ${scores[rivalSeat]}, ${secondsLeft(view.left)} seconds left`}
+        aria-label={fill(text.arena, {
+          viewer: seatName(seat),
+          own: sideName(mode, seat),
+          ownGoals: scores[seat],
+          rival: sideName(mode, rivalSeat),
+          rivalGoals: scores[rivalSeat],
+          seconds: secondsLeft(view.left),
+        })}
       >
         <Arena frame={frame} seat={seat} />
         {view.mites.map((m, i) => (
@@ -132,7 +141,7 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
         </svg>
       ) : null}
       <GameScore
-        label="Time"
+        label={text.time}
         value={`${secondsLeft(view.left)}s`}
         data-testid={`bb-clock-${seat}`}
         data-left={view.left}

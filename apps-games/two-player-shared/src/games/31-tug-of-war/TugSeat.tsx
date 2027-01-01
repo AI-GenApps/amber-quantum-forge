@@ -4,17 +4,20 @@ import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { opponentName, sideName } from "../../shell/seats";
 import { flagY, ropeLayout, strandPath } from "./rope";
 import "./tugOfWar.css";
+import { plural } from "../../i18n/format";
+import { winText } from "../../shell/seats";
+import { text } from "./messages";
 
 const label = (props: SeatProps<TugView, TugAction>): string => {
   const { view, phase, isBot, seat, mode } = props;
-  if (phase === "countdown") return "Get ready";
+  if (phase === "countdown") return text.getReady;
   if (view.winner !== null) {
-    return view.winner === seat ? "Pulled it!" : `${sideSays(mode, view.winner, "win", "wins")}`;
+    return view.winner === seat ? text.pulled : winText(mode, view.winner);
   }
-  return isBot ? "Bot taps here" : "Tap anywhere!";
+  return isBot ? text.botTaps : text.tapAnywhere;
 };
 
 /** A round-headed puller leaning back on the rope end, heels dug in; `flip` faces the other way. */
@@ -82,7 +85,9 @@ export function TugSeat(props: SeatProps<TugView, TugAction>) {
         height={rope.height}
         viewBox={`0 0 ${rope.width} ${rope.height}`}
         role="img"
-        aria-label={`The flag is ${Math.abs(view.pull)} notches toward ${view.pull >= 0 ? sideName(props.mode, seat) : opponentName(props.mode, seat)}`}
+        aria-label={plural(text.flag, Math.abs(view.pull), {
+          name: view.pull >= 0 ? sideName(props.mode, seat) : opponentName(props.mode, seat),
+        })}
       >
         <line
           class="tug__line tug__line--rival"
@@ -126,7 +131,7 @@ export function TugSeat(props: SeatProps<TugView, TugAction>) {
           <path d="M0 -4V-34L28 -24L0 -14" class="tug__pennant" />
         </g>
       </svg>
-      <GameScore label="Taps" value={mine} data-testid={`tug-taps-${seat}`} />
+      <GameScore label={text.taps} value={mine} data-testid={`tug-taps-${seat}`} />
       <GameScore
         label={opponentName(props.mode, seat)}
         value={view.taps[rival]}

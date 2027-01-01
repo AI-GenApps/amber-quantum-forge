@@ -1,4 +1,6 @@
 import type { Point, Size } from "@web-games/two-player-core";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** Nine small boards of nine cells, both row-major (matches the core; the render test checks it). */
 export const BOARDS = 9;
@@ -96,20 +98,8 @@ export const cellScreenCentre = (layout: SuperLayout, board: number, cell: numbe
   return { x: layout.left + c.x, y: layout.top + c.y };
 };
 
-const WORDS = [
-  "top left",
-  "top",
-  "top right",
-  "left",
-  "centre",
-  "right",
-  "bottom left",
-  "bottom",
-  "bottom right",
-] as const;
-
-export const positionName = (index: number): string => WORDS[index] ?? "";
+export const positionName = (index: number): string => text.positions[index] ?? "";
 
 /** One line for a cell: "centre board, top left". */
 export const cellLabel = ({ board, cell }: CellRef): string =>
-  `${positionName(board)} board, ${positionName(cell)}`;
+  fill(text.cell, { board: positionName(board), cell: positionName(cell) });

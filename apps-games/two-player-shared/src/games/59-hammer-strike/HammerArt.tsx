@@ -12,6 +12,7 @@ import {
   sliceScore,
   TICK_SCORES,
 } from "./dial";
+import { text } from "./messages";
 
 const SLICE_INDEXES = Array.from({ length: 20 }, (_, i) => i);
 
@@ -107,7 +108,7 @@ export function PivotBox({ dim }: { dim: boolean }) {
     <g class={dim ? "ham-box ham-box--dim" : "ham-box"}>
       <rect class="ham-box__body" x={PIVOT.x - 38} y={PIVOT.y - 6} width="76" height="38" rx="9" />
       <text class="ham-box__word" x={PIVOT.x} y={PIVOT.y + 21} text-anchor="middle">
-        STRIKE
+        {text.strike}
       </text>
       <circle class="ham-cap" cx={PIVOT.x} cy={PIVOT.y} r="7" />
     </g>

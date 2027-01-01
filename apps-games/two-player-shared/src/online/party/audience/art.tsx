@@ -1,5 +1,6 @@
 import type { Audience } from "@repo/duo-protocol/tv";
 import { DieFace } from "../../../kits/card/DieFace";
+import { boardText } from "./messages/board";
 export type View<T extends Audience["game"]> = Extract<Audience, { game: T }>;
 export const seats = ["p1", "p2"] as const;
 type Side = (typeof seats)[number];
@@ -54,7 +55,7 @@ export function dice(
     >
       {changed === i && <rect x="-2" y="-2" width="76" height="76" rx="14" fill={gold} />}
       <DieFace value={value} size={size} held={held[i] ?? false} />
-      {held[i] && label(36, 94, "Held", 22, gold)}
+      {held[i] && label(36, 94, boardText.held, 22, gold)}
     </g>
   ));
 }

@@ -5,10 +5,12 @@ import {
 } from "@web-games/two-player-core/games/98-car-clash";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { GameScore } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sideText } from "../../shell/seats";
 import { Arena, Burst, Car, Plank } from "./art";
 import { Controls } from "./controls";
+import { text } from "./messages";
 import "./carClash.css";
 import {
   captionFor,
@@ -101,7 +103,7 @@ export function CarSeat(props: Props) {
     >
       {!room && <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true" />}
       <GameScore
-        label={`${sidePossessive(mode, seat)} head hits`}
+        label={sideText(mode, seat, text.yourHits, text.theirHits)}
         value={view.hits.own}
         of={TARGET_HITS}
         data-testid={`cc-pips-mine-${seat}`}
@@ -110,7 +112,7 @@ export function CarSeat(props: Props) {
       />
       <GameScore
         corner="right"
-        label={`${sidePossessive(mode, rival)} head hits`}
+        label={sideText(mode, rival, text.yourHits, text.theirHits)}
         value={view.hits.rival}
         of={TARGET_HITS}
         data-testid={`cc-pips-rival-${seat}`}
@@ -125,7 +127,13 @@ export function CarSeat(props: Props) {
           viewBox={VIEW_BOX}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Car arena seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.hits.own} head hits, ${sideName(mode, rival)} ${view.hits.rival}`}
+          aria-label={fill(text.arena, {
+            viewer: boardViewer(seat, props.online),
+            me: sideName(mode, seat),
+            mine: view.hits.own,
+            them: sideName(mode, rival),
+            theirs: view.hits.rival,
+          })}
         >
           <Arena tick={view.tick} drift={motion} />
           {view.frozen ? (

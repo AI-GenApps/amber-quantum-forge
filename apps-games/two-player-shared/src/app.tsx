@@ -1,9 +1,11 @@
 import { type ScreenEntry, useCurrentScreen } from "@web-games/kit";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
+import { lazy } from "./i18n/lazy";
 import { Owner, RoomOwner } from "./online/Owner";
 import { Dock } from "./shell/Dock";
 import { bindMatchFullscreen } from "./shell/fullscreen";
+import { appText } from "./shell/messages/app";
 import { Notifications } from "./shell/Notifications";
 import { type Routes as AppRoutes, TAB_NAMES } from "./shell/routes";
 import { StatusView } from "./shell/StatusView";
@@ -42,7 +44,7 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
       if (!Party) return <Home />;
       return (
         <Suspense
-          fallback={<StatusView full label="Opening room" detail="Setting up multiplayer…" />}
+          fallback={<StatusView full label={appText.openingRoom} detail={appText.settingUp} />}
         >
           <Party {...screen.params} />
         </Suspense>
@@ -50,7 +52,7 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
     case "online":
       return (
         <Suspense
-          fallback={<StatusView full label="Opening room" detail="Setting up multiplayer…" />}
+          fallback={<StatusView full label={appText.openingRoom} detail={appText.settingUp} />}
         >
           <Online {...screen.params} />
         </Suspense>
@@ -103,7 +105,7 @@ export function App({ services }: { services: AppServices }) {
         <Owner.Provider value={owner}>
           <Notifications />
           {services.Motion && <services.Motion screen={screen.name} reduced={reduced} />}
-          <Suspense fallback={<StatusView full label="Opening…" />}>
+          <Suspense fallback={<StatusView full label={appText.opening} />}>
             <Routes screen={screen} />
           </Suspense>
         </Owner.Provider>

@@ -1,10 +1,13 @@
 import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { Exchange } from "@web-games/two-player-core/games/2-mystery-faces";
 import { QUESTION_LABELS, ROSTER } from "@web-games/two-player-core/games/97-animal-quiz";
-import { otherSeat, sidePossessive } from "../../shell/seats";
-import { AnimalArt, tileColor } from "./AnimalArt";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
+import { otherSeat, sideText } from "../../shell/seats";
+import { AnimalArt, animalName, tileColor } from "./AnimalArt";
 import { titleCase } from "./AnimalCard";
 import { type AqLayout, CARDS } from "./layout";
+import { text } from "./messages";
 
 const nameOf = (animal: number): string => ROSTER[animal]?.name ?? "";
 
@@ -12,8 +15,8 @@ const nameOf = (animal: number): string => ROSTER[animal]?.name ?? "";
 export function Cover({ seat, who }: { seat: Seat; who: string }) {
   return (
     <div class="aq-cover" data-testid={`aq-cover-${seat}`}>
-      <p class="aq-cover__big">Look away</p>
-      <p class="aq-cover__small">{who} is playing</p>
+      <p class="aq-cover__big">{text.lookAway}</p>
+      <p class="aq-cover__small">{fill(text.playing, { name: who })}</p>
     </div>
   );
 }
@@ -34,9 +37,11 @@ export function BotPanel({
     <div class="aq-bot" data-testid={`aq-bot-${seat}`}>
       <p class="aq-bot__big">{say}</p>
       <p class="aq-bot__small" data-testid={`aq-bot-count-${seat}`}>
-        Bot's questions: {asked.length} of {QUESTION_LABELS.length}
+        {fill(text.botQuestions, { asked: asked.length, total: QUESTION_LABELS.length })}
       </p>
-      <p class="aq-bot__small">{last ? `Last: ${QUESTION_LABELS[last.question]}` : " "}</p>
+      <p class="aq-bot__small">
+        {last ? fill(text.last, { question: text.questions[last.question] ?? "" }) : " "}
+      </p>
     </div>
   );
 }
@@ -75,10 +80,10 @@ export function AnswerCard({
         )}
       </svg>
       <div class="aq-answer__text">
-        <p class="aq-answer__word">{yes ? "Yes" : "No"}</p>
-        <p class="aq-answer__q">{QUESTION_LABELS[exchange.question]}</p>
+        <p class="aq-answer__word">{yes ? text.yes : text.no}</p>
+        <p class="aq-answer__q">{text.questions[exchange.question]}</p>
         <p class="aq-answer__left" data-testid={`aq-left-${seat}`}>
-          {left} {left === 1 ? "animal" : "animals"} still possible
+          {plural(text.possible, left)}
         </p>
       </div>
     </div>
@@ -152,15 +157,15 @@ export function GuessConfirm({
     <div
       class="aq-confirm"
       role="dialog"
-      aria-label="Confirm your guess"
+      aria-label={text.confirmDialog}
       data-testid={`aq-confirm-${seat}`}
     >
-      <p class="aq-confirm__big">Is it this one?</p>
+      <p class="aq-confirm__big">{text.isIt}</p>
       <div class="aq-confirm__art" style={{ background: tileColor(name) }}>
         <AnimalArt name={name} height={76} />
       </div>
       <p class="aq-confirm__name" data-testid={`aq-confirm-name-${seat}`}>
-        {titleCase(name)}
+        {titleCase(animalName(name))}
       </p>
       <div class="aq-confirm__buttons">
         <button
@@ -169,7 +174,7 @@ export function GuessConfirm({
           data-testid={`aq-confirm-no-${seat}`}
           onClick={onNo}
         >
-          Not yet
+          {text.notYet}
         </button>
         <button
           type="button"
@@ -177,7 +182,7 @@ export function GuessConfirm({
           data-testid={`aq-confirm-yes-${seat}`}
           onClick={onYes}
         >
-          Guess it!
+          {text.guessIt}
         </button>
       </div>
     </div>
@@ -210,14 +215,14 @@ export function Reveal({
           <AnimalArt name={nameOf(animal)} height={62} />
         </div>
       )}
-      <p class="aq-reveal__name">{animal === null ? "" : titleCase(nameOf(animal))}</p>
+      <p class="aq-reveal__name">{animal === null ? "" : titleCase(animalName(nameOf(animal)))}</p>
     </div>
   );
   return (
     <div class="aq-reveal" data-testid={`aq-reveal-${seat}`}>
       <div class="aq-reveal__row">
-        {card(`${sidePossessive(mode, seat)} animal`, mine, "mine")}
-        {card(`${sidePossessive(mode, otherSeat(seat))} animal`, theirs, "theirs")}
+        {card(sideText(mode, seat, text.yourAnimal, text.theirAnimal), mine, "mine")}
+        {card(sideText(mode, otherSeat(seat), text.yourAnimal, text.theirAnimal), theirs, "theirs")}
       </div>
       <p class="aq-reveal__guess">{guessLine}</p>
     </div>

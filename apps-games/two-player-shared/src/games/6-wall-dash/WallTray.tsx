@@ -1,5 +1,6 @@
 import type { Seat } from "@web-games/two-player-core";
 import { type Orient, WALLS_PER_SEAT } from "@web-games/two-player-core/games/6-wall-dash";
+import { text } from "./messages";
 
 export type Mode = "step" | "wall";
 
@@ -16,14 +17,16 @@ export interface WallTrayProps {
   onOrient(orient: Orient): void;
 }
 
-const MODES = [
-  { id: "step", label: "Step" },
-  { id: "wall", label: "Wall" },
-] as const;
-const ORIENTS = [
-  { id: "flat", label: "Flat" },
-  { id: "upright", label: "Upright" },
-] as const;
+const modes = () =>
+  [
+    { id: "step", label: text.step },
+    { id: "wall", label: text.wall },
+  ] as const;
+const orients = () =>
+  [
+    { id: "flat", label: text.flat },
+    { id: "upright", label: text.upright },
+  ] as const;
 
 interface SegProps<T extends string> {
   label: string;
@@ -82,8 +85,8 @@ export function WallTray({
   return (
     <div class="wd-tray" style={{ top: `${top}px`, left: `${left}px`, width: `${width}px` }}>
       <Seg
-        label="Move or wall"
-        options={MODES}
+        label={text.moveOrWall}
+        options={modes()}
         value={mode}
         testId={(id) => `wd-mode-${seat}-${id}`}
         disabled={(id) => !enabled || (id === "wall" && wallsLeft === 0)}
@@ -91,8 +94,8 @@ export function WallTray({
       />
       {mode === "wall" ? (
         <Seg
-          label="Wall direction"
-          options={ORIENTS}
+          label={text.direction}
+          options={orients()}
           value={orient}
           testId={(id) => `wd-orient-${seat}-${id}`}
           disabled={() => !enabled}
@@ -101,7 +104,7 @@ export function WallTray({
         />
       ) : null}
       <p class="wd-pips" data-testid={`wd-walls-${seat}`} data-left={wallsLeft}>
-        <span class="wd-pips__label">Walls</span>
+        <span class="wd-pips__label">{text.walls}</span>
         {Array.from({ length: WALLS_PER_SEAT }, (_, i) => (
           <span key={i} class={`wd-pip${i < wallsLeft ? " wd-pip--full" : ""}`} />
         ))}

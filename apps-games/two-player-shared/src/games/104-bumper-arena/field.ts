@@ -5,6 +5,8 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from "@web-games/two-player-core/games/104-bumper-arena";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 
@@ -47,7 +49,7 @@ export const squeezeIn = (time: number): number =>
 /** The note above the deck: the squeeze to come, or the squeeze under way. */
 export const squeezeNote = (time: number): string => {
   const wait = squeezeIn(time);
-  return wait > 0 ? `Deck shrinks in ${wait}s` : "The deck is shrinking";
+  return wait > 0 ? fill(text.shrinksIn, { seconds: wait }) : text.shrinking;
 };
 
 /** The heading of a cart: along its velocity once it moves, else the last heading it had. */

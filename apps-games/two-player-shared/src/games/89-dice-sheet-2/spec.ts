@@ -15,11 +15,10 @@ export const SHAPES_SPEC: SheetSpec = {
   ],
   rows: [
     ...UPPER_STYLES,
-    { short: "3 kind", glyphs: many("square", 3) },
-    { short: "4 kind", glyphs: many("circle", 4) },
-    { short: "Full house", glyphs: [...many("square", 3), ...many("circle", 2)] },
+    { glyphs: many("square", 3) },
+    { glyphs: many("circle", 4) },
+    { glyphs: [...many("square", 3), ...many("circle", 2)] },
     {
-      short: "Distinct",
       glyphs: [
         { kind: "square" },
         { kind: "circle" },
@@ -28,6 +27,6 @@ export const SHAPES_SPEC: SheetSpec = {
         { kind: "star" },
       ],
     },
-    { short: "5 kind", glyphs: many("star", 5) },
+    { glyphs: many("star", 5) },
   ],
 };

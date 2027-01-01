@@ -1,9 +1,14 @@
 import { isContest } from "@repo/duo-protocol/games";
 import { manifest, type Roster } from "@repo/duo-protocol/party";
 import { useEffect, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
+import { rich } from "../../i18n/rich";
 import { dismissNotification, notify } from "../../shell/notifications";
+import { shownName } from "../messages/seats";
 import { palette } from "../Options";
 import { hasMatch } from "./matchExists";
+import { partyText } from "./messages/party";
 import { useModal } from "./Sheet";
 import type { Session } from "./session";
 import "./requests.css";
@@ -30,7 +35,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
   useEffect(() => {
     if (!count || review) return;
     const id = "duo-waiting";
-    notify({ id, text: count + (canWatch ? " waiting to watch" : " waiting for the next game") });
+    notify({ id, text: plural(canWatch ? partyText.toWatch : partyText.forNextGame, count) });
     return () => dismissNotification(id);
   }, [count, review, canWatch]);
   useEffect(() => {
@@ -41,7 +46,7 @@ export function Requests({ session: s, menu }: { session: Session; menu?: boolea
   if (later === request.id)
     return (
       <button type="button" class="duo-button request-review" onClick={() => defer("")}>
-        Review requests ({count})
+        {fill(partyText.review, { count })}
       </button>
     );
   const Dialog =
@@ -95,16 +100,19 @@ function JoinBody({
         {profile?.avatar ?? "?"}
       </span>
       <h2 id="request-title" aria-live="polite">
-        <bdi>{profile?.name ?? "Someone"}</bdi> wants to join
+        {rich(partyText.wantsJoin, {
+          name: <bdi>{profile ? shownName(profile.name) : partyText.someone}</bdi>,
+        })}
       </h2>
       <div id="request-check">
-        Check their phone shows this number<strong>{code}</strong>
+        {partyText.checkNumber}
+        <strong>{code}</strong>
       </div>
       <button type="button" class="duo-button duo-button--primary" onClick={() => decide(true)}>
-        Let them in
+        {partyText.letIn}
       </button>
       <button type="button" class="duo-button duo-button--quiet" onClick={() => decide(false)}>
-        Decline
+        {partyText.decline}
       </button>
     </div>
   );

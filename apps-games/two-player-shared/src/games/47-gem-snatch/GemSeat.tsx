@@ -4,10 +4,12 @@ import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, TurnPrompt } from "../../layout";
-import { opponentName } from "../../shell/seats";
+import { otherSeat, subjectName } from "../../shell/seats";
 import { Hand, LightCone, Vault } from "./GemArt";
 import { GEM_AT, gemLayout, type HandState } from "./geometry";
 import "./gemSnatch.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** What this seat's hand is doing: resting, reaching with the gem, or dropped after a false start. */
 const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
@@ -19,12 +21,14 @@ const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
 const label = (props: SeatProps<GemView, GemAction>): string => {
   const { view, phase, mode, isBot, seat } = props;
   if (view.winner === seat)
-    return view.verdict === "false-start" ? `${opponentName(mode, seat)} jumped!` : "Got it!";
-  if (view.winner !== null) return view.verdict === "false-start" ? "Too early!" : "Too slow";
-  if (phase === "countdown") return "Get ready";
-  if (view.phase === "cued") return isBot ? "Bot grabs" : "Grab!";
-  if (view.verdict === "void") return "Again: wait for the lid";
-  return isBot ? "Bot is watching" : "Wait for the lid";
+    return view.verdict === "false-start"
+      ? fill(text.jumped, { name: subjectName(mode, otherSeat(seat)) })
+      : text.got;
+  if (view.winner !== null) return view.verdict === "false-start" ? text.tooEarly : text.tooSlow;
+  if (phase === "countdown") return text.getReady;
+  if (view.phase === "cued") return isBot ? text.botGrabs : text.grab;
+  if (view.verdict === "void") return text.again;
+  return isBot ? text.botWatching : text.wait;
 };
 
 /** One seat of Gem Snatch: its own copy of the vault near the centre strip, its hand at the far edge. */
@@ -80,7 +84,7 @@ export function GemSeat(props: SeatProps<GemView, GemAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="A vault with a gem under a lid"
+        aria-label={text.vault}
       >
         <LightCone x={geometry.gemX} y={geometry.gemY} strong={open} />
         <g
@@ -109,7 +113,7 @@ export function GemSeat(props: SeatProps<GemView, GemAction>) {
           {label(props)}
         </TurnPrompt>
         {resting && view.winner === null && !isBot ? (
-          <GameHint class="duo-hud--inline">Tap anywhere to grab</GameHint>
+          <GameHint class="duo-hud--inline">{text.tapGrab}</GameHint>
         ) : null}
       </div>
     </div>

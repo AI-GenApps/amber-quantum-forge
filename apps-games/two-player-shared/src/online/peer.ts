@@ -11,6 +11,7 @@ import {
 import type { Failure } from "@repo/duo-protocol/metrics";
 import { RoomError, request, root } from "./client";
 import { Diagnostics, developerMode } from "./diagnostics";
+import { onlineText } from "./messages/online";
 import type { Metrics } from "./metrics";
 import { completes } from "./negotiation";
 import { unreadableMessage } from "./release";
@@ -68,9 +69,9 @@ export class Peer {
           .catch((error: unknown) => {
             if (!this.stopped)
               this.events.fail(
-                error instanceof Error && error.message === "The connection service is unavailable."
+                error instanceof Error && error.message === onlineText.serviceDown
                   ? error.message
-                  : "Connection failed. Create a new invite.",
+                  : onlineText.connectionFailed,
                 error instanceof RoomError ? error.category : "network",
               );
           });
@@ -79,10 +80,10 @@ export class Peer {
         if (this.stopped || this.socket !== socket) return;
         if (reason === "replaced") {
           this.close(false);
-          return this.events.fail("This room is open in another tab.", "left");
+          return this.events.fail(onlineText.otherTab, "left");
         }
         if (reason === "left") {
-          this.events.fail("Your friend left.", "left");
+          this.events.fail(onlineText.friendLeft, "left");
           return;
         }
         this.retryLater();
@@ -94,7 +95,7 @@ export class Peer {
   private retryLater() {
     if (this.stopped) return;
     if (++this.retries > 6) {
-      if (!this.ready) this.events.fail("Room unreachable. Start again.");
+      if (!this.ready) this.events.fail(onlineText.unreachable);
       return;
     }
     this.retry = window.setTimeout(
@@ -137,7 +138,7 @@ export class Peer {
         ++this.messages > 360 ||
         (motion && msg.type !== "input" && msg.type !== "state")
       ) {
-        this.events.fail("Connection interrupted. Try a new invite.");
+        this.events.fail(onlineText.interrupted);
         return;
       }
       if (this.metrics) this.metrics.received += data.length;
@@ -277,7 +278,7 @@ export class Peer {
     if (this.session.seat === "p1")
       this.queue = this.queue
         .then(() => this.handle({ type: "restart" }))
-        .catch(() => this.events.fail("Reconnect failed."));
+        .catch(() => this.events.fail(onlineText.reconnectFailed));
     else {
       this.reset();
       this.signal({ type: "restart" });

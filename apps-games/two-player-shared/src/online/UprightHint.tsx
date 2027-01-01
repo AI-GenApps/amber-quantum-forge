@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { onlineText } from "./messages/online";
 import { uprightHint } from "./shape";
 import type { StageGame } from "./stage";
 
 const landscapePhone =
   "(pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) and (min-aspect-ratio: 3/2)";
-const message = "Turn your phone upright";
 
 export function UprightHint({ game, playing }: { game: StageGame; playing: boolean }) {
   const side = uprightHint(game);
@@ -24,7 +24,7 @@ export function UprightHint({ game, playing }: { game: StageGame; playing: boole
     if (!visible) setNotice("");
     else if (!announced.current) {
       announced.current = true;
-      setNotice(message);
+      setNotice(onlineText.uprightPhone);
     }
   }, [visible]);
   if (!side) return null;
@@ -49,7 +49,7 @@ export function UprightHint({ game, playing }: { game: StageGame; playing: boole
             <rect x="10" y="2" width="12" height="20" rx="3" />
             <path d="M15 19h2M3 16v-4a6 6 0 0 1 4-6M3 5l4 1-1 4" />
           </svg>
-          {message}
+          {onlineText.uprightPhone}
         </span>
       )}
     </>

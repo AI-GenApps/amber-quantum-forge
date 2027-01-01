@@ -10,8 +10,10 @@ import {
   PLATFORM_TOP,
   type StackView,
 } from "@web-games/two-player-core/games/19-critter-stack";
+import { plural } from "../../i18n/format";
 import { BOTTOM_Y, type StackFrame, viewBoxOf } from "./frame";
 import type { StackLook } from "./look";
+import { text } from "./messages";
 
 /** Where the slide track sits below the top of the picture, in world units (under the status row). */
 const TRACK_OFFSET = 20;
@@ -136,7 +138,7 @@ export function StackScene({ frame, view, look, scope, turnColour }: StackSceneP
       viewBox={viewBoxOf(frame)}
       preserveAspectRatio="none"
       role="img"
-      aria-label={`${look.name} tower with ${view.pieces.length} pieces`}
+      aria-label={plural(text.towers[look.id as "critter" | "wobble"], view.pieces.length)}
       data-testid="scene"
     >
       <defs>

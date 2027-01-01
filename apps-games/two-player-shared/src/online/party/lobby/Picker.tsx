@@ -1,12 +1,21 @@
 import { type Choice, choice } from "@repo/duo-protocol/party";
 import { memo } from "preact/compat";
 import { useMemo, useState } from "preact/hooks";
-import { ARCHETYPES, type CatalogFilter, filterCatalog, type GameEntry } from "../../../catalog";
+import {
+  ARCHETYPES,
+  type CatalogFilter,
+  filterCatalog,
+  type GameEntry,
+  kindText,
+} from "../../../catalog";
 import { byPopularity, deviceCountry } from "../../../catalog/popular";
+import { fill } from "../../../i18n";
+import { plural } from "../../../i18n/format";
 import { GameSearch } from "../../../shell/GameSearch";
 import { GameGrid } from "../../../shell/GameTiles";
 import { useServices } from "../../../shell/services";
 import { useStore } from "../../../shell/store";
+import { lobbyText } from "./messages/lobby";
 
 type Props = {
   games: readonly GameEntry[];
@@ -27,18 +36,19 @@ export const Picker = memo(function Picker({ games: all, count, host, choose, su
   );
   const suggested = games.find((g) => g.slug === suggestion);
   return (
-    <section class="party-games room-picker" aria-label="Game picker">
+    <section class="party-games room-picker" aria-label={lobbyText.picker}>
       <div class="room-heading">
-        <h2>{host ? "Pick a game" : "Suggest a game"}</h2>
+        <h2>{host ? lobbyText.pickGame : lobbyText.suggestGame}</h2>
         <small aria-live="polite">
-          {list.length === 1 ? "1 game" : list.length + " games"}
-          {count > 1 ? " for " + count : ""}
+          {count > 1
+            ? plural(lobbyText.gamesFor, list.length, { players: count })
+            : plural(lobbyText.games, list.length)}
         </small>
         <GameSearch games={games} choose={(slug) => choose(choice.parse(slug))} />
       </div>
       {!host && (
         <div role="status">
-          {suggested ? "Suggested · " + suggested.name : "Tap a game to suggest it to the host."}
+          {suggested ? fill(lobbyText.suggested, { game: suggested.name }) : lobbyText.tapSuggest}
         </div>
       )}
       <div class="room-filters">
@@ -50,32 +60,28 @@ export const Picker = memo(function Picker({ games: all, count, host, choose, su
             setFilter("all");
           }}
         >
-          All
+          {lobbyText.all}
         </button>
         <button type="button" aria-pressed={stars} onClick={() => setStars(!stars)}>
-          Favourites
+          {lobbyText.favourites}
         </button>
         <select
-          aria-label="Game types"
+          aria-label={lobbyText.types}
           value={filter}
           onChange={(e) =>
             setFilter(ARCHETYPES.find((a) => a.id === e.currentTarget.value)?.id ?? "all")
           }
         >
-          <option value="all">All types</option>
+          <option value="all">{lobbyText.allTypes}</option>
           {ARCHETYPES.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.label}
+              {kindText[a.id]}
             </option>
           ))}
         </select>
       </div>
       {!list.length && (
-        <div role="status">
-          {stars
-            ? "No matching favourites. Tap a heart to save a game."
-            : "No matching games. Try another filter."}
-        </div>
+        <div role="status">{stars ? lobbyText.noFavourites : lobbyText.noMatches}</div>
       )}
       <GameGrid games={list} testId="catalog" choose={(slug) => choose(choice.parse(slug))} />
     </section>

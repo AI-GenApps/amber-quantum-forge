@@ -3,8 +3,10 @@ import { otherSeat } from "@web-games/two-player-core";
 import type { ChessAction, ChessView } from "@web-games/two-player-core/games/74-chess";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { TurnPrompt } from "../../layout";
-import { sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { sideText, turnText } from "../../shell/seats";
 import { ChessBoard, ownerOf, PIECE_NAMES } from "./ChessBoard";
 import {
   chessLayout,
@@ -13,15 +15,23 @@ import {
   squareName,
   tileOrigin,
 } from "./geometry";
+import { text } from "./messages";
 import { PieceIcon } from "./PieceGlyph";
 import { PromotionChooser } from "./PromotionChooser";
 import { useChessInput } from "./useChessInput";
 import "./chess.css";
 
-const DRAW_TEXT: Readonly<Record<string, string>> = {
-  threefold: "Draw, same position thrice",
-  "fifty-move": "Draw, fifty quiet moves",
-  "insufficient-material": "Draw, too few pieces",
+const drawText = (reason: string): string => {
+  switch (reason) {
+    case "threefold":
+      return text.threefold;
+    case "fifty-move":
+      return text.fiftyMove;
+    case "insufficient-material":
+      return text.fewPieces;
+    default:
+      return seatText.draw;
+  }
 };
 
 /** The line above a seat's board. */
@@ -31,14 +41,17 @@ export const statusText = (
   const { seat, view, phase, isBot, mode } = props;
   const { status } = view;
   if (view.winner === "draw") {
-    return status.kind === "draw" ? (DRAW_TEXT[status.reason] ?? "Draw") : "Stalemate, draw";
+    return status.kind === "draw" ? drawText(status.reason) : text.stalemate;
   }
   if (view.winner !== null) {
-    return `Checkmate, ${sideSays(mode, view.winner, "win", "wins").replace(/^(You|Bot)/, (w) => w.toLowerCase())}`;
+    const other = mode === "bot" ? text.mateBot : text.mate;
+    return sideText(mode, view.winner, text.mateYou, other);
   }
-  if (phase !== "playing") return "Get ready";
-  const check = status.kind === "check" ? "Check! " : "";
-  if (view.turn === seat) return isBot ? `${check}Thinking...` : `${check}Your move`;
+  if (phase !== "playing") return text.getReady;
+  if (view.turn === seat) {
+    const line = isBot ? text.thinking : seatText.yourMove;
+    return status.kind === "check" ? fill(text.check, { status: line }) : line;
+  }
   return turnText(mode, seat, view.turn);
 };
 
@@ -134,14 +147,22 @@ export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
               const label =
                 piece === 0
                   ? squareName(square)
-                  : `${squareName(square)}, ${ownerOf(view, piece) === "p1" ? "red" : "blue"} ${PIECE_NAMES[pieceType(piece)]}`;
+                  : fill(text.pieceAt, {
+                      square: squareName(square),
+                      side: ownerOf(view, piece) === "p1" ? text.red : text.blue,
+                      piece: text.pieces[pieceType(piece) as keyof typeof text.pieces],
+                    });
               return (
                 <button
                   key={square}
                   type="button"
                   class="chs__key"
                   data-testid={`chs-key-${seat}-${squareName(square)}`}
-                  aria-label={input.selected === null ? `Pick up ${label}` : `Move to ${label}`}
+                  aria-label={
+                    input.selected === null
+                      ? fill(text.pickUp, { piece: label })
+                      : fill(text.moveTo, { square: label })
+                  }
                   style={{
                     left: `${at.x}px`,
                     top: `${at.y}px`,

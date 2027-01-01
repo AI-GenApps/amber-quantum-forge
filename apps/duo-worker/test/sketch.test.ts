@@ -134,7 +134,7 @@ test("private word, choices, close feedback and guesses never reach other phones
       await sketch(host, { pick });
       check();
       await sketch(guest, { guess: word + "x" });
-      expect(out[1]?.join("")).toContain("Very close!");
+      expect(out[1]?.join("")).toContain('"feedback":"close"');
       at(now + 500);
       await sketch(guest, { guess: "hiddenWrongGuess" });
       await sketch(watcher, { guess: word });
@@ -149,7 +149,7 @@ test("private word, choices, close feedback and guesses never reach other phones
         for (const raw of frames) {
           const msg = JSON.parse(raw);
           expect(raw).not.toContain("hiddenWrongGuess");
-          if (i !== 1) expect(raw).not.toContain("Very close!");
+          if (i !== 1) expect(raw).not.toContain('"feedback":"close"');
           if (msg.type === "ink") expect(inkFrame.parse(msg).ops).not.toContain(42);
           if (i !== 0)
             for (const card of opts) expect(raw).not.toContain(JSON.stringify(card.names[0]));

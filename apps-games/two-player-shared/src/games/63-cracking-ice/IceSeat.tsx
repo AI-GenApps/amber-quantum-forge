@@ -17,6 +17,7 @@ import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { opponentName, sideName } from "../../shell/seats";
 import { IceTile, RingPad, SEAT_COLOUR, Seal } from "./art";
+import { text } from "./messages";
 import "./ice.css";
 import {
   captionFor,
@@ -161,11 +162,7 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={
-          online
-            ? "Full ice floor with both seal pups"
-            : "Your half of the ice floor with your seal pup at the bottom"
-        }
+        aria-label={online ? text.floorFull : text.floorHalf}
       >
         <rect
           class="ice__water"
@@ -251,7 +248,7 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         }
         data-testid={`ice-reach-${seat}`}
       >
-        <span class="duo-hud__label">Reachable tiles: </span>
+        <span class="duo-hud__label">{text.reachable} </span>
         <span style={{ color: seat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}>
           {sideName(mode, seat)} {view.reach[seat]}
         </span>

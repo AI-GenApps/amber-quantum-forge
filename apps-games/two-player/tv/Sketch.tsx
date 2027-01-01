@@ -5,6 +5,8 @@ import {
   type View,
 } from "../../two-player-shared/src/games/121-sketch-guess/Canvas";
 import { Clue } from "../../two-player-shared/src/games/121-sketch-guess/Clue";
+import { text } from "../../two-player-shared/src/games/121-sketch-guess/messages";
+import { fill } from "../../two-player-shared/src/i18n";
 import { sketchSocket } from "./connect";
 import "./sketch.css";
 export function Sketch({
@@ -35,36 +37,39 @@ export function Sketch({
         <div class="tv-play">
           {result ? (
             <>
-              <b>Final scores</b>
+              <b>{text.final}</b>
               <div class="tv-card tv-yellow tv-win">{result}</div>
-              <span class="sk-top">{Math.max(...v.rows.map((r) => r.points))} points</span>
+              <span class="sk-top">
+                {fill(text.points, { n: Math.max(...v.rows.map((r) => r.points)) })}
+              </span>
             </>
           ) : v.phase === "waiting" ? (
-            "Waiting for two players online"
+            text.waiting
           ) : (
-            name(v.drawer) + " is choosing a word…"
+            fill(text.isChoosing, { name: name(v.drawer) })
           )}
         </div>
       )}
       <div class="tv-panel">
         <header>
-          <b>Sketch &amp; Guess</b>
+          <b>{text.title}</b>
           {children}
         </header>
         <div class="sk-caption">
           <span>
             {result ? (
-              "Last word"
+              text.lastWord
             ) : (
               <>
-                {v.round}/{v.rows.length * 2} · {name(v.drawer)} {reveal ? "drew" : "draws"}
+                {v.round}/{v.rows.length * 2} ·{" "}
+                {fill(reveal ? text.drew : text.draws, { name: name(v.drawer) })}
               </>
             )}
           </span>
           {!result && <Clock view={v} />}
         </div>
         <Clue view={v} />
-        {v.skipped && <b>Drawer offline · No points</b>}
+        {v.skipped && <b>{text.skipped}</b>}
         {[...v.rows]
           .sort((a, b) => b.points - a.points)
           .map((r) => (
@@ -85,9 +90,9 @@ export function Sketch({
                   : reveal
                     ? "+" + r.gain
                     : r.seat === v.drawer
-                      ? "Artist"
+                      ? text.artist
                       : r.solved
-                        ? "✓ Got it"
+                        ? text.gotIt
                         : "—"}
               </span>
               <strong>{r.points}</strong>

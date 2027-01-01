@@ -2,10 +2,13 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { DropAction, HopView } from "@web-games/two-player-core/games/61-block-hop";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Backdrop, Block, CX, Dust, Hero, StarBurst, TowerBase } from "./HopArt";
+import { text } from "./messages";
 import "./blockHop.css";
 import {
   BLOCK_H,
@@ -40,12 +43,12 @@ const stateOf = (view: HopView, seat: Props["seat"]): "open" | "won" | "lost" | 
 const labelOf = (props: Props, stunned: boolean): string => {
   const { view, seat, phase, mode, isBot } = props;
   const state = stateOf(view, seat);
-  if (state === "won") return "Tallest tower!";
-  if (state === "lost") return `${opponentName(mode, seat)} stacked more`;
-  if (state === "draw") return "Dead heat";
-  if (phase === "countdown") return "Get ready";
-  if (stunned) return "Dizzy!";
-  return isBot ? "Bot drops here" : "Tap to drop the block";
+  if (state === "won") return text.tallest;
+  if (state === "lost") return fill(text.stackedMore, { name: opponentName(mode, seat) });
+  if (state === "draw") return playText.deadHeat;
+  if (phase === "countdown") return playText.getReady;
+  if (stunned) return text.dizzy;
+  return isBot ? text.botDrops : text.tap;
 };
 
 /** One seat of Block Hop: its own tower upright, a slider block above it and a big tap pad. */
@@ -98,7 +101,7 @@ export function HopSeat(props: Props) {
   const topCentre = CX + (t.blocks[0]?.x ?? 0);
   const baseTop = TOP_Y + t.blocks.length * BLOCK_H;
   const fresh = since !== null && since < FLASH_TICKS ? since : null;
-  const flash = t.kind === null ? null : { perfect: "PERFECT +3", trim: "+1", miss: "-1" }[t.kind];
+  const flash = t.kind === null ? null : { perfect: text.perfect, trim: "+1", miss: "-1" }[t.kind];
 
   return (
     <div
@@ -120,7 +123,7 @@ export function HopSeat(props: Props) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your tower is ${pad.height} blocks high with ${pad.points} points`}
+        aria-label={fill(text.tower, { blocks: pad.height, points: pad.points })}
       >
         <Backdrop seat={seat} />
         <g transform={`translate(0 ${-land.shift})`}>
@@ -211,7 +214,7 @@ export function HopSeat(props: Props) {
           </text>
         ) : null}
       </svg>
-      <GameScore label="Points" value={pad.points} data-testid={`hop-points-${seat}`} />
+      <GameScore label={playText.points} value={pad.points} data-testid={`hop-points-${seat}`} />
       <GameScore
         label={opponentName(props.mode, seat)}
         value={view.pads[rival].points}

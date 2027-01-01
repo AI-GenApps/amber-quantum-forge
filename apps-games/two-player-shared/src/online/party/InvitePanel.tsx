@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import { notify } from "../../shell/notifications";
 import { qrImage } from "../qr";
+import { partyText } from "./messages/party";
 import type { Session } from "./session";
 
 export function InvitePanel({
@@ -27,7 +29,7 @@ export function InvitePanel({
           if (live) setQR(url);
         })
         .catch(() => {
-          if (live) s.fail("Couldn’t create the code. Try again.");
+          if (live) s.fail(partyText.codeFailed);
         });
     return () => {
       live = false;
@@ -36,20 +38,22 @@ export function InvitePanel({
   if (!r || !s.host || r.members.length >= r.limit) return null;
   return (
     <section class="party-invite" id={settings ? undefined : "room-invite"}>
-      {lobby && <strong>{link ? "Scan to join" : "Invite a friend"}</strong>}
+      {lobby && <strong>{link ? partyText.scanToJoin : partyText.inviteFriend}</strong>}
       <p>
         {link
-          ? "Code expires in " + Math.max(0, Math.ceil((r.inviteUntil - Date.now()) / 1000)) + "s"
+          ? fill(partyText.codeExpires, {
+              n: Math.max(0, Math.ceil((r.inviteUntil - Date.now()) / 1000)),
+            })
           : r.inviteUntil > Date.now()
-            ? "Replace the link to share from this phone."
-            : "Code locked or expired"}
+            ? partyText.replaceToShare
+            : partyText.codeLocked}
       </p>
       {link && (
         <>
-          {qr && <img src={qr} alt="Scan to join the room" />}
+          {qr && <img src={qr} alt={partyText.scanRoom} />}
           <input
             ref={input}
-            aria-label="Invitation link"
+            aria-label={partyText.invitationLink}
             readOnly
             value={link}
             onFocus={(e) => e.currentTarget.select()}
@@ -62,13 +66,13 @@ export function InvitePanel({
                 try {
                   await navigator.clipboard.writeText(link);
                   setCopied(true);
-                  notify({ id: "duo-copy", text: "Invitation link copied", tone: "success" });
+                  notify({ id: "duo-copy", text: partyText.linkCopied, tone: "success" });
                 } catch {
                   input.current?.select();
                 }
               }}
             >
-              {copied ? "Copied" : "Copy link"}
+              {copied ? partyText.copied : partyText.copyLink}
             </button>
             {typeof navigator.share === "function" && (
               <button
@@ -78,7 +82,7 @@ export function InvitePanel({
                   void navigator.share({ url: link }).catch(() => input.current?.select())
                 }
               >
-                Share
+                {partyText.share}
               </button>
             )}
             {!lobby && !s.savedRoom && (
@@ -87,10 +91,10 @@ export function InvitePanel({
                 class="duo-button"
                 onClick={() => {
                   s.act("lock");
-                  notify({ id: "duo-lock", text: "Invitation locked", tone: "info" });
+                  notify({ id: "duo-lock", text: partyText.inviteLocked, tone: "info" });
                 }}
               >
-                Lock invite
+                {partyText.lockInvite}
               </button>
             )}
           </div>
@@ -103,10 +107,10 @@ export function InvitePanel({
         onClick={() => {
           s.act("rotate");
           if (!s.savedRoom)
-            notify({ id: "duo-rotate", text: "New invitation code ready", tone: "success" });
+            notify({ id: "duo-rotate", text: partyText.newCodeReady, tone: "success" });
         }}
       >
-        {settings ? "Replace link" : "New code"}
+        {settings ? partyText.replaceLink : partyText.newCode}
       </button>
     </section>
   );

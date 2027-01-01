@@ -1,6 +1,8 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { FleetHuntView } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { fill } from "../../i18n";
 import type { FleetLayout } from "./layout";
+import { text } from "./messages";
 import { Sea } from "./Sea";
 
 /** The half that must show nothing while the rival plays. No grid, no fleet, no shot. */
@@ -11,8 +13,8 @@ export function Cover({ seat, layout, name }: { seat: Seat; layout: FleetLayout;
       data-testid={`fh-cover-${seat}`}
       style={{ top: `${layout.gridTop}px`, height: `${layout.gridSize}px` }}
     >
-      <p class="fh-cover__big">Look away</p>
-      <p class="fh-cover__small">{name} is playing</p>
+      <p class="fh-cover__big">{text.lookAway}</p>
+      <p class="fh-cover__small">{fill(text.playing, { name })}</p>
     </div>
   );
 }
@@ -60,9 +62,9 @@ export function BotPanel({
       data-testid={`fh-bot-${seat}`}
       style={{ top: `${layout.gridTop}px`, height: `${layout.gridSize}px` }}
     >
-      <p class="fh-bot__big">{view.phase === "placement" ? "Hiding its fleet" : "Hunting"}</p>
+      <p class="fh-bot__big">{view.phase === "placement" ? text.hiding : text.hunting}</p>
       <p class="fh-bot__small" data-testid={`fh-bot-count-${seat}`}>
-        Ships sunk by the bot: {view.sunk.length} of 4
+        {fill(text.botSunk, { count: view.sunk.length })}
       </p>
     </div>
   );

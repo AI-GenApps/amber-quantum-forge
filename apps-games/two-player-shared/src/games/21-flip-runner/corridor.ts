@@ -11,7 +11,10 @@ import {
   type ViewZone,
   type Wall,
 } from "@web-games/two-player-core/games/21-flip-runner";
-import { sideName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { sideName, sideText, subjectName } from "../../shell/seats";
+import { text } from "./messages";
 
 /** The corridor is drawn in these units: 480 tall, the runner's back at y 440 and zones coming in from the top haze. */
 export const VIEW_H = 480;
@@ -99,13 +102,16 @@ export const runLabel = (
   const state = runState(view);
   if (state === "won") {
     const other = view.you === "p1" ? "p2" : "p1";
-    return sideSays(mode, view.you, "outrun them", `outruns ${sideName(mode, other)}`);
+    const name = sideName(mode, view.you);
+    return name === seatText.you
+      ? text.youOutrun
+      : fill(text.outruns, { name, other: subjectName(mode, other) });
   }
-  if (state === "lost") return "Knocked out";
-  if (state === "draw") return "Both out";
-  if (!view.alive) return sideSays(mode, view.you, "are out", "is out");
-  if (isBot) return "Bot runs here";
-  return countdown || view.tick < 90 ? "Tap to flip walls" : "Tap anywhere";
+  if (state === "lost") return text.knockedOut;
+  if (state === "draw") return text.bothOut;
+  if (!view.alive) return sideText(mode, view.you, text.youAreOut, text.isOut);
+  if (isBot) return text.botRuns;
+  return countdown || view.tick < 90 ? text.tapFlip : text.tapAnywhere;
 };
 
 /** Zones the drawing needs: nothing past what the core says is in sight. */

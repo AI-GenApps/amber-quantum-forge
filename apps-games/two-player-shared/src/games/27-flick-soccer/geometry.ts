@@ -11,6 +11,8 @@ import {
   PITCH_W,
   REGULATION_FLICKS,
 } from "@web-games/two-player-core/games/27-flick-soccer";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** Seat colours, the same coral and blue the shell uses. */
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
@@ -107,9 +109,15 @@ export const flickLabel = (view: FlickView, seat: Seat): string => {
   const used = view.flicks[seat];
   const next = view.myTurn ? 1 : 0;
   if (used >= REGULATION_FLICKS) {
-    return `Extra ${Math.min(used - REGULATION_FLICKS + next, EXTRA_FLICKS)}/${EXTRA_FLICKS}`;
+    return fill(text.extra, {
+      n: Math.min(used - REGULATION_FLICKS + next, EXTRA_FLICKS),
+      total: EXTRA_FLICKS,
+    });
   }
-  return `Flick ${Math.min(used + next, REGULATION_FLICKS)}/${REGULATION_FLICKS}`;
+  return fill(text.flick, {
+    n: Math.min(used + next, REGULATION_FLICKS),
+    total: REGULATION_FLICKS,
+  });
 };
 
 const _PITCH = { width: PITCH_W, height: PITCH_H } as const;

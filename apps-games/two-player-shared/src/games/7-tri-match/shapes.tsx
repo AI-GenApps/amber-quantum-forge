@@ -3,6 +3,9 @@ import {
   type CardId,
   featuresOf,
 } from "@web-games/two-player-core/games/7-tri-match";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
+import { text } from "./messages";
 
 /** Drawing units of a card face: 50 wide, 64 tall. */
 export const FACE_W = 50;
@@ -92,6 +95,10 @@ export function CardFaceArt({ card, scope }: { card: CardId; scope: string }) {
 /** A card named in words, for assistive tools and tests: "2 striped teal stars". */
 export const cardLabel = (card: CardId): string => {
   const f = featuresOf(card);
-  const shape = f.shape === "star" ? "star" : f.shape;
-  return `${f.count} ${f.fill} ${f.tint} ${shape}${f.count > 1 ? "s" : ""}`;
+  return fill(text.card, {
+    count: f.count,
+    fill: text.fills[f.fill],
+    tint: text.tints[f.tint],
+    shape: plural(text.shapes[f.shape], f.count),
+  });
 };

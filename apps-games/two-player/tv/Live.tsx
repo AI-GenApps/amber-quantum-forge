@@ -4,11 +4,12 @@ import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { GameModule } from "../../two-player-shared/src/catalog";
 import { createParticleSystem, createShake } from "../../two-player-shared/src/feel";
-import {
-  PICK_NAME,
-  Pictogram,
-} from "../../two-player-shared/src/games/37-rock-paper-scissors/Pictogram";
+import { text as pickText } from "../../two-player-shared/src/games/37-rock-paper-scissors/messages";
+import { Pictogram } from "../../two-player-shared/src/games/37-rock-paper-scissors/Pictogram";
+import { fill } from "../../two-player-shared/src/i18n";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import { preloadGame } from "../../two-player-shared/src/online/loader";
+import { seatText } from "../../two-player-shared/src/shell/messages/seats";
 import { across, arenaScore, audienceView, paired as hasLanes, locked, progress } from "./arena";
 import { watchPicture } from "./pictures";
 import "./live.css";
@@ -85,12 +86,12 @@ function Drawing({ frame: f }: { frame: PictureFrame }) {
               </div>
               <b>
                 {pick
-                  ? PICK_NAME[pick]
+                  ? pickText.picks[pick]
                   : f.view.revealed
-                    ? "Missed"
+                    ? tvText.missed
                     : f.view.locked[i]
-                      ? "Chosen"
-                      : "Choosing"}
+                      ? tvText.chosen
+                      : tvText.choosingPick}
               </b>
             </div>
           );
@@ -132,16 +133,16 @@ function Drawing({ frame: f }: { frame: PictureFrame }) {
 function label(f: PictureFrame, side: "p1" | "p2") {
   switch (f.game) {
     case "air-hockey":
-      return [f.scores[side], "Goals"];
+      return [f.scores[side], tvText.goals];
     case "mini-soccer":
-      return [f.view.goals[side === "p1" ? "own" : "rival"], "Goals"];
+      return [f.view.goals[side === "p1" ? "own" : "rival"], tvText.goals];
     case "circuit-cars":
-      return [f.view[side === "p1" ? "me" : "rival"].lap, "Lap of 7"];
+      return [f.view[side === "p1" ? "me" : "rival"].lap, fill(tvText.lapOf, { total: 7 })];
     case "track-racers":
-      return [Math.min(3, f.view.cars[side].laps + 1), "Lap of 3"];
+      return [Math.min(3, f.view.cars[side].laps + 1), fill(tvText.lapOf, { total: 3 })];
     case "pool-8":
     case "carrom":
-      return [f.view.left[side], f.game === "carrom" ? "Pucks left" : "Balls left"];
+      return [f.view.left[side], f.game === "carrom" ? tvText.pucksLeft : tvText.ballsLeft];
     default:
       return arenaScore(f, side);
   }
@@ -168,20 +169,20 @@ export function Live({
           <b>{title}</b>
           {children}
         </header>
-        {result || (room.paused ? "Paused" : "Waiting for play…")}
+        {result || (room.paused ? tvText.paused : tvText.waitingForPlay)}
       </div>
     );
   const seats = result ? room.last?.players : room.players;
   const status = room.paused
-    ? "Paused"
+    ? tvText.paused
     : f.phase === "countdown"
-      ? "Starts in " + Math.ceil(f.countdown / 60)
+      ? fill(tvText.startsIn, { n: Math.ceil(f.countdown / 60) })
       : f.game === "mini-soccer"
         ? f.view.overtime
-          ? "Golden goal"
-          : Math.ceil(f.view.timeLeft) + " s left"
+          ? tvText.goldenGoal
+          : fill(tvText.secondsLeft, { n: Math.ceil(f.view.timeLeft) })
         : f.game === "circuit-cars"
-          ? Math.ceil(f.view.left / 60) + " s left"
+          ? fill(tvText.secondsLeft, { n: Math.ceil(f.view.left / 60) })
           : progress(f);
   return (
     <section
@@ -224,10 +225,10 @@ export function Live({
               </span>
               <div>
                 <b class="tv-cut">
-                  {room.members.find((m) => m.seat === seats?.[i])?.name ?? "Former player"}
+                  {room.members.find((m) => m.seat === seats?.[i])?.name ?? tvText.formerPlayer}
                 </b>
                 <small>
-                  {i ? "Blue" : "Red"} · {locked(f, side) ? "Locked ✓" : unit}
+                  {i ? seatText.blue : seatText.red} · {locked(f, side) ? tvText.locked : unit}
                 </small>
               </div>
               <strong>{value}</strong>

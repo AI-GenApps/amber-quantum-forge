@@ -1,7 +1,9 @@
 import { Component, type ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { findGame, type GameModule, loadGame } from "../catalog";
+import { fill } from "../i18n";
 import { readSave, type Save } from "./checkpoint";
+import { matchText } from "./messages/match";
 import { Match } from "./PlayScreen";
 import type { PlayParams } from "./routes";
 import { StatusView } from "./StatusView";
@@ -18,7 +20,7 @@ class SafeMatch extends Component<
   render() {
     return this.state.failed ? (
       <button class="duo-button" type="button" onClick={this.props.back}>
-        Couldn’t restore this match. Back to games
+        {matchText.cannotRestore}
       </button>
     ) : (
       this.props.children
@@ -32,7 +34,7 @@ export function PlayScreen(params: PlayParams) {
   useEffect(() => {
     const entry = findGame(s.games, params.slug) ?? findGame(s.sandbox, params.slug);
     if (!entry || entry.roomOnly) {
-      set(`No game called "${params.slug}".`);
+      set(fill(matchText.noGame, { game: params.slug }));
       return;
     }
     let live = true;
@@ -41,7 +43,7 @@ export function PlayScreen(params: PlayParams) {
         if (live) set(save ? { game, save } : { game });
       })
       .catch(() => {
-        if (live) set("Couldn’t open this match. Start again from the game page.");
+        if (live) set(matchText.cannotOpen);
       });
     return () => {
       live = false;
@@ -63,7 +65,7 @@ export function PlayScreen(params: PlayParams) {
       {loaded ? (
         <p role="alert">{loaded}</p>
       ) : (
-        <StatusView label="Preparing match" detail="Loading board and rules…" />
+        <StatusView label={matchText.preparing} detail={matchText.loading} />
       )}
       {loaded && s.prepareArt && (
         <button
@@ -74,12 +76,12 @@ export function PlayScreen(params: PlayParams) {
             retry(attempt + 1);
           }}
         >
-          Retry
+          {matchText.retry}
         </button>
       )}
       {loaded && (
         <button type="button" class="duo-button" onClick={back}>
-          Back to games
+          {matchText.back}
         </button>
       )}
     </section>

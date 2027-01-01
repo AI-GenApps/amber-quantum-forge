@@ -1,10 +1,5 @@
 import type { Pick } from "@web-games/two-player-core/games/37-rock-paper-scissors";
-
-export const PICK_NAME: Readonly<Record<Pick, string>> = {
-  rock: "Pebble",
-  paper: "Sheet",
-  scissors: "Shears",
-};
+import { text } from "./messages";
 
 export interface PictogramProps {
   pick: Pick;
@@ -24,7 +19,7 @@ export function Pictogram({ pick, size = 56 }: PictogramProps) {
       width={size}
       height={size}
       role="img"
-      aria-label={PICK_NAME[pick]}
+      aria-label={text.picks[pick]}
       data-pick={pick}
     >
       {pick === "rock" ? (

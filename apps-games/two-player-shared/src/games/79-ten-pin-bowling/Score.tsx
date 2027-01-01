@@ -27,9 +27,12 @@ function Row({
   return (
     <g data-testid={`row-${who}`} data-total={view.totals[who]}>
       <circle cx="12" cy={y + ROW_H / 2} r="5" class={`bw-dot bw-dot--${who}`} />
-      <text x="22" y={y + 16} class="bw-row__label">
-        {label}
-      </text>
+      {/* A longer name would run into the frames, so the coloured dot stands for it. */}
+      {label.length > 5 ? null : (
+        <text x="22" y={y + 16} class="bw-row__label">
+          {label}
+        </text>
+      )}
       {cards.map((card, index) => {
         const x = BOX_X + index * (BOX_W + 3);
         const live = rolling === index;

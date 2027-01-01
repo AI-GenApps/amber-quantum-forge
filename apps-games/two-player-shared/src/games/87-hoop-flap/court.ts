@@ -6,6 +6,10 @@ import {
   COURT_W,
   type HoopView,
 } from "@web-games/two-player-core/games/87-hoop-flap";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 /** The drawing is the court plus a floor band under it. */
 const FLOOR_H = 10;
@@ -50,17 +54,17 @@ export const labelFor = (
   view: Pick<HoopView, "winner" | "you">,
   phase: MatchPhase,
   isBot: boolean,
-  rival = "Blue",
+  rival: string = seatText.blue,
 ): Label => {
-  if (view.winner === "draw") return { text: "Dead heat", tone: "plain" };
+  if (view.winner === "draw") return { text: playText.deadHeat, tone: "plain" };
   if (view.winner !== null) {
     return view.winner === view.you
-      ? { text: `First to ${BASKETS_TO_WIN}!`, tone: "won" }
-      : { text: `${rival} got there first`, tone: "lost" };
+      ? { text: fill(messageText.first, { goal: BASKETS_TO_WIN }), tone: "won" }
+      : { text: fill(playText.gotThereFirst, { name: rival }), tone: "lost" };
   }
-  if (isBot) return { text: "Bot flaps here", tone: "plain" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: "Tap to flap", tone: "plain" };
+  if (isBot) return { text: messageText.botFlaps, tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: messageText.flap, tone: "plain" };
 };
 
 export const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");

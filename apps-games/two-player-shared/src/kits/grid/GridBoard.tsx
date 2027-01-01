@@ -2,6 +2,8 @@ import type { Board, Coord } from "@web-games/two-player-core/kits/grid";
 import { cellAt, coordKey, sameCoord } from "@web-games/two-player-core/kits/grid";
 import type { ComponentChildren } from "preact";
 import "./grid.css";
+import { fill } from "../../i18n";
+import { gridText } from "../messages/grid";
 
 /** Side of one cell in the board's own drawing units. `renderCell` draws inside 0 to CELL. */
 export const CELL = 100;
@@ -32,7 +34,8 @@ export interface GridBoardProps<T> {
   testId?: string;
 }
 
-const defaultCellLabel = (_: unknown, at: Coord): string => `Row ${at.y + 1}, column ${at.x + 1}`;
+const defaultCellLabel = (_: unknown, at: Coord): string =>
+  fill(gridText.cell, { row: at.y + 1, column: at.x + 1 });
 
 /**
  * An SVG grid with a drawn piece layer, highlights and one tap target per active cell. It is
@@ -47,7 +50,7 @@ export function GridBoard<T>({
   onCellTap,
   disabled = false,
   checker = true,
-  label = "Board",
+  label = gridText.board,
   cellLabel = defaultCellLabel,
   testId = "grid-board",
 }: GridBoardProps<T>) {

@@ -2,7 +2,6 @@ import { neutralTheme } from "@web-games/kit";
 import type { ThemeId } from "./registry";
 
 function palette(
-  name: string,
   font: string,
   background: string,
   surface: string,
@@ -18,7 +17,6 @@ function palette(
 ) {
   const players = [p1, p2, ...extra];
   return {
-    name,
     font,
     background,
     surface,
@@ -61,7 +59,6 @@ function palette(
 }
 export const palettes = {
   pop: palette(
-    "Pop",
     "Lilita One",
     "#fff4d8",
     "#fffdf6",
@@ -76,7 +73,6 @@ export const palettes = {
     "3px 4px 0 #221c2e",
   ),
   rush: palette(
-    "Rush",
     "Chakra Petch",
     "#101318",
     "#23282f",
@@ -91,7 +87,6 @@ export const palettes = {
     "inset 4px 0 #c4ff24",
   ),
   club: palette(
-    "Club",
     "Young Serif",
     "#123e34",
     "#235448",
@@ -106,7 +101,6 @@ export const palettes = {
     "inset 0 0 0 3px #235448,inset 0 0 0 4px #bd995d,0 4px 0 #082b20",
   ),
   puff: palette(
-    "Puff",
     "Fredoka",
     "#eaeef7",
     "#f8faff",
@@ -121,7 +115,6 @@ export const palettes = {
     "inset 0 3px 1px white,0 5px 0 #c7d0e7,0 9px 16px #56648c30",
   ),
   byte: palette(
-    "Byte",
     "Bungee",
     "#211544",
     "#382469",

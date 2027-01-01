@@ -6,7 +6,8 @@ import {
   SEA_W,
   type ShieldView,
 } from "@web-games/two-player-core/games/41-shield-fleet";
-import { sidePossessive } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { text as gameText } from "./messages";
 
 /** How far the middle of the sea sits above the region: none, so no ball is lost under the score bar. */
 export const STRIP_HALF = 0;
@@ -97,10 +98,17 @@ export const captionFor = (
   mode: MatchMode = isBot ? "bot" : "friend",
 ): Caption => {
   const result = resultFor(view, seat);
-  if (result === "won") return { text: `${sidePossessive(mode, seat)} fleet wins!`, tone: "good" };
+  if (result === "won")
+    return {
+      text: sideText(mode, seat, gameText.yourFleetWinsBang, gameText.fleetWinsBang),
+      tone: "good",
+    };
   if (result === "lost")
-    return { text: `${sidePossessive(mode, other(seat))} fleet wins`, tone: "bad" };
-  if (result === "draw") return { text: "A drawn battle", tone: "plain" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: isBot ? "Bot defends here" : "Slide to block", tone: "plain" };
+    return {
+      text: sideText(mode, other(seat), gameText.yourFleetWins, gameText.fleetWins),
+      tone: "bad",
+    };
+  if (result === "draw") return { text: gameText.drawn, tone: "plain" };
+  if (phase === "countdown") return { text: gameText.getReady, tone: "plain" };
+  return { text: isBot ? gameText.botDefends : gameText.slide, tone: "plain" };
 };

@@ -6,10 +6,13 @@ import {
 } from "@web-games/two-player-core/games/80-cheese-dash";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
+import { seatText } from "../../shell/messages/seats";
 import { opponentName } from "../../shell/seats";
 import { CheeseWedge, MouseBody, PawArm, PawStrip, YardFloor } from "./art";
+import { text } from "./messages";
 import "./cheeseDash.css";
 import { frameFor, labelFor, viewBoxOf } from "./frame";
 import { useCheeseFeel } from "./useCheeseFeel";
@@ -81,7 +84,12 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         viewBox={viewBoxOf(online)}
         preserveAspectRatio={online ? "xMidYMid meet" : "xMidYMin meet"}
         role="img"
-        aria-label={`The yard from ${online ? "your" : seat === "p1" ? "Red's" : "Blue's"} side: ${view.scores[seat]} cheese for this side, ${view.scores[rival]} for ${opponentName(mode, seat)}`}
+        aria-label={fill(online ? text.yardYou : text.yardSide, {
+          side: seat === "p1" ? seatText.red : seatText.blue,
+          mine: view.scores[seat],
+          theirs: view.scores[rival],
+          name: opponentName(mode, seat),
+        } as never)}
       >
         <g transform={turned}>
           <YardFloor />
@@ -106,7 +114,7 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
       </svg>
       <GameScore
         class="duo-hud--foot"
-        label="Cheese"
+        label={text.cheese}
         value={view.scores[seat]}
         of={CHEESE_TO_WIN}
         data-testid={`cheese-own-${seat}`}

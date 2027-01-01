@@ -1,14 +1,25 @@
 import type { Choice } from "@repo/duo-protocol/party";
+import { messages } from "../i18n";
 import type { GameModule } from "./module";
 
 export const ARCHETYPES = [
-  { id: "GT", label: "Grid" },
-  { id: "CD", label: "Cards & dice" },
-  { id: "RP", label: "Physics" },
-  { id: "RT", label: "Reaction" },
-  { id: "AS", label: "Aim" },
-  { id: "OT", label: "Other" },
+  { id: "GT" },
+  { id: "CD" },
+  { id: "RP" },
+  { id: "RT" },
+  { id: "AS" },
+  { id: "OT" },
 ] as const;
+
+/** What players read for each archetype. */
+export const kindText = messages("catalog/types", {
+  GT: "Grid",
+  CD: "Cards & dice",
+  RP: "Physics",
+  RT: "Reaction",
+  AS: "Aim",
+  OT: "Other",
+});
 
 export type ArchetypeId = (typeof ARCHETYPES)[number]["id"];
 
@@ -22,20 +33,19 @@ interface Details {
   id: number;
   /** Folder name after the number: the game lives in `games/<id>-<slug>`. */
   slug: string;
+  /** The name players see: English here, replaced in place by `names.<language>.ts`. */
   name: string;
+  /** The English name while another language is shown, so search finds both. */
+  english?: string;
   archetype: ArchetypeId;
   /** Touch points the game needs on the device at once (one seat can use up to two). */
   minTouchPoints: number;
   hasBot: boolean;
   batch: number;
-  /** One line shown in the catalog list. */
-  blurb: string;
-  /** The rules in a few short sentences, shown on the pre-game card. */
-  rules: string;
-  /**
-   * Three short "How to play" steps (goal, control, how to win). The pre-game card shows these in
-   * place of `rules` when present.
-   */
+  /** Only for games outside the catalog, such as the sandbox; the rest are in `blurbs.ts`. */
+  blurb?: string;
+  /** Only for games outside the catalog; the rest are in `rules.ts` and `instructions.ts`. */
+  rules?: string;
   steps?: readonly [string, string, string];
 }
 export type CatalogEntry =

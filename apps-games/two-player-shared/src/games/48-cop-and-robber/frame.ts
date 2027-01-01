@@ -5,6 +5,7 @@ import {
   ROOM_H,
   ROOM_W,
 } from "@web-games/two-player-core/games/48-cop-and-robber";
+import { text as gameText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full stick, as the rules say. */
@@ -104,19 +105,15 @@ export const captionFor = (
   ended: LegEnd | null,
 ): Caption => {
   if (isBot)
-    return { text: view.role === "robber" ? "Bot robs here" : "Bot patrols here", tone: "plain" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
+    return { text: view.role === "robber" ? gameText.botRobs : gameText.botPatrols, tone: "plain" };
+  if (phase === "countdown") return { text: gameText.getReady, tone: "plain" };
   if (view.phase === "swap") {
-    const next = view.role === "robber" ? "Cop" : "Robber";
-    const what = ended?.caught
-      ? ended.role === "robber"
-        ? "Caught! Coins lost."
-        : "Caught! Coins are yours."
-      : "Time is up.";
-    return { text: `${what} Next you are the ${next}`, tone: "warn" };
+    const time = view.role === "robber" ? gameText.timeNextCop : gameText.timeNextRobber;
+    const caught = ended?.role === "robber" ? gameText.lostNextCop : gameText.wonNextRobber;
+    return { text: ended?.caught ? caught : time, tone: "warn" };
   }
-  if (view.phase === "done") return { text: "All done", tone: "plain" };
+  if (view.phase === "done") return { text: gameText.done, tone: "plain" };
   return view.role === "robber"
-    ? { text: "Robber: grab coins, dodge the light", tone: "go" }
-    : { text: "Cop: catch the robber", tone: "go" };
+    ? { text: gameText.robberGoal, tone: "go" }
+    : { text: gameText.copGoal, tone: "go" };
 };

@@ -9,13 +9,16 @@ import { PuttSeat } from "../8-putt-shot/PuttSeat";
 import type { PuttSkin } from "../8-putt-shot/skin";
 import { Lawn } from "./Lawn";
 import { MiniCourse } from "./MiniCourse";
+import { text } from "./messages";
 import "./golf.css";
 
 /** Mini Golf's look and words on the shared putt seat. */
 const MINI_GOLF_SKIN: PuttSkin = {
   name: "mini",
   config: MINI_GOLF_CONFIG,
-  words: { aim: "Press the ball, pull back", armed: "Lift to putt", score: "points" },
+  get words() {
+    return { aim: text.aim, armed: text.armed, score: "points" as const };
+  },
   Backdrop: Lawn,
   Course: MiniCourse,
   Gizmo: PullGizmo,

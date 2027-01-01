@@ -6,7 +6,10 @@ import {
   TARGET_POINTS,
   type VolleyView,
 } from "@web-games/two-player-core/games/46-crab-volley";
-import { sideName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { resultText } from "../../kits/messages/result";
+import { sideName, sideText } from "../../shell/seats";
+import { text as gameText } from "./messages";
 
 /** The part of the world a seat draws: its own half of the court plus a margin and the net band. */
 export const WORLD = {
@@ -85,14 +88,6 @@ export interface Caption {
   readonly tone: "plain" | "good" | "bad";
 }
 
-const REASON: Readonly<Record<string, string>> = {
-  landed: "It landed in",
-  "own-half": "It dropped in its own half",
-  out: "It went out of the lines",
-  net: "It hit the net",
-  serve: "The serve was too slow",
-};
-
 /** What a seat's caption says: the end of the match, the last point and the serve. */
 export const captionFor = (
   view: VolleyView,
@@ -102,26 +97,28 @@ export const captionFor = (
   mode: MatchMode = isBot ? "bot" : "friend",
 ): Caption => {
   const winner = winnerOf(view);
-  if (winner === "draw") return { text: "A drawn match", why: "", tone: "plain" };
+  if (winner === "draw") return { text: gameText.drawn, why: "", tone: "plain" };
   if (winner !== null) {
-    const text = `${sideSays(mode, winner, "win", "wins")}!`;
-    return { text, why: "", tone: winner === seat ? "good" : "bad" };
+    const line = sideText(mode, winner, resultText.youWin, resultText.wins);
+    return { text: line, why: "", tone: winner === seat ? "good" : "bad" };
   }
-  if (phase === "countdown") return { text: "Get ready", why: "", tone: "plain" };
+  if (phase === "countdown") return { text: gameText.getReady, why: "", tone: "plain" };
   if (view.phase === "pause") {
     const serve =
       view.server === seat && !isBot
-        ? "Your serve"
-        : sideSays(mode, view.server, "serve", "serves");
+        ? gameText.yourServe
+        : sideText(mode, view.server, gameText.youServe, gameText.serves);
     if (view.last === null) return { text: serve, why: "", tone: "plain" };
     const mine = view.last.winner === seat;
     return {
-      text: `${mine ? "Point!" : `Point to ${sideName(mode, view.last.winner)}.`} ${serve}`,
-      why: REASON[view.last.reason] ?? "",
+      text: mine
+        ? fill(gameText.point, { serve })
+        : fill(gameText.pointTo, { name: sideName(mode, view.last.winner), serve }),
+      why: (gameText.reasons as Readonly<Record<string, string>>)[view.last.reason] ?? "",
       tone: mine ? "good" : "bad",
     };
   }
-  return { text: isBot ? "Bot plays here" : "Drag to run", why: "", tone: "plain" };
+  return { text: isBot ? gameText.botPlays : gameText.drag, why: "", tone: "plain" };
 };
 
 export const POINT_GOAL = TARGET_POINTS;

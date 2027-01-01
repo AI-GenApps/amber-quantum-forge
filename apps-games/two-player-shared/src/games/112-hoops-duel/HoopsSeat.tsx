@@ -6,8 +6,9 @@ import {
 } from "@web-games/two-player-core/games/112-hoops-duel";
 import { useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sideText, subjectName } from "../../shell/seats";
 import { Ball, Court, Player } from "./Art";
 import { useHoopsFeel } from "./feel";
 import {
@@ -20,6 +21,7 @@ import {
   secondsLeft,
   VB,
 } from "./frame";
+import { text } from "./messages";
 import "./hoops.css";
 import { makeHoopsSink, type StickDraw } from "./stick";
 
@@ -78,7 +80,13 @@ export function HoopsSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.baskets[seat]} baskets, ${sideName(mode, rival)} ${view.baskets[rival]}, first to 5`}
+        aria-label={fill(text.court, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: view.baskets[seat],
+          them: sideName(mode, rival),
+          theirs: view.baskets[rival],
+        })}
       >
         <Court seat={seat} />
         <Player
@@ -115,7 +123,9 @@ export function HoopsSeat(props: Props) {
       <div class="hd__side hd__side--left" style={{ width: margin }} aria-hidden="true">
         <div class="duo-hud duo-hud--inline hd__badge">
           <span class="duo-hud__label">
-            {props.online ? sidePossessive(mode, rival) : sideName(mode, rival)} baskets
+            {props.online
+              ? sideText(mode, rival, text.yourBaskets, text.theirBaskets)
+              : fill(text.sideBaskets, { name: subjectName(mode, rival) })}
           </span>
           <Pips
             baskets={view.baskets[rival]}
@@ -125,7 +135,9 @@ export function HoopsSeat(props: Props) {
         </div>
         <div class="duo-hud duo-hud--inline hd__badge">
           <span class="duo-hud__label">
-            {props.online ? sidePossessive(mode, seat) : sideName(mode, seat)} baskets
+            {props.online
+              ? sideText(mode, seat, text.yourBaskets, text.theirBaskets)
+              : fill(text.sideBaskets, { name: subjectName(mode, seat) })}
           </span>
           <Pips
             baskets={view.baskets[seat]}

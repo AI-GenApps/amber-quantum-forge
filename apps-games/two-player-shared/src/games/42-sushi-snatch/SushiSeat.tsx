@@ -6,19 +6,22 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
-import { DISH_NAMES, DishGlyph, Tray } from "./art";
+import { DishGlyph, Tray } from "./art";
 import { Chopsticks } from "./Chopsticks";
 import { frameAngle, pickDish, reach, ringLayout, ringPoint } from "./layout";
 import "./sushi.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
 const caption = ({ view, phase, mode, isBot, seat }: SeatProps<SushiView, SushiAction>): string => {
-  if (phase === "countdown") return "Get ready";
-  if (view.scores[seat] >= POINTS_TO_WIN) return "Full plate!";
-  if (view.scores[other(seat)] >= POINTS_TO_WIN) return `${opponentName(mode, seat)} ate first`;
-  if (view.locks[seat] > 0) return "Oops, wait";
-  return isBot ? "Bot eats here" : "Tap your food";
+  if (phase === "countdown") return text.getReady;
+  if (view.scores[seat] >= POINTS_TO_WIN) return text.fullPlate;
+  if (view.scores[other(seat)] >= POINTS_TO_WIN)
+    return fill(text.ateFirst, { name: opponentName(mode, seat) });
+  if (view.locks[seat] > 0) return text.wait;
+  return isBot ? text.botEats : text.tapFood;
 };
 
 /** Sound, buzz and sparks for what this seat just ate or missed. */
@@ -96,7 +99,7 @@ export function SushiSeat(props: SeatProps<SushiView, SushiAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="A turntable of sushi dishes, half of it on your side"
+        aria-label={text.turntable}
       >
         <Tray cx={layout.cx} cy={layout.cy} radius={layout.radius} turn={view.rotation} />
         {online && (
@@ -123,7 +126,7 @@ export function SushiSeat(props: SeatProps<SushiView, SushiAction>) {
               data-x={at.x}
               data-y={at.y}
             >
-              <title>{DISH_NAMES[dish.kind]}</title>
+              <title>{text.dishes[dish.kind]}</title>
               <DishGlyph kind={dish.kind} turn={frameAngle(seat, dish.angle) + 90} />
             </g>
           );
@@ -169,7 +172,7 @@ export function SushiSeat(props: SeatProps<SushiView, SushiAction>) {
         ) : null}
       </svg>
       <GameScore
-        label="Points"
+        label={text.points}
         value={view.scores[seat]}
         of={POINTS_TO_WIN}
         data-testid={`sushi-score-${seat}`}

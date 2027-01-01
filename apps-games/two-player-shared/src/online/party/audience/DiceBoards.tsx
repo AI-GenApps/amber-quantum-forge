@@ -1,16 +1,20 @@
 import { SHAPES_SHEET } from "@web-games/two-player-core/games/89-dice-sheet-2";
+import { text as sheetText } from "../../../games/10-dice-sheet/messages";
+import { fill } from "../../../i18n";
+import { plural } from "../../../i18n/format";
 import { color, dice, gold, ink, label, paper, seats, tile, token, type View } from "./art";
+import { boardText } from "./messages/board";
 
 export function sheet(v: View<"dice-sheet-2">, names: string[]) {
   return (
     <>
       {dice(v.dice, 12, v.held, v.changed)}
       {seats.map((side, i) => label(329 + i * 169, 145, names[i]!, 25, color[side], 112))}
-      {SHAPES_SHEET.rows.map(({ name }, row) => (
-        <g key={name} transform={`translate(12 ${158 + row * 39})`}>
+      {SHAPES_SHEET.rows.map(({ key }, row) => (
+        <g key={key} transform={`translate(12 ${158 + row * 39})`}>
           <rect width="576" height="36" rx="8" fill={row % 2 ? "#2d3059" : tile} />
           <text x="12" y="27" fill={paper} font-size="24" font-weight="700">
-            {name}
+            {sheetText.rows[key as keyof typeof sheetText.rows]}
           </text>
           {seats.map((side, i) => {
             const last = v.scored?.row === row && v.scored.seat === side;
@@ -92,14 +96,13 @@ export function backgammon(v: View<"backgammon">, names: string[]) {
           {label(
             300,
             i ? 36 : 579,
-            (Array.from(names[i]!).length > 9
-              ? Array.from(names[i]!).slice(0, 8).join("") + "…"
-              : names[i]) +
-              " · " +
-              v.pips[s] +
-              (v.pips[s] === 1 ? " pip · " : " pips · ") +
-              v.bar[s] +
-              " on bar",
+            plural(boardText.pips, v.pips[s], {
+              name:
+                Array.from(names[i]!).length > 9
+                  ? Array.from(names[i]!).slice(0, 8).join("") + "…"
+                  : names[i]!,
+              bar: v.bar[s],
+            }),
             24,
             color[s],
           )}
@@ -145,19 +148,21 @@ export function backgammon(v: View<"backgammon">, names: string[]) {
         );
       })}
       {dice(v.roll?.dice ?? [0, 0], 264)}
-      {label(105, 309, "Roll", 27)}
+      {label(105, 309, boardText.roll, 27)}
       {label(
         490,
         309,
         v.roll?.blocked
-          ? "Blocked"
+          ? boardText.blocked
           : v.remaining.length
-            ? "Left " +
-              (v.remaining.length > 1 && v.remaining.every((n) => n === v.remaining[0])
-                ? v.remaining[0] + " × " + v.remaining.length
-                : v.remaining.join(" · "))
+            ? fill(boardText.leftDice, {
+                dice:
+                  v.remaining.length > 1 && v.remaining.every((n) => n === v.remaining[0])
+                    ? v.remaining[0] + " × " + v.remaining.length
+                    : v.remaining.join(" · "),
+              })
             : v.landing === "off"
-              ? "Borne off"
+              ? boardText.borneOff
               : "–",
         23,
         gold,

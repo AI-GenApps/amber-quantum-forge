@@ -10,6 +10,7 @@ import { settled } from "../../two-player-shared/src/games/58-mancala/sowing";
 import { DotsBoard } from "../../two-player-shared/src/games/84-dots-and-boxes/DotsBoard";
 import { DiscFace } from "../../two-player-shared/src/games/90-reversi/Disc";
 import { FourBoard } from "../../two-player-shared/src/games/103-four-in-a-row/FourBoard";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import "../../two-player-shared/src/games/103-four-in-a-row/fourInARow.css";
 import "../../two-player-shared/src/games/55-bubble-nim/bubbleNim.css";
 import "../../two-player-shared/src/games/58-mancala/mancala.css";
@@ -81,7 +82,7 @@ function draw(p: Position, lastCell: number | undefined, drop: boolean) {
         <svg
           viewBox={`-6 -6 ${n * 100 + 12} ${n * 100 + 12}`}
           role="img"
-          aria-label={rev ? "Reversi board" : "Tic Tac Toe board"}
+          aria-label={rev ? tvText.reversiBoard : tvText.ticTacToeBoard}
         >
           <rect
             x="-6"

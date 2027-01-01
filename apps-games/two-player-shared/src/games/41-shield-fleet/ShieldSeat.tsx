@@ -14,6 +14,7 @@ import { GameHint } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { Boat, Cannonball, IncomingMarker, SEAT_COLOUR, Sea, Shield, Splash } from "./art";
 import "./fleet.css";
+import { fill } from "../../i18n";
 import {
   aimLineX,
   barrelAngle,
@@ -27,6 +28,7 @@ import {
   toPixel,
   toSeaX,
 } from "./layout";
+import { text } from "./messages";
 
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 /** Steps a splash stays on screen. */
@@ -161,11 +163,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={
-          online
-            ? "Both fleets, with your boat and shield at the bottom"
-            : "Your half of the sea, with your boat and shield at the bottom"
-        }
+        aria-label={online ? text.bothFleets : text.yourHalf}
       >
         <g transform={`translate(${layout.left} ${originY(layout)}) scale(${layout.scale})`}>
           <Sea
@@ -244,7 +242,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
       >
         {!online && (
           <>
-            <span class="duo-hud__label">Hits</span>
+            <span class="duo-hud__label">{text.hits}</span>
             <strong class="duo-hud__value" data-testid={`sf-hits-${seat}`}>
               {view.hits[seat]}
             </strong>
@@ -252,7 +250,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
           </>
         )}
         <small class="duo-hud__label" data-testid={`sf-blocks-${seat}`}>
-          Blocks {view.blocks[seat]}
+          {fill(text.blocks, { count: view.blocks[seat] })}
         </small>
       </p>
       <p
@@ -267,7 +265,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
             </strong>
           </>
         )}
-        <small class="duo-hud__label">Blocks {view.blocks[rival]}</small>
+        <small class="duo-hud__label">{fill(text.blocks, { count: view.blocks[rival] })}</small>
       </p>
       <GameHint
         style={

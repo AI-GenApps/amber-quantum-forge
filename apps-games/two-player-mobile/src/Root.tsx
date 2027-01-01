@@ -1,9 +1,11 @@
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { App } from "../../two-player-shared/src/app";
+import { lazy } from "../../two-player-shared/src/i18n/lazy";
+import { mobileText } from "../../two-player-shared/src/messages/mobile";
 import { TabTransition } from "../../two-player-shared/src/motion/TabTransition";
 import type { AppServices } from "../../two-player-shared/src/shell/services";
-import { installChecks, updateMessage } from "./compatibility";
+import { installChecks } from "./compatibility";
 import { listen, type Target } from "./launch";
 import { Notice } from "./Notice";
 import { Reminder } from "./notifications/Reminder";
@@ -28,7 +30,7 @@ export function Root({ services: s }: { services: AppServices }) {
     const invalidate = installChecks((url) => {
       if (!["party", "online"].includes(s.router.current.name)) return;
       s.router.reset("home");
-      notify({ message: updateMessage, url });
+      notify({ message: mobileText.updateToJoin, url });
     });
     let pending: Target | undefined;
     const open = (target: Target) => {
@@ -74,7 +76,7 @@ export function Root({ services: s }: { services: AppServices }) {
           show(true);
         }}
       >
-        Replay welcome
+        {mobileText.replay}
       </button>
       <Reminder />
     </>

@@ -1,7 +1,9 @@
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { lazy } from "../i18n/lazy";
 import { StatusView } from "../shell/StatusView";
 import type { Lobby } from "./lobby";
+import { modeText } from "./messages/mode";
 import "./room.css";
 
 const loadOptions = () => import("./Options");
@@ -33,16 +35,16 @@ export function Mode({ room, leave }: { room?: Lobby; leave?: () => void }) {
           ref.current?.showModal();
         }}
       >
-        {room ? "2 players" : "One Phone"} <span aria-hidden="true">⌄</span>
+        {room ? modeText.twoPlayers : modeText.onePhone} <span aria-hidden="true">⌄</span>
       </button>
       <dialog
         class="phone-sheet"
-        aria-label="How to play together"
+        aria-label={modeText.together}
         ref={ref}
         onClose={() => setOpen(false)}
       >
         {open && (
-          <Suspense fallback={<StatusView inline label="Opening…" />}>
+          <Suspense fallback={<StatusView inline label={modeText.opening} />}>
             <Options room={room} leave={leave} close={() => ref.current?.close()} />
           </Suspense>
         )}

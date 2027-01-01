@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { type DockScroll, dockScroll } from "./dockScroll";
 import { Icon, type IconName } from "./icons";
+import { appText } from "./messages/app";
 import type { TabName } from "./routes";
 import { useServices } from "./services";
 import { goTab } from "./tabs";
 
-const TABS: readonly { name: TabName; label: string; icon: IconName; testId: string }[] = [
-  { name: "home", label: "Games", icon: "games", testId: "tab-games" },
-  { name: "favourites", label: "Favourites", icon: "heart", testId: "tab-favourites" },
-  { name: "score", label: "Score", icon: "trophy", testId: "tab-score" },
-  { name: "settings", label: "Settings", icon: "settings", testId: "open-settings" },
+const TABS: readonly {
+  name: TabName;
+  label: "games" | "favourites" | "score" | "settings";
+  icon: IconName;
+  testId: string;
+}[] = [
+  { name: "home", label: "games", icon: "games", testId: "tab-games" },
+  { name: "favourites", label: "favourites", icon: "heart", testId: "tab-favourites" },
+  { name: "score", label: "score", icon: "trophy", testId: "tab-score" },
+  { name: "settings", label: "settings", icon: "settings", testId: "open-settings" },
 ];
 
 /**
@@ -78,18 +84,18 @@ export function Dock({ active }: { active: TabName }) {
     >
       {services.Motion && name === active && <span class="tab-marker" />}
       <Icon name={icon} />
-      <span>{label}</span>
+      <span>{appText[label]}</span>
     </button>
   );
 
   return (
-    <nav ref={nav} class="dock" aria-label="Main" data-testid="dock" data-hidden={hidden}>
+    <nav ref={nav} class="dock" aria-label={appText.main} data-testid="dock" data-hidden={hidden}>
       {TABS.slice(0, 2).map(item)}
       <button
         type="button"
         class="dock__surprise"
         data-testid="surprise"
-        aria-label="Surprise us"
+        aria-label={appText.surprise}
         disabled={services.games.length === 0}
         onClick={surprise}
       >

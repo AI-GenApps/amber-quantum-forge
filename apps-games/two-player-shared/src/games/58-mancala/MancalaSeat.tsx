@@ -2,10 +2,15 @@ import type { MancalaAction, MancalaView } from "@web-games/two-player-core/game
 import { PITS } from "@web-games/two-player-core/games/58-mancala";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { seatName, turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { mancalaLayout, pitCentre, ringCentre } from "./layout";
 import { MancalaBoard } from "./MancalaBoard";
+import { text } from "./messages";
 import { useSowing } from "./useSowing";
 import "./mancala.css";
 
@@ -19,15 +24,15 @@ const statusText = (
   busy: boolean,
 ): string => {
   if (view.winner !== null && !busy) {
-    if (view.winner === "draw") return "Draw";
-    return sideSays(mode, view.winner, "win", "wins");
+    if (view.winner === "draw") return seatText.draw;
+    return winText(mode, view.winner);
   }
-  if (phase !== "playing") return "Get ready";
-  if (busy) return "Sowing";
+  if (phase !== "playing") return playText.getReady;
+  if (busy) return text.sowing;
   const again = view.last?.extraTurn === true && view.last.seat === view.turn;
   if (view.turn === seat) {
-    if (isBot) return "Bot is thinking";
-    return again ? "Go again" : "Your turn";
+    if (isBot) return playText.botThinking;
+    return again ? playText.goAgain : seatText.yourTurn;
   }
   return turnText(mode, seat, view.turn);
 };
@@ -96,7 +101,7 @@ export function MancalaSeat(props: SeatProps<MancalaView, MancalaAction>) {
               type="button"
               class="mancala__tap"
               data-testid={`mancala-tap-${seat}-${pit}`}
-              aria-label={`Pit ${pit + 1}, ${stones} ${stones === 1 ? "stone" : "stones"}`}
+              aria-label={fill(text.pit, { pit: pit + 1, stones: plural(text.stones, stones) })}
               disabled={!enabled || stones === 0}
               style={{
                 left: `${c.x - layout.pitch / 2}px`,

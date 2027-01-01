@@ -8,7 +8,7 @@ import "./wobble.css";
 /** Wobble Stack: the same tower on a cool blue-violet backdrop, with soft glossy blobs. */
 const WOBBLE_LOOK: StackLook = {
   id: "wobble",
-  name: "Wobble Stack",
+  name: "Wobble Stack", // english: never shown, the catalog holds the name
   sky: ["#C9C6F7", "#9C99E6"],
   hills: "#8683D6",
   platform: "#5C6FA6",

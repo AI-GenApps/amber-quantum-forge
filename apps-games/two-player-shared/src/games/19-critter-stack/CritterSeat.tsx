@@ -8,7 +8,7 @@ import { StackSeat } from "./StackSeat";
 /** Critter Stack: a warm peach backdrop, a moss platform and six small flat-colour critters. */
 const CRITTER_LOOK: StackLook = {
   id: "critter",
-  name: "Critter Stack",
+  name: "Critter Stack", // english: id; the spoken name is in messages
   sky: ["#FFD9B8", "#FFC59C"],
   hills: "#F2AE86",
   platform: "#6FA05A",

@@ -1,0 +1,26 @@
+import { messages } from "../../i18n";
+
+export const settingsText = messages("shell/messages/settings", {
+  title: "Settings",
+  back: "Back",
+  profile: "Profile and passkey",
+  appearance: "Appearance",
+  performance: "Performance",
+  help: "Privacy and help",
+  language: "Language",
+  automatic: "Automatic",
+  automaticNow: "Automatic · {language}",
+  languageNote: "Automatic follows the languages set on this device.",
+  sound: "Sound",
+  haptics: "Haptics",
+  motion: "Reduced motion",
+  mode: "Play mode",
+  rate: "Frame rate",
+  rateCap: "Frame rate cap",
+  fps: "{n} fps",
+  rateNote: "30 fps saves battery. Game logic always runs at 60 steps a second.",
+  privacy: "Game privacy",
+  support: "Help and support",
+  online: "One-phone matches run locally. Online features require the internet.",
+  offline: "Everything stays on this device. The app makes no network calls.",
+});

@@ -1,3 +1,7 @@
+import { fill } from "../i18n";
+import { plural } from "../i18n/format";
+import { scoreText } from "./messages/score";
+import { seatText } from "./messages/seats";
 import type { Tally } from "./tally";
 
 export interface ScoreboardProps {
@@ -9,17 +13,22 @@ export interface ScoreboardProps {
 export function Scoreboard({ tally, onReset }: ScoreboardProps) {
   const played = tally.p1 + tally.p2 + tally.draws;
   return (
-    <section class="duo-scoreboard" data-testid="scoreboard" aria-label="Tournament scoreboard">
+    <section class="duo-scoreboard" data-testid="scoreboard" aria-label={scoreText.board}>
       <span class="duo-scoreboard__side duo-scoreboard__side--p1">
-        <strong data-testid="wins-p1">{tally.p1}</strong> Red
+        <strong data-testid="wins-p1">{tally.p1}</strong> {seatText.red}
       </span>
       <span class="duo-scoreboard__side duo-scoreboard__side--p2">
-        <strong data-testid="wins-p2">{tally.p2}</strong> Blue
+        <strong data-testid="wins-p2">{tally.p2}</strong> {seatText.blue}
       </span>
       <span class="duo-scoreboard__mid">
         {played === 0
-          ? "No matches yet"
-          : `${played} played${tally.draws > 0 ? `, ${tally.draws} drawn` : ""}`}
+          ? scoreText.none
+          : tally.draws > 0
+            ? fill(scoreText.playedDrawn, {
+                played: plural(scoreText.played, played),
+                drawn: plural(scoreText.drawn, tally.draws),
+              })
+            : plural(scoreText.played, played)}
       </span>
       {played > 0 ? (
         <button
@@ -28,7 +37,7 @@ export function Scoreboard({ tally, onReset }: ScoreboardProps) {
           data-testid="scoreboard-reset"
           onClick={onReset}
         >
-          Reset
+          {scoreText.reset}
         </button>
       ) : null}
     </section>

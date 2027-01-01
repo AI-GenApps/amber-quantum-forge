@@ -7,6 +7,15 @@ Pictures of how the two-player games look, kept for later design and store work.
 
 Name files `<game>-<state>.png`. Replace a picture when its screen changes; Git keeps the old one.
 
+## Languages
+
+Home and one game (Carrom, two friends) in Spanish and Portuguese, at 390 x 844.
+
+| | Spanish | Portuguese |
+|---|---|---|
+| Home | ![Home in Spanish](languages/home-es.png) | ![Home in Portuguese](languages/home-pt.png) |
+| Carrom | ![Carrom in Spanish](languages/carrom-es.png) | ![Carrom in Portuguese](languages/carrom-pt.png) |
+
 ## Home
 
 The first row follows the player's country, from the device's time zone.

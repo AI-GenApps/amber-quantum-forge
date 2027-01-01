@@ -2,10 +2,14 @@ import type { NimAction, NimState } from "@web-games/two-player-core/games/55-bu
 import type { GridView } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideName, sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { seatName, sideText, turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { bubbleCentre, COLUMNS, nimLayout } from "./geometry";
+import { text } from "./messages";
 import { Sheet } from "./Sheet";
 import { useNimInput } from "./useNimInput";
 import "./bubbleNim.css";
@@ -14,14 +18,14 @@ export type NimSeatView = GridView<NimState>;
 
 const statusText = (props: SeatProps<NimSeatView, NimAction>): string => {
   const { view, phase, isBot, mode, seat } = props;
-  if (phase === "countdown") return "Get ready";
+  if (phase === "countdown") return playText.getReady;
   if (view.winner !== null) {
-    if (view.winner === seat) return `${sideSays(mode, seat, "win", "wins")}!`;
-    return `${sideName(mode, seat)} pressed the last`;
+    if (view.winner === seat) return fill(text.win, { name: winText(mode, seat) });
+    return sideText(mode, seat, text.youPressedLast, text.pressedLast);
   }
   const mine = view.turn === seat;
-  if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return "Your move";
+  if (isBot) return mine ? playText.thinking : playText.waiting;
+  if (mine) return seatText.yourMove;
   return turnText(mode, seat, view.turn);
 };
 
@@ -66,7 +70,7 @@ export function BubbleNimSeat(props: SeatProps<NimSeatView, NimAction>) {
         {mode === "friend" ? <span class="bn__name">{seatName(seat)}</span> : null}
         <span class="bn__say">{statusText(props)}</span>
         <span class="bn__left" data-testid={`bn-left-${seat}`}>
-          {view.left} left
+          {fill(text.left, { count: view.left })}
         </span>
       </TurnPrompt>
       <Sheet
@@ -86,7 +90,10 @@ export function BubbleNimSeat(props: SeatProps<NimSeatView, NimAction>) {
                 type="button"
                 class="bn__btn"
                 data-testid={`bn-btn-${seat}-${Math.floor(index / COLUMNS)}-${index % COLUMNS}`}
-                aria-label={`Press row ${Math.floor(index / COLUMNS) + 1}, bubble ${(index % COLUMNS) + 1}`}
+                aria-label={fill(text.press, {
+                  row: Math.floor(index / COLUMNS) + 1,
+                  bubble: (index % COLUMNS) + 1,
+                })}
                 style={{
                   left: `${layout.left + (index % COLUMNS) * layout.cell}px`,
                   top: `${layout.sheetTop + Math.floor(index / COLUMNS) * layout.cell}px`,

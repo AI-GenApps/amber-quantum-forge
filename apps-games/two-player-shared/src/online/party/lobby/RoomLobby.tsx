@@ -1,6 +1,8 @@
 import { contests, isContest, pairGames, tables } from "@repo/duo-protocol/games";
 import { type Choice, choice, manifest, type Roster } from "@repo/duo-protocol/party";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { fill } from "../../../i18n";
+import { plural } from "../../../i18n/format";
 import { useServices } from "../../../shell/services";
 import { compatible } from "../../capabilities";
 import { palette } from "../../Options";
@@ -11,6 +13,7 @@ import { RoomNotice, roomDate } from "../roomNotices";
 import type { Session } from "../session";
 import { displayName, lobbySeats, peerLobby, roomStatus, roomTitle } from "./data";
 import { Lineup } from "./Lineup";
+import { lobbyText } from "./messages/lobby";
 import { Picker } from "./Picker";
 import { Actions, RoomSheet } from "./RoomSheet";
 import { SavedHistory } from "./SavedHistory";
@@ -54,7 +57,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
     .map(displayName);
   const status =
     missing?.length && !s.retrying
-      ? missing.join(", ") + (missing.length === 1 ? " is away" : " are away")
+      ? plural(lobbyText.isAway, missing.length, { names: missing.join(", ") })
       : roomStatus(data, r, s.retrying);
   const close = () => show(null);
   const previous = useRef(count);
@@ -102,7 +105,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   return (
     <section class="duo-online party room-lobby">
       <header class="room-head">
-        <button class="duo-button" type="button" aria-label="Back" onClick={leave}>
+        <button class="duo-button" type="button" aria-label={lobbyText.back} onClick={leave}>
           ‹
         </button>
         <h1 title={title} data-long={title.length > 20}>
@@ -131,7 +134,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
         <button
           type="button"
           class="duo-button"
-          aria-label="Room menu"
+          aria-label={lobbyText.roomMenu}
           aria-haspopup="dialog"
           onClick={() => show("actions")}
         >
@@ -152,25 +155,23 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               <div role="alert">{s.error}</div>
             ) : s.exhausted ? (
               <>
-                <div role="alert">Connection lost</div>
+                <div role="alert">{lobbyText.connectionLost}</div>
                 <RetryConnection session={s} />
               </>
             ) : status ? (
               <div role="status">{status}</div>
             ) : null}
             {main?.slug === "sketch-guess" && needThree && (
-              <div role="status">Sketch &amp; Guess needs at least 3 players online.</div>
+              <div role="status">{lobbyText.sketchNeeds}</div>
             )}
             <RoomNotice room={s.savedRoom} />
-            {!s.canResume && !s.savedRoom && !s.error && (
-              <small>Keep this tab open to stay in the game.</small>
-            )}
+            {!s.canResume && !s.savedRoom && !s.error && <small>{lobbyText.keepTab}</small>}
             {solo ? (
               <>
                 {canInvite && invite}
                 {!s.error && (
                   <button type="button" class="duo-button" onClick={() => show("picker")}>
-                    {main ? "Change game · " + main.name : "Pick a game"}
+                    {main ? fill(lobbyText.changeGame, { game: main.name }) : lobbyText.pickGame}
                   </button>
                 )}
               </>
@@ -189,14 +190,14 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                       }}
                     >
                       {r.phase === "result"
-                        ? "Back to result"
+                        ? lobbyText.backToResult
                         : r.table
-                          ? "Resume " + main?.name
-                          : "Back to game"}
+                          ? fill(lobbyText.resumeGame, { game: main?.name ?? "" })
+                          : lobbyText.backToGame}
                     </button>
                     {s.host && r.phase === "result" && (
                       <button type="button" class="duo-button" onClick={() => s.act("reset")}>
-                        Choose another game
+                        {lobbyText.chooseAnother}
                       </button>
                     )}
                   </>
@@ -209,21 +210,26 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
                       disabled={!!blocked || (main.slug === "sketch-guess" && needThree)}
                       onClick={() => choose(choice.parse(main.slug))}
                     >
-                      {s.host ? "Play" : "Suggest"} {main.name}
-                      {main.slug === "sketch-guess" && needThree
-                        ? " · 3–5 players"
-                        : main.slug === data.lastGame
-                          ? " again"
-                          : " · " +
-                            (isContest(main.slug)
-                              ? Math.min(
-                                  main.roomOnly ? main.maxPlayers : 5,
-                                  r.members.filter((m) => m.online).length,
-                                )
-                              : group && main.slug !== "poker" && main.slug !== manifest.game
-                                ? 2
-                                : count) +
-                            " players"}
+                      {fill(
+                        (s.host ? lobbyText.play : lobbyText.suggest)[
+                          main.slug === "sketch-guess" && needThree
+                            ? "range"
+                            : main.slug === data.lastGame
+                              ? "again"
+                              : "count"
+                        ],
+                        {
+                          game: main.name,
+                          count: isContest(main.slug)
+                            ? Math.min(
+                                main.roomOnly ? main.maxPlayers : 5,
+                                r.members.filter((m) => m.online).length,
+                              )
+                            : group && main.slug !== "poker" && main.slug !== manifest.game
+                              ? 2
+                              : count,
+                        } as never,
+                      )}
                     </button>
                   )
                 )}
@@ -233,17 +239,17 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               <>
                 {saved.lastPlayedAt !== null && (solo || !data.recent.length) && (
                   <button type="button" class="duo-link" onClick={() => show("history")}>
-                    See history
+                    {lobbyText.seeHistory}
                   </button>
                 )}
                 {!s.error && (
-                  <small>Kept until {roomDate(saved.expiresAt)} · 90 days without play</small>
+                  <small>{fill(lobbyText.keptUntil, { date: roomDate(saved.expiresAt) })}</small>
                 )}
               </>
             )}
             {s.error && (
               <button class="duo-button" type="button" onClick={leave}>
-                Back to games
+                {lobbyText.backToGames}
               </button>
             )}
           </div>
@@ -253,7 +259,8 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
       {!solo && canInvite && (
         <footer>
           <button type="button" class="duo-button" onClick={() => show("invite")}>
-            <span aria-hidden="true">＋ </span>Invite another player
+            <span aria-hidden="true">＋ </span>
+            {lobbyText.inviteAnother}
           </button>
         </footer>
       )}
@@ -262,14 +269,14 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
           key={panel}
           title={
             panel === "history"
-              ? "Game history"
+              ? lobbyText.gameHistory
               : panel === "actions"
                 ? saved
-                  ? "Room settings"
-                  : "Room menu"
+                  ? lobbyText.roomSettings
+                  : lobbyText.roomMenu
                 : panel === "invite"
-                  ? "Invite another player"
-                  : "Choose your first game"
+                  ? lobbyText.inviteAnother
+                  : lobbyText.firstGame
           }
           history={panel === "history"}
           close={close}

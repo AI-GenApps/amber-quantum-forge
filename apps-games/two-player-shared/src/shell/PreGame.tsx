@@ -1,17 +1,15 @@
 import { isTable } from "@repo/duo-protocol/games";
 import { Screen } from "@web-games/kit";
-import {
-  BOT_LEVEL_NAMES,
-  BOT_LEVELS,
-  type BotLevel,
-  type MatchMode,
-} from "@web-games/two-player-core";
+import { BOT_LEVELS, type BotLevel, type MatchMode } from "@web-games/two-player-core";
 import { useState } from "preact/hooks";
-import { ARCHETYPES, findGame } from "../catalog";
+import { findGame, kindText } from "../catalog";
 import { instructions } from "../catalog/loadInstructions";
+import { fill } from "../i18n";
+import { plural } from "../i18n/format";
 import { newMatchSeed } from "../loop";
 import { enabled } from "../online/flags";
 import { FavouriteButton } from "./GameTiles";
+import { pregameText } from "./messages/pregame";
 import { useServices } from "./services";
 
 export interface PreGameProps {
@@ -36,16 +34,16 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
     return (
       <Screen name="pregame" class="pregame">
         <p role="alert" data-testid="pregame-missing">
-          This game is not in the catalog.
+          {pregameText.missing}
         </p>
         <button type="button" class="duo-button" onClick={() => services.router.pop()}>
-          Back
+          {pregameText.back}
         </button>
       </Screen>
     );
   }
   const steps = instructions(entry);
-  const archetype = ARCHETYPES.find((a) => a.id === entry.archetype)?.label ?? entry.archetype;
+  const archetype = kindText[entry.archetype];
   const touchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints;
   const needsMore = touchPoints > 0 && touchPoints < entry.minTouchPoints;
 
@@ -67,7 +65,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
           data-testid="pregame-back"
           onClick={() => services.router.pop()}
         >
-          Back
+          {pregameText.back}
         </button>
         {findGame(services.games, slug) ? (
           <FavouriteButton game={entry} class="heart--card" testId="pregame-favourite" />
@@ -86,42 +84,41 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
           {entry.name}
         </h1>
       </header>
-      <section class="pregame__rules" aria-label="Rules">
+      <section class="pregame__rules" aria-label={pregameText.rules}>
         <h2 class="pregame__heading">
           {how ? (
-            "How to play"
+            pregameText.howTo
           ) : (
             <button
               type="button"
               class="duo-link"
               onClick={() => services.router.push("card", { slug, how: true })}
             >
-              How to play
+              {pregameText.howTo}
             </button>
           )}
         </h2>
-        {steps ? (
+        {steps && steps.length > 1 ? (
           <ol class="pregame__steps" data-testid="pregame-rules">
             {steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
         ) : (
-          <p data-testid="pregame-rules">{entry.rules}</p>
+          <p data-testid="pregame-rules">{steps?.[0]}</p>
         )}
         {entry.minTouchPoints > 1 ? (
-          <p class="pregame__note">Uses {entry.minTouchPoints} fingers at once.</p>
+          <p class="pregame__note">{plural(pregameText.fingers, entry.minTouchPoints)}</p>
         ) : null}
         {needsMore ? (
           <p class="pregame__note pregame__note--warn" role="status">
-            This device reports {touchPoints} touch point{touchPoints === 1 ? "" : "s"}; the game
-            may feel limited.
+            {plural(pregameText.fewTouches, touchPoints)}
           </p>
         ) : null}
       </section>
       {how ? (
         <button class="duo-button" type="button" onClick={() => services.router.pop()}>
-          Got it
+          {pregameText.gotIt}
         </button>
       ) : entry.roomOnly ? (
         <button
@@ -129,14 +126,14 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
           class="duo-button duo-button--primary"
           onClick={() => services.router.push("party", { game: entry.slug })}
         >
-          Create room · 2–{entry.maxPlayers} players
+          {fill(pregameText.createRoom, { n: entry.maxPlayers })}
         </button>
       ) : (
         <>
-          <section aria-label="Opponent">
-            <h2 class="pregame__heading">Play</h2>
+          <section aria-label={pregameText.opponent}>
+            <h2 class="pregame__heading">{pregameText.play}</h2>
             <fieldset class="segmented">
-              <legend class="sr-only">Opponent</legend>
+              <legend class="sr-only">{pregameText.opponent}</legend>
               <button
                 type="button"
                 class="segmented__option"
@@ -144,7 +141,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                 aria-pressed={mode === "friend"}
                 onClick={() => setMode("friend")}
               >
-                {poker ? "Two players" : "vs Friend"}
+                {poker ? pregameText.twoPlayers : pregameText.friend}
               </button>
               <button
                 type="button"
@@ -154,14 +151,14 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                 disabled={!entry.hasBot}
                 onClick={() => setMode("bot")}
               >
-                {poker ? "Solo" : "vs Bot"}
+                {poker ? pregameText.solo : pregameText.bot}
               </button>
             </fieldset>
-            {entry.hasBot ? null : <p class="pregame__note">This game has no bot yet.</p>}
+            {entry.hasBot ? null : <p class="pregame__note">{pregameText.noBot}</p>}
             {poker && (
               <>
                 <fieldset class="segmented">
-                  <legend>Table size</legend>
+                  <legend>{pregameText.tableSize}</legend>
                   {(mode === "bot" ? [4, 5] : [2, 4, 5]).map((n) => (
                     <button
                       type="button"
@@ -170,12 +167,12 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                       aria-pressed={count === n}
                       onClick={() => setSeats(n)}
                     >
-                      {n} seats
+                      {plural(pregameText.seats, n)}
                     </button>
                   ))}
                 </fieldset>
                 <fieldset class="segmented">
-                  <legend>Match</legend>
+                  <legend>{pregameText.match}</legend>
                   {[false, true].map((value) => (
                     <button
                       type="button"
@@ -184,20 +181,20 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                       aria-pressed={tournament === value}
                       onClick={() => setTournament(value)}
                     >
-                      {value ? "Elimination" : "5 hands"}
+                      {value ? pregameText.elimination : pregameText.hands}
                     </button>
                   ))}
                 </fieldset>
                 {count > 2 && (
                   <p class="pregame__note">
-                    {count - (mode === "bot" ? 1 : 2)} computer players · Difficulty
+                    {plural(pregameText.computers, count - (mode === "bot" ? 1 : 2))}
                   </p>
                 )}
               </>
             )}
             {mode === "bot" || (poker && count > 2) ? (
               <fieldset class="segmented" data-testid="levels">
-                <legend class="sr-only">Bot level</legend>
+                <legend class="sr-only">{pregameText.botLevel}</legend>
                 {BOT_LEVELS.map((value) => (
                   <button
                     key={value}
@@ -207,7 +204,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                     aria-pressed={level === value}
                     onClick={() => setLevel(value)}
                   >
-                    {BOT_LEVEL_NAMES[value]}
+                    {pregameText.levels[value]}
                   </button>
                 ))}
               </fieldset>
@@ -219,7 +216,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
             data-testid="start"
             onClick={start}
           >
-            Start
+            {pregameText.start}
           </button>
           {import.meta.env.VITE_DUO_PARTY === "true" &&
             (slug === "snakes-ladders" || isTable(slug) || enabled(slug)) &&
@@ -240,7 +237,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
                   )
                 }
               >
-                Play with friends
+                {pregameText.withFriends}
               </button>
             )}
         </>

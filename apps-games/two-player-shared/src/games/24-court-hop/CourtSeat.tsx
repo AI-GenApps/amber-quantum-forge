@@ -5,10 +5,13 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { seatName, sideSays } from "../../shell/seats";
+import { seatName } from "../../shell/seats";
 import { BallArt, CourtScene, Hopper } from "./CourtArt";
 import { frameFor, pipsOf, seatX, seatY } from "./court";
 import "./courtHop.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** A tap on pointer down, because the timing of the jump is the skill. One finger per seat counts. */
 const makeSink = (onTap: (x: number, y: number) => void): GestureSink => ({
@@ -75,14 +78,14 @@ export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
 
   const serving = view.phase === "serve" && phase === "playing";
   const label = isBot
-    ? "Bot plays here"
+    ? text.botPlays
     : phase === "countdown"
-      ? "Get ready"
+      ? text.getReady
       : serving
         ? view.server === seat
-          ? "Your serve"
-          : sideSays(mode, rival, "serve", "serves")
-        : "Tap to jump";
+          ? text.yourServe
+          : sideText(mode, rival, text.youServe, text.serves)
+        : text.tapJump;
   const mine = pipsOf(view.score[seat], view.target);
   const theirs = pipsOf(view.score[rival], view.target);
 
@@ -104,7 +107,12 @@ export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seatName(seat)}: ${view.score[seat]} points to ${view.score[rival]}, first to ${view.target}`}
+        aria-label={fill(text.court, {
+          name: seatName(seat),
+          own: view.score[seat],
+          rival: view.score[rival],
+          target: view.target,
+        })}
       >
         <CourtScene frame={frame} seat={seat} />
         <Hopper

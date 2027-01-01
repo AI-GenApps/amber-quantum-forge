@@ -1,11 +1,13 @@
 import { colors, players } from "@repo/duo-protocol/party";
 import { jumpAt, squareCell } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { fill } from "../../i18n";
+import { partyText } from "./messages/party";
 import type { Session } from "./session";
 
 export function Race({ session: s }: { session: Session }) {
   const b = s.board;
   const cards = s.savedRoom?.current?.players;
-  if (!b) return <p>Getting the board…</p>;
+  if (!b) return <p>{partyText.gettingBoard}</p>;
   return (
     <div class="race">
       <div class="party-grid" data-move={b.move}>
@@ -42,7 +44,7 @@ export function Race({ session: s }: { session: Session }) {
         })}
       </div>
       <div class="race-tools">
-        <strong>{b.die ? "Rolled " + b.die : "Roll to start"}</strong>
+        <strong>{b.die ? fill(partyText.rolled, { n: b.die }) : partyText.rollToStart}</strong>
         {!b.winner && (
           <button
             type="button"
@@ -50,7 +52,7 @@ export function Race({ session: s }: { session: Session }) {
             disabled={!s.connected || b.turn !== s.me?.seat || s.roster?.phase !== "playing"}
             onClick={() => s.roll()}
           >
-            Roll
+            {partyText.roll}
           </button>
         )}
       </div>

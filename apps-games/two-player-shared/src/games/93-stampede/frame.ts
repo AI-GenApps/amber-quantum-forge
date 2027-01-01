@@ -1,6 +1,8 @@
 import type { MatchMode, Seat } from "@web-games/two-player-core";
 import { LANE_HALF, type StampedeView } from "@web-games/two-player-core/games/93-stampede";
-import { sideName } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { sideText } from "../../shell/seats";
+import { text as messageText } from "./messages";
 
 /** The virtual canvas of one lane: 360 pt wide with the runner in the middle, feet on the ground line. */
 export const CANVAS = { width: 360, height: 380 } as const;
@@ -48,13 +50,14 @@ export const labelFor = (
   mode: MatchMode = "friend",
 ): Label => {
   const rival: Seat = seat === "p1" ? "p2" : "p1";
-  if (view.winner === "draw") return { text: "Both hit. Run it again", tone: "draw" };
-  if (view.winner === seat) return { text: "Last one standing!", tone: "won" };
-  if (view.winner === rival) return { text: `${sideName(mode, seat)} got hit`, tone: "lost" };
-  if (isBot) return { text: "Bot runs here", tone: "idle" };
+  if (view.winner === "draw") return { text: messageText.bothHit, tone: "draw" };
+  if (view.winner === seat) return { text: messageText.lastStanding, tone: "won" };
+  if (view.winner === rival)
+    return { text: sideText(mode, seat, messageText.youHit, messageText.hit), tone: "lost" };
+  if (isBot) return { text: messageText.botRuns, tone: "idle" };
   return view.runners[seat].canJump
-    ? { text: "Tap to jump", tone: "go" }
-    : { text: "Wait for the landing", tone: "idle" };
+    ? { text: messageText.jump, tone: "go" }
+    : { text: messageText.landing, tone: "idle" };
 };
 
-export const seatName = (seat: Seat): string => (seat === "p1" ? "Red" : "Blue");
+export const seatName = (seat: Seat): string => (seat === "p1" ? seatText.red : seatText.blue);

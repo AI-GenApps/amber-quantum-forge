@@ -1,32 +1,40 @@
 import { useState } from "preact/hooks";
+import { fill } from "../../../i18n";
 import type { Session } from "../session";
-import { displayName } from "./data";
+import { displayName, lobbySeats } from "./data";
+import { lobbyText } from "./messages/lobby";
 import { RoomSheet } from "./RoomSheet";
 
 export function Lineup({ session: s }: { session: Session }) {
   const [picked, set] = useState<string[] | null>(null);
   const r = s.savedRoom?.roster,
-    data = s.savedRoom?.current;
+    data = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const line = r?.lineup;
   if (!line || !r || !data) return null;
   const name = (id: string) =>
-    id === r.you ? "You" : displayName(data.players.find((p) => p.id === id)!);
+    id === r.you ? lobbyText.you : displayName(data.players.find((p) => p.id === id)!);
   const online = (id: string) => r.members.some((m) => m.id === id && m.online);
   return (
-    <section class="room-card room-line" aria-label="Two-player games">
+    <section class="room-card room-line" aria-label={lobbyText.twoPlayerGames}>
       <strong>
-        {r.selected ? "Playing" : "Up next"} · {line.players.map(name).join(" vs ")}
+        {fill(r.selected ? lobbyText.playingNames : lobbyText.upNext, {
+          names: line.players.map(name).join(lobbyText.versus),
+        })}
       </strong>
       <div>
-        In line · {line.waiting.map((id) => name(id) + (online(id) ? "" : " (away)")).join(", ")}
+        {fill(lobbyText.inLine, {
+          names: line.waiting
+            .map((id) => (online(id) ? name(id) : fill(lobbyText.nameAway, { name: name(id) })))
+            .join(", "),
+        })}
       </div>
       {s.host && !r.selected && (
         <button class="duo-link" type="button" onClick={() => set([])}>
-          Choose players
+          {lobbyText.choosePlayers}
         </button>
       )}
       {picked && (
-        <RoomSheet dismiss="Cancel" title="Choose two players" close={() => set(null)}>
+        <RoomSheet dismiss={lobbyText.cancel} title={lobbyText.chooseTwo} close={() => set(null)}>
           {data.players.map(({ id }) => (
             <button
               type="button"
@@ -58,7 +66,7 @@ export function Lineup({ session: s }: { session: Session }) {
               set(null);
             }}
           >
-            Done
+            {lobbyText.done}
           </button>
         </RoomSheet>
       )}

@@ -223,7 +223,8 @@ export const inkFrame = z.strictObject({
   seq: z.int(),
   ops: z.array(z.int()).max(6000),
   snapshot: z.boolean(),
-  feedback: z.enum(["Very close!", "Try again", "Slow down"]).optional(),
+  /** A code; each phone words it in its own language. */
+  feedback: z.enum(["close", "wrong", "slow"]).optional(),
 });
 export type InkFrame = z.infer<typeof inkFrame>;
 export const savedEvent = z.union([

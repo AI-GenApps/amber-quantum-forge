@@ -15,6 +15,7 @@ import {
   type StrikerView,
 } from "@web-games/two-player-core/games/86-carrom";
 import { BASE_Y, baselineX, SLIDER } from "./geometry";
+import { text } from "./messages";
 
 /** The four corner pockets, the wood frame, the field with its baselines and the centre ring. */
 export function Board({ seat }: { seat: Seat }) {
@@ -233,7 +234,15 @@ export function Counter({
     <g transform={`translate(${x} ${y})`} data-testid={id} data-value={value}>
       <rect x="-11" y="-14" width="22" height="30" rx="5" class="cr-badge" />
       <circle cy="-10" r="1.8" class={`cr-badge__dot cr-badge__dot--${tone}`} />
-      <text x="0" y="-2.4" text-anchor="middle" class="cr-badge__label">
+      {/* A long name is squeezed to the badge's width. */}
+      <text
+        x="0"
+        y="-2.4"
+        text-anchor="middle"
+        class="cr-badge__label"
+        textLength={label.length > 6 ? 20 : undefined}
+        lengthAdjust="spacingAndGlyphs"
+      >
         {label}
       </text>
       <text x="0" y="6.4" text-anchor="middle" class="cr-badge__value">
@@ -258,7 +267,7 @@ export function QueenBadge({
   status: "board" | "pending" | "covered";
   tone: Seat | null;
 }) {
-  const note = status === "board" ? "free" : status === "pending" ? "cover" : "done";
+  const note = text.queenNote[status];
   return (
     <g
       transform={`translate(${x} ${y})`}
@@ -273,7 +282,7 @@ export function QueenBadge({
         <circle cy="-6" r="5.6" class={`cr-queen-ring cr-queen-ring--${tone}`} />
       ) : null}
       <text x="0" y="5" text-anchor="middle" class="cr-badge__label">
-        Queen
+        {text.queenLabel}
       </text>
       <text x="0" y="12.6" text-anchor="middle" class="cr-badge__note">
         {note}

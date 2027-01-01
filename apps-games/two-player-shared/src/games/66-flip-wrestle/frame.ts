@@ -7,7 +7,9 @@ import {
   MAT_W,
   RECOVER_TICKS,
 } from "@web-games/two-player-core/games/66-flip-wrestle";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 export const SEAT_DARK = { p1: "#c9432f", p2: "#2f6fcf" } as const;
@@ -89,12 +91,9 @@ export interface Caption {
 
 /** Why a wrestler went down, naming the side. */
 const why = (mode: MatchMode, seat: Seat, reason: DownReason): string => {
-  const name = sideName(mode, seat);
-  if (reason === "fall") return `${name} tipped over`;
-  if (reason === "drop") {
-    return name === "You" ? "You went off the mat" : `${name} went off the mat`;
-  }
-  return `${name} landed on ${sidePossessive(mode, seat) === "Your" ? "your" : "their"} head`;
+  if (reason === "fall") return sideText(mode, seat, messageText.youTipped, messageText.tipped);
+  if (reason === "drop") return sideText(mode, seat, messageText.youOff, messageText.off);
+  return sideText(mode, seat, messageText.youHead, messageText.head);
 };
 
 /** The line under the mat for this seat. */
@@ -107,21 +106,21 @@ export const captionFor = (
 ): Caption => {
   const other: Seat = seat === "p1" ? "p2" : "p1";
   if (view.result !== null) {
-    if (view.result === "draw") return { text: "Both fell: no point", tone: "plain" };
+    if (view.result === "draw") return { text: messageText.bothFell, tone: "plain" };
     return view.result === seat
       ? {
           text:
             view.rival.down === "drop"
-              ? "Pushed off the mat"
+              ? messageText.pushed
               : why(mode, other, view.rival.down ?? "fall"),
           tone: "go",
         }
       : { text: why(mode, seat, view.me.down ?? "fall"), tone: "warn" };
   }
-  if (phase !== "playing") return { text: "Get ready", tone: "plain" };
-  if (isBot) return { text: "Bot hops here", tone: "plain" };
-  if (view.me.hop > 0) return { text: "Hop!", tone: "go" };
-  if (view.me.recover > 0) return { text: "Landing", tone: "plain" };
-  if (tooTilted(view.me.lean)) return { text: "Too tilted: wait it out", tone: "warn" };
-  return { text: "Tap anywhere to hop", tone: "plain" };
+  if (phase !== "playing") return { text: playText.getReady, tone: "plain" };
+  if (isBot) return { text: messageText.botHops, tone: "plain" };
+  if (view.me.hop > 0) return { text: messageText.hop, tone: "go" };
+  if (view.me.recover > 0) return { text: messageText.landing, tone: "plain" };
+  if (tooTilted(view.me.lean)) return { text: messageText.tilted, tone: "warn" };
+  return { text: messageText.tap, tone: "plain" };
 };

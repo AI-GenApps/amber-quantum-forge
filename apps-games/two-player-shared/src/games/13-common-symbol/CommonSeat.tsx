@@ -10,10 +10,11 @@ import { otherSeat } from "@web-games/two-player-core/match";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { TurnPrompt } from "../../layout";
-import { sideName, sideSays } from "../../shell/seats";
 import { SymbolArt, symbolName } from "./symbols";
 import { useFinger } from "./useFinger";
 import "./commonSymbol.css";
+import { sideText, winText } from "../../shell/seats";
+import { text } from "./messages";
 
 const HEADER = 34;
 const CARD_MIN = 200;
@@ -31,17 +32,16 @@ const statusText = (
   mode: SeatProps["mode"],
 ): string => {
   const rival = otherSeat(seat);
-  if (view.scores[seat] >= POINTS_TO_WIN) return sideSays(mode, seat, "win", "wins");
-  if (view.scores[rival] >= POINTS_TO_WIN) return sideSays(mode, rival, "win", "wins");
+  if (view.scores[seat] >= POINTS_TO_WIN) return winText(mode, seat);
+  if (view.scores[rival] >= POINTS_TO_WIN) return winText(mode, rival);
   if (view.phase === "result") {
     if (view.dealWinner !== null) {
-      const who = sideName(mode, view.dealWinner);
-      return `${who} found it${who === "You" ? "!" : ""}`;
+      return sideText(mode, view.dealWinner, text.youFound, text.found);
     }
-    return "Nobody found it";
+    return text.nobody;
   }
-  if (view.locked[seat] > 0) return "Locked out";
-  return isBot ? "Bot is looking" : "Find the match";
+  if (view.locked[seat] > 0) return text.lockedOut;
+  return isBot ? text.botLooking : text.find;
 };
 
 /** One seat of Common Symbol: its own round card of eight symbols, upright for the player. */
@@ -95,7 +95,7 @@ export function CommonSeat({
     return (
       <section
         class={own ? "cs-card" : "cs-card cs-card--reference"}
-        aria-label={own ? "Your card" : "Reference card"}
+        aria-label={own ? text.yourCard : text.referenceCard}
         style={{ width: `${width}px`, height: `${width}px` }}
         data-testid={`cs-card-${owner}`}
         data-locked={own && locked ? "true" : "false"}
@@ -120,7 +120,7 @@ export function CommonSeat({
               <span
                 key={placed.symbol}
                 role="img"
-                aria-label={name}
+                aria-label={text.symbols[name]}
                 data-symbol={name}
                 class={classes}
                 style={style}
@@ -138,7 +138,7 @@ export function CommonSeat({
               disabled={!live}
               data-testid={`cs-sym-${owner}-${placed.symbol}`}
               data-symbol={name}
-              aria-label={name}
+              aria-label={text.symbols[name]}
               {...press(() => tap(placed.symbol))}
             >
               {icon}
@@ -166,13 +166,13 @@ export function CommonSeat({
         <TurnPrompt class="duo-hud--inline cs-status" data-testid={`cs-status-${seat}`}>
           {room && live
             ? wide
-              ? "Tap the match on the right"
-              : "Tap the match below"
+              ? text.tapRight
+              : text.tapBelow
             : statusText(view, seat, isBot, mode)}
         </TurnPrompt>
         {!room && (
           <p class="cs-score duo-hud duo-hud--score duo-hud--inline">
-            <span class="duo-hud__label">Points</span>
+            <span class="duo-hud__label">{text.points}</span>
             <span class="cs-score__own" data-testid={`cs-score-${seat}`}>
               {view.scores[seat]}
             </span>

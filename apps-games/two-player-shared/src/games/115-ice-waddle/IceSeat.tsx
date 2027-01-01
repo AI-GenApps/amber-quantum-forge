@@ -2,10 +2,12 @@ import type { Point } from "@web-games/two-player-core";
 import type { BirdView, IceAction, IceView } from "@web-games/two-player-core/games/115-ice-waddle";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { boardViewer, opponentName, sideName } from "../../shell/seats";
 import { Bird, Fish, Flurry, Hole, Rink } from "./IceArt";
+import { text } from "./messages";
 import {
   fishColour,
   HINT_BAND,
@@ -132,7 +134,13 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Rink seen by ${boardViewer(seat, props.online)}: you have ${view.count.own} of ${view.target} fish, ${opponentName(mode, seat)} ${view.count.rival}`}
+        aria-label={fill(text.rink, {
+          viewer: boardViewer(seat, props.online),
+          mine: view.count.own,
+          target: view.target,
+          name: opponentName(mode, seat),
+          theirs: view.count.rival,
+        })}
       >
         <Rink id={rinkId(seat)} />
         <Hole x={view.hole.x} y={view.hole.y} r={view.hole.r} />

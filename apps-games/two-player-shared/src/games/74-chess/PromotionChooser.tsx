@@ -1,11 +1,13 @@
 import type { Seat } from "@web-games/two-player-core";
+import { fill } from "../../i18n";
 import { PIECE_NAMES } from "./ChessBoard";
 import type { ChessLayout } from "./geometry";
+import { text } from "./messages";
 import { PieceIcon } from "./PieceGlyph";
 import type { PendingPromotion } from "./useChessInput";
 
 /** The four pieces a pawn may become, in the order the chooser lists them. */
-const PROMOTION_PIECES: readonly number[] = [5, 4, 3, 2];
+const PROMOTION_PIECES = [5, 4, 3, 2] as const;
 
 const BUTTON = 56;
 const GAP = 6;
@@ -32,7 +34,7 @@ export function PromotionChooser({ seat, layout, display, onChoose }: PromotionC
       class="chs-promo"
       data-testid={`chs-promo-${seat}`}
       role="group"
-      aria-label="Promote the pawn to"
+      aria-label={text.promote}
       style={{ left: `${left}px`, top: `${top}px`, width: `${WIDTH}px` }}
     >
       {PROMOTION_PIECES.map((piece) => (
@@ -41,7 +43,7 @@ export function PromotionChooser({ seat, layout, display, onChoose }: PromotionC
           type="button"
           class="chs-promo__piece"
           data-testid={`chs-promo-${seat}-${PIECE_NAMES[piece]}`}
-          aria-label={`Promote to ${PIECE_NAMES[piece]}`}
+          aria-label={fill(text.promoteTo, { piece: text.pieces[piece] })}
           onClick={() => onChoose(piece)}
         >
           <PieceIcon type={piece} seat={seat} />

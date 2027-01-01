@@ -8,6 +8,10 @@ import { useOneFinger } from "./oneFinger";
 import { BotPanel, Cover, Reveal } from "./Panels";
 import { Play } from "./Play";
 import "./mysteryFaces.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 type Props = SeatProps<DeductionView, DeductionAction>;
 type Face = "over" | "bot" | "cover" | "play";
@@ -23,13 +27,14 @@ const faceOf = ({ view, seat, mode, isBot, online }: Props): Face => {
 const overText = (props: Props): string => {
   const { view, mode } = props;
   const { winner, guess } = view;
-  if (winner === null || guess === null) return "Round over";
-  if (guess.seat !== winner) return `${sideName(mode, guess.seat)} guessed wrong`;
+  if (winner === null || guess === null) return text.roundOver;
+  if (guess.seat !== winner)
+    return sideText(mode, guess.seat, text.youGuessedWrong, text.guessedWrong);
   const name = sideName(mode, winner);
-  if (name === "You") return "You found their face!";
-  if (mode === "bot") return "Bot found your face";
-  if (props.online) return `${name} found your face!`;
-  return `${name} found ${sideName(mode, winner === "p1" ? "p2" : "p1")}'s face!`;
+  if (name === seatText.you) return text.youFoundFace;
+  if (mode === "bot") return text.botFoundYours;
+  if (props.online) return fill(text.foundYours, { name });
+  return fill(text.foundFace, { name, other: sideName(mode, winner === "p1" ? "p2" : "p1") });
 };
 
 const SHORT_HEIGHT = 440;

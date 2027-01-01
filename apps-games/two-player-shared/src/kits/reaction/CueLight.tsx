@@ -1,4 +1,5 @@
 import type { ReactionPhase } from "@web-games/two-player-core/kits/reaction";
+import { reactionText } from "../messages/reaction";
 
 export interface CueLightProps {
   phase: ReactionPhase;
@@ -7,13 +8,6 @@ export interface CueLightProps {
   /** True when this seat won the round (shown after the round is decided). */
   won?: boolean;
 }
-
-const LABEL: Readonly<Record<ReactionPhase, string>> = {
-  idle: "Ready",
-  waiting: "Wait for it",
-  cued: "Now!",
-  decided: "Done",
-};
 
 const FILL: Readonly<Record<ReactionPhase, string>> = {
   idle: "var(--wg-color-border, #363a6b)",
@@ -27,7 +21,11 @@ const FILL: Readonly<Record<ReactionPhase, string>> = {
  * the moment to react. Drawn as SVG; no image files.
  */
 export function CueLight({ phase, falseStart = false, won = false }: CueLightProps) {
-  const label = falseStart ? "Too early" : phase === "decided" && won ? "Fastest" : LABEL[phase];
+  const label = falseStart
+    ? reactionText.tooEarly
+    : phase === "decided" && won
+      ? reactionText.fastest
+      : reactionText.phases[phase];
   const fill = falseStart
     ? "var(--duo-red, #ff6b57)"
     : won

@@ -1,4 +1,5 @@
 import { clamp, powerLabel } from "@web-games/two-player-core/kits/aim";
+import { aimText } from "../messages/aim";
 import { type AimTone, INK, TRACK, toneColour } from "./tone";
 
 export interface PowerMeterProps {
@@ -11,7 +12,12 @@ export interface PowerMeterProps {
 }
 
 /** A horizontal power bar with a read-out. Pure SVG, drawn in code. */
-export function PowerMeter({ power, tone = "neutral", mark, label = "Power" }: PowerMeterProps) {
+export function PowerMeter({
+  power,
+  tone = "neutral",
+  mark,
+  label = aimText.power,
+}: PowerMeterProps) {
   const level = clamp(power, 0, 1);
   const colour = toneColour(tone);
   return (

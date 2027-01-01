@@ -1,18 +1,10 @@
 import type { ContestView } from "@repo/duo-protocol/table";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { text } from "./messages";
 import "./board.css";
 
 export type QuizView = Extract<ContestView, { game: "quiz-night" }>;
-const categories: Record<string, string> = {
-  world: "World & places",
-  science: "Science & nature",
-  screen: "Film, TV & music",
-  sport: "Sport & games",
-  life: "Food & everyday life",
-  history: "History & inventions",
-};
 const marks = ["▲", "●", "◆", "■"];
-const shapes = ["triangle", "circle", "diamond", "square"];
 export function letter(i: number) {
   return "ABCD"[i];
 }
@@ -31,20 +23,20 @@ export function Board({
   const prompt = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = prompt.current!;
-    const text = box.firstElementChild as HTMLElement;
+    const words = box.firstElementChild as HTMLElement;
     function fit() {
       if (!box.clientHeight) return;
-      text.style.fontSize = "";
-      let high = Number.parseFloat(getComputedStyle(text).fontSize);
-      if (text.offsetHeight <= box.clientHeight) return;
+      words.style.fontSize = "";
+      let high = Number.parseFloat(getComputedStyle(words).fontSize);
+      if (words.offsetHeight <= box.clientHeight) return;
       let low = 1;
       while (high - low > 0.5) {
         const size = (low + high) / 2;
-        text.style.fontSize = size + "px";
-        if (text.offsetHeight <= box.clientHeight) low = size;
+        words.style.fontSize = size + "px";
+        if (words.offsetHeight <= box.clientHeight) low = size;
         else high = size;
       }
-      text.style.fontSize = low + "px";
+      words.style.fontSize = low + "px";
     }
     fit();
     const observer = new ResizeObserver(fit);
@@ -72,14 +64,16 @@ export function Board({
     <div class="qn-board">
       <div class="qn-meta">
         <b>{v.question} / 10</b>
-        <span>{categories[v.category] ?? v.category}</span>
-        <b role="timer">{v.phase === "result" ? "Final" : seconds + "s"}</b>
+        <span>
+          {(text.categories as Readonly<Record<string, string>>)[v.category] ?? v.category}
+        </span>
+        <b role="timer">{v.phase === "result" ? text.final : seconds + "s"}</b>
       </div>
       <div class="qn-track">
         <div style={{ width: (100 * left) / (v.duration || 1) + "%" }} />
       </div>
       <div class="qn-question" aria-live="polite" ref={prompt}>
-        <span>{v.q ?? (v.remaining ? "Get ready!" : "Waiting for players")}</span>
+        <span>{v.q ?? (v.remaining ? text.getReady : text.waitingPlayers)}</span>
       </div>
       <div class="qn-options">
         {marks.map((mark, i) => {
@@ -121,9 +115,9 @@ export function Board({
               data-wrong={wrong}
               aria-label={[
                 letter(i),
-                shapes[i],
+                text.shapes[i],
                 v.options[i],
-                right ? "correct answer" : wrong ? "your wrong answer" : "",
+                right ? text.correctAnswer : wrong ? text.wrongAnswer : "",
               ].join(" ")}
               onClick={() => pick?.(i)}
             >

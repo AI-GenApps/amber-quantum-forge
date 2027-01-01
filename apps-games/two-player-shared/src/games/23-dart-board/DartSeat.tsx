@@ -12,6 +12,8 @@ import { Band } from "./Hud";
 import { feelOf, statusText } from "./labels";
 import { Popup, Sight, StuckDart } from "./Marks";
 import "./dartBoard.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /**
  * One seat of Dart Board: the board upright in this seat's frame (the shell turns the top copy).
@@ -99,7 +101,7 @@ export function DartSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Dart board: ${view.remaining[view.you]} left`}
+        aria-label={fill(text.board, { points: view.remaining[view.you] })}
       >
         <Wall />
         <Board />
@@ -132,11 +134,13 @@ export function DartSeat({
       />
       <TurnPrompt data-testid="round-label">
         {view.sudden
-          ? "Sudden death"
-          : `Round ${Math.min(MAX_ROUNDS, view.round)} of ${MAX_ROUNDS}`}
+          ? text.sudden
+          : fill(text.round, { n: Math.min(MAX_ROUNDS, view.round), total: MAX_ROUNDS })}
         {view.turnDarts.length > 0 && !view.sudden ? (
           <span class="db-turn-total" data-testid="turn-total">
-            {view.turnDarts.some((dart) => dart.bust) ? "Turn lost" : `Turn ${view.turnScore}`}
+            {view.turnDarts.some((dart) => dart.bust)
+              ? text.turnLost
+              : fill(text.turn, { points: view.turnScore })}
           </span>
         ) : null}
       </TurnPrompt>

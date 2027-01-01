@@ -1,5 +1,7 @@
 import type { Game, Snapshot } from "@repo/duo-protocol";
 import { CATALOG, findGame, type GameModule, loadGame } from "../catalog";
+import { fill } from "../i18n";
+import { seatText } from "../shell/messages/seats";
 import { seatName } from "../shell/seats";
 
 const cache = new Map<Game, GameModule>();
@@ -20,7 +22,7 @@ export function preloadGame(slug: Game | null): Promise<GameModule | undefined> 
 export function formatResult(state: Pick<Snapshot, "winner" | "scores">) {
   const label =
     state.winner === "draw"
-      ? "Draw"
-      : `${state.winner === "p1" ? seatName("p1") : seatName("p2")} wins`;
+      ? seatText.draw
+      : fill(seatText.wins, { name: seatName(state.winner === "p1" ? "p1" : "p2") });
   return `${label} · ${state.scores.p1}–${state.scores.p2}`;
 }

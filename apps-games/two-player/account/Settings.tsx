@@ -5,6 +5,8 @@ import {
   startRegistration,
 } from "@simplewebauthn/browser";
 import { useEffect, useReducer, useState } from "preact/hooks";
+import { fill } from "../../two-player-shared/src/i18n";
+import { accountText } from "../../two-player-shared/src/messages/account";
 import { Editor } from "../../two-player-shared/src/online/Options";
 import { loadProfile } from "../../two-player-shared/src/online/room";
 import { useServices } from "../../two-player-shared/src/shell/services";
@@ -17,7 +19,7 @@ export function PlayerSettings({ sync }: { sync: Sync | undefined }) {
   const [, redraw] = useReducer((n) => n + 1, 0);
   useEffect(() => sync?.subscribe(() => redraw(null)), [sync]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof typeof accountText.errors | "">("");
   const [confirm, ask] = useState(false);
   const supported = window.isSecureContext && typeof PublicKeyCredential !== "undefined";
   const act = async (kind: Action) => {
@@ -46,14 +48,14 @@ export function PlayerSettings({ sync }: { sync: Sync | undefined }) {
       const code = e instanceof Error ? e.message : "";
       setError(
         e instanceof Error && (e.name === "NotAllowedError" || e.name === "AbortError")
-          ? "Cancelled. Your profile hasn’t changed."
+          ? "cancelled"
           : code === "429"
-            ? "Please wait a minute and try again."
+            ? "wait"
             : code === "cookies"
-              ? "Allow cookies and sign in with your new passkey."
+              ? "cookies"
               : kind === "logout"
-                ? "Couldn’t sign out. Reconnect and try again."
-                : "Couldn’t verify your passkey. Check your connection and try again.",
+                ? "signOut"
+                : "verify",
       );
       setBusy(false);
     }
@@ -64,16 +66,16 @@ export function PlayerSettings({ sync }: { sync: Sync | undefined }) {
     </button>
   );
   return (
-    <section class="player-account settings__list" aria-label="Player account">
-      <h2>{sync ? "Your player profile" : "Play across devices"}</h2>
+    <section class="player-account settings__list" aria-label={accountText.label}>
+      <h2>{sync ? accountText.yourProfile : accountText.devices}</h2>
       {sync ? (
         <>
-          <p>Signed in as {sync.view.profile.name}</p>
+          <p>{fill(accountText.signedIn, { name: sync.view.profile.name })}</p>
           <Editor key={sync.view.revision} room={undefined} />
-          <p>Your profile, favourites and last 12 games sync across devices.</p>
+          <p>{accountText.synced}</p>
           {sync.view.recent.length > 0 && (
             <details>
-              <summary>Recently played</summary>
+              <summary>{accountText.recent}</summary>
               {sync.view.recent.map((slug) => {
                 const game = services.games.find((g) => g.slug === slug);
                 return (
@@ -98,57 +100,51 @@ export function PlayerSettings({ sync }: { sync: Sync | undefined }) {
               disabled={busy}
               onClick={() => void sync.send()}
             >
-              Refresh
+              {accountText.refresh}
             </button>
-            {button("logout", "Sign out")}
+            {button("logout", accountText.signOut)}
           </div>
           {confirm ? (
             <>
-              <p>
-                Delete your synced profile, favourites and recent games on every device? This can’t
-                be undone. Verify with your passkey to continue. Remove the saved passkey separately
-                in your password manager.
-              </p>
-              {button("delete", "Verify and delete")}
+              <p>{accountText.deleteWarning}</p>
+              {button("delete", accountText.verifyDelete)}
               <button type="button" class="duo-link" disabled={busy} onClick={() => ask(false)}>
-                Cancel
+                {accountText.cancel}
               </button>
             </>
           ) : (
             <button class="duo-link" type="button" disabled={busy} onClick={() => ask(true)}>
-              Delete account
+              {accountText.deleteAccount}
             </button>
           )}
         </>
       ) : marker() ? (
         <>
-          <p>Couldn’t load your account. You’re playing as a guest on this device.</p>
+          <p>{accountText.loadFailed}</p>
           <button class="duo-button" type="button" onClick={() => location.reload()}>
-            Retry
+            {accountText.retry}
           </button>
-          {button("logout", "Sign out")}
+          {button("logout", accountText.signOut)}
         </>
       ) : supported ? (
         <>
-          <p>
-            Create a passkey to copy your profile and favourites and sync your last 12 games. Use
-            the same passkey on another device to sign in. Guest data stays on this device.
-          </p>
+          <p>{accountText.create}</p>
           <Editor room={undefined} />
           <div>
-            {button("signin", "Sign in with passkey")}
-            {button("register", "Create passkey")}
+            {button("signin", accountText.signIn)}
+            {button("register", accountText.createPasskey)}
           </div>
           <p>
-            Keep access to your passkey. There’s no password or email recovery.{" "}
-            <a href="/privacy/">Privacy</a>
+            {accountText.keep} <a href="/privacy/">{accountText.privacy}</a>
           </p>
         </>
       ) : (
-        <p>Passkeys aren’t available in this browser. You can still play as a guest.</p>
+        <p>{accountText.unsupported}</p>
       )}
-      {busy && <span role="status">Please wait…</span>}
-      {(error || sync?.message) && <span role="alert">{error || sync?.message}</span>}
+      {busy && <span role="status">{accountText.wait}</span>}
+      {(error || sync?.message) && (
+        <span role="alert">{accountText.errors[error || sync?.message || "sync"]}</span>
+      )}
     </section>
   );
 }

@@ -12,6 +12,7 @@ import {
   SEAT_SOFT,
   ZONES,
 } from "./frame";
+import { text } from "./messages";
 
 /** Sky, two hill lines, the grey road with a butter edge line and moving dashes, and the dark ground. */
 export function Scene({ tick, still }: { tick: number; still: boolean }) {
@@ -242,7 +243,7 @@ export function PedalPad({ pedal, pressed, seat, testId }: PadProps) {
         font-weight={800}
         fill={pressed ? "#14162B" : "#A9ABCB"}
       >
-        {up ? "THROTTLE" : "BRAKE"}
+        {up ? text.throttle : text.brake}
       </text>
     </g>
   );

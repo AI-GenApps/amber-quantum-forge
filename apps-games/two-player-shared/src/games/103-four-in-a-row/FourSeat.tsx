@@ -3,24 +3,25 @@ import type { FourAction, FourView } from "@web-games/two-player-core/games/103-
 import { cellAt } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatName, turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { FourBoard } from "./FourBoard";
 import { cellCentre, columnAt, fourLayout } from "./layout";
+import { text } from "./messages";
 import "./fourInARow.css";
 
 const statusText = (props: SeatProps<FourView, FourAction>, mine: boolean): string => {
   const { view, phase, isBot, mode, seat } = props;
-  if (phase === "countdown") return "Get ready";
-  if (view.winner === "draw") return "Board full";
+  if (phase === "countdown") return playText.getReady;
+  if (view.winner === "draw") return text.full;
   if (view.winner !== null) {
-    return view.winner === seat
-      ? "Four in a row!"
-      : `${sideSays(mode, view.winner, "win", "wins")}`;
+    return view.winner === seat ? text.four : winText(mode, view.winner);
   }
-  if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return "Slide, lift to drop";
+  if (isBot) return mine ? playText.thinking : playText.waiting;
+  if (mine) return text.slide;
   return turnText(mode, seat, view.turn);
 };
 
@@ -113,7 +114,7 @@ export function FourSeat(props: SeatProps<FourView, FourAction>) {
             type="button"
             class="fiar__col"
             data-testid={`fiar-col-${seat}-${x}`}
-            aria-label={`Drop in column ${x + 1}`}
+            aria-label={fill(text.drop, { column: x + 1 })}
             disabled={!enabled || !open.current.includes(x)}
             style={{
               left: `${layout.left + x * layout.cell}px`,

@@ -7,11 +7,14 @@ import {
 } from "@web-games/two-player-core/games/73-air-hockey";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
+import { seatText } from "../../shell/messages/seats";
 import { seatName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { frameFor, toPixel, toRink, viewBoxOf } from "./frame";
+import { text } from "./messages";
 import { Paddle, Puck, RinkFloor } from "./Rink";
 import "./hockey.css";
 
@@ -108,7 +111,7 @@ export function HockeySeat({
   // The hint teaches the first drag only.
   const dragged = useRef(false);
   if (view.own.held) dragged.current = true;
-  const hint = isBot ? "Bot" : !playing || dragged.current ? "" : "Drag your paddle";
+  const hint = isBot ? seatText.bot : !playing || dragged.current ? "" : text.drag;
   // It sits in the corner beside the goal mouth, never across it.
   const besideGoal = toPixel(frame, { x: MOUTH_LEFT, y: 0 }).x;
 
@@ -124,7 +127,7 @@ export function HockeySeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Air hockey rink as seen by ${seatName(seat)}`}
+        aria-label={fill(text.rink, { name: seatName(seat) })}
       >
         <RinkFloor view={view} />
         <Paddle

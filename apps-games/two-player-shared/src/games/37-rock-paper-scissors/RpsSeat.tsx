@@ -8,9 +8,12 @@ import {
 import { useEffect } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { TurnPrompt } from "../../layout";
-import { sideName, sideSays } from "../../shell/seats";
-import { PICK_NAME, Pictogram } from "./Pictogram";
+import { sideName, subjectName } from "../../shell/seats";
+import { Pictogram } from "./Pictogram";
 import "./rps.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const BUTTON_MIN = 88;
 const BUTTON_MAX = 108;
@@ -28,13 +31,13 @@ const statusText = (
 ): string => {
   if (view.phase !== "pick") {
     const result = view.revealed?.result;
-    if (!result || result === "tie") return "Again!";
-    return `${sideSays(mode, result, "win", "wins")} the throw`;
+    if (!result || result === "tie") return text.again;
+    return sideText(mode, result, text.youWinThrow, text.winsThrow);
   }
-  if (!playing) return "Get ready";
-  if (view.own !== null) return isBot ? "Bot locked in" : "Locked in";
-  if (isBot) return "Bot is choosing";
-  return view.throwNo > 0 ? "Again! Pick one" : "Pick one";
+  if (!playing) return text.getReady;
+  if (view.own !== null) return isBot ? text.botLocked : text.locked;
+  if (isBot) return text.botChoosing;
+  return view.throwNo > 0 ? text.againPick : text.pick;
 };
 
 /** One seat of Rock Paper Scissors: the beat, the reveal and three choice buttons on its own edge. */
@@ -113,6 +116,7 @@ export function RpsSeat({
                   {pick ? (
                     <Pictogram pick={pick} size={72} />
                   ) : (
+                    // english: a dash
                     <span class="rps-throw__none">&mdash;</span>
                   )}
                 </div>
@@ -140,7 +144,9 @@ export function RpsSeat({
               data-testid={`rps-rival-${seat}`}
               data-locked={view.rivalLocked ? "true" : "false"}
             >
-              {label.rival} {view.rivalLocked ? "locked in" : "is choosing"}
+              {fill(view.rivalLocked ? text.rivalLocked : text.rivalChoosing, {
+                name: subjectName(mode, other),
+              })}
             </p>
           </>
         )}
@@ -158,7 +164,7 @@ export function RpsSeat({
               data-testid={`rps-${pick}-${seat}`}
               data-dim={dim ? "true" : "false"}
               data-picked={showPick && view.own === pick ? "true" : "false"}
-              aria-label={PICK_NAME[pick]}
+              aria-label={text.picks[pick]}
               onPointerDown={() => choose(pick, index)}
               onClick={() => choose(pick, index)}
             >

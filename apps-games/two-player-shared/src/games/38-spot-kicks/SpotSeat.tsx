@@ -11,14 +11,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore, TurnPrompt } from "../../layout";
-import { opponentName } from "../../shell/seats";
+import { opponentName, otherSeat, subjectName } from "../../shell/seats";
 import { Ball, Figure, Goal, GoalBurst, Pitch, SaveCross, SPOT } from "./art";
 import { flightOf, pitchLayout, revealFor, sinceLanding, zonePoint } from "./geometry";
 import { zoneOfSwipe } from "./swipe";
 import "./spotKicks.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const ZONES: readonly Zone[] = ["L", "C", "R"];
-const ZONE_NAME: Readonly<Record<Zone, string>> = { L: "left", C: "centre", R: "right" };
 const HISTORY_SHOWN = 10;
 
 const actionFor = (view: SpotView, zone: Zone): SpotAction =>
@@ -26,18 +27,18 @@ const actionFor = (view: SpotView, zone: Zone): SpotAction =>
 
 const label = (props: SeatProps<SpotView, SpotAction>): string => {
   const { view, phase, isBot, seat } = props;
-  if (view.winner === "draw") return "Level after 12 pairs";
-  if (view.winner !== null) return view.winner === seat ? "Shoot-out won!" : "Beaten from the spot";
-  if (phase === "countdown") return "Get ready";
+  if (view.winner === "draw") return text.level;
+  if (view.winner !== null) return view.winner === seat ? text.won : text.beaten;
+  if (phase === "countdown") return text.getReady;
   if (view.phase === "reveal") return "...";
   if (view.phase === "result") {
     const result = view.current?.result;
-    return result === "goal" ? "GOAL!" : result === "saved" ? "SAVED!" : "MISSED!";
+    return result === "goal" ? text.goal : result === "saved" ? text.saved : text.missed;
   }
-  if (isBot) return "Bot picks here";
-  if (view.mine !== null) return "Locked in";
-  if (view.replay) return "Nobody locked: again";
-  return view.role === "kicker" ? "Swipe to shoot" : "Swipe to dive";
+  if (isBot) return text.botPicks;
+  if (view.mine !== null) return text.locked;
+  if (view.replay) return text.nobody;
+  return view.role === "kicker" ? text.swipeShoot : text.swipeDive;
 };
 
 /** One seat of Spot Kicks: the goal upright, this seat's role, a swipe to pick a zone, and the kick history. */
@@ -157,7 +158,11 @@ export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Penalty ${view.kickIndex + 1}: you are the ${view.role}. ${view.goals[seat]} goals to ${view.goals[rival]}`}
+        aria-label={fill(view.role === "kicker" ? text.kicking : text.keeping, {
+          n: view.kickIndex + 1,
+          own: view.goals[seat],
+          rival: view.goals[rival],
+        })}
       >
         <Pitch layout={layout} />
         <Goal
@@ -231,7 +236,7 @@ export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
         </g>
       </svg>
       <GameScore
-        label="Goals"
+        label={text.goals}
         value={view.goals[seat]}
         of={GOALS_TO_WIN}
         data-testid={`spot-score-${seat}`}
@@ -246,15 +251,17 @@ export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
       <GameHint data-testid={`spot-status-${seat}`}>
         {commit
           ? view.locked[rival]
-            ? `${opponentName(mode, seat)} has locked a pick`
-            : `${opponentName(mode, seat)} is choosing`
-          : `Kick ${view.kickIndex + 1}: ${view.role}`}
+            ? fill(text.hasLocked, { name: subjectName(mode, otherSeat(seat)) })
+            : fill(text.choosing, { name: subjectName(mode, otherSeat(seat)) })
+          : fill(view.role === "kicker" ? text.kickKicker : text.kickKeeper, {
+              n: view.kickIndex + 1,
+            })}
       </GameHint>
       {isBot || !commit || view.mine !== null ? null : (
         <div class="sr-only">
           {ZONES.map((zone) => (
             <button key={zone} type="button" onClick={() => lock(zone)}>
-              {view.role === "kicker" ? "Shoot" : "Dive"} {ZONE_NAME[zone]}
+              {(view.role === "kicker" ? text.shoot : text.dive)[zone]}
             </button>
           ))}
         </div>

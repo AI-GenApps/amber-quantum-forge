@@ -67,16 +67,6 @@ export const canStartAt = (size: { height: number }, point: { y: number }): bool
 export const flightProgress = (tick: number, start: number, still: boolean): number =>
   still ? 1 : Math.min(1, Math.max(0, (tick - start) / ARRIVE_TICKS));
 
-export const RESULT_TEXT: Readonly<Record<TossResult, string>> = {
-  board: "On the board",
-  hole: "In the hole!",
-  short: "Fell short",
-  long: "Sailed past",
-  side: "Off the rail",
-  lost: "Time is up",
-  off: "Slid off",
-};
-
 /** Whether the toss never reached the board. */
 export const missed = (result: TossResult): boolean =>
   result === "short" || result === "long" || result === "side" || result === "lost";

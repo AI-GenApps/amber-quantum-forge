@@ -1,7 +1,8 @@
 import { isContest } from "@repo/duo-protocol/games";
 import { manifest } from "@repo/duo-protocol/party";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useContext, useEffect, useReducer, useState } from "preact/hooks";
+import { lazy } from "../../i18n/lazy";
 import type { Routes } from "../../shell/routes";
 import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
@@ -12,6 +13,7 @@ import { saved } from "./access";
 import { RetryConnection } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
 import { hasMatch } from "./matchExists";
+import { partyText } from "./messages/party";
 import { recall } from "./remembered";
 
 import { ExitStatus } from "./SavedActions";
@@ -35,25 +37,14 @@ export function Party(props: Routes["party"]) {
 
   const leave = () => {
     if (s.savedRoom?.exiting) return;
-    if (
-      !s.savedRoom &&
-      s.host &&
-      s.roster &&
-      !s.error &&
-      !confirm("Close the room for everyone? Room scores will be cleared.")
-    )
-      return;
+    if (!s.savedRoom && s.host && s.roster && !s.error && !confirm(partyText.closeForAll)) return;
     if (s.savedRoom && !s.savedRoom.departed) {
-      if (
-        s.savedRoom.unsaved &&
-        !confirm("Result not saved yet. Going back may lose this result. Go back?")
-      )
-        return;
+      if (s.savedRoom.unsaved && !confirm(partyText.loseResult)) return;
       if (
         !s.savedRoom.remembered &&
         s.savedRoom.roster &&
         !recall(s.savedRoom.roomId, s.savedRoom.roster.you) &&
-        !confirm("This device can’t keep your only room key. Going back will lose access. Go back?")
+        !confirm(partyText.loseKey)
       )
         return;
     }
@@ -64,7 +55,7 @@ export function Party(props: Routes["party"]) {
     if (props.scanned && invite) void s.begin(invite);
     if (restoring) {
       const key = props.roomId ? recall(props.roomId, props.memberId) : null;
-      if (props.roomId && !key) s.fail("This room is no longer saved here.");
+      if (props.roomId && !key) s.fail(partyText.notSavedHere);
       else
         void s.begin(
           key ? key.room + "." + key.secret : (saved()?.replace(/^host:/, "") ?? ""),
@@ -137,7 +128,7 @@ export function Party(props: Routes["party"]) {
   if (s.savedRoom?.exiting) return <ExitStatus session={s} />;
   if (s.final && !s.error)
     return (
-      <Suspense fallback={<StatusView full label="Opening result…" />}>
+      <Suspense fallback={<StatusView full label={partyText.openingResult} />}>
         <Final session={s} final={s.final} />
       </Suspense>
     );
@@ -148,17 +139,17 @@ export function Party(props: Routes["party"]) {
     (r.members.length > 1 || hasMatch(s) || r.ended)
   )
     return s.watching && !s.savedRoom?.roster?.participants ? (
-      <Suspense fallback={<StatusView full label="Opening room…" />}>
+      <Suspense fallback={<StatusView full label={partyText.openingRoom} />}>
         <Watcher session={s} leave={leave} />
       </Suspense>
     ) : (
       <Stage key={r.selected} session={s} leave={leave} />
     );
   if (r && s.savedRoom && !s.savedRoom.current && !s.error)
-    return <StatusView full label="Opening room…" />;
+    return <StatusView full label={partyText.openingRoom} />;
   if (r && (!r.selected || games.some((g) => g.slug === r.selected)))
     return (
-      <Suspense fallback={<StatusView full label="Opening room…" />}>
+      <Suspense fallback={<StatusView full label={partyText.openingRoom} />}>
         <RoomLobby roster={r} session={s} preferred={preferred} leave={leave} />
       </Suspense>
     );
@@ -166,9 +157,9 @@ export function Party(props: Routes["party"]) {
     <section class="duo-online party">
       <header>
         <button type="button" class="duo-button duo-button--quiet" onClick={leave}>
-          Back
+          {partyText.back}
         </button>
-        <strong>Multiple Phones</strong>
+        <strong>{partyText.multiplePhones}</strong>
       </header>
       <main>
         {s.exhausted ? (
@@ -178,21 +169,15 @@ export function Party(props: Routes["party"]) {
         ) : !s.busy ? (
           <CreateRoom session={s} {...props} />
         ) : r ? (
-          <p role="status">
-            This game is unavailable in this app. Ask the host to choose another game.
-          </p>
+          <p role="status">{partyText.notInApp}</p>
         ) : s.code ? (
           <StatusView
-            label={s.waiting ? "Waiting for the next game" : "Tell the host your number"}
-            detail={
-              s.waiting
-                ? "The host will let you in after this round"
-                : "Ask the host to check this number"
-            }
+            label={s.waiting ? partyText.waitingNext : partyText.tellNumber}
+            detail={s.waiting ? partyText.letInAfter : partyText.askCheck}
             code={s.code}
           />
         ) : (
-          <StatusView label="Connecting…" detail="Joining room…" />
+          <StatusView label={partyText.connecting} detail={partyText.joiningRoom} />
         )}
       </main>
     </section>

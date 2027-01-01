@@ -1,0 +1,26 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/26-backgammon/messages", {
+  playSame: "Play {die} x{count}",
+  playTwo: "Play {first} and {second}",
+  drawOnPips: "Draw on pips",
+  youWinPips: "You win on pips",
+  winsPips: "{name} wins on pips",
+  youWinPipsBang: "You win on pips!",
+  winsPipsBang: "{name} wins on pips!",
+  getReady: "Get ready",
+  botRolling: "Bot is rolling",
+  botMoving: "Bot is moving",
+  yourRoll: "Your roll",
+  tapSpot: "Tap a ringed spot",
+  noMove: "No legal move",
+  bearOff: "Bear off",
+  bar: "Bar, {count} checkers",
+  point: "Point {n}",
+  pickUp: "Pick up from {spot}",
+  moveTo: "Move to {spot}",
+  swapDie: "Swap dice, die {n}",
+  die: "Die {n}",
+  roll: "Roll",
+  board: "Backgammon board",
+});

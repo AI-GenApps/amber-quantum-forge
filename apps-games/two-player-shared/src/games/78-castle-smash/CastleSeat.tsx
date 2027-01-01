@@ -2,9 +2,11 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { CastleAction, CastleView } from "@web-games/two-player-core/games/78-castle-smash";
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore, TurnPrompt } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import {
   CannonArt,
   Courtyard,
@@ -27,6 +29,7 @@ import {
   STAGE,
   WALL_Y,
 } from "./courtyard";
+import { text } from "./messages";
 import { useCastleFeel } from "./useCastleFeel";
 import "./castleSmash.css";
 
@@ -95,7 +98,7 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Courtyard, you have ${view.points[seat]} of ${view.goal} points`}
+        aria-label={fill(text.yard, { points: view.points[seat], goal: view.goal })}
       >
         <Courtyard />
         <Wall far y={-10} />
@@ -150,7 +153,7 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
       </svg>
       <GameScore
         class="duo-hud--foot"
-        label="Points"
+        label={playText.points}
         value={view.points[seat]}
         of={view.goal}
         data-testid={`castle-points-${seat}`}

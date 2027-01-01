@@ -3,14 +3,18 @@ import type {
   DeductionAction,
   DeductionView,
 } from "@web-games/two-player-core/games/2-mystery-faces";
-import { QUESTION_LABELS, ROSTER } from "@web-games/two-player-core/games/97-animal-quiz";
+import { ROSTER } from "@web-games/two-player-core/games/97-animal-quiz";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
+import { seatText } from "../../shell/messages/seats";
 import { sideName } from "../../shell/SeatOverlay";
 import { opponentName } from "../../shell/seats";
-import { AnimalArt } from "./AnimalArt";
+import { AnimalArt, animalName } from "./AnimalArt";
 import { Grid, titleCase } from "./AnimalCard";
 import { aqLayout } from "./layout";
+import { text } from "./messages";
 import { AnswerCard, BotPanel, Cover, GuessConfirm, MiniGrid, Reveal } from "./Panels";
 import { QuestionSheet } from "./QuestionSheet";
 import { statusText } from "./status";
@@ -39,7 +43,7 @@ export const faceOf = ({
 };
 
 const nameOf = (animal: number | null): string =>
-  animal === null ? "" : titleCase(ROSTER[animal]?.name ?? "");
+  animal === null ? "" : titleCase(animalName(ROSTER[animal]?.name ?? ""));
 
 /** One seat of Animal Quiz. A seat that is not acting shows a cover; a bot's seat shows no secrets. */
 export function AnimalSeat(props: Props) {
@@ -92,7 +96,7 @@ export function AnimalSeat(props: Props) {
   const who = (s: Seat): string => sideName(mode, s);
   const status =
     props.online === true && face === "wait"
-      ? `${view.candidates.length} animals left`
+      ? plural(text.animalsLeft, view.candidates.length)
       : statusText(props, face, ui, choice);
   const last = view.asked[view.asked.length - 1];
   const lastAskedOfMe = view.askedOfMe[view.askedOfMe.length - 1];
@@ -100,7 +104,16 @@ export function AnimalSeat(props: Props) {
   const showSecret = face === "ask" || face === "answered" || face === "wait";
   const guess = view.guess;
   const guessLine = guess
-    ? `${who(guess.seat)} guessed ${nameOf(guess.face)}, ${view.winner === guess.seat ? "right" : "wrong"}`
+    ? fill(
+        who(guess.seat) === seatText.you
+          ? view.winner === guess.seat
+            ? text.youRight
+            : text.youWrong
+          : view.winner === guess.seat
+            ? text.right
+            : text.wrong,
+        { name: who(guess.seat), animal: nameOf(guess.face) } as never,
+      )
     : "";
 
   return (
@@ -199,7 +212,7 @@ export function AnimalSeat(props: Props) {
               disabled={choice === null}
               onClick={() => choice !== null && send({ kind: "pick", face: choice })}
             >
-              {choice === null ? "Confirm" : `Confirm ${nameOf(choice)}`}
+              {choice === null ? text.confirm : fill(text.confirmPick, { animal: nameOf(choice) })}
             </button>
           ) : null}
           {face === "ask" && ui === "browse" ? (
@@ -210,7 +223,7 @@ export function AnimalSeat(props: Props) {
                 data-testid={`aq-ask-${seat}`}
                 onClick={() => setUi("ask")}
               >
-                Ask
+                {text.ask}
               </button>
               <button
                 type="button"
@@ -218,7 +231,7 @@ export function AnimalSeat(props: Props) {
                 data-testid={`aq-guess-${seat}`}
                 onClick={() => setUi("guess")}
               >
-                Guess
+                {text.guess}
               </button>
             </>
           ) : null}
@@ -232,7 +245,7 @@ export function AnimalSeat(props: Props) {
                 setChoice(null);
               }}
             >
-              Back to the cards
+              {text.backToCards}
             </button>
           ) : null}
           {face === "answered" ? (
@@ -242,14 +255,18 @@ export function AnimalSeat(props: Props) {
               data-testid={`aq-done-${seat}`}
               onClick={() => send({ kind: "done" })}
             >
-              Done
+              {text.done}
             </button>
           ) : null}
           {face === "wait" && (props.online !== true || lastAskedOfMe) ? (
             <p class="aq-bar__log" data-testid={`aq-log-${seat}`}>
               {lastAskedOfMe
-                ? `${opponentName(mode, seat)} asked: ${QUESTION_LABELS[lastAskedOfMe.question]} ${lastAskedOfMe.answer ? "Yes" : "No"}`
-                : "The bot has not asked yet."}
+                ? fill(text.asked, {
+                    name: opponentName(mode, seat),
+                    question: text.questions[lastAskedOfMe.question] ?? "",
+                    answer: lastAskedOfMe.answer ? text.yes : text.no,
+                  })
+                : text.notAsked}
             </p>
           ) : null}
         </div>

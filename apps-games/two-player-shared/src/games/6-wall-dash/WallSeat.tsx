@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { opponentName, seatName, sideSays, turnText } from "../../shell/seats";
+import { opponentName, seatName, turnText } from "../../shell/seats";
 import {
   anchorAt,
   cellBox,
@@ -26,29 +26,33 @@ import {
 import { type Ghost, WallBoard } from "./WallBoard";
 import { type Mode, WallTray } from "./WallTray";
 import "./wallDash.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { winText } from "../../shell/seats";
+import { text } from "./messages";
 
 const NOTICE_MS = 1700;
 
 const statusText = (props: SeatProps<WallDashView, WallDashAction>, mine: boolean): string => {
   const { view, phase, isBot, mode, seat } = props;
-  if (phase === "countdown") return "Get ready";
-  if (view.winner === "draw") return "Equal routes";
+  if (phase === "countdown") return text.getReady;
+  if (view.winner === "draw") return text.equal;
   if (view.winner !== null) {
-    if (view.winner === seat) return "Goal reached!";
+    if (view.winner === seat) return text.goal;
     return view.endedBy === "stall"
-      ? `${opponentName(mode, seat)} had the shorter route`
-      : sideSays(mode, view.winner, "win", "wins");
+      ? fill(text.shorter, { name: opponentName(mode, seat) })
+      : winText(mode, view.winner);
   }
-  if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return "Your move";
+  if (isBot) return mine ? text.thinking : text.waiting;
+  if (mine) return seatText.yourMove;
   return turnText(mode, seat, view.turn);
 };
 
 /** Why a wall may not go there, in a few words; null when it may. */
 const refusal = (view: WallDashView, seat: Seat, wall: WallAction): string | null => {
-  if (view.wallsLeft[seat] === 0) return "No walls left";
-  if (wallClashes(view.walls, wall.orient, wall.row, wall.col)) return "Walls cannot overlap";
-  return canPlaceWall(view, seat, wall) ? null : "Path must stay open";
+  if (view.wallsLeft[seat] === 0) return text.noWalls;
+  if (wallClashes(view.walls, wall.orient, wall.row, wall.col)) return text.overlap;
+  return canPlaceWall(view, seat, wall) ? null : text.path;
 };
 
 /** One seat of Wall Dash: the whole board upright, a Step or Wall switch and the wall supply. */

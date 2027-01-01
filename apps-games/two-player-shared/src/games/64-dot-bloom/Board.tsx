@@ -1,5 +1,6 @@
 import type { Seat } from "@web-games/two-player-core";
 import { type BloomLayout, CELLS, cellCentre, SIZE, STEPS } from "./geometry";
+import { text } from "./messages";
 import { Rosette } from "./Rosette";
 import type { Picture } from "./replay";
 
@@ -43,7 +44,7 @@ export function Board({
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label="Dot Bloom board"
+      aria-label={text.board}
     >
       <rect
         class="bd-frame"

@@ -8,11 +8,13 @@ import {
 } from "@web-games/two-player-core/games/87-hoop-flap";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { Ball, HoopBack, HoopFront, Scenery, StarBurst } from "./Art";
 import { courtToRegion, flapped, labelFor, rivalOf, SCENE, SEAT_COLOUR } from "./court";
+import { text } from "./messages";
 import "./hoopFlap.css";
 
 interface Seen {
@@ -94,7 +96,12 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your court: ${mine} baskets of ${BASKETS_TO_WIN}, ${opponentName(props.mode, seat)} ${view.baskets[rival]}`}
+        aria-label={fill(text.court, {
+          mine,
+          total: BASKETS_TO_WIN,
+          name: opponentName(props.mode, seat),
+          theirs: view.baskets[rival],
+        })}
       >
         <rect class="hf__court" x="0" y="0" width={COURT_W} height={COURT_H} />
         <rect class="hf__floor" x="0" y={COURT_H} width={COURT_W} height={SCENE.height - COURT_H} />
@@ -119,7 +126,7 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
         <HoopFront x={ring.x} y={ring.y} colour={colour} />
       </svg>
       <GameScore
-        label="Baskets"
+        label={text.baskets}
         value={mine}
         of={BASKETS_TO_WIN}
         data-testid={`hoop-count-${seat}`}

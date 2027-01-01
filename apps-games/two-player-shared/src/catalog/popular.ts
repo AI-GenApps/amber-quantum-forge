@@ -1,3 +1,6 @@
+import { fill } from "../i18n";
+import { countryName } from "../i18n/format";
+import { homeText } from "../shell/messages/home";
 import type { CatalogEntry } from "./types";
 
 /** Time zones by country. Chrome still reports some old names, such as Asia/Calcutta. */
@@ -50,7 +53,7 @@ const ZONES: Record<string, string> = {
   GH: "Africa/Accra",
   KE: "Africa/Nairobi",
   ZA: "Africa/Johannesburg",
-  AU: "Australia",
+  AU: "Australia", // english: a time zone.
   NZ: "Pacific/Auckland",
 };
 
@@ -121,8 +124,9 @@ export const byPopularity = <T extends CatalogEntry>(
 /** "Popular in India", or "Popular games" where we have no list for the country. */
 export function popularTitle(country: string | null): string {
   if (!country || !FAVOURITES.some(([countries]) => countries.split(" ").includes(country)))
-    return "Popular games";
-  const name = new Intl.DisplayNames(["en"], { type: "region" }).of(country);
-  const article = ["US", "GB", "PH", "AE"].includes(country) ? "the " : "";
-  return `Popular in ${article}${name}`;
+    return homeText.popular;
+  const [usual, ...others] = homeText.places.split("; ");
+  const before = others.find((entry) => entry.split(/[: ]+/).includes(country));
+  const place = `${(before ?? usual ?? "").split(":")[0]} ${countryName(country)}`;
+  return fill(homeText.popularIn, { place });
 }

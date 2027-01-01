@@ -2,22 +2,25 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { PotatoView, ThrowAction } from "@web-games/two-player-core/games/83-hot-potato";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
-import { Catcher, HEAT_NAMES, Kitchen, Potato, Smoke } from "./art";
+import { playText } from "../messages/play";
+import { Catcher, Kitchen, Potato, Smoke } from "./art";
 import { loserOf, potatoLayout, potatoPoint } from "./layout";
+import { text } from "./messages";
 import { ThrowBar } from "./ThrowBar";
 import "./potato.css";
 
 const caption = (props: SeatProps<PotatoView, ThrowAction>, loser: ReturnType<typeof loserOf>) => {
   const { view, seat, phase, isBot } = props;
-  if (loser !== null) return loser === seat ? "Boom! Too slow" : "Safe!";
-  if (phase === "countdown") return "Get ready";
-  if (view.flight !== null) return view.flight.to === seat ? "Catch it!" : "In the air";
-  if (view.holder !== seat) return "Hold tight";
-  if (view.locks[seat] > 0) return "Fumble!";
-  return isBot ? "Bot is aiming" : "Tap in the green";
+  if (loser !== null) return loser === seat ? text.boom : text.safe;
+  if (phase === "countdown") return playText.getReady;
+  if (view.flight !== null) return view.flight.to === seat ? text.catch : text.inAir;
+  if (view.holder !== seat) return text.holdTight;
+  if (view.locks[seat] > 0) return text.fumble;
+  return isBot ? playText.botAiming : text.tapGreen;
 };
 
 /** Sound, buzz and sparks for this seat's throws, fumbles and the blast. */
@@ -87,7 +90,7 @@ export function PotatoSeat(props: SeatProps<PotatoView, ThrowAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={HEAT_NAMES[view.heat]}
+        aria-label={text.heat[view.heat]}
       >
         <Kitchen width={size.width} top={layout.catcher.y + 26} height={size.height} />
         <ThrowBar bar={layout.bar} meter={view.meter} own={holding} locked={locked} />
@@ -109,9 +112,9 @@ export function PotatoSeat(props: SeatProps<PotatoView, ThrowAction>) {
         ) : null}
         {loser === seat ? <Smoke x={point.x} y={point.y - 8} /> : null}
       </svg>
-      <GameScore label="Passes" value={view.throws[seat]} data-testid={`hp-throws-${seat}`} />
+      <GameScore label={text.passes} value={view.throws[seat]} data-testid={`hp-throws-${seat}`} />
       <GameScore
-        label={`${opponentName(props.mode, seat)} passes`}
+        label={fill(text.theirPasses, { name: opponentName(props.mode, seat) })}
         value={view.throws[rival]}
         corner="right"
         data-testid={`hp-rival-${seat}`}

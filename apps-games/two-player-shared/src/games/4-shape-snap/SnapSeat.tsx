@@ -9,9 +9,12 @@ import {
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { TurnPrompt } from "../../layout";
-import { sideName, sideSays } from "../../shell/seats";
+import { sideName } from "../../shell/seats";
 import { ShapeGlyph } from "./ShapeGlyph";
 import "./snap.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const ITEM_MIN = 84;
 const ITEM_MAX = 104;
@@ -51,15 +54,15 @@ const statusText = (
   isBot: boolean,
   mode: SeatProps["mode"],
 ): string => {
-  if (view.winner !== null) return `${sideSays(mode, view.winner, "take", "takes")} the round`;
+  if (view.winner !== null) return sideText(mode, view.winner, text.youTake, text.takes);
   if (view.phase === "won" && view.flash) {
-    if (view.flash.seat === seat) return "Got it!";
-    return `${sideName(mode, view.flash.seat)} got it`;
+    if (view.flash.seat === seat) return text.got;
+    return fill(text.nameGot, { name: sideName(mode, view.flash.seat) });
   }
-  if (view.locks[seat] > 0) return "Locked out";
-  if (isBot) return "Bot is looking";
-  if (view.dealt === 1 && view.phase !== "won") return "Match, or odd one out";
-  return view.phase === "reveal" ? "Get set" : "Snap!";
+  if (view.locks[seat] > 0) return text.lockedOut;
+  if (isBot) return text.botLooking;
+  if (view.dealt === 1 && view.phase !== "won") return text.match;
+  return view.phase === "reveal" ? text.getSet : text.snap;
 };
 
 /** One seat of Shape Snap: the shared card and the same tray of five, upright for this player. */
@@ -112,7 +115,7 @@ export function SnapSeat({
           {statusText(view, seat, isBot, mode)}
         </TurnPrompt>
         <div class="duo-hud duo-hud--inline snap-pips" data-testid={`snap-pips-${seat}`}>
-          <span class="duo-hud__label">Cards</span>
+          <span class="duo-hud__label">{text.cards}</span>
           <span class="snap-pips__group snap-pips__group--own">{pips(view.cards[seat])}</span>
           <span class="snap-pips__gap" />
           <span class="snap-pips__group snap-pips__group--rival">{pips(view.cards[rival])}</span>
@@ -151,7 +154,10 @@ export function SnapSeat({
                   disabled={!open}
                   data-testid={`snap-item-${seat}-${index}`}
                   data-flash={view.flash?.index === index ? "true" : "false"}
-                  aria-label={`${entry.tint} ${entry.shape}`}
+                  aria-label={fill(text.item, {
+                    tint: text.tints[entry.tint],
+                    shape: text.shapes[entry.shape],
+                  })}
                   onPointerDown={(event) => {
                     // One finger per seat: a second finger that lands while the first is down is ignored.
                     if (fingers.current.size > 0 && !fingers.current.has(event.pointerId)) return;

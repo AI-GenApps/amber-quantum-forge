@@ -5,6 +5,7 @@ import {
   GRID,
 } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import {
   type Box,
@@ -15,6 +16,7 @@ import {
   type FleetLayout,
   primaryButtonBox,
 } from "./layout";
+import { text } from "./messages";
 import { Sea } from "./Sea";
 
 export interface ShootingProps {
@@ -172,7 +174,7 @@ export function Shooting({
                 key={cell}
                 type="button"
                 class="fh-key"
-                aria-label={`Aim at ${cellName(cell)}`}
+                aria-label={fill(text.aimAt, { cell: cellName(cell) })}
                 data-testid={`fh-key-${seat}-${cell}`}
                 style={{
                   left: `${l.gridLeft + (cell % GRID) * l.cell}px`,
@@ -198,12 +200,12 @@ export function Shooting({
         type="button"
         class="fh-mini"
         style={px(miniBox)}
-        aria-label={swapped ? `Back to ${opponent} waters` : "Open my fleet"}
+        aria-label={swapped ? fill(text.back, { name: opponent }) : text.openMine}
         data-testid={`fh-swap-${seat}`}
         onClick={() => setSwapped(!swapped)}
       >
         {mini}
-        <span class="fh-mini__tag">{swapped ? opponent : "My fleet"}</span>
+        <span class="fh-mini__tag">{swapped ? opponent : text.mine}</span>
       </button>
       <p
         class="fh-aimline"
@@ -215,17 +217,17 @@ export function Shooting({
         }}
       >
         {aimed !== null
-          ? `Aim: ${cellShort(aimed)}`
+          ? fill(text.aim, { cell: cellShort(aimed) })
           : enabled
-            ? "Tap the sea"
-            : `Sunk ${view.sunk.length} of 4`}
+            ? text.tapSea
+            : fill(text.sunk, { count: view.sunk.length })}
       </p>
       <button
         type="button"
         class="fh-btn fh-btn--go"
         style={{ ...px(fire), height: `${BUTTON}px` }}
         disabled={!enabled || aimed === null}
-        aria-label={aimed === null ? "Fire" : `Fire at ${cellName(aimed)}`}
+        aria-label={aimed === null ? text.fire : fill(text.fireAt, { cell: cellName(aimed) })}
         data-testid={`fh-fire-${seat}`}
         onClick={() => {
           if (aimed === null) return;
@@ -233,7 +235,7 @@ export function Shooting({
           submit({ kind: "fire", cell: aimed });
         }}
       >
-        Fire
+        {text.fire}
       </button>
     </div>
   );

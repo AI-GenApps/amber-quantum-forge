@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { GameEntry } from "../catalog";
+import { fill } from "../i18n";
+import { plural } from "../i18n/format";
 import { Thumbnail } from "./GameTiles";
 import { Icon } from "./icons";
+import { resultsText } from "./messages/results";
 import { dailyPick } from "./picks";
 import { gameType, highlight, recentGames, saveRecent, searchGames } from "./search";
 import { useServices } from "./services";
@@ -70,7 +73,7 @@ export function SearchResults({
           {removable && (
             <button
               type="button"
-              aria-label={"Remove " + game.name}
+              aria-label={fill(resultsText.remove, { game: game.name })}
               onClick={() => setRecent(saveRecent(recent.filter((slug) => slug !== game.slug)))}
             >
               <Icon name="close" />
@@ -85,21 +88,21 @@ export function SearchResults({
       <div role="status" aria-live="polite">
         {typing &&
           (matches.length
-            ? matches.length + (matches.length === 1 ? " game" : " games")
-            : "No games match “" + query + "”")}
+            ? plural(resultsText.count, matches.length)
+            : fill(resultsText.none, { query }))}
       </div>
       {typing && !matches.length && (
         <button type="button" class="search-link" onClick={clear}>
-          Clear search text
+          {resultsText.clear}
         </button>
       )}
       {rows(matches)}
       {!typing && previous.length > 0 && (
         <>
           <div class="search-heading">
-            <h2>Recent games</h2>
+            <h2>{resultsText.recent}</h2>
             <button class="search-link" type="button" onClick={() => setRecent(saveRecent([]))}>
-              Clear all
+              {resultsText.clearAll}
             </button>
           </div>
           {rows(previous, true)}
@@ -107,7 +110,7 @@ export function SearchResults({
       )}
       {!matches.length && suggestions.length > 0 && (
         <>
-          <h2>Suggested games</h2>
+          <h2>{resultsText.suggested}</h2>
           {rows(suggestions)}
         </>
       )}

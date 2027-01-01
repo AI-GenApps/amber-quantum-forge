@@ -1,8 +1,10 @@
 import { clear, undo } from "@web-games/two-player-core/room";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import { effectiveReducedMotion, useServices } from "../../shell/services";
-import { Canvas, Clock, names, palette, type View } from "./Canvas";
+import { Canvas, Clock, palette, type View } from "./Canvas";
 import { Clue } from "./Clue";
+import { text } from "./messages";
 import "./sketch.css";
 export function Phone({
   view: v,
@@ -31,7 +33,7 @@ export function Phone({
   const can = artist && drawing && !!socket;
   const send = (action: unknown) => {
     if (socket?.readyState !== 1) {
-      say("Reconnecting…");
+      say(text.reconnecting);
       return false;
     }
     socket.send(JSON.stringify({ type: "sketch", round: v.round, matchId, action }));
@@ -44,7 +46,7 @@ export function Phone({
     function receive(e: MessageEvent<string>) {
       const m = JSON.parse(e.data);
       if (m.type === "ink" && m.feedback && m.matchId === matchId && m.round === v.round)
-        say(m.feedback);
+        say(text.feedback[m.feedback as keyof typeof text.feedback]);
     }
     socket?.addEventListener("message", receive);
     return () => socket?.removeEventListener("message", receive);
@@ -63,6 +65,7 @@ export function Phone({
     };
   }, []);
   const hits = v.rows.filter((r) => r.solved).map((r) => name(r.seat));
+  const solved = fill(text.solved, { names: hits.join(", ") });
   return (
     <div
       class="online-board contest sketch"
@@ -73,21 +76,25 @@ export function Phone({
       <header>
         <span>
           {v.phase === "result" ? (
-            "Final scores"
+            text.final
           ) : (
             <>
               {v.round}/{v.rows.length * 2} ·{" "}
-              {reveal ? name(v.drawer) + " drew" : artist ? "Your turn" : name(v.drawer) + " draws"}
+              {artist
+                ? reveal
+                  ? text.youDrew
+                  : text.yourTurn
+                : fill(reveal ? text.drew : text.draws, { name: name(v.drawer) })}
             </>
           )}
         </span>
         {v.phase !== "result" && <Clock view={v} />}
       </header>
       {v.phase === "waiting" ? (
-        <b>Waiting for two players online</b>
+        <b>{text.waiting}</b>
       ) : v.phase === "pick" ? (
         <section class="sk-pick">
-          <strong>{artist ? "Choose a word" : "Choosing a word…"}</strong>
+          <strong>{artist ? text.chooseWord : text.choosing}</strong>
           {v.choices.map((word, pick) => (
             <button
               type="button"
@@ -115,7 +122,7 @@ export function Phone({
           )}
           {reveal ? (
             <section class="sk-scores" role="status">
-              {v.skipped && <b>Drawer offline · No points</b>}
+              {v.skipped && <b>{text.skipped}</b>}
               {[...v.rows]
                 .sort((a, b) => b.points - a.points)
                 .map((r) => (
@@ -133,21 +140,21 @@ export function Phone({
             <section class="sk-toolbox">
               <div role="status">
                 {full
-                  ? "Canvas is full"
+                  ? text.full
                   : me?.solved
-                    ? "Correct!"
+                    ? text.correct
                     : !me
-                      ? "Watching"
+                      ? text.watching
                       : artist
                         ? hits.length
-                          ? "Solved · " + hits.join(", ")
-                          : "Draw without letters"
-                        : notice || "What is it?"}
+                          ? solved
+                          : text.noLetters
+                        : notice || text.whatIsIt}
               </div>
               {artist ? (
                 <>
                   <div class="sk-colors">
-                    {names.map((label, i) => (
+                    {text.colors.map((label, i) => (
                       <button
                         type="button"
                         aria-label={label}
@@ -159,25 +166,25 @@ export function Phone({
                     ))}
                   </div>
                   <div class="sk-tools">
-                    {["Fine", "Medium", "Thick"].map((label, i) => (
+                    {text.brushes.map((label, i) => (
                       <button
                         type="button"
                         key={label}
                         aria-pressed={size === i}
-                        aria-label={label + " brush"}
+                        aria-label={label}
                         onClick={() => resize(i)}
                       >
                         <i style={{ width: 6 + i * 5 }} />
                       </button>
                     ))}
                     <button type="button" aria-pressed={color === 8} onClick={() => choose(8)}>
-                      Eraser
+                      {text.eraser}
                     </button>
                     <button type="button" onClick={() => command.current?.(undo)}>
-                      Undo
+                      {text.undo}
                     </button>
                     <button type="button" onClick={() => command.current?.(clear)}>
-                      Clear
+                      {text.clear}
                     </button>
                   </div>
                 </>
@@ -190,18 +197,18 @@ export function Phone({
                       const input = e.currentTarget.querySelector("input")!;
                       const guess = input.value.trim();
                       if (!guess) return;
-                      if (performance.now() - last.current < 350) return say("Slow down");
+                      if (performance.now() - last.current < 350) return say(text.feedback.slow);
                       if (send({ guess })) {
                         input.value = "";
                         last.current = performance.now();
-                        say("Checking…");
+                        say(text.checking);
                         input.focus();
                       }
                     }}
                   >
                     <input
-                      aria-label="Your guess"
-                      placeholder="Your guess"
+                      aria-label={text.guess}
+                      placeholder={text.guess}
                       maxLength={40}
                       autoComplete="off"
                       autoCorrect="off"
@@ -214,16 +221,12 @@ export function Phone({
                       disabled={!socket}
                       onPointerDown={(e) => e.preventDefault()}
                     >
-                      Send
+                      {text.send}
                     </button>
                   </form>
                 )
               )}
-              {!artist && (
-                <small>
-                  {hits.length ? "Solved · " + hits.join(", ") : "No correct guesses yet"}
-                </small>
-              )}
+              {!artist && <small>{hits.length ? solved : text.noneYet}</small>}
             </section>
           )}
         </>

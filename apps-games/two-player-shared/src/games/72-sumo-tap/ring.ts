@@ -1,4 +1,6 @@
 import type { SumoView } from "@web-games/two-player-core/games/72-sumo-tap";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 /** The ring is drawn on a 390 by 380 board that scales to the seat. */
 export const SCENE = { width: 390, height: 380 } as const;
@@ -44,9 +46,9 @@ export const labelFor = (
 ): { text: string; tone: Tone } => {
   if (view.winner !== null) {
     return view.winner === view.you
-      ? { text: "Shoved them out!", tone: "won" }
-      : { text: "Pushed out", tone: "lost" };
+      ? { text: text.shoved, tone: "won" }
+      : { text: text.pushed, tone: "lost" };
   }
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: isBot ? "Bot taps here" : "Tap anywhere!", tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: isBot ? text.botTaps : text.tapAnywhere, tone: "plain" };
 };

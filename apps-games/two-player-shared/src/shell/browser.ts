@@ -93,6 +93,7 @@ export function startBrowser(s: AppServices) {
     if (parts[1] === "settings" && parts.length === 3) {
       router.push("settings");
       if (
+        page === "language" ||
         page === "performance" ||
         page === "help" ||
         (page === "appearance" && s.Appearance) ||

@@ -1,5 +1,7 @@
 import { PALETTE } from "../../theme";
 import "./card.css";
+import { fill } from "../../i18n";
+import { cardText } from "../messages/card";
 
 /** Pip positions on a 3 by 3 layout (0 to 2 across, 0 to 2 down) for each face of a six-sided die. */
 const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
@@ -54,7 +56,7 @@ export function DieFace({ value, held = false, size }: DieFaceProps) {
       width={size}
       height={size}
       role="img"
-      aria-label={value === 0 ? "Die, not rolled" : `Die showing ${value}`}
+      aria-label={value === 0 ? cardText.notRolled : fill(cardText.showing, { value })}
       data-testid={`die-${value}`}
     >
       <rect

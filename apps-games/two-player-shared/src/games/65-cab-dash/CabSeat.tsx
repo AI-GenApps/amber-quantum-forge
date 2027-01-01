@@ -2,9 +2,11 @@ import type { CabAction, CabView } from "@web-games/two-player-core/games/65-cab
 import type { ComponentChild } from "preact";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { Backdrop, Cab, Car, CrashPuff, Finish, Flag, RoadBed, Skid, Tree } from "./CabArt";
+import { text } from "./messages";
 import {
   CAB_DEPTH,
   CAB_Y,
@@ -146,7 +148,7 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio={props.online === true ? "xMidYMax meet" : "xMidYMax slice"}
         role="img"
-        aria-label={`Your cab is in lane ${view.own.lane + 1} of 3, ${remaining} metres from the finish`}
+        aria-label={fill(text.cab, { lane: view.own.lane + 1, metres: remaining })}
       >
         <Backdrop />
         {props.online === true && (
@@ -193,10 +195,11 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
       <p class="duo-hud duo-hud--score duo-hud--left">
         <strong class="duo-hud__value" data-testid={`cd-remain-${seat}`}>
           {remaining}
-          <small class="duo-hud__label"> m to go</small>
+          <small class="duo-hud__label"> {text.toGo}</small>
         </strong>
       </p>
       <p class="duo-hud duo-hud--score duo-hud--right" data-testid={`cd-speed-${seat}`}>
+        {/* english: a unit symbol */}
         {kmh(view.own.speed)} km/h
       </p>
       <GameHint

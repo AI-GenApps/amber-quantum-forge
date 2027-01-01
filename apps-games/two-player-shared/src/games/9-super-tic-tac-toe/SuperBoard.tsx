@@ -2,6 +2,7 @@ import type { Seat } from "@web-games/two-player-core";
 import type { SuperView } from "@web-games/two-player-core/games/9-super-tic-tac-toe";
 import { boardCentre, boardOrigin, type CellRef, cellCentre, type SuperLayout } from "./layout";
 import { MARK_COLOUR, Mark } from "./Marks";
+import { text } from "./messages";
 
 export interface SuperBoardProps {
   layout: SuperLayout;
@@ -31,7 +32,7 @@ export function SuperBoard({ layout, view, seat, aim, testId }: SuperBoardProps)
       viewBox={`0 0 ${side} ${side}`}
       style={{ left: `${layout.left}px`, top: `${layout.top}px` }}
       role="img"
-      aria-label={`Super Tic Tac Toe grid, ${seat === "p1" ? "Red" : "Blue"} seat`}
+      aria-label={seat === "p1" ? text.gridRed : text.gridBlue}
     >
       {bars(layout).flatMap((at) => [
         <rect

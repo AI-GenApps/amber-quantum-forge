@@ -2,11 +2,12 @@ import { type Frame, version } from "@repo/duo-protocol";
 import { enabled } from "./flags";
 import { cachedGame, formatResult, preloadGame } from "./loader";
 import type { Lobby, Recovery } from "./lobby";
+import { onlineText } from "./messages/online";
 import type { Listener } from "./peer";
 export function handshake(l: Lobby, msg: Frame) {
   if (msg.type === "hello") {
     if (l.status !== "pairing" || (!l.host && !msg.room) || (l.host && msg.room)) {
-      l.fail("Session changed. Start another game.", "incompatible");
+      l.fail(onlineText.sessionChanged, "incompatible");
       return true;
     }
     l.games = l.session.games.filter((g) => enabled(g) && msg.games.includes(g));
@@ -30,7 +31,7 @@ export function handshake(l: Lobby, msg: Frame) {
       l.room.standings = msg.room.standings;
     }
     if (!l.games.length || (l.game && !l.games.includes(l.game))) {
-      l.fail("No compatible game. Update both devices.", "incompatible");
+      l.fail(onlineText.noCompatible, "incompatible");
       return true;
     }
     l.room.friend = msg.profile;
@@ -137,7 +138,7 @@ export function restoreLobby(l: Lobby, saved: Recovery) {
         if (l.host && l.status === "lobby") l.match.replay(l.generation);
         l.change();
       } catch {
-        l.fail("Couldn’t restore this match.");
+        l.fail(onlineText.restoreFailed);
       }
     };
     const loaded = cachedGame(game);

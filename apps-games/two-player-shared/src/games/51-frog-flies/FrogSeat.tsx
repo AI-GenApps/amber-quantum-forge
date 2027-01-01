@@ -9,9 +9,11 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { sideName } from "../../shell/seats";
 import { FlyArt, Frog, LandingRing, Meadow, ReadyRing } from "./art";
 import "./frogFlies.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
 import {
   clampSlide,
   cooldownShare,
@@ -21,6 +23,7 @@ import {
   seatName,
   wordsFor,
 } from "./frame";
+import { text } from "./messages";
 import { makeFrogSink } from "./sink";
 import { useFrogFeel } from "./useFrogFeel";
 
@@ -74,7 +77,14 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Meadow seen by ${seatName(seat)}: ${sideName(mode, seat)} ${points.you} points, ${sideName(mode, rivalSeat)} ${points.rival}, first to ${POINT_GOAL}`}
+        aria-label={fill(text.meadow, {
+          viewer: seatName(seat),
+          own: sideName(mode, seat),
+          ownPoints: points.you,
+          rival: sideName(mode, rivalSeat),
+          rivalPoints: points.rival,
+          goal: POINT_GOAL,
+        })}
       >
         <Meadow frame={frame} />
         {incoming ? <LandingRing x={rival.x} y={BOTTOM} testId={`ff-landing-${seat}`} /> : null}
@@ -127,7 +137,7 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
         ) : null}
       </svg>
       <GameScore
-        label={`${sidePossessive(mode, seat)} points`}
+        label={sideText(mode, seat, text.yourPoints, text.pointsOf)}
         value={points.you}
         of={POINT_GOAL}
         data-testid={`ff-points-you-${seat}`}
@@ -136,7 +146,7 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
       />
       <GameScore
         corner="right"
-        label={`${sidePossessive(mode, rivalSeat)} points`}
+        label={sideText(mode, rivalSeat, text.yourPoints, text.pointsOf)}
         value={points.rival}
         of={POINT_GOAL}
         data-testid={`ff-points-rival-${seat}`}

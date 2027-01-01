@@ -88,6 +88,8 @@ export default defineConfig(({ mode }) => {
                 ? '["../assets/thumbs/*.{webp,svg}","!../assets/thumbs/poker.webp"]'
                 : '["../assets/thumbs/*.webp","!../assets/thumbs/poker.webp"]',
             );
+          if (/\/i18n\/(es|pt)\.ts$/.test(id))
+            return code.replace(/"(\.\.\/\*\*\/\*\.\w+\.ts)"/, '["$1","!../games/116-poker/**"]');
           if (id.endsWith("/online/posthog.ts")) return "export function capture(){}";
         },
         generateBundle(_, bundle) {

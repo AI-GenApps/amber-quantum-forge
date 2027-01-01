@@ -1,5 +1,6 @@
 import { castleIndex, castleSquares, KING, MoveFlag, makePiece, ROOK } from "@web-games/chess-core";
 import type { ChessView } from "@web-games/two-player-core/games/74-chess";
+import { text } from "./messages";
 
 export function castleViaRook(
   { legal, position }: Pick<ChessView, "legal" | "position">,
@@ -27,9 +28,9 @@ export function castleHint(
   const rook = base + (right ? 7 : 0);
   if (to !== base + (right ? 6 : 2) && !(to === rook && board[to] === makePiece(turn, ROOK)))
     return null;
-  if (!(castling & (1 << castleIndex(turn, right)))) return "King or rook moved";
-  if (status.kind === "check") return "Can't castle in check";
+  if (!(castling & (1 << castleIndex(turn, right)))) return text.castleMoved;
+  if (status.kind === "check") return text.castleCheck;
   if (board.slice(Math.min(rook, from) + 1, Math.max(rook, from)).some(Boolean))
-    return "Castle path blocked";
-  return "King path under attack";
+    return text.castleBlocked;
+  return text.castleAttacked;
 }

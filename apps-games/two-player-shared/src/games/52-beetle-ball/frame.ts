@@ -5,7 +5,9 @@ import {
   type BeetleView,
   WARN_R,
 } from "@web-games/two-player-core/games/52-beetle-ball";
+import { fill } from "../../i18n";
 import { sideName } from "../../shell/seats";
+import { text as gameText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
@@ -46,7 +48,7 @@ export const toPixels = (frame: Frame, p: { x: number; y: number }): { x: number
   y: (p.y - frame.y0) * frame.scale,
 });
 
-export const seatName = (seat: Seat): string => (seat === "p1" ? "Coral" : "Blue");
+export const seatName = (seat: Seat): string => (seat === "p1" ? gameText.coral : gameText.blue);
 
 /** Seconds left on the round clock, rounded up: 2400 steps is "40". */
 export const secondsLeft = (steps: number): number => Math.ceil(Math.max(0, steps) / 60);
@@ -87,15 +89,16 @@ export const wordsFor = (
   touched: boolean,
   mode: MatchMode = "friend",
 ): Words => {
-  if (result === "draw") return { text: "A tie, replay!", tone: "info" };
+  if (result === "draw") return { text: gameText.tie, tone: "info" };
   if (result !== null) {
-    if (isBot) return { text: result === seat ? "Bot scored" : "You scored", tone: "info" };
+    if (isBot)
+      return { text: result === seat ? gameText.botScored : gameText.youScored, tone: "info" };
     return result === seat
-      ? { text: "Goal!", tone: "good" }
-      : { text: `${sideName(mode, result)} scored`, tone: "warn" };
+      ? { text: gameText.goal, tone: "good" }
+      : { text: fill(gameText.scored, { name: sideName(mode, result) }), tone: "warn" };
   }
-  if (isBot) return { text: "Bot pushes here", tone: "info" };
-  if (phase === "countdown") return { text: "Get ready", tone: "info" };
-  if (stunned) return { text: "Scared by a mite!", tone: "warn" };
-  return { text: touched ? "Push the ball home" : "Press and drag to steer", tone: "info" };
+  if (isBot) return { text: gameText.botPushes, tone: "info" };
+  if (phase === "countdown") return { text: gameText.getReady, tone: "info" };
+  if (stunned) return { text: gameText.scared, tone: "warn" };
+  return { text: touched ? gameText.push : gameText.press, tone: "info" };
 };

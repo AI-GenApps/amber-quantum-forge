@@ -1,4 +1,6 @@
 import type { Seat } from "@web-games/two-player-core";
+import { fill } from "../i18n";
+import { matchText } from "../shell/messages/match";
 import { seatName } from "../shell/seats";
 
 export interface PassDeviceOverlayProps {
@@ -17,22 +19,22 @@ export function PassDeviceOverlay({ to, onReady }: PassDeviceOverlayProps) {
     seat === to ? (
       <div class={`duo-pass__half duo-pass__half--${seat}`}>
         <div class={`duo-face duo-face--${seat}`}>
-          <p class="duo-pass__title">{seatName(seat)}, your turn</p>
+          <p class="duo-pass__title">{fill(matchText.yourTurn, { name: seatName(seat) })}</p>
           <button
             type="button"
             class="duo-pass__ready"
             data-testid="pass-device-ready"
             onClick={onReady}
           >
-            Tap when you hold the device
+            {matchText.ready}
           </button>
         </div>
       </div>
     ) : (
       <div class={`duo-pass__half duo-pass__half--${seat}`}>
         <div class={`duo-face duo-face--${seat}`}>
-          <p class="duo-pass__title">Pass the device to {seatName(to)}</p>
-          <p class="duo-pass__hint">Hand it over, then look away.</p>
+          <p class="duo-pass__title">{fill(matchText.passTo, { name: seatName(to) })}</p>
+          <p class="duo-pass__hint">{matchText.lookAway}</p>
         </div>
       </div>
     );
@@ -41,7 +43,7 @@ export function PassDeviceOverlay({ to, onReady }: PassDeviceOverlayProps) {
       class="duo-pass"
       role="dialog"
       aria-modal="true"
-      aria-label="Pass the device"
+      aria-label={matchText.pass}
       data-testid="pass-device"
       data-to={to}
     >

@@ -135,13 +135,10 @@ export class Results {
   standings(s: Saved, room = false): LobbyData {
     const key = room ? null : pair(ids(s));
     const players = s.members.map(({ id, seat, profile, displaySeat }) => {
+      // The name stays "Player": each phone and TV words it for its own language.
       const identity = defaults[displaySeat - 1];
       if (profile.name === "Player" && identity) {
-        profile = {
-          ...profile,
-          name: identity.slice(2),
-          avatar: playerProfile.shape.avatar.parse(identity[0]),
-        };
+        profile = { ...profile, avatar: playerProfile.shape.avatar.parse(identity[0]) };
       }
       const totals = this.sql
         .exec<Totals>(

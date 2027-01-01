@@ -8,10 +8,13 @@ import type {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import type { Feel } from "../../feel";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Backdrop, Dancer, Note, Pad } from "./BeatArt";
+import { text } from "./messages";
 import {
   beatLabel,
   flashAge,
@@ -98,7 +101,7 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
         viewBox={`0 0 ${stage.width} ${stage.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Beat Match, ${own} points to ${view.points[rival]}`}
+        aria-label={fill(text.stage, { mine: own, theirs: view.points[rival] })}
       >
         <Backdrop seat={seat} stage={stage} points={own} tick={view.tick} still={reducedMotion} />
         <rect class="bm__song" x="14" y="42" width={stage.width - 28} height="4" rx="2" />
@@ -165,7 +168,7 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
           </text>
         ) : null}
       </svg>
-      <GameScore label="Points" value={own} data-testid={`beat-points-${seat}`} />
+      <GameScore label={playText.points} value={own} data-testid={`beat-points-${seat}`} />
       <GameScore
         corner="right"
         label={opponentName(mode, seat)}

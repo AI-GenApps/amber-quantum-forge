@@ -5,6 +5,8 @@ import {
   TANK_H,
   TANK_W,
 } from "@web-games/two-player-core/games/85-flow-hoops";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
@@ -137,12 +139,12 @@ export interface Caption {
 
 export const captionFor = (view: FlowView, phase: string, isBot: boolean): Caption => {
   if (view.result !== null) {
-    if (view.result === "draw") return { text: "Level at the guard: drawn", tone: "plain" };
+    if (view.result === "draw") return { text: messageText.level, tone: "plain" };
     return view.result === view.you
-      ? { text: "Hoop goal reached", tone: "go" }
-      : { text: "Their hoop wins", tone: "warn" };
+      ? { text: messageText.goal, tone: "go" }
+      : { text: messageText.theirHoop, tone: "warn" };
   }
-  if (isBot) return { text: "Bot taps here", tone: "plain" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: "Tap to push the ball through the hoop", tone: "plain" };
+  if (isBot) return { text: messageText.botTaps, tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: messageText.tap, tone: "plain" };
 };

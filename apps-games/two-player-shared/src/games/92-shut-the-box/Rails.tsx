@@ -1,4 +1,6 @@
 import { ALL_TILES } from "@web-games/two-player-core/games/92-shut-the-box";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 export interface RailProps {
   seat: string;
@@ -26,7 +28,9 @@ export function Rail({ seat, open, selected, playable, active, onTile }: RailPro
             class={`sb-tile sb-tile--${state}${dim ? " sb-tile--dim" : ""}`}
             data-testid={`tile-${seat}-${tile}`}
             data-state={state}
-            aria-label={`Tile ${tile}, ${shut ? "shut" : lifted ? "picked" : "open"}`}
+            aria-label={fill(shut ? text.tileShut : lifted ? text.tilePicked : text.tileOpen, {
+              tile,
+            })}
             aria-pressed={lifted}
             disabled={shut || !active}
             onClick={() => onTile(tile)}
@@ -53,7 +57,7 @@ export function MiniRail({ seat, name, open, total }: MiniRailProps) {
       class="sb-mini"
       data-testid={`mini-${seat}`}
       role="img"
-      aria-label={`${name}: ${total} open`}
+      aria-label={fill(text.rail, { name, total })}
     >
       <span class="sb-mini__name">{name}</span>
       <span class="sb-mini__tiles">

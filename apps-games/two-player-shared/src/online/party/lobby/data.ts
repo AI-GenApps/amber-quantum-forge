@@ -1,9 +1,8 @@
-import {
-  players,
-  type Roster,
-  type LobbyData as ServerLobby,
-  type Summary,
-} from "@repo/duo-protocol/party";
+import type { Roster, LobbyData as ServerLobby, Summary } from "@repo/duo-protocol/party";
+import { fill } from "../../../i18n";
+import { seatText } from "../../../shell/messages/seats";
+import { seatWords } from "../../messages/seats";
+import { lobbyText } from "./messages/lobby";
 
 export type RoomPlayer = ServerLobby["players"][number];
 export type LobbyData = Pick<ServerLobby, "players" | "headToHead" | "lastGame"> & {
@@ -54,36 +53,36 @@ export function lobbySeats<T extends LobbyData>(data: T): T {
 }
 export function displayName(player: RoomPlayer) {
   return player.profile.name === "Player"
-    ? (players[player.seat - 1]?.slice(2) ?? "Player")
+    ? (seatWords.names[player.seat - 1] ?? seatWords.player)
     : player.profile.name;
 }
 export function roomTitle(data: LobbyData, you: string) {
   if (data.settings?.name) return data.settings.name;
   const others = data.players.filter((p) => p.id !== you).map(displayName);
-  if (!others.length) return "New room";
-  return "You & " + others.join(", ");
+  if (!others.length) return lobbyText.newRoom;
+  return fill(lobbyText.youAnd, { names: others.join(", ") });
 }
 export function ranked(data: LobbyData) {
   return [...data.players].sort((a, b) => b.totals.wins - a.totals.wins || a.seat - b.seat);
 }
 export function outcome(result: LobbyData["recent"][number], data: LobbyData, you: string) {
-  if (result.source === "disputed") return "Disputed";
-  if (result.source === "unconfirmed") return "Unconfirmed";
-  if (!result.winnerId) return "Draw";
-  if (result.winnerId === you) return "You won";
+  if (result.source === "disputed") return lobbyText.disputed;
+  if (result.source === "unconfirmed") return lobbyText.unconfirmed;
+  if (!result.winnerId) return seatText.draw;
+  if (result.winnerId === you) return lobbyText.youWon;
   const winner = data.players.find((p) => p.id === result.winnerId);
-  return winner ? displayName(winner) + " won" : "Former player won";
+  return winner ? fill(lobbyText.nameWon, { name: displayName(winner) }) : lobbyText.formerWon;
 }
 export function roomStatus(
   data: LobbyData,
   r: Pick<Roster, "members" | "limit" | "ended">,
   retrying: boolean,
 ) {
-  if (retrying) return "Reconnecting to the room…";
-  if (r.ended) return "Match ended. A player left.";
+  if (retrying) return lobbyText.reconnectingRoom;
+  if (r.ended) return lobbyText.playerLeft;
   const away = r.members.find((m) => !m.online);
   const player = data.players.find((p) => p.id === away?.id);
-  if (player) return displayName(player) + " is reconnecting…";
-  if (data.players.length === r.limit) return "Room full";
+  if (player) return fill(lobbyText.nameReconnecting, { name: displayName(player) });
+  if (data.players.length === r.limit) return lobbyText.roomFull;
   return "";
 }

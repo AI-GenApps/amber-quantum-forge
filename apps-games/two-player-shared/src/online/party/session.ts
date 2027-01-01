@@ -7,6 +7,7 @@ import { rememberGuest } from "../room";
 import { clearResume, ice, provision, storageKey } from "./access";
 import { decodeCheckpoint, encodeCheckpoint } from "./checkpoint";
 import { Group } from "./group";
+import { partyText } from "./messages/party";
 import { RoomSocket } from "./roomSocket";
 import { SavedRoom } from "./savedRoom";
 export class Session extends RoomSocket {
@@ -101,8 +102,7 @@ export class Session extends RoomSocket {
       if (this.host && data.invite) this.share(data.invite);
       this.connect(this.host ? undefined : data.invite);
     } catch {
-      const retry = this.host && !resume ? "Try a new code." : "Try again.";
-      this.fail("Couldn’t open the room. " + retry);
+      this.fail(this.host && !resume ? partyText.openFailedCode : partyText.openFailed);
     }
   }
   protected sync(r: Roster, ws: WebSocket) {
@@ -143,7 +143,7 @@ export class Session extends RoomSocket {
     this.code = "";
     this.retrying = false;
     const me = this.me;
-    if (!me) return this.fail("Your seat is unavailable.");
+    if (!me) return this.fail(partyText.seatUnavailable);
     try {
       sessionStorage.setItem(storageKey, this.key);
       if (!last) rememberGuest(null);

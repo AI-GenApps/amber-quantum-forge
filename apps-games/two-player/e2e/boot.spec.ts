@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { ENTRIES } from "../../two-player-shared/src/catalog/entries";
-import { ARCHETYPES } from "../../two-player-shared/src/catalog/types";
+import { ARCHETYPES, kindText } from "../../two-player-shared/src/catalog/types";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -21,7 +21,7 @@ test("the app boots to a home that lists every registered game under its archety
   const cards = page.locator("[data-testid='catalog'] [data-game]");
   await expect(cards).toHaveCount(ENTRIES.length);
   for (const archetype of ARCHETYPES) {
-    await page.getByRole("tab", { name: archetype.label, exact: true }).click();
+    await page.getByRole("tab", { name: kindText[archetype.id], exact: true }).click();
     const count = ENTRIES.filter((entry) => entry.archetype === archetype.id).length;
     if (count === 0) {
       await expect(page.getByTestId("catalog-empty")).toBeVisible();

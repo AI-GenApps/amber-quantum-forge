@@ -1,8 +1,11 @@
 import { type Action, best, core, type View } from "@web-games/two-player-core/games/116-poker";
 import { useEffect, useState } from "preact/hooks";
 import { defineGame, type FullTableProps } from "../../catalog/module";
+import { fill } from "../../i18n";
 import { Felt } from "./Cards";
 import { Controls } from "./Controls";
+import { text } from "./messages";
+import { handName, playerName } from "./names";
 import "./poker.css";
 import "./motion.css";
 
@@ -11,26 +14,27 @@ function Results({ v, advance, home }: { v: View; advance(): void; home(): void 
     <div class="mh-results">
       <small>
         {v.done
-          ? v.leaders.map((p) => p.name).join(" & ") +
-            (v.leaders.length > 1 ? " tie" : " wins the match")
-          : "Hand " + v.hand + " complete"}
+          ? fill(v.leaders.length > 1 ? text.tie : text.winsMatch, {
+              names: v.leaders.map((p) => playerName(p.name)).join(" & "),
+            })
+          : fill(text.handNumberComplete, { hand: v.hand })}
       </small>
       {v.players
         .filter((p) => p.won)
         .map((p) => (
           <strong key={p.name}>
-            {p.name} +{p.won} ·{" "}
-            {p.cards.length ? best([...p.cards, ...v.board]).label : "Everyone else folded"}
+            {playerName(p.name)} +{p.won} ·{" "}
+            {p.cards.length ? handName(best([...p.cards, ...v.board]).label) : text.folded}
           </strong>
         ))}
       <div class="mh-buttons">
         {v.done && (
           <button type="button" onClick={home}>
-            Home
+            {text.home}
           </button>
         )}
         <button type="button" onClick={advance}>
-          {v.done ? "Rematch" : "Next hand"}
+          {v.done ? text.rematch : text.nextHand}
         </button>
       </div>
     </div>
@@ -68,10 +72,10 @@ function Poker({
     <div class={`mh ${flip ? "mh-turn" : ""}`}>
       <header>
         <div>
-          Midnight Hold’em
+          {text.title}
           <small>
-            Hand {v.hand}
-            {v.limit === 5 ? " / 5" : " · Elimination"}
+            {fill(text.hand, { hand: v.hand })}
+            {v.limit === 5 ? " / 5" : text.elimination}
           </small>
         </div>
         {exit}
@@ -80,7 +84,7 @@ function Poker({
       <div class="mh-dock">
         {paused ? (
           <button type="button" onClick={onResume}>
-            Resume
+            {text.resume}
           </button>
         ) : v.settled ? (
           <Results
@@ -94,12 +98,12 @@ function Poker({
           />
         ) : !human || !v.ready ? (
           <div role="status" class="mh-wait">
-            <small>{next ? next.name + " to act" : "Dealing"}</small>
+            <small>{next ? fill(text.toAct, { name: playerName(next.name) }) : text.dealing}</small>
             <b>♠ ♥ ♦ ♣</b>
           </div>
         ) : !v.solo && holder !== v.turn ? (
           <div class="mh-pass">
-            <small>{next?.name}’s turn · Pass the device</small>
+            <small>{fill(text.passTo, { name: playerName(next?.name ?? "") })}</small>
             <button
               type="button"
               onClick={() => {
@@ -107,7 +111,7 @@ function Poker({
                 feel.emit("handoff");
               }}
             >
-              I’m ready
+              {text.ready}
             </button>
           </div>
         ) : (

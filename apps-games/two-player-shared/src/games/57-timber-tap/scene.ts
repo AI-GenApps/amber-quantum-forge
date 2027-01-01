@@ -5,6 +5,10 @@ import {
   type TimberView,
   TREE_SEGMENTS,
 } from "@web-games/two-player-core/games/57-timber-tap";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 /** The drawing: a 360 by 400 sky, ground at the foot, six trunk segments stacked above a stump. */
 export const SCENE = { width: 360, height: 400 } as const;
@@ -43,18 +47,18 @@ export const labelFor = (
   view: TimberView,
   phase: MatchPhase,
   isBot: boolean,
-  rival = "Blue",
+  rival: string = seatText.blue,
 ): Label => {
-  if (view.winner === "draw") return { text: "A tie on logs", tone: "plain" };
+  if (view.winner === "draw") return { text: messageText.tie, tone: "plain" };
   if (view.winner !== null) {
     return view.winner === view.you
-      ? { text: "Timber! Tree down", tone: "won" }
-      : { text: `${rival} felled theirs first`, tone: "lost" };
+      ? { text: messageText.treeDown, tone: "won" }
+      : { text: fill(messageText.felledFirst, { name: rival }), tone: "lost" };
   }
-  if (isBot) return { text: "Bot chops here", tone: "plain" };
-  if (view.stun > 0) return { text: "Ouch! Dizzy", tone: "warn" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: "Tap left or right", tone: "plain" };
+  if (isBot) return { text: messageText.botChops, tone: "plain" };
+  if (view.stun > 0) return { text: messageText.dizzy, tone: "warn" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: messageText.tap, tone: "plain" };
 };
 
 export const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");

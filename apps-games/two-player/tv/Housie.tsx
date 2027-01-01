@@ -1,9 +1,13 @@
+import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import type { ComponentChildren } from "preact";
 import {
   type HousieView,
   labels,
   previous,
 } from "../../two-player-shared/src/games/118-housie/display";
+import { fill } from "../../two-player-shared/src/i18n";
+import { plural } from "../../two-player-shared/src/i18n/format";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import "./housie.css";
 export function Housie({
   view: v,
@@ -27,7 +31,7 @@ export function Housie({
         <div class="hs-now">
           <strong>{current ?? "–"}</strong>
           <div>
-            <b>{waiting ? "Waiting for players" : v.calls.length + " / 90 called"}</b>
+            <b>{waiting ? tvText.waitingPlayers : fill(tvText.called, { n: v.calls.length })}</b>
             <div>
               {previous(v.calls).map((n) => (
                 <span>{n}</span>
@@ -45,19 +49,19 @@ export function Housie({
       </div>
       <div class="tv-panel">
         <header>
-          <b>Housie</b>
+          <b>{ROOM_GAMES.find((g) => g.slug === "housie")?.name}</b>
           {children}
         </header>
         {result && <div class="tv-card tv-yellow tv-win">{result}</div>}
         <div class="hs-awards">
-          {labels.map((label, i) => {
+          {labels().map((label, i) => {
             const seat = v.prizes[i];
             return (
               <div>
                 <span>
                   {label} +{i === 4 ? 3 : 1}
                 </span>
-                <b class="tv-cut">{seat ? name(seat) : v.ended ? "Unclaimed" : "Open"}</b>
+                <b class="tv-cut">{seat ? name(seat) : v.ended ? tvText.unclaimed : tvText.open}</b>
               </div>
             );
           })}
@@ -74,9 +78,7 @@ export function Housie({
               <b class="tv-cut">{name(r.seat)}</b>
             </div>
             <span>{r.hits}/15</span>
-            <strong>
-              {r.points} {r.points === 1 ? "pt" : "pts"}
-            </strong>
+            <strong>{plural(tvText.pts, r.points)}</strong>
           </div>
         ))}
       </div>

@@ -11,6 +11,7 @@ import { turnText } from "../../shell/seats";
 import { CardArt, cardLabel } from "./Card";
 import { useMismatchHold } from "./useMismatchHold";
 import "./pairflip.css";
+import { text } from "./messages";
 
 /** What a seat shows for one position: the table's card, or a mismatch still on its second. */
 const shownCard = (
@@ -30,9 +31,9 @@ const statusText = (
   seat: SeatProps["seat"],
   mode: SeatProps["mode"],
 ): string => {
-  if (view.pairsLeft === 0) return "Table cleared";
-  if (mine) return view.first === null ? "Your turn: flip a card" : "Now flip a second card";
-  if (isBot) return "Bot is thinking";
+  if (view.pairsLeft === 0) return text.cleared;
+  if (mine) return view.first === null ? text.yourTurnFlip : text.second;
+  if (isBot) return text.botThinking;
   return turnText(mode, seat, view.turn);
 };
 
@@ -83,12 +84,12 @@ export function PairFlipSeat({
       <div class="pf__top">
         <TurnPrompt class="duo-hud--inline" data-testid={`pf-status-${seat}`}>
           {online === true && mine && view.first === null && view.pairsLeft > 0
-            ? "Flip a card"
+            ? text.flip
             : statusText(view, mine, isBot, seat, mode)}
         </TurnPrompt>
         <GameScore
           class="duo-hud--inline pf__pairs"
-          label="Pairs"
+          label={text.pairs}
           value={view.pairs[seat]}
           data-testid={`pf-pairs-${seat}`}
         />

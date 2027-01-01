@@ -1,5 +1,6 @@
 import { type Board, colors } from "@repo/duo-protocol/party";
 import type { TvFrame } from "@repo/duo-protocol/tv";
+import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { Cells, Ladders, Snakes } from "../../two-player-shared/src/games/67-snakes-ladders/Board";
@@ -9,6 +10,9 @@ import {
   snakeShape,
   squareCentre,
 } from "../../two-player-shared/src/games/67-snakes-ladders/geometry";
+import { fill } from "../../two-player-shared/src/i18n";
+import { rich } from "../../two-player-shared/src/i18n/rich";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import { Winner } from "./Atmosphere";
 import "./race.css";
 
@@ -103,16 +107,11 @@ export function Race({
   const pending = !f.live && !result;
   const name = (seat: number) => {
     const current = result ? f.last?.players[b.seats.indexOf(seat)] : seat;
-    return f.members.find((m) => m.seat === current)?.name ?? "Former player";
+    return f.members.find((m) => m.seat === current)?.name ?? tvText.formerPlayer;
   };
   return (
     <div class="tv-split tv-race" data-game="snakes-ladders">
-      <svg
-        viewBox="0 0 100 110"
-        role="img"
-        aria-label="Snakes and ladders board"
-        data-move={b.move}
-      >
+      <svg viewBox="0 0 100 110" role="img" aria-label={tvText.raceBoard} data-move={b.move}>
         <Cells labels={false} />
         <rect
           x=".3"
@@ -127,7 +126,7 @@ export function Race({
         <Snakes />
         {numbers}
         <text x="0" y="106.5" font-size="4.6">
-          Start
+          {tvText.start}
         </text>
         {b.seats.map((seat, i) => (
           <Piece key={seat} b={b} i={i} />
@@ -135,7 +134,7 @@ export function Race({
       </svg>
       <div class="tv-panel">
         <header>
-          <b>Snakes &amp; Ladders</b>
+          <b>{ROOM_GAMES.find((g) => g.slug === "snakes-ladders")?.name}</b>
           {children}
         </header>
         {result ? (
@@ -148,7 +147,7 @@ export function Race({
           </div>
         ) : (
           <div class="tv-roll" data-rolled={b.move > 0}>
-            <svg viewBox="0 0 10 10" role="img" aria-label={"Die " + b.die}>
+            <svg viewBox="0 0 10 10" role="img" aria-label={fill(tvText.die, { n: b.die })}>
               <rect
                 x=".3"
                 y=".3"
@@ -169,19 +168,18 @@ export function Race({
             </svg>
             <div>
               <b class="tv-roll-name">
-                {pending ? (
-                  "Checking result…"
-                ) : f.paused ? (
-                  "Paused"
-                ) : b.move ? (
-                  <>
-                    <span class="tv-cut">{name(last!)}</span> rolled {b.die}
-                  </>
-                ) : (
-                  "Ready to roll"
-                )}
+                {pending
+                  ? tvText.checking
+                  : f.paused
+                    ? tvText.paused
+                    : b.move
+                      ? rich(tvText.rolled, {
+                          name: <span class="tv-cut">{name(last!)}</span>,
+                          die: b.die,
+                        })
+                      : tvText.readyToRoll}
               </b>
-              <span class="tv-cut">{f.paused ? "Waiting for players" : f.title}</span>
+              <span class="tv-cut">{f.paused ? tvText.waitingPlayers : f.title}</span>
             </div>
           </div>
         )}
@@ -198,10 +196,10 @@ export function Race({
               <div>
                 <b class="tv-cut">{name(seat)}</b>
                 {b.turn === seat && !pending && (
-                  <small>{result ? "Winner" : f.paused ? "Paused" : "To roll"}</small>
+                  <small>{result ? tvText.winner : f.paused ? tvText.paused : tvText.toRoll}</small>
                 )}
               </div>
-              <strong>{b.positions[i] || "Start"}</strong>
+              <strong>{b.positions[i] || tvText.start}</strong>
             </div>
           ))}
         </div>

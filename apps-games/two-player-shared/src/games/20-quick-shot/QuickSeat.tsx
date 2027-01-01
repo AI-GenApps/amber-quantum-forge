@@ -14,6 +14,8 @@ import { opponentName } from "../../shell/seats";
 import { Crosshair, Puff, RangeBackdrop, SHOT, Tile } from "./art";
 import { heightOfBoard, rangeLayout, yOf } from "./geometry";
 import "./quickShot.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const LOCK: QuickAction = { type: "lock" };
 const PUFF_TICKS = 20;
@@ -21,12 +23,12 @@ const DULL_TICKS = 14;
 
 const label = (props: SeatProps<QuickView, QuickAction>, recovering: boolean): string => {
   const { view, phase, isBot, seat } = props;
-  if (view.winner !== null) return view.winner === seat ? "Sharp shooter!" : "Out-shot";
-  if (phase === "countdown") return "Get ready";
-  if (view.suddenDeath) return "Next hit wins";
-  if (recovering) return "Reloading";
-  if (isBot) return "Bot shoots here";
-  return view.range.stage === 1 ? "Tap to lock sideways" : "Tap to fire";
+  if (view.winner !== null) return view.winner === seat ? text.sharp : text.outShot;
+  if (phase === "countdown") return text.getReady;
+  if (view.suddenDeath) return text.nextHit;
+  if (recovering) return text.reloading;
+  if (isBot) return text.botShoots;
+  return view.range.stage === 1 ? text.lock : text.fire;
 };
 
 /** One seat of Quick Shot: its own range upright, a sweeping line in the seat colour and a tap pad. */
@@ -95,7 +97,7 @@ export function QuickSeat(props: SeatProps<QuickView, QuickAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Range: ${view.points[seat]} of ${WIN_POINTS} points`}
+        aria-label={fill(text.range, { points: view.points[seat], total: WIN_POINTS })}
       >
         <g transform={`translate(${layout.left} ${layout.top}) scale(${layout.scale})`}>
           <RangeBackdrop />
@@ -136,7 +138,7 @@ export function QuickSeat(props: SeatProps<QuickView, QuickAction>) {
         ) : null}
       </svg>
       <GameScore
-        label="Points"
+        label={text.points}
         value={view.points[seat]}
         of={WIN_POINTS}
         data-testid={`shot-score-${seat}`}

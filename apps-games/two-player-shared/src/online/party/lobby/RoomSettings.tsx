@@ -1,6 +1,7 @@
 import { profile } from "@repo/duo-protocol";
 import { type RoomStyle, roomName } from "@repo/duo-protocol/party";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { rich } from "../../../i18n/rich";
 import { palette } from "../../Options";
 import { random } from "../access";
 import { InvitePanel } from "../InvitePanel";
@@ -8,6 +9,7 @@ import { departure } from "../roomNotices";
 import { SavedActions } from "../SavedActions";
 import { ShowTv } from "../ShowTv";
 import { displayName, lobbySeats, type RoomPlayer, roomTitle } from "./data";
+import { lobbyText } from "./messages/lobby";
 import { RoomSheet } from "./RoomSheet";
 import type { SettingsProps } from "./Settings";
 import "./settings.css";
@@ -40,7 +42,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
     [room],
   );
   const me = data?.players.find((p) => p.id === r?.you);
-  if (!room || !r || !data || !me) return <p role="status">Reconnecting…</p>;
+  if (!room || !r || !data || !me) return <p role="status">{lobbyText.reconnecting}</p>;
   const style = data.settings;
   const offline = !online || !s.signalled || !!s.error;
   const disabled = offline || busy;
@@ -56,31 +58,27 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
       target &&
       !data.players.some((p) => p.id === target.id && displayName(p) === displayName(target))
     )
-      return say("The player changed. Close this sheet and choose again.");
-    if (!s.signalled || !online || busy) return say("Reconnect to save changes.");
+      return say(lobbyText.playerChanged);
+    if (!s.signalled || !online || busy) return say(lobbyText.reconnectToSave);
     const requestId = random();
     const revision = r.revision;
     const patch = { ...draft?.patch };
     const own = profile.safeParse({ ...me.profile, name: displayName(me), ...patch });
-    if (draft?.mine && !own.success)
-      return say("Use up to 20 letters, numbers or simple punctuation.");
+    if (draft?.mine && !own.success) return say(lobbyText.memberName);
     if (!draft?.mine && patch.name !== undefined) {
       const name = roomName.safeParse(patch.name);
-      if (!name.success) return say("Use up to 24 characters without control or direction marks.");
+      if (!name.success) return say(lobbyText.roomName);
       patch.name = name.data;
     }
-    say("Saving…");
+    say(lobbyText.saving);
     wait(true);
     const finish = (message: string) => {
       delete room.settingsReply;
       wait(false);
       if (!message) cancel();
-      say(message || "Changes saved");
+      say(message || lobbyText.saved);
     };
-    timeout.current = window.setTimeout(
-      () => finish("Save not confirmed. Check the room and try again."),
-      10000,
-    );
+    timeout.current = window.setTimeout(() => finish(lobbyText.saveUnconfirmed), 10000);
     room.settingsReply = (e) => {
       if (!("requestId" in e) || e.requestId !== requestId) return;
       if (e.type === "exitPermit" && target) {
@@ -89,11 +87,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
       }
       if (e.type === "settingsResult" || e.type === "exitRejected") {
         clearTimeout(timeout.current);
-        finish(
-          e.type === "settingsResult" && e.ok
-            ? ""
-            : "The room changed. Check the details and try again.",
-        );
+        finish(e.type === "settingsResult" && e.ok ? "" : lobbyText.roomChanged);
       }
     };
     room.update(
@@ -112,7 +106,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
     );
   };
   const status = (
-    <div role="status">{offline ? s.error || "Reconnect to change room settings." : notice}</div>
+    <div role="status">{offline ? s.error || lobbyText.reconnectToChange : notice}</div>
   );
   const value = {
     ...(draft?.mine
@@ -128,12 +122,12 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
     edit({ mine, patch: {} });
     say("");
   };
-  const name = draft?.mine ? "My name" : "Room name";
+  const name = draft?.mine ? lobbyText.myName : lobbyText.roomNameLabel;
   return (
     <div class="room-settings">
       {!draft && !target && status}
       <fieldset disabled={disabled}>
-        <h3>Room</h3>
+        <h3>{lobbyText.room}</h3>
         <div class="setting-line">
           <span class="phone-avatar" style={{ background: palette[style.color ?? "sky"] }}>
             {style.avatar ?? "★"}
@@ -141,12 +135,12 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
           <bdi>{title}</bdi>
           {s.host && (
             <button type="button" class="duo-button" onClick={() => open(false)}>
-              Edit room
+              {lobbyText.editRoom}
             </button>
           )}
         </div>
         <ShowTv session={s} />
-        <h3>Players</h3>
+        <h3>{lobbyText.players}</h3>
         {data.players.map((p) => (
           <div key={p.id}>
             <div class="setting-line">
@@ -154,7 +148,8 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                 {p.profile.avatar}
               </span>
               <bdi id={"person-" + p.id}>{displayName(p)}</bdi>
-              {p.id === r.you && "You"} {p.id === r.ownerId && <strong>Host</strong>}
+              {p.id === r.you && lobbyText.you}{" "}
+              {p.id === r.ownerId && <strong>{lobbyText.host}</strong>}
             </div>
             {s.host && p.id !== r.you && (
               <div class="setting-line">
@@ -168,7 +163,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                       say("");
                     }}
                   >
-                    Make host
+                    {lobbyText.makeHost}
                   </button>
                 )}
                 <button
@@ -182,31 +177,31 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                     }
                   }}
                 >
-                  Remove <bdi>{displayName(p)}</bdi>
+                  {rich(lobbyText.remove, { name: <bdi>{displayName(p)}</bdi> })}
                 </button>
               </div>
             )}
           </div>
         ))}
-        {s.host && !between && <small>Make someone host in the lobby between games.</small>}
+        {s.host && !between && <small>{lobbyText.hostBetween}</small>}
         {s.host && between && style.eligible.length < data.players.length - 1 && (
-          <small>Players can become host once they finish joining with a saved key.</small>
+          <small>{lobbyText.hostAfterJoin}</small>
         )}
         <button type="button" class="duo-button" onClick={() => open(true)}>
-          My name and icon
+          {lobbyText.myNameIcon}
         </button>
-        <h3>Invitation</h3>
+        <h3>{lobbyText.invitation}</h3>
         <div class="setting-line">
-          {r.inviteUntil > Date.now() ? "Open" : "Locked"}
+          {r.inviteUntil > Date.now() ? lobbyText.open : lobbyText.locked}
           {s.host && !!r.inviteUntil && (
             <button type="button" class="duo-button" onClick={() => s.act("lock")}>
-              Lock invite
+              {lobbyText.lockInvite}
             </button>
           )}
         </div>
         {s.host && r.members.length < r.limit && (
           <details>
-            <summary>Share or replace link</summary>
+            <summary>{lobbyText.shareOrReplace}</summary>
             <InvitePanel session={s} settings />
           </details>
         )}
@@ -214,16 +209,19 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
       <SavedActions session={s} back={leave} disabled={disabled} />
       {(draft || target) && (
         <RoomSheet
-          title={target ? "Make host?" : draft?.mine ? "My name and icon" : "Edit room"}
-          dismiss="Cancel"
+          title={
+            target
+              ? lobbyText.makeHostQuestion
+              : draft?.mine
+                ? lobbyText.myNameIcon
+                : lobbyText.editRoom
+          }
+          dismiss={lobbyText.cancel}
           close={cancel}
         >
           <div class="room-settings">
             {target ? (
-              <p>
-                Make <bdi>{displayName(target)}</bdi> the host? They’ll control invitations, game
-                choice and deletion. You’ll stay as a player.
-              </p>
+              <p>{rich(lobbyText.makeHostWarning, { name: <bdi>{displayName(target)}</bdi> })}</p>
             ) : (
               <>
                 <label>
@@ -236,17 +234,15 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                     onInput={(e) => change({ name: e.currentTarget.value })}
                   />
                 </label>
-                {!draft?.mine && (
-                  <small>Up to 24 characters. Leave blank for players’ names.</small>
-                )}
-                <strong>Icon</strong>
+                {!draft?.mine && <small>{lobbyText.nameHint}</small>}
+                <strong>{lobbyText.icon}</strong>
                 <div class="setting-options">
                   {profile.shape.avatar.options.map((avatar, i) => (
                     <button
                       type="button"
                       disabled={disabled}
                       key={avatar}
-                      aria-label={["Sun", "Star", "Moon", "Heart", "Diamond"][i]}
+                      aria-label={lobbyText.icons[i]}
                       aria-pressed={value.avatar === avatar}
                       onClick={() => change({ avatar })}
                     >
@@ -256,7 +252,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                 </div>
                 {!draft?.mine && (
                   <>
-                    <strong>Colour</strong>
+                    <strong>{lobbyText.colour}</strong>
                     <div class="setting-options">
                       {profile.shape.color.options.map((color) => (
                         <button
@@ -264,7 +260,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
                           disabled={disabled}
                           key={color}
                           style={{ background: palette[color] }}
-                          aria-label={color}
+                          aria-label={lobbyText.colors[color]}
                           aria-pressed={value.color === color}
                           onClick={() => change({ color })}
                         >
@@ -283,13 +279,9 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
               disabled={disabled || (!draft?.mine && !s.host)}
               onClick={submit}
             >
-              {target ? (
-                <>
-                  Make <bdi>{displayName(target)}</bdi> host
-                </>
-              ) : (
-                "Save"
-              )}
+              {target
+                ? rich(lobbyText.makeNameHost, { name: <bdi>{displayName(target)}</bdi> })
+                : lobbyText.save}
             </button>
           </div>
         </RoomSheet>

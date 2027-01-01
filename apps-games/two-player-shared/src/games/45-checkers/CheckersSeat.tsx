@@ -7,11 +7,16 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatName, turnText } from "../../shell/seats";
 import { Board } from "./Board";
 import { checkersLayout, columnIn, rowIn, rowOf, squareCentre, squareOrigin } from "./geometry";
 import { useCheckersInput } from "./useCheckersInput";
 import "./checkers.css";
+import { fill } from "../../i18n";
+import { resultText } from "../../kits/messages/result";
+import { seatText } from "../../shell/messages/seats";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const count = (view: CheckersView, seat: "p1" | "p2"): number =>
   view.squares.filter((piece) => (seat === "p1" ? piece === 1 || piece === 2 : piece >= 3)).length;
@@ -20,14 +25,15 @@ const isJumpHop = (hop: CheckersAction): boolean => Math.abs(rowOf(hop.to) - row
 
 const statusText = (props: SeatProps<CheckersView, CheckersAction>, forced: boolean): string => {
   const { view, phase, isBot, mode, seat } = props;
-  if (phase === "countdown") return "Get ready";
-  if (view.winner === "draw") return "Draw";
+  if (phase === "countdown") return text.getReady;
+  if (view.winner === "draw") return seatText.draw;
   if (view.winner !== null) {
-    return `${sideSays(mode, view.winner, "win", "wins")}!`;
+    return sideText(mode, view.winner, resultText.youWin, resultText.wins);
   }
   const mine = view.turn === seat;
-  if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return view.chain !== null ? "Keep jumping" : forced ? "You must capture" : "Your move";
+  if (isBot) return mine ? text.thinking : text.waiting;
+  if (mine)
+    return view.chain !== null ? text.keepJumping : forced ? text.mustCapture : seatText.yourMove;
   return turnText(mode, seat, view.turn);
 };
 
@@ -79,7 +85,10 @@ export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
         {mode === "friend" ? <span class="ck__name">{seatName(seat)}</span> : null}
         <span class="ck__say">{statusText(props, forced)}</span>
         <span class="ck__count" data-testid={`ck-count-${seat}`}>
-          Pieces {count(view, seat)} v {count(view, seat === "p1" ? "p2" : "p1")}
+          {fill(text.count, {
+            own: count(view, seat),
+            rival: count(view, seat === "p1" ? "p2" : "p1"),
+          })}
         </span>
       </TurnPrompt>
       <Board
@@ -101,7 +110,10 @@ export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
               type="button"
               class="ck__sq"
               data-testid={`ck-sq-${seat}-${square}`}
-              aria-label={`${picker.targets.includes(square) ? "Move to" : "Pick"} row ${rowIn(layout, square) + 1}, column ${columnIn(layout, square) + 1}`}
+              aria-label={fill(picker.targets.includes(square) ? text.moveTo : text.pick, {
+                row: rowIn(layout, square) + 1,
+                column: columnIn(layout, square) + 1,
+              })}
               style={{
                 left: `${squareOrigin(layout, square).x}px`,
                 top: `${squareOrigin(layout, square).y}px`,

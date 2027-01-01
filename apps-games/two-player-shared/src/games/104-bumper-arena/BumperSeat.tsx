@@ -6,11 +6,14 @@ import {
 } from "@web-games/two-player-core/games/104-bumper-arena";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { boardViewer, sideName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Cart, DeckArt, Water } from "./BumperArt";
 import { frameFor, headingOf, SEAT_COLOUR, STICK_RADIUS, squeezeNote, toPixel } from "./field";
+import { text } from "./messages";
 import { type BumperSink, makeBumperSink, type StickDraw } from "./stick";
 import "./bumper.css";
 
@@ -75,12 +78,12 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
   const danger = (cart: { x: number; y: number; fallen: boolean }): boolean =>
     !cart.fallen && edgeDistance(view.deck, cart.x, cart.y) < EDGE_WARNING;
   const label = isBot
-    ? "Bot drives here"
+    ? text.botDrives
     : phase === "countdown"
-      ? "Get ready"
+      ? playText.getReady
       : draw
         ? ""
-        : `Drag to steer. Shove ${sideName(mode, rival)} off the deck`;
+        : fill(text.drag, { name: sideName(mode, rival) });
 
   return (
     <div
@@ -97,7 +100,10 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bumper deck seen by ${boardViewer(seat, props.online)}${view.own.fallen ? `: ${sideName(mode, seat)} in the water` : view.rival.fallen ? `: ${sideName(mode, rival)} in the water` : ""}`}
+        aria-label={fill(view.own.fallen || view.rival.fallen ? text.water : text.deck, {
+          viewer: boardViewer(seat, props.online),
+          name: sideName(mode, view.own.fallen ? seat : rival),
+        } as never)}
       >
         <Water seat={seat} />
         <DeckArt deck={view.deck} seat={seat} />

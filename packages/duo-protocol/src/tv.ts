@@ -20,6 +20,19 @@ export type PublicBoard = z.infer<typeof publicBoard>;
 const seat = z.int().min(1).max(5);
 const amount = z.int().nonnegative();
 const card = amount.max(51);
+/** Codes for a shown hand. Each screen says them in its own language. */
+export const pokerHands = [
+  "High card",
+  "One pair",
+  "Two pair",
+  "Three of a kind",
+  "Straight",
+  "Flush",
+  "Full house",
+  "Four of a kind",
+  "Straight flush",
+  "Royal flush",
+] as const;
 const poker = z.strictObject({
   community: z.array(card).max(5),
   pot: amount,
@@ -32,7 +45,9 @@ const poker = z.strictObject({
         stake: amount,
         won: amount,
         last: z.enum(["", "SB", "BB", "Fold", "Call", "Check", "Raise", "Bet", "All in"]),
-        reveal: z.strictObject({ pair: z.tuple([card, card]), label: z.string() }).optional(),
+        reveal: z
+          .strictObject({ pair: z.tuple([card, card]), label: z.enum(pokerHands) })
+          .optional(),
       }),
     )
     .min(2)
@@ -135,6 +150,8 @@ export const tvFrame = z.strictObject({
     .strictObject({
       game: choice,
       winner: z.string().nullable(),
+      /** The winner has left the room, so there is no name: not a draw. */
+      formerWinner: z.boolean().optional(),
       players: z.array(seat.nullable()),
       remaining: z.number(),
       poker: poker

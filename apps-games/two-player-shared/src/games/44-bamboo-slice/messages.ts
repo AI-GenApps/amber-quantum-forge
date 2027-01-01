@@ -1,0 +1,25 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/44-bamboo-slice/messages", {
+  player: "Player",
+  getReady: "Get ready",
+  outOfTime: "Out of time",
+  ranOut: "{name} ran out of time",
+  missed: "Missed",
+  cutOne: "Cut one cane",
+  cutTwo: "Cut two canes",
+  nameMissed: "{name} missed",
+  lostOne: "Lost one cane",
+  lostTwo: "Lost two canes",
+  away: "Star away",
+  incoming: "Incoming",
+  botAiming: "Bot is aiming",
+  swipeStar: "Swipe up from the star",
+  waitPlayer: "Wait for the player",
+  swipeMore: "Swipe up, longer and faster",
+  canesSlash: "{name} {left}/{total}",
+  canesOf: "{name} {left} of {total}",
+  throwSlash: "Throw {n}/{total}",
+  throwOf: "Throw {n} of {total}",
+  field: "Bamboo field: {own} canes here, {rival} for {name}",
+});

@@ -6,6 +6,9 @@ import {
   RELOAD_TICKS,
   STEPS_PER_SECOND,
 } from "@web-games/two-player-core/games/78-castle-smash";
+import { fill } from "../../i18n";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 /** One seat's courtyard in SVG units: the rival's wall at the top, the seat's own wall and cannon at the bottom. */
 export const STAGE = { width: 360, height: 430 } as const;
@@ -77,14 +80,14 @@ export const castleState = (view: CastleView): CastleState =>
 /** Words on the wall under the cannon: what this seat should do right now. */
 export const footLabel = (view: CastleView, countdown: boolean, isBot: boolean): string => {
   const state = castleState(view);
-  if (state === "won") return "Courtyard cleared";
-  if (state === "lost") return "Your wall fell";
-  if (countdown) return "Get ready";
-  if (isBot) return "Bot fires here";
-  if (view.cannon.reload > 0) return "Reloading";
-  if (view.cannon.held) return view.cannon.power >= 1 ? "Full power, lift!" : "Lift to fire";
-  return "Hold to charge";
+  if (state === "won") return text.cleared;
+  if (state === "lost") return text.wallFell;
+  if (countdown) return playText.getReady;
+  if (isBot) return text.botFires;
+  if (view.cannon.reload > 0) return text.reloading;
+  if (view.cannon.held) return view.cannon.power >= 1 ? text.fullPower : text.liftToFire;
+  return text.holdToCharge;
 };
 
 export const goalLabel = (view: CastleView): string =>
-  view.suddenDeath ? "Sudden death" : `First to ${POINTS_GOAL}`;
+  view.suddenDeath ? playText.suddenDeath : fill(text.firstTo, { goal: POINTS_GOAL });

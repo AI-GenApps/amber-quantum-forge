@@ -1,6 +1,9 @@
 import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import { CHEESE_TO_WIN, YARD_H, YARD_W } from "@web-games/two-player-core/games/80-cheese-dash";
-import { sideName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { sideName, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 /** The yard's middle line: each seat draws the half of the yard nearest to it. */
 export const SEAM = YARD_H / 2;
@@ -74,13 +77,18 @@ export const labelFor = (
   dazed: boolean,
   mode: MatchMode = "friend",
 ): Label => {
-  if (winner === "draw") return { text: "Dead heat", tone: "draw" };
+  if (winner === "draw") return { text: playText.deadHeat, tone: "draw" };
   if (winner !== null) {
     return winner === seat
-      ? { text: `${CHEESE_TO_WIN} cheese! ${sideSays(mode, seat, "win", "wins")}`, tone: "won" }
-      : { text: `${sideName(mode, winner)} got there first`, tone: "lost" };
+      ? {
+          text: fill(messageText.won, { goal: CHEESE_TO_WIN, winner: winText(mode, seat) }),
+          tone: "won",
+        }
+      : { text: fill(playText.gotThereFirst, { name: sideName(mode, winner) }), tone: "lost" };
   }
-  if (isBot) return { text: "Bot runs here", tone: "idle" };
-  if (dazed) return { text: "Dazed!", tone: "lost" };
-  return pressed ? { text: "RUN", tone: "go" } : { text: "Hold to RUN", tone: "idle" };
+  if (isBot) return { text: messageText.botRuns, tone: "idle" };
+  if (dazed) return { text: messageText.dazed, tone: "lost" };
+  return pressed
+    ? { text: messageText.run, tone: "go" }
+    : { text: messageText.holdToRun, tone: "idle" };
 };

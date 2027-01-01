@@ -2,11 +2,13 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { FlipAction, FlipView } from "@web-games/two-player-core/games/66-flip-wrestle";
 import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { boardViewer, sideName } from "../../shell/seats";
 import { Figure, HopRing, Stage, WindStreaks } from "./Art";
 import { useFlipFeel } from "./feel";
+import { text } from "./messages";
 import "./flip.css";
 import { captionFor, frameFor, windStrength } from "./frame";
 
@@ -22,7 +24,7 @@ function WindGauge({ wind, testId }: { wind: FlipView["wind"]; testId: string })
       data-level={wind.level}
       data-dir={strength === 0 ? 0 : wind.dir}
     >
-      <span class="duo-hud__label">Wind</span>
+      <span class="duo-hud__label">{text.wind}</span>
       <svg class="fw-wind__arrow" viewBox="0 0 44 14" aria-hidden="true">
         {strength === 0 ? (
           <path class="fw-wind__dash" d="M14 7 H30" />
@@ -94,7 +96,14 @@ export function FlipSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Mat seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${scores[seat]} rounds, ${sideName(mode, rival)} ${scores[rival]}, ${view.wind.level} wind`}
+        aria-label={fill(text.mat, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: scores[seat],
+          them: sideName(mode, rival),
+          theirs: scores[rival],
+          level: text.windLevels[view.wind.level],
+        })}
       >
         <Stage frame={frame} mat={view.mat} />
         <WindStreaks wind={view.wind} tick={view.tick} drift={motion} />

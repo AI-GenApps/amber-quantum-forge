@@ -1,7 +1,10 @@
 import { eligible } from "@web-games/two-player-core/room";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { effectiveReducedMotion, useServices } from "../../shell/services";
 import { type HousieView, labels, previous } from "./display";
+import { text } from "./messages";
 import "./phone.css";
 
 export function Phone({
@@ -36,7 +39,7 @@ export function Phone({
       const owner = v.prizes[i];
       if (!owner) continue;
       pending.current.delete(i);
-      warn(owner === mine ? "You claimed " + labels[i] : labels[i] + " was claimed first.");
+      warn(fill(owner === mine ? text.youClaimed : text.claimedFirst, { prize: labels()[i]! }));
     }
   }, [v, mine]);
   const last = useRef(calls.length);
@@ -70,7 +73,7 @@ export function Phone({
     try {
       sessionStorage.setItem(key, next.join(","));
     } catch {
-      warn("Marks won’t survive reload on this device.");
+      warn(text.noReload);
     }
   }
   return (
@@ -83,7 +86,7 @@ export function Phone({
       <div class="hs-draw">
         <strong aria-live="polite">{current ?? "–"}</strong>
         <div>
-          <span>{calls.length} / 90 called</span>
+          <span>{fill(text.called, { count: calls.length })}</span>
           <div>
             {previous(calls).map((n) => (
               <b>{n}</b>
@@ -95,9 +98,7 @@ export function Phone({
         {v.rows.map((r) => (
           <div key={r.seat} data-current={r.seat === mine}>
             <span>{name(r.seat)}</span>
-            <b>
-              {r.points} {r.points === 1 ? "pt" : "pts"}
-            </b>
+            <b>{plural(text.points, r.points)}</b>
             <span>{r.hits}/15</span>
           </div>
         ))}
@@ -124,16 +125,12 @@ export function Phone({
       )}
       <div class="hs-notice" role="status">
         {v.ended
-          ? "Game over"
+          ? text.over
           : warning ||
-            (ticket
-              ? calls.length === 90
-                ? "Last call · Claim Full House now"
-                : "Tap called numbers · Claim a prize below"
-              : "Watching · Ticket counts above")}
+            (ticket ? (calls.length === 90 ? text.lastCall : text.tapCalled) : text.watching)}
       </div>
       <div class="hs-prizes">
-        {labels.map((label, i) => {
+        {labels().map((label, i) => {
           const seat = v.prizes[i];
           const ready = !v.ended && ticket && eligible(ticket, calls, i);
           return (
@@ -144,10 +141,10 @@ export function Phone({
               data-ready={!!ready && !seat}
               data-taken={!!seat}
               onClick={() => {
-                if (!ready) return warn(label + " needs more calls.");
+                if (!ready) return warn(fill(text.needsCalls, { prize: label }));
                 const now = Date.now();
                 if (now < (pending.current.get(i) ?? 0)) return;
-                if (!send?.(i)) return warn("Reconnecting · Try again");
+                if (!send?.(i)) return warn(text.reconnecting);
                 pending.current.set(i, now + 1000);
                 warn("");
               }}
@@ -155,7 +152,9 @@ export function Phone({
               <b>
                 {label} +{i === 4 ? 3 : 1}
               </b>
-              <span>{seat ? name(seat) : v.ended ? "Unclaimed" : ticket ? "Claim" : "Open"}</span>
+              <span>
+                {seat ? name(seat) : v.ended ? text.unclaimed : ticket ? text.claim : text.open}
+              </span>
             </button>
           );
         })}

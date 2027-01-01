@@ -18,8 +18,6 @@ export type Glyph =
     };
 
 export interface RowStyle {
-  /** Short label that fits a narrow row; the full name is the button's accessible name. */
-  readonly short: string;
   readonly glyphs: readonly Glyph[];
 }
 
@@ -37,7 +35,6 @@ export const many = (kind: Exclude<Glyph["kind"], "die">, count: number): Glyph[
   Array.from({ length: count }, () => ({ kind }) as Glyph);
 
 export const UPPER_STYLES: readonly RowStyle[] = [1, 2, 3, 4, 5, 6].map((n) => ({
-  short: ["Ones", "Twos", "Threes", "Fours", "Fives", "Sixes"][n - 1] as string,
   glyphs: [die(n)],
 }));
 
@@ -51,12 +48,12 @@ export const CLASSIC_SPEC: SheetSpec = {
   ],
   rows: [
     ...UPPER_STYLES,
-    { short: "3 kind", glyphs: many("dot", 3) },
-    { short: "4 kind", glyphs: many("dot", 4) },
-    { short: "Full house", glyphs: [...many("dot", 3), ...many("ring", 2)] },
-    { short: "Small run", glyphs: many("bar", 4) },
-    { short: "Large run", glyphs: many("bar", 5) },
-    { short: "5 kind", glyphs: many("star", 1) },
-    { short: "Chance", glyphs: [{ kind: "wild" }] },
+    { glyphs: many("dot", 3) },
+    { glyphs: many("dot", 4) },
+    { glyphs: [...many("dot", 3), ...many("ring", 2)] },
+    { glyphs: many("bar", 4) },
+    { glyphs: many("bar", 5) },
+    { glyphs: many("star", 1) },
+    { glyphs: [{ kind: "wild" }] },
   ],
 };

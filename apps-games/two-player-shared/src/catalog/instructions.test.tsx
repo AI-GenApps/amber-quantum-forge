@@ -2,6 +2,7 @@ import { render } from "preact";
 import { expect, test, vi } from "vitest";
 import { mountApp, settle } from "../../test/helpers";
 import { CATALOG } from "./index";
+import { RULES } from "./rules";
 
 test("rules remain available on cards and in rooms when the steps chunk fails", async () => {
   vi.doMock("./instructions", () => {
@@ -15,9 +16,11 @@ test("rules remain available on cards and in rooms when the steps chunk fails", 
     try {
       services.router.push("card", { slug: entry.slug, how: true });
       await settle();
-      expect(host.querySelector('[data-testid="pregame-rules"]')?.textContent).toBe(entry.rules);
+      expect(host.querySelector('[data-testid="pregame-rules"]')?.textContent).toBe(
+        RULES[entry.slug],
+      );
       render(<RoomRules game={entry} />, host);
-      expect(host.querySelector("details p")?.textContent).toBe(entry.rules);
+      expect(host.querySelector("details p")?.textContent).toBe(RULES[entry.slug]);
     } finally {
       render(null, host);
       host.remove();

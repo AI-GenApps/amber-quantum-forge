@@ -9,11 +9,14 @@ import {
 } from "@web-games/two-player-core/games/113-blade-toss";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Blade, Floor, Held, Target } from "./Art";
 import { frameFor, handFraction, toField, toPixel, viewBoxOf } from "./frame";
+import { text } from "./messages";
 import { statusText } from "./status";
 import { createBladeSink } from "./swipe";
 import "./blade.css";
@@ -138,7 +141,13 @@ export function BladeSeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Blade Toss field as seen by ${boardViewer(seat, online)}: ${sideName(mode, seat)} ${view.points[seat]} points, ${rivalLabel} ${view.points[rival]}`}
+        aria-label={fill(text.field, {
+          viewer: boardViewer(seat, online),
+          me: sideName(mode, seat),
+          mine: view.points[seat],
+          them: rivalLabel,
+          theirs: view.points[rival],
+        })}
       >
         <Floor />
         {view.rival.targets.map((at) => (
@@ -185,7 +194,7 @@ export function BladeSeat({
         ) : null}
       </svg>
       <GameScore
-        label={`${sidePossessive(mode, seat)} points`}
+        label={sideText(mode, seat, playText.yourPoints, playText.theirPoints)}
         value={view.points[seat]}
         of={TARGET_POINTS}
         data-testid={`points-${seat}-${seat}`}
@@ -194,7 +203,7 @@ export function BladeSeat({
       />
       <GameScore
         corner="right"
-        label={`${sidePossessive(mode, rival)} points`}
+        label={sideText(mode, rival, playText.yourPoints, playText.theirPoints)}
         value={view.points[rival]}
         of={TARGET_POINTS}
         data-testid={`points-${rival}-${seat}`}

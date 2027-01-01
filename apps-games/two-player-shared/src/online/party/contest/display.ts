@@ -2,7 +2,11 @@ import type { ContestView } from "@repo/duo-protocol/table";
 import { CLASSIC_SHEET, sheetScore } from "@web-games/two-player-core/games/10-dice-sheet";
 import { nextRoll, totalOf } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import { ludoMoves } from "@web-games/two-player-core/room";
+import { text as sheetText } from "../../../games/10-dice-sheet/messages";
 import { lastMove } from "../../../games/119-crazy-eights/display";
+import { fill } from "../../../i18n";
+import { plural } from "../../../i18n/format";
+import { screenText } from "./messages/screen";
 export type PlayProps<T extends ContestView = ContestView> = {
   view: T;
   send?: (a: unknown) => boolean;
@@ -20,41 +24,41 @@ export function points(row: ContestView["rows"][number]) {
 }
 type TurnView = Exclude<ContestView, { game: "sketch-guess" | "housie" | "quiz-night" }>;
 export function detail(v: TurnView) {
-  if (v.game === "crazy-eights") return "To play";
+  if (v.game === "crazy-eights") return screenText.toPlay;
   if (v.game === "ludo")
     return v.winner
-      ? "All home"
+      ? screenText.allHome
       : v.pending
         ? ludoMoves(v).length > 1
-          ? "Pick a piece"
+          ? screenText.pickPiece
           : ludoMoves(v).length
-            ? "Moving"
-            : "Pass"
+            ? screenText.moving
+            : screenText.pass
         : v.last?.seat === v.turn
-          ? "Roll again"
-          : "Roll dice";
+          ? screenText.rollAgain
+          : screenText.rollDice;
   if (v.game === "ten-pin-bowling") {
     const next = nextRoll(v.rows.find((p) => p.seat === v.turn)?.rolls ?? []);
     return v.attempt
-      ? "Roll-off " + v.attempt
+      ? fill(screenText.rollOff, { n: v.attempt })
       : next && v.turn
-        ? "Frame " + (next.frame + 1) + " · Ball " + (next.rollNo + 1)
-        : "Final frames";
+        ? fill(screenText.frameBall, { frame: next.frame + 1, ball: next.rollNo + 1 })
+        : screenText.finalFrames;
   }
   if (v.game === "dart-board")
     return v.attempt
-      ? "Closest to bull · " + v.attempt
-      : "Round " +
-          v.round +
-          " · Dart " +
-          (v.turn === v.thrower ? Math.min(3, v.darts.length + 1) : 1);
-  return "Rolls left · " + v.hand.rollsLeft;
+      ? fill(screenText.closest, { n: v.attempt })
+      : fill(screenText.roundDart, {
+          round: v.round,
+          dart: v.turn === v.thrower ? Math.min(3, v.darts.length + 1) : 1,
+        });
+  return fill(screenText.rollsLeft, { n: v.hand.rollsLeft });
 }
 export function recent(v: TurnView, name: (n: number) => string) {
   if (v.game === "crazy-eights") return lastMove(v, name);
   if (v.game === "ludo") {
     const p = v.last;
-    if (!p) return "Roll 6 to start · Stars are safe";
+    if (!p) return screenText.ludoStart;
     const who = name(p.seat);
     return (
       who +
@@ -62,34 +66,40 @@ export function recent(v: TurnView, name: (n: number) => string) {
       p.die +
       " · " +
       (p.triple
-        ? "Three sixes!"
+        ? screenText.threeSixes
         : p.captured.length
-          ? "Captured " +
-            name(p.captured[0]!) +
-            (p.captured.length > 1 ? " ×" + p.captured.length : "")
+          ? fill(p.captured.length > 1 ? screenText.capturedMany : screenText.captured, {
+              name: name(p.captured[0]!),
+              n: p.captured.length,
+            } as never)
           : v.pending
             ? ludoMoves(v).length
-              ? "Rolled"
-              : "No move"
+              ? screenText.rolled
+              : screenText.noMove
             : p.piece === null
-              ? "Passed"
+              ? screenText.passed
               : p.from < 0
-                ? "Left the yard"
+                ? screenText.leftYard
                 : p.from + p.die === 57
-                  ? "Home!"
-                  : "Moved " + p.die)
+                  ? screenText.home
+                  : fill(screenText.moved, { n: p.die }))
     );
   }
   if (v.game === "ten-pin-bowling") {
     const p = v.last;
-    if (!p) return "Four frames";
+    if (!p) return screenText.fourFrames;
     const row = v.rows.find((r) => r.seat === p.seat)!;
     const regulation = !v.attempt || (v.attempt === 1 && v.rows.every((r) => r.tie === null));
     const spare =
       regulation &&
       nextRoll(row.rolls.slice(0, -1))?.fresh === false &&
       p.pins === p.before.filter(Boolean).length;
-    return name(p.seat) + " · " + (spare ? "Spare!" : p.pins === 10 ? "Strike!" : p.pins + " down");
+    const pins = spare
+      ? screenText.spare
+      : p.pins === 10
+        ? screenText.strike
+        : plural(screenText.pinsDown, p.pins);
+    return name(p.seat) + " · " + pins;
   }
   if (v.game === "dart-board") {
     const d = v.darts;
@@ -97,11 +107,19 @@ export function recent(v: TurnView, name: (n: number) => string) {
       ? name(v.thrower) +
           " · " +
           d.map((p) => p.value).join("  /  ") +
-          (d.at(-1)?.bust ? " · Bust" : d.at(-1)?.finish ? " · Out!" : "")
-      : "Finish on zero";
+          (d.at(-1)?.bust
+            ? " · " + screenText.bust
+            : d.at(-1)?.finish
+              ? " · " + screenText.out
+              : "")
+      : screenText.finishZero;
   }
   const p = v.choice;
   return p
-    ? name(p.seat) + " · " + CLASSIC_SHEET.rows[p.row]?.name + " +" + p.points
-    : "Score one row per turn";
+    ? name(p.seat) +
+        " · " +
+        sheetText.rows[CLASSIC_SHEET.rows[p.row]?.key as keyof typeof sheetText.rows] +
+        " +" +
+        p.points
+    : screenText.oneRow;
 }

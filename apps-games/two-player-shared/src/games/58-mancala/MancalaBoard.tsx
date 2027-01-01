@@ -1,6 +1,9 @@
 import type { Seat } from "@web-games/two-player-core";
 import { PITS } from "@web-games/two-player-core/games/58-mancala";
+import { fill } from "../../i18n";
+import { boardViewer } from "../../shell/seats";
 import { type MancalaLayout, pitCentre, storeCentre } from "./layout";
+import { text } from "./messages";
 import { Stones } from "./Stones";
 import type { Frame } from "./sowing";
 
@@ -36,9 +39,7 @@ export function MancalaBoard({ layout, seat, frame, playable, testId, online }: 
       viewBox={`0 0 ${trayW} ${trayH}`}
       style={{ left: `${ox}px`, top: `${oy}px` }}
       role="img"
-      aria-label={
-        online ? "Mancala tray seen by you" : `Mancala tray, ${seat === "p1" ? "Red" : "Blue"} seat`
-      }
+      aria-label={online ? text.trayYou : fill(text.tray, { name: boardViewer(seat) })}
     >
       <rect class="mancala-tray" x="1" y="1" width={trayW - 2} height={trayH - 2} rx="26" />
       <rect class="mancala-grain" x="9" y="9" width={trayW - 18} height={trayH - 18} rx="20" />

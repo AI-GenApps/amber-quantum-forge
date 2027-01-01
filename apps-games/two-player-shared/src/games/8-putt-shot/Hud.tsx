@@ -1,6 +1,7 @@
 import type { PuttView } from "@web-games/two-player-core/games/8-putt-shot";
 import { HUD_H, VIEW_W } from "./frame";
 import { timeShare } from "./limits";
+import { text } from "./messages";
 import type { PuttSkin } from "./skin";
 
 const SEAT_VAR = { p1: "var(--duo-red, #ff6b57)", p2: "var(--duo-blue, #4f9dff)" } as const;
@@ -79,7 +80,7 @@ export function Hud({
     <g data-testid={`hud-${view.you}`} data-hole={view.holeNo}>
       <rect width={VIEW_W} height={HUD_H} class="pt-hud" />
       <text x="14" y="20" class="pt-label" data-testid="hole-label">
-        {view.suddenDeath ? "SUDDEN" : "HOLE"}
+        {view.suddenDeath ? text.sudden : text.hole}
       </text>
       <text x="14" y="43" class="pt-hole">
         {view.suddenDeath ? view.holeNo : `${view.holeNo}/${view.holeCount}`}

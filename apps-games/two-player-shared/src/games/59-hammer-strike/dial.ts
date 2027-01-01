@@ -5,6 +5,9 @@ import {
   MAX_ANGLE,
   SWINGS,
 } from "@web-games/two-player-core/games/59-hammer-strike";
+import { fill } from "../../i18n";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 /** The seat's stage in drawing units; the svg scales it to fit the seat and centres it. */
 export const STAGE = { width: 400, height: 350 } as const;
@@ -73,7 +76,9 @@ export const fitStage = ({ width, height }: Size): { scale: number; left: number
 };
 
 export const swingLabel = (view: HammerView): string =>
-  view.sudden ? "Sudden death" : `Swing ${Math.min(view.swing, SWINGS)} of ${SWINGS}`;
+  view.sudden
+    ? playText.suddenDeath
+    : fill(text.swing, { n: Math.min(view.swing, SWINGS), total: SWINGS });
 
 export type HammerState = "open" | "won" | "lost";
 
@@ -83,9 +88,9 @@ export const hammerState = (view: HammerView, seat: Seat): HammerState =>
 /** Words at the foot of the stage: what this seat is doing right now. */
 export const footLabel = (view: HammerView, countdown: boolean, isBot: boolean): string => {
   const state = hammerState(view, view.you);
-  if (state === "won") return "Strongest arm";
-  if (state === "lost") return "Beaten on strength";
-  if (view.struck) return view.phase === "result" ? "Next swing soon" : "Struck! Waiting";
-  if (isBot) return "Bot strikes here";
-  return countdown ? "Get ready" : "Tap to strike";
+  if (state === "won") return text.strongest;
+  if (state === "lost") return text.beaten;
+  if (view.struck) return view.phase === "result" ? text.nextSoon : text.struck;
+  if (isBot) return text.botStrikes;
+  return countdown ? playText.getReady : text.tap;
 };

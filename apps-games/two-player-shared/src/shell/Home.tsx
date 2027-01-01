@@ -8,34 +8,37 @@ import {
   type CatalogFilter,
   filterCatalog,
   type GameEntry,
+  kindText,
 } from "../catalog";
+import { blurbText } from "../catalog/blurbs";
 import { byPopularity, deviceCountry, popularGames, popularTitle } from "../catalog/popular";
+import { fill } from "../i18n";
+import { plural } from "../i18n/format";
 import { compatible } from "../online/capabilities";
 import { enabled } from "../online/flags";
 import type { Lobby } from "../online/lobby";
 import { Mode } from "../online/Mode";
 import { GameSearch } from "./GameSearch";
 import { GameGrid, Thumbnail } from "./GameTiles";
+import { homeText } from "./messages/home";
+import { seatText } from "./messages/seats";
 import { dailyPick } from "./picks";
 import { effectiveReducedMotion, useServices } from "./services";
 import { useStore } from "./store";
 import { goTab } from "./tabs";
 
-const TABS = [{ id: "all", label: "All" }, ...ARCHETYPES.map(({ id, label }) => ({ id, label }))];
+const tabs = () => [
+  { id: "all", label: homeText.all },
+  ...ARCHETYPES.map(({ id }) => ({ id, label: kindText[id] })),
+];
 
 /** The swipeable rows, in the order shown. */
-const ROWS: readonly { id: ArchetypeId; title: string }[] = [
-  { id: "RT", title: "Quick reflexes" },
-  { id: "AS", title: "Aim and flick" },
-  { id: "GT", title: "Board and grid" },
-  { id: "RP", title: "Physics fun" },
-  { id: "CD", title: "Cards and dice" },
-  { id: "OT", title: "Brain teasers" },
-];
+const ROWS: readonly ArchetypeId[] = ["RT", "AS", "GT", "RP", "CD", "OT"];
 /** A row is a taster; "See all" shows the rest in the grid. */
 export const ROW_LIMIT = 12;
 
-const isFilter = (id: string): id is CatalogFilter => TABS.some((tab) => tab.id === id);
+const isFilter = (id: string): id is CatalogFilter =>
+  id === "all" || ARCHETYPES.some((kind) => kind.id === id);
 
 export interface HomeProps {
   /** The games to list; the real catalog unless a test supplies its own. */
@@ -48,42 +51,54 @@ export interface HomeProps {
 function ScorePill() {
   const services = useServices();
   const tally = useStore(services.scoreboard);
+  const player = (n: number, color: string) =>
+    services.Appearance ? fill(homeText.player, { n }) : color;
   return (
     <button
       type="button"
       class="score-pill"
       data-testid="score-pill"
-      aria-label={`Score: ${services.Appearance ? "Player 1" : "Red"} ${tally.p1}, ${services.Appearance ? "Player 2" : "Blue"} ${tally.p2}`}
+      aria-label={fill(homeText.score, {
+        red: player(1, seatText.red),
+        p1: tally.p1,
+        blue: player(2, seatText.blue),
+        p2: tally.p2,
+      })}
       onClick={() => goTab(services.router, "score")}
     >
       <span class="score-pill__p1">
-        {services.Appearance ? "P1" : "Red"} <span data-testid="wins-p1">{tally.p1}</span>
+        {services.Appearance ? "P1" : seatText.red} <span data-testid="wins-p1">{tally.p1}</span>
       </span>
       <span class="score-pill__sep">:</span>
       <span class="score-pill__p2">
-        <span data-testid="wins-p2">{tally.p2}</span> {services.Appearance ? "P2" : "Blue"}
+        <span data-testid="wins-p2">{tally.p2}</span> {services.Appearance ? "P2" : seatText.blue}
       </span>
     </button>
   );
 }
 
+function blurb(game: GameEntry): string | undefined {
+  const blurbs: Readonly<Record<string, string>> = blurbText;
+  return game.blurb ?? blurbs[game.slug];
+}
+
 function DailyPick({ game }: { game: GameEntry }) {
   const { router } = useServices();
   return (
-    <section class="pick" data-testid="daily-pick" data-pick={game.slug} aria-label="Today's pick">
+    <section class="pick" data-testid="daily-pick" data-pick={game.slug} aria-label={homeText.pick}>
       <Thumbnail game={game} eager />
       <div class="pick__body">
-        <p class="pick__kicker">Today's pick</p>
+        <p class="pick__kicker">{homeText.pick}</p>
         <h2 class="pick__name">{game.name}</h2>
-        <p class="pick__blurb">{game.blurb}</p>
+        <p class="pick__blurb">{blurb(game)}</p>
         <button
           type="button"
           class="duo-button duo-button--primary pick__play"
           data-testid="daily-play"
-          aria-label={`Play ${game.name}`}
+          aria-label={fill(homeText.playGame, { game: game.name })}
           onClick={() => router.push("card", { slug: game.slug })}
         >
-          Play
+          {homeText.play}
         </button>
       </div>
     </section>
@@ -111,10 +126,10 @@ function Row({
             type="button"
             class="row__all"
             data-testid={`see-all-${id}`}
-            aria-label={`See all: ${title}`}
+            aria-label={fill(homeText.seeAllOf, { title })}
             onClick={onSeeAll}
           >
-            See all
+            {homeText.seeAll}
           </button>
         )}
       </header>
@@ -213,14 +228,14 @@ export function Home({ games, room, leave, children }: HomeProps) {
       {children}
       {room && (
         <div class="phone-tools">
-          <strong>{visible.filter(available).length} games for 2</strong>
+          <strong>{plural(homeText.forTwo, visible.filter(available).length)}</strong>
           <button
             class="duo-button"
             type="button"
             aria-pressed={stars}
             onClick={() => setStars(!stars)}
           >
-            Favourites
+            {homeText.favourites}
           </button>
           <button
             type="button"
@@ -228,7 +243,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
             aria-pressed={showAll}
             onClick={() => setShowAll(!showAll)}
           >
-            {showAll ? "Only playable" : "Show all games"}
+            {showAll ? homeText.onlyPlayable : homeText.showAll}
           </button>
         </div>
       )}
@@ -236,13 +251,13 @@ export function Home({ games, room, leave, children }: HomeProps) {
       {pick ? <DailyPick game={pick} /> : null}
       {popular.length > 0 && <Row id="popular" title={popularTitle(country)} games={popular} />}
       {!room &&
-        ROWS.map(({ id, title }) => {
+        ROWS.map((id) => {
           const inRow = filterCatalog(list, id);
           return inRow.length === 0 ? null : (
             <Row
               key={id}
               id={id}
-              title={title}
+              title={homeText.rows[id]}
               games={inRow}
               onSeeAll={() => {
                 setFilter(id);
@@ -251,13 +266,13 @@ export function Home({ games, room, leave, children }: HomeProps) {
             />
           );
         })}
-      <section class="all-games" ref={all} data-testid="all-games" aria-label="All games">
+      <section class="all-games" ref={all} data-testid="all-games" aria-label={homeText.allGames}>
         <h2 class="row__title">
-          {room ? (room.host ? "Choose a game" : "Suggest a game") : "All games"}
+          {room ? (room.host ? homeText.choose : homeText.suggest) : homeText.allGames}
         </h2>
         <Tabs
-          label="Game types"
-          tabs={TABS}
+          label={homeText.types}
+          tabs={tabs()}
           selected={filter}
           onChange={(id) => {
             if (isFilter(id)) setFilter(id);
@@ -265,7 +280,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
         >
           {visible.length === 0 ? (
             <p class="home__empty" data-testid="catalog-empty" role="status">
-              No games here yet. They arrive in batches.
+              {homeText.empty}
             </p>
           ) : (
             <GameGrid
@@ -278,7 +293,9 @@ export function Home({ games, room, leave, children }: HomeProps) {
         </Tabs>
       </section>
       {!room && services.sandbox.length > 0 ? (
+        // english: only in development builds.
         <section class="home__sandbox" aria-label="Developer sandbox">
+          {/* english: as above. */}
           <h2 class="home__sandbox-title">Developer sandbox</h2>
           <GameGrid games={services.sandbox} testId="sandbox" hearts={false} />
         </section>

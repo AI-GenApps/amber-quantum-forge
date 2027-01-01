@@ -1,26 +1,32 @@
 import { Screen, Toggle } from "@web-games/kit";
+import { fill, type Language, language, pickLanguage, setLanguage } from "../i18n";
+import { shownName } from "../online/messages/seats";
 import { serviceOrigin } from "../online/origin";
 import { loadProfile } from "../online/room";
 import type { Routes } from "./routes";
 import "./settings.css";
 import { Mode } from "../online/Mode";
+import { settingsText as text } from "./messages/settings";
 import { useServices } from "./services";
-import { FPS_CAPS, type FpsCap } from "./settings";
+import { type AppSettings, FPS_CAPS, type FpsCap, LANGUAGES } from "./settings";
 import { useStore } from "./store";
 
-const titles = {
-  profile: "Profile and passkey",
-  appearance: "Appearance",
-  performance: "Performance",
-  help: "Privacy and help",
-};
 type Page = Routes["preference"]["page"];
+const nameOf = (code: Language) => LANGUAGES.find(([id]) => id === code)?.[1] ?? code;
 export function SettingsScreen({ page }: { page?: Page }) {
   const services = useServices();
   const Appearance = services.Appearance;
   const settings = useStore(services.settings);
   const set = (patch: Partial<typeof settings>): void =>
     void services.settings.update((current) => ({ ...current, ...patch }));
+  // The text changes first, so the re-render that follows the saved choice shows the new language.
+  const choose = async (code: AppSettings["language"]) => {
+    await setLanguage(pickLanguage(code));
+    set({ language: code });
+  };
+  const current = settings.language
+    ? nameOf(settings.language)
+    : fill(text.automaticNow, { language: nameOf(language) });
   const player = services.ProfileSettings && !page ? loadProfile() : null;
   const row = (target: Page, detail?: string) => (
     <button
@@ -35,12 +41,12 @@ export function SettingsScreen({ page }: { page?: Page }) {
             {player.avatar}
           </span>
           <span>
-            <bdi>{player.name}</bdi>
-            <small>{titles.profile}</small>
+            <bdi>{shownName(player.name)}</bdi>
+            <small>{text.profile}</small>
           </span>
         </>
       ) : (
-        <span>{titles[target]}</span>
+        <span>{text[target]}</span>
       )}
       {detail && <small>{detail}</small>}
       <span aria-hidden="true">›</span>
@@ -56,9 +62,9 @@ export function SettingsScreen({ page }: { page?: Page }) {
           onClick={() => services.router.pop()}
         >
           <span aria-hidden="true">‹</span>
-          <span class="sr-only">Back</span>
+          <span class="sr-only">{text.back}</span>
         </button>
-        <h1 class="settings__title">{page ? titles[page] : "Settings"}</h1>
+        <h1 class="settings__title">{page ? text[page] : text.title}</h1>
       </header>
       {page === "appearance" && Appearance && <Appearance />}
       {page === "profile" && services.ProfileSettings && <services.ProfileSettings />}
@@ -68,17 +74,22 @@ export function SettingsScreen({ page }: { page?: Page }) {
           <div class="settings__list">
             {Appearance &&
               row("appearance", settings.theme[0]?.toUpperCase() + settings.theme.slice(1))}
-            {row("performance", settings.fpsCap + " fps")}
+            {row("language", current)}
+            {row("performance", fill(text.fps, { n: settings.fpsCap }))}
           </div>
           <div class="settings__list">
-            <Toggle label="Sound" checked={settings.sound} onChange={(sound) => set({ sound })} />
             <Toggle
-              label="Haptics"
+              label={text.sound}
+              checked={settings.sound}
+              onChange={(sound) => set({ sound })}
+            />
+            <Toggle
+              label={text.haptics}
               checked={settings.haptics}
               onChange={(haptics) => set({ haptics })}
             />
             <Toggle
-              label="Reduced motion"
+              label={text.motion}
               checked={settings.reducedMotion}
               onChange={(reducedMotion) => set({ reducedMotion })}
             />
@@ -87,17 +98,38 @@ export function SettingsScreen({ page }: { page?: Page }) {
           {services.SettingsExtras && <services.SettingsExtras />}
           {import.meta.env.VITE_DUO_GAMES && (
             <div class="settings-mode">
-              <strong>Play mode</strong>
+              <strong>{text.mode}</strong>
               <Mode />
             </div>
           )}
         </div>
       )}
+      {page === "language" && (
+        <section aria-label={text.language}>
+          <div class="settings__list">
+            {([undefined, ...LANGUAGES.map(([code]) => code)] as const).map((code) => (
+              <button
+                key={code ?? "auto"}
+                type="button"
+                class="settings-row"
+                data-testid={`language-${code ?? "auto"}`}
+                aria-pressed={settings.language === code}
+                lang={code}
+                onClick={() => void choose(code)}
+              >
+                <span>{code ? nameOf(code) : text.automatic}</span>
+                {settings.language === code && <span aria-hidden="true">✓</span>}
+              </button>
+            ))}
+          </div>
+          <p class="pregame__note">{text.languageNote}</p>
+        </section>
+      )}
       {page === "performance" && (
-        <section aria-label="Frame rate">
-          <h2 class="pregame__heading">Frame rate cap</h2>
+        <section aria-label={text.rate}>
+          <h2 class="pregame__heading">{text.rateCap}</h2>
           <fieldset class="segmented">
-            <legend class="sr-only">Frame rate cap</legend>
+            <legend class="sr-only">{text.rateCap}</legend>
             {FPS_CAPS.map((fps: FpsCap) => (
               <button
                 key={fps}
@@ -107,13 +139,11 @@ export function SettingsScreen({ page }: { page?: Page }) {
                 aria-pressed={settings.fpsCap === fps}
                 onClick={() => set({ fpsCap: fps })}
               >
-                {fps} fps
+                {fill(text.fps, { n: fps })}
               </button>
             ))}
           </fieldset>
-          <p class="pregame__note">
-            30 fps saves battery. Game logic always runs at 60 steps a second.
-          </p>
+          <p class="pregame__note">{text.rateNote}</p>
         </section>
       )}
       {page === "help" && (
@@ -121,17 +151,15 @@ export function SettingsScreen({ page }: { page?: Page }) {
           {import.meta.env.VITE_DUO_GAMES && (
             <>
               <a class="settings-row settings__list" href={serviceOrigin + "/privacy/"}>
-                Game privacy
+                {text.privacy}
               </a>
               <a class="settings-row settings__list" href={serviceOrigin + "/support/"}>
-                Help and support
+                {text.support}
               </a>
             </>
           )}
           <p class="settings__offline">
-            {import.meta.env.VITE_DUO_GAMES
-              ? "One-phone matches run locally. Online features require the internet."
-              : "Everything stays on this device. The app makes no network calls."}
+            {import.meta.env.VITE_DUO_GAMES ? text.online : text.offline}
           </p>
         </>
       )}

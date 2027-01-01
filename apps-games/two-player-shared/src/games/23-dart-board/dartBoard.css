@@ -44,7 +44,7 @@
 .db-pip--spent { fill: none; opacity: 0.55; }
 .db-arm__track { fill: rgba(244, 241, 250, 0.16); }
 .db-arm__fill { fill: var(--duo-butter, #ffd166); }
-.db-turn-total { margin-left: 8px; }
+.db-turn-total { display: block; }
 /* The scores sit above the board and the status below it; the round sits between the scores. */
 .db-seat .db-svg { top: 36px; height: calc(100% - 74px); }
 .db-seat .duo-hud--prompt { top: var(--duo-hud-gap); }

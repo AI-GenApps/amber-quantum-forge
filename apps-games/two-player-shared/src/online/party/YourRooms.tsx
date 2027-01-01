@@ -1,13 +1,16 @@
 import { useEffect, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { useServices } from "../../shell/services";
 import { palette } from "../Options";
 import { displayName, lobbySeats } from "./lobby/data";
+import { partyText } from "./messages/party";
 import { forgetRoom, type RoomKey, rooms } from "./remembered";
 import { type Entry, lookup, pageSize } from "./roomList";
 import "./yourRooms.css";
 
 function lastPlayed(at: number | null) {
-  if (at === null) return "No games yet";
+  if (at === null) return partyText.noGames;
   const now = new Date();
   const day = 86400000;
   const days = Math.floor(
@@ -15,7 +18,11 @@ function lastPlayed(at: number | null) {
       Date.UTC(new Date(at).getFullYear(), new Date(at).getMonth(), new Date(at).getDate())) /
       day,
   );
-  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + " days ago";
+  return days <= 0
+    ? partyText.today
+    : days === 1
+      ? partyText.yesterday
+      : plural(partyText.daysAgo, days);
 }
 export function YourRooms() {
   const { router, games } = useServices();
@@ -46,23 +53,31 @@ export function YourRooms() {
   useEffect(() => () => controller.abort(), [controller]);
   if (!list.some((e) => e.key.joining === undefined)) return null;
   return (
-    <section class="your-rooms" aria-label="Your rooms">
-      <h3>Your rooms</h3>
+    <section class="your-rooms" aria-label={partyText.yourRooms}>
+      <h3>{partyText.yourRooms}</h3>
       <ul>
         {list
           .filter((e) => e.key.joining === undefined)
           .slice(0, count)
           .map(({ key, data, status, unfinished, turn, openAs }) => {
             const others = data ? lobbySeats(data).players.filter((p) => p.id !== key.member) : [];
-            const name = data?.settings?.name || others.map(displayName).join(", ") || "New room";
+            const name =
+              data?.settings?.name || others.map(displayName).join(", ") || partyText.newRoom;
             const me = data?.players.find((p) => p.id === key.member);
             const pair = data?.headToHead;
             const first = pair?.playerIds[0] === key.member ? 0 : 1;
             const wins = pair?.wins[first] ?? me?.totals.wins ?? 0;
             const against = pair?.wins[1 - first] ?? 0;
             const score = data?.headToHead
-              ? `${wins === against ? "Tied" : wins > against ? "You lead" : "You trail"} ${wins} – ${against}`
-              : `${wins} ${wins === 1 ? "win" : "wins"}`;
+              ? fill(
+                  wins === against
+                    ? partyText.tied
+                    : wins > against
+                      ? partyText.youLead
+                      : partyText.youTrail,
+                  { a: wins, b: against },
+                )
+              : plural(partyText.winCount, wins);
             return (
               <li key={key.room + key.member}>
                 {data ? (
@@ -97,21 +112,23 @@ export function YourRooms() {
                       </small>
                       {unfinished && (
                         <small class="your-turn">
-                          {games.find((g) => g.slug === unfinished)?.name ?? unfinished} unfinished
-                          {turn === me?.seat ? ", your turn" : ""}
+                          {fill(
+                            turn === me?.seat ? partyText.unfinishedTurn : partyText.unfinished,
+                            { game: games.find((g) => g.slug === unfinished)?.name ?? unfinished },
+                          )}
                         </small>
                       )}
                     </span>
-                    <strong>Open ›</strong>
+                    <strong>{partyText.open}</strong>
                   </button>
                 ) : (
                   <div class="your-missing">
                     <span>
                       {status === "gone"
-                        ? "This room is no longer available."
+                        ? partyText.goneRoom
                         : status === "loading"
-                          ? "Checking room…"
-                          : "Can’t reach this room right now."}
+                          ? partyText.checkingRoom
+                          : partyText.unreachableRoom}
                     </span>
                     {status === "gone" ? (
                       <button
@@ -122,11 +139,11 @@ export function YourRooms() {
                             update((old) => old.filter((e) => e.key !== key));
                         }}
                       >
-                        Forget
+                        {partyText.forget}
                       </button>
                     ) : status === "offline" ? (
                       <button class="duo-link" type="button" onClick={() => void refresh(key)}>
-                        Retry
+                        {partyText.retry}
                       </button>
                     ) : null}
                   </div>
@@ -137,7 +154,7 @@ export function YourRooms() {
       </ul>
       {keys.filter((k) => k.joining === undefined).length > count && (
         <button type="button" class="duo-link" onClick={() => more(count + pageSize)}>
-          Show more
+          {partyText.showMore}
         </button>
       )}
     </section>

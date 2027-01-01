@@ -7,6 +7,8 @@ import { GameHint } from "../../layout";
 import { opponentName, sideName } from "../../shell/seats";
 import { Block, CrownArt, Lawn, Runner } from "./art";
 import "./crownChase.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
 import {
   frameFor,
   goalShare,
@@ -18,6 +20,7 @@ import {
   seconds,
   wordsFor,
 } from "./frame";
+import { text } from "./messages";
 import { makeStickSink } from "./sink";
 import { useCrownFeel } from "./useCrownFeel";
 
@@ -44,7 +47,9 @@ function Meter({ side, steps, colour, seat, who }: MeterProps) {
           style={{ height: `${Math.round(goalShare(steps) * 100)}%`, background: colour }}
         />
       </span>
-      <span class="crown__who">{who}</span>
+      <span class="crown__who" data-long={who.length > 6 || undefined}>
+        {who}
+      </span>
     </div>
   );
 }
@@ -100,7 +105,12 @@ export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Yard seen by ${props.online ? "you" : seatName(seat)}: you hold ${seconds(view.banked.you)}, ${opponentName(mode, seat)} ${seconds(view.banked.rival)} of 15 seconds`}
+        aria-label={fill(text.yard, {
+          viewer: props.online ? seatText.youInside : seatName(seat),
+          own: seconds(view.banked.you),
+          name: opponentName(mode, seat),
+          rival: seconds(view.banked.rival),
+        })}
       >
         <Lawn vw={frame.vw} vh={frame.vh} />
         {view.obstacles.map((o) => (

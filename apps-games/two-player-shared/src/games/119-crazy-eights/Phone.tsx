@@ -1,10 +1,13 @@
 import { rank } from "@web-games/two-player-core/kits/card";
 import { matchesEight } from "@web-games/two-player-core/room";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { Card } from "../../kits/card/Card";
 import type { PlayProps } from "../../online/party/contest/display";
 import { useServices } from "../../shell/services";
-import { type EightsView, label, lastMove, suits } from "./display";
+import { type EightsView, label, lastMove } from "./display";
+import { text } from "./messages";
 import { Piles } from "./Piles";
 import "./phone.css";
 
@@ -37,11 +40,11 @@ export function Phone({
   const drew = v.drawn !== null;
   const prompt =
     failed === seq && send
-      ? "Move not sent. Try again"
+      ? text.notSent
       : wild !== null
-        ? "Choose a suit"
+        ? text.chooseSuit
         : drew
-          ? "Drew " + label(v.drawn!)
+          ? fill(text.drew, { card: label(v.drawn!) })
           : message;
   return (
     <div
@@ -61,12 +64,9 @@ export function Phone({
             <span>{name(p.seat)}</span>
             <b>{p.count}</b>
             {p.value !== null ? (
-              <small>
-                {" "}
-                {p.value} {p.value === 1 ? "pt" : "pts"}
-              </small>
+              <small> {plural(text.points, p.value)}</small>
             ) : (
-              p.count === 1 && <small> Last!</small>
+              p.count === 1 && <small> {text.last}</small>
             )}
           </div>
         ))}
@@ -76,7 +76,7 @@ export function Phone({
       <small>{lastMove(v, name)}</small>
       {wild !== null ? (
         <div class="ce-picker">
-          {suits.map((name, suit) => (
+          {text.suits.map((name, suit) => (
             <button
               type="button"
               key={name}
@@ -94,7 +94,7 @@ export function Phone({
               fail(null);
             }}
           >
-            Back to hand
+            {text.back}
           </button>
         </div>
       ) : (
@@ -128,14 +128,14 @@ export function Phone({
                   disabled={!send || drew || !v.stock}
                   onClick={() => submit({ type: "draw" })}
                 >
-                  Draw
+                  {text.draw}
                 </button>
                 <button
                   type="button"
                   disabled={!send || (!drew && !!v.stock)}
                   onClick={() => submit({ type: "pass" })}
                 >
-                  Pass
+                  {text.pass}
                 </button>
               </div>
             )}

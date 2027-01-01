@@ -2,6 +2,7 @@ import * as land from "./animalsLand";
 import * as water from "./animalsWater";
 import * as wild from "./animalsWild";
 import type { Drawing } from "./drawKit";
+import { text } from "./messages";
 
 export type Habitat = "land" | "water" | "sky" | "snow";
 
@@ -99,6 +100,10 @@ export interface AnimalArtProps {
   testId?: string;
 }
 
+/** The animal's name in the player's language; `name` is the roster's English id. */
+export const animalName = (name: string): string =>
+  (text.animals as Readonly<Record<string, string>>)[name] ?? name;
+
 /** One animal drawn in code on its habitat tile. */
 export function AnimalArt({ name, height = 40, tile = true, testId }: AnimalArtProps) {
   const draw = DRAWINGS[name];
@@ -109,7 +114,7 @@ export function AnimalArt({ name, height = 40, tile = true, testId }: AnimalArtP
       width={(height * 48) / 40}
       height={height}
       role="img"
-      aria-label={name}
+      aria-label={animalName(name)}
       data-animal={name}
       {...(testId ? { "data-testid": testId } : {})}
     >

@@ -1,7 +1,9 @@
 import { isContest } from "@repo/duo-protocol/games";
+import { fill } from "../../i18n";
 import type { Routes } from "../../shell/routes";
 import { useServices } from "../../shell/services";
 import { Editor } from "../Options";
+import { partyText } from "./messages/party";
 import type { Session } from "./session";
 
 export function CreateRoom({
@@ -18,30 +20,28 @@ export function CreateRoom({
         {game
           ? entry?.name
           : snakes
-            ? "Snakes & Ladders"
+            ? partyText.snakes
             : s.host
-              ? "Create a room"
-              : "Join a room"}
+              ? partyText.createRoom
+              : partyText.joinRoom}
       </h1>
       <Editor room={undefined} />
       <p>
-        {entry?.roomOnly
-          ? "2–" + entry.maxPlayers
-          : game && !isContest(game) && game !== "poker" && game !== "snakes-ladders"
-            ? "2"
-            : "2–5"}{" "}
-        players · One phone each
+        {fill(partyText.onePhoneEach, {
+          players: entry?.roomOnly
+            ? "2–" + entry.maxPlayers
+            : game && !isContest(game) && game !== "poker" && game !== "snakes-ladders"
+              ? "2"
+              : "2–5",
+        })}
       </p>
-      <p>
-        Play with people you trust. Private games run on our server. Your phones may share network
-        addresses.
-      </p>
+      <p>{partyText.trust}</p>
       <button
         type="button"
         class="duo-button duo-button--primary"
         onClick={() => void s.begin(invite)}
       >
-        {s.host ? "Create invite" : "Ask to join"}
+        {s.host ? partyText.createInvite : partyText.askToJoin}
       </button>
     </>
   );

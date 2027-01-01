@@ -13,6 +13,7 @@ import { useHudText } from "../../layout/Hud";
 import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Band, Disc, Pitch, PitchDefs } from "./Art";
 import "./flick.css";
+import { fill } from "../../i18n";
 import { useFlickFeel } from "./feel";
 import {
   discAt,
@@ -24,6 +25,7 @@ import {
   SEAT_COLOUR,
   VB,
 } from "./geometry";
+import { text } from "./messages";
 import { statusText } from "./status";
 
 const HINT_MS = 1600;
@@ -79,7 +81,7 @@ const useFlickSink = (
         const short = active.pull < MIN_PULL;
         active = null;
         submit({ type: "release" });
-        if (short) tell("Pull the disc back further");
+        if (short) tell(text.pullDiscFurther);
       },
       cancel: (id) => {
         if (!active || id !== active.id) return;
@@ -151,7 +153,14 @@ export function FlickSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.goals[seat]} goals, ${sideName(mode, rival)} ${view.goals[rival]}, first to ${TARGET_GOALS}`}
+        aria-label={fill(text.pitch, {
+          viewer: boardViewer(seat, props.online),
+          own: sideName(mode, seat),
+          ownGoals: view.goals[seat],
+          rival: sideName(mode, rival),
+          rivalGoals: view.goals[rival],
+          target: TARGET_GOALS,
+        })}
       >
         <PitchDefs />
         <Pitch seat={seat} />
@@ -186,7 +195,7 @@ export function FlickSeat(props: Props) {
       </svg>
       <div class="fs__side fs__side--left" style={{ width: margin }} aria-hidden="true">
         <div class="duo-hud duo-hud--inline fs__badge" data-testid={`fs-rival-${seat}`}>
-          <span class="duo-hud__label">{sideName(mode, rival)} goals</span>
+          <span class="duo-hud__label">{fill(text.goals, { name: sideName(mode, rival) })}</span>
           <Pips
             goals={view.goals[rival]}
             colour={SEAT_COLOUR[rival]}
@@ -194,7 +203,7 @@ export function FlickSeat(props: Props) {
           />
         </div>
         <div class="duo-hud duo-hud--inline fs__badge" data-testid={`fs-mine-${seat}`}>
-          <span class="duo-hud__label">{sideName(mode, seat)} goals</span>
+          <span class="duo-hud__label">{fill(text.goals, { name: sideName(mode, seat) })}</span>
           <Pips
             goals={view.goals[seat]}
             colour={SEAT_COLOUR[seat]}

@@ -24,6 +24,7 @@ import {
   primaryButtonBox,
   randomButtonBox,
 } from "./layout";
+import { text } from "./messages";
 import { Sea } from "./Sea";
 import { ShipArt } from "./ShipArt";
 
@@ -100,7 +101,7 @@ export function Placement({ seat, layout, enabled, animate, feel, submit, onSay 
     };
     const put = (slot: number, ship: Ship | null): void =>
       setAll(live.current.slots.map((s, i) => (i === slot ? ship : s)));
-    const tell = (text: string): void => say.current(text);
+    const tell = (line: string): void => say.current(line);
     const turn = (slot: number): void => {
       const ship = live.current.slots[slot];
       if (!ship) return;
@@ -114,7 +115,7 @@ export function Placement({ seat, layout, enabled, animate, feel, submit, onSay 
       if (canRest(turned, others(live.current.slots, slot))) {
         put(slot, turned);
         feel.emit("tap");
-      } else tell("No room to turn it");
+      } else tell(text.noRoom);
     };
     const chirp = (): void => feel.emit("tap");
     return { setAll, setHeld, put, tell, turn, chirp };
@@ -191,7 +192,7 @@ export function Placement({ seat, layout, enabled, animate, feel, submit, onSay 
           ops.chirp();
         } else {
           ops.put(d.slot, d.origin);
-          ops.tell("It does not fit there");
+          ops.tell(text.noFit);
         }
       },
       cancel(id) {
@@ -296,7 +297,7 @@ export function Placement({ seat, layout, enabled, animate, feel, submit, onSay 
         data-testid={`fh-random-${seat}`}
         onClick={random}
       >
-        Random
+        {text.random}
       </button>
       <button
         type="button"
@@ -306,7 +307,7 @@ export function Placement({ seat, layout, enabled, animate, feel, submit, onSay 
         data-testid={`fh-ready-${seat}`}
         onClick={ok}
       >
-        Ready
+        {text.ready}
       </button>
     </div>
   );

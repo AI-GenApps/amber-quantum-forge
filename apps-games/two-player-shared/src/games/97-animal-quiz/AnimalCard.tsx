@@ -1,7 +1,9 @@
 import type { Seat } from "@web-games/two-player-core";
 import { ROSTER } from "@web-games/two-player-core/games/97-animal-quiz";
-import { AnimalArt, tileColor } from "./AnimalArt";
+import { fill } from "../../i18n";
+import { AnimalArt, animalName, tileColor } from "./AnimalArt";
 import { type AqLayout, CARDS, cardOrigin } from "./layout";
+import { text } from "./messages";
 
 export const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
@@ -74,13 +76,15 @@ export function Grid({
             <div class="aq-card__art">
               <AnimalArt name={name} height={artH} />
             </div>
-            <p class="aq-card__name">{titleCase(name)}</p>
+            <p class="aq-card__name">{titleCase(animalName(name))}</p>
             {keys ? (
               <button
                 type="button"
                 class="aq__key"
                 data-testid={`aq-key-${seat}-${animal}`}
-                aria-label={`${mode === "guess" ? "Guess" : "Pick"} ${name}`}
+                aria-label={fill(mode === "guess" ? text.guessCard : text.pickCard, {
+                  animal: animalName(name),
+                })}
                 onClick={() => onCard(animal)}
               />
             ) : null}

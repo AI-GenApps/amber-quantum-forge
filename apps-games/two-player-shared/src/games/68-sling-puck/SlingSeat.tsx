@@ -9,11 +9,13 @@ import {
 } from "@web-games/two-player-core/games/68-sling-puck";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
 import { opponentName, sideName } from "../../shell/seats";
 import { Badge, Band, IceDefs, Puck, Rink } from "./Art";
 import { boxOf, originOf, puckAt, pullBetween, rinkToSeat, seatToRink, VB } from "./geometry";
+import { text } from "./messages";
 import { statusText } from "./status";
 import "./sling.css";
 
@@ -95,7 +97,7 @@ export function SlingSeat({
         const short = active.pull < PULL_MIN;
         active = null;
         submit({ type: "release" });
-        if (short) tell("Pull the puck back further");
+        if (short) tell(text.pullFurther);
       },
       cancel: (id) => {
         if (!active || id !== active.id) return;
@@ -184,7 +186,7 @@ export function SlingSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Rink: ${view.across[seat]} of ${PUCKS_PER_SEAT} pucks are across`}
+          aria-label={fill(text.rink, { across: view.across[seat], total: PUCKS_PER_SEAT })}
         >
           <IceDefs />
           <Rink seat={seat} />
@@ -206,7 +208,7 @@ export function SlingSeat({
             tone={rival}
             label={rivalLabel}
             value={view.home[rival]}
-            note="at home"
+            note={text.atHome}
             id={`home-${rival}-${seat}`}
           />
           <Badge
@@ -215,7 +217,7 @@ export function SlingSeat({
             tone={seat}
             label={sideName(mode, seat)}
             value={view.home[seat]}
-            note="at home"
+            note={text.atHome}
             id={`home-${seat}-${seat}`}
           />
           <g
@@ -224,7 +226,7 @@ export function SlingSeat({
             data-flick={view.flicks[seat]}
           >
             <text y="-4" text-anchor="middle" class="sp-flick__label">
-              Flick
+              {text.flick}
             </text>
             <text y="6" text-anchor="middle" class="sp-flick__value">
               {Math.min(

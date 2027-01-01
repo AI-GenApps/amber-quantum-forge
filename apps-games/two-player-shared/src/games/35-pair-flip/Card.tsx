@@ -1,8 +1,10 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { CardView } from "@web-games/two-player-core/games/35-pair-flip";
+import { fill } from "../../i18n";
 import { PALETTE } from "../../theme";
 import { SEAT_COLOUR } from "./colours";
-import { SYMBOL_LABEL, SymbolMark, symbolName } from "./symbols";
+import { text } from "./messages";
+import { SymbolMark, symbolName } from "./symbols";
 
 /** A card is 78 by 66 drawing units, the same proportion as the plan's card size. */
 const CARD_W = 78;
@@ -87,8 +89,8 @@ export function CardArt({ card, selected }: CardArtProps) {
 }
 
 export const cardLabel = (card: CardView, position: number): string => {
-  const place = `card ${position + 1}`;
-  if (card.state === "down") return `${place}, face down`;
-  const name = SYMBOL_LABEL[symbolName(card.symbol)];
-  return card.state === "claimed" ? `${place}, ${name}, taken` : `${place}, ${name}`;
+  const n = position + 1;
+  if (card.state === "down") return fill(text.down, { n });
+  const name = text.symbols[symbolName(card.symbol)];
+  return fill(card.state === "claimed" ? text.taken : text.up, { n, name });
 };

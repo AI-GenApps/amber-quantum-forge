@@ -7,6 +7,8 @@ import {
   squareOf,
   targetOf,
 } from "@web-games/two-player-core/games/1-card-chase";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
 import { seatName } from "../../shell/seats";
 import { CardArt, cardName } from "./cardArt";
 import {
@@ -21,6 +23,7 @@ import {
   ringCells,
   type Side,
 } from "./geometry";
+import { text } from "./messages";
 import { Pawn, SEAT_FILL } from "./Pawn";
 import type { ChaseTurn } from "./useChaseTurn";
 
@@ -147,7 +150,7 @@ export function ChaseBoard({
       width={side}
       height={side}
       role="group"
-      aria-label={`Card Chase board, ${seatName(seat)} seat`}
+      aria-label={fill(text.board, { name: seatName(seat) })}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a tap outside a pawn cancels the selection */}
       <rect
@@ -191,9 +194,18 @@ export function ChaseBoard({
       <Dish
         at={baseCentre("mine")}
         owner={seat}
-        label={seatName(seat) === "You" ? "Your base" : `${seatName(seat)} base`}
+        label={
+          seatName(seat) === seatText.you
+            ? text.yourBase
+            : fill(text.base, { name: seatName(seat) })
+        }
       />
-      <Dish at={baseCentre("rival")} owner={rival} label={seatName(rival) + " base"} above />
+      <Dish
+        at={baseCentre("rival")}
+        owner={rival}
+        label={fill(text.base, { name: seatName(rival) })}
+        above
+      />
       <Tower side="mine" owner={seat} />
       <Tower side="rival" owner={rival} />
 
@@ -209,14 +221,14 @@ export function ChaseBoard({
           fill="#A9ABCB"
           data-testid={`cc-left-${seat}`}
         >
-          {view.deckLeft} left
+          {fill(text.left, { count: view.deckLeft })}
         </text>
         {/* biome-ignore lint/a11y/useSemanticElements: svg cannot hold a button element; role and key handling stand in */}
         <g
           data-native="true"
           role="button"
           tabindex={canDraw ? 0 : -1}
-          aria-label="Draw a card"
+          aria-label={text.draw}
           aria-disabled={!canDraw}
           class="cc-tap"
           data-testid={`cc-deck-${seat}`}
@@ -278,7 +290,11 @@ export function ChaseBoard({
               selected={own && sel === index}
               target={isTarget}
               hit={hit}
-              label={`${own ? mineName : `${opponent}'s`} pawn ${index + 1}`}
+              label={
+                own && mineName === seatText.you
+                  ? fill(text.yourPawn, { n: index + 1 })
+                  : fill(text.pawn, { name: own ? mineName : opponent, n: index + 1 })
+              }
               {...(interactive
                 ? { onTap: () => (own ? turn.tapMine(index) : turn.tapRival(index)) }
                 : {})}
@@ -304,7 +320,7 @@ export function ChaseBoard({
             testId={`cc-ghostpawn-${seat}`}
             hit={hit}
             ghost
-            label="Move here"
+            label={text.moveHere}
             onTap={turn.commit}
           />
         </g>

@@ -6,10 +6,14 @@ import type {
 } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { opponentName, sideName, sidePossessive } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { opponentName, sideName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Banner } from "./Banner";
 import { BotPanel, Cover, Waiting } from "./Faces";
 import { cellName, fleetLayout, onlineFleetLayout } from "./layout";
+import { text } from "./messages";
 import { Placement } from "./Placement";
 import { Shooting } from "./Shooting";
 import "./fleetHunt.css";
@@ -18,12 +22,16 @@ const NOTICE_MS = 1700;
 
 type Props = SeatProps<FleetHuntView, FleetHuntAction>;
 
-const answer = (shot: Shot): string => (shot.result === "sunk" ? "sunk a ship" : shot.result);
+const answer = (shot: Shot): string => text.answers[shot.result];
 
 /** "Blue fired at Row C, column 4: hit", built only from what this seat's view carries. */
 const lastShot = (view: FleetHuntView, who: (seat: Seat) => string): string | undefined =>
   view.last
-    ? `${who(view.last.seat)} fired at ${cellName(view.last.shot.cell)}: ${answer(view.last.shot)}`
+    ? fill(who(view.last.seat) === seatText.you ? text.youFired : text.fired, {
+        name: who(view.last.seat),
+        cell: cellName(view.last.shot.cell),
+        answer: answer(view.last.shot),
+      } as never)
     : undefined;
 
 /** What the seat may see: its own half, a cover while the rival plays, or the bot's status. */
@@ -40,18 +48,22 @@ const faceOf = ({ view, seat, mode, isBot, online }: Props): Face => {
 
 const statusOf = (props: Props, face: Face): string => {
   const { view, seat, phase, mode } = props;
-  if (phase === "countdown") return "Get ready";
+  if (phase === "countdown") return playText.getReady;
   if (view.winner !== null)
-    return view.winner === seat ? "All ships sunk!" : `${sidePossessive(mode, seat)} fleet is sunk`;
+    return view.winner === seat
+      ? text.allSunk
+      : sideText(mode, seat, text.yourSunk, text.sunkFleet);
   if (face === "bot") {
-    if (view.turn !== seat) return "Waiting";
-    return view.phase === "placement" ? "Bot is placing" : "Bot is firing";
+    if (view.turn !== seat) return playText.waiting;
+    return view.phase === "placement" ? text.botPlacing : text.botFiring;
   }
-  if (face === "cover") return "Look away";
-  if (face === "place") return "Place your fleet";
-  if (face === "wait") return mode === "bot" ? "Bot is placing" : "Waiting";
-  if (view.turn === seat) return "Your shot";
-  return mode === "bot" ? "Bot is firing" : `${opponentName(mode, seat)}'s shot`;
+  if (face === "cover") return text.lookAway;
+  if (face === "place") return text.place;
+  if (face === "wait") return mode === "bot" ? text.botPlacing : playText.waiting;
+  if (view.turn === seat) return seatText.yourShot;
+  return mode === "bot"
+    ? text.botFiring
+    : fill(seatText.shotOf, { name: opponentName(mode, seat) });
 };
 
 /** One seat of Fleet Hunt. Nothing of a hidden fleet is drawn unless this seat is the one to move. */
@@ -87,8 +99,7 @@ export function FleetSeat(props: Props) {
   const detail =
     face === "cover" || face === "bot"
       ? undefined
-      : (notice ??
-        (face === "place" ? "Drag a ship in. Tap one to turn it." : lastShot(view, who)));
+      : (notice ?? (face === "place" ? text.drag : lastShot(view, who)));
   return (
     <div
       class={`fh fh--${seat}${reducedMotion ? " fh--still" : ""}${enabled || phase !== "playing" ? "" : " fh--waiting"}`}
@@ -102,7 +113,11 @@ export function FleetSeat(props: Props) {
         <div class="fh__banner" style={{ top: `${layout.bannerTop}px`, left: "8px", right: "8px" }}>
           <p class="fh__detail" role="status">
             {detail ??
-              (face === "wait" ? (view.fleet ? "Fleet ready" : "Fleet setup") : "Rival waters")}
+              (face === "wait"
+                ? view.fleet
+                  ? text.fleetReady
+                  : text.fleetSetup
+                : text.rivalWaters)}
           </p>
         </div>
       ) : (

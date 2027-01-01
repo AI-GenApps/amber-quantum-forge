@@ -10,7 +10,9 @@ import {
   TILE,
   WHOLE,
 } from "@web-games/two-player-core/games/63-cracking-ice";
-import { opponentName, sideName } from "../../shell/seats";
+import { otherSeat, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 /** How far the floor's middle sits above the region: none, so no tile hides under the score bar. */
 export const STRIP_HALF = 0;
@@ -115,11 +117,16 @@ export const captionFor = (
 ): Caption => {
   const s = standing(view, seat);
   if (s.over) {
-    if (s.mine && s.rival) return { text: "Both fell: no point", tone: "plain" };
-    if (s.mine) return { text: `${sideName(mode, seat)} fell in!`, tone: "bad" };
-    if (s.rival) return { text: `${opponentName(mode, seat)} fell in!`, tone: "good" };
-    return { text: "Drawn: no point", tone: "plain" };
+    if (s.mine && s.rival) return { text: messageText.bothFell, tone: "plain" };
+    if (s.mine)
+      return { text: sideText(mode, seat, messageText.youFell, messageText.fell), tone: "bad" };
+    if (s.rival)
+      return {
+        text: sideText(mode, otherSeat(seat), messageText.youFell, messageText.fell),
+        tone: "good",
+      };
+    return { text: messageText.drawn, tone: "plain" };
   }
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: isBot ? "Bot slides here" : "Keep moving: ice cracks", tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: isBot ? messageText.botSlides : messageText.keepMoving, tone: "plain" };
 };

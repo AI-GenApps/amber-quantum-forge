@@ -1,6 +1,9 @@
 import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { BullseyeView } from "@web-games/two-player-core/games/18-bullseye-bow";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { otherSeat, sideName, subjectName, winText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** One line that tells the seat what is going on. */
 export const statusText = (
@@ -10,25 +13,32 @@ export const statusText = (
   mode: MatchMode,
   seat: Seat,
 ): string => {
-  const other = opponentName(mode, seat);
+  const other = subjectName(mode, otherSeat(seat));
   if (view.winner !== null) {
-    if (view.winner === "draw") return "A draw";
-    return view.winner === view.you ? sideSays(mode, seat, "win", "wins") : `${other} wins`;
+    if (view.winner === "draw") return seatText.aDraw;
+    return view.winner === view.you ? winText(mode, seat) : fill(seatText.wins, { name: other });
   }
-  if (!playing) return "Get ready";
+  if (!playing) return text.getReady;
   const last = view.arrows[view.arrows.length - 1];
   if (view.phase === "beat" && last) {
-    if (last.seat === view.you)
-      return last.points > 0 ? `${sideName(mode, seat)} scored ${last.points}` : "Missed the board";
-    return last.points > 0 ? `${other} scored ${last.points}` : `${other} missed`;
+    if (last.seat === view.you) {
+      const name = sideName(mode, seat);
+      if (last.points === 0) return text.missedBoard;
+      return name === seatText.you
+        ? fill(text.youScored, { points: last.points })
+        : fill(text.scored, { name, points: last.points });
+    }
+    return last.points > 0
+      ? fill(text.scored, { name: other, points: last.points })
+      : fill(text.missed, { name: other });
   }
   if (view.yourTurn) {
-    if (isBot) return "Bot is aiming";
-    return view.press ? "Lift to shoot" : "Press and drag to aim";
+    if (isBot) return text.botAiming;
+    return view.press ? text.liftToShoot : text.pressToAim;
   }
   return view.shooter === view.you
-    ? "Get ready"
+    ? text.getReady
     : isBot
-      ? "Wait for the player"
-      : `${other} is aiming`;
+      ? text.waitPlayer
+      : fill(seatText.aiming, { name: other });
 };

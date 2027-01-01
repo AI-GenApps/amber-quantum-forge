@@ -8,7 +8,9 @@ import {
   TABLE_HEIGHT,
   TABLE_WIDTH,
 } from "@web-games/two-player-core/games/106-pinball-duel";
-import { sideSays } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
@@ -112,13 +114,13 @@ export const captionFor = (
   const other: SideSeat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
     return view.points.own > view.points.rival
-      ? { text: `${sideSays(mode, me, "win", "wins")} the table`, tone: "go" }
+      ? { text: sideText(mode, me, messageText.youTable, messageText.winsTable), tone: "go" }
       : view.points.own < view.points.rival
-        ? { text: `${sideSays(mode, other, "win", "wins")} the table`, tone: "warn" }
-        : { text: "Level at the bell: a draw", tone: "plain" };
+        ? { text: sideText(mode, other, messageText.youTable, messageText.winsTable), tone: "warn" }
+        : { text: playText.levelBell, tone: "plain" };
   }
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  if (isBot) return { text: "Bot flips here", tone: "plain" };
-  if (view.waiting) return { text: "Ball coming", tone: "plain" };
-  return { text: "Tap each side to flip", tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  if (isBot) return { text: messageText.botFlips, tone: "plain" };
+  if (view.waiting) return { text: messageText.coming, tone: "plain" };
+  return { text: messageText.tap, tone: "plain" };
 };

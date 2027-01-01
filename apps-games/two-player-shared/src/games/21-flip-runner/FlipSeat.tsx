@@ -18,6 +18,8 @@ import {
 } from "./corridor";
 import { Corridor, Haze, Runner, ZoneArt } from "./RunnerArt";
 import "./flipRunner.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const PIPS = 5;
 
@@ -86,7 +88,9 @@ export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
         viewBox={`0 0 ${frame.width} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your runner is ${view.alive ? "running" : "out"}, ${metres(view.distance)} metres`}
+        aria-label={fill(view.alive ? text.running : text.runnerOut, {
+          metres: metres(view.distance),
+        })}
       >
         <Corridor seat={seat} frame={frame} distance={view.distance} still={reducedMotion} />
         {view.zones.map((zone) => (
@@ -106,14 +110,16 @@ export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
         />
       </svg>
       <GameScore
-        label="Run"
-        value={`${metres(view.distance)} m`}
+        label={text.run}
+        value={fill(text.metres, { metres: metres(view.distance) })}
         data-testid={`flip-metres-${seat}`}
       />
       <GameScore
         corner="right"
         label={opponentName(mode, seat)}
-        value={`${metres(view.rival.distance)} m${view.rival.alive ? "" : " (out)"}`}
+        value={fill(view.rival.alive ? text.metres : text.metresOut, {
+          metres: metres(view.rival.distance),
+        })}
         data-testid={`flip-rival-${seat}`}
       />
       <GameHint data-testid={`flip-label-${seat}`}>
@@ -125,7 +131,7 @@ export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
             <span key={i} class={i < lit ? "fr__pip fr__pip--on" : "fr__pip"} />
           ))}
         </p>
-        <p class="fr__caption">Speed</p>
+        <p class="fr__caption">{text.speed}</p>
       </div>
     </div>
   );

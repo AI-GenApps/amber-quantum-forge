@@ -1,0 +1,35 @@
+import type { Translation } from "../../i18n";
+import type { homeText } from "./home";
+
+export default {
+  all: "Todos",
+  rows: {
+    RT: "Reflejos rápidos",
+    AS: "Apunta y lanza",
+    GT: "Juegos de tablero",
+    RP: "Diversión con física",
+    CD: "Cartas y dados",
+    OT: "Para pensar",
+  },
+  score: "Marcador: {red} {p1}, {blue} {p2}",
+  player: "Jugador {n}",
+  pick: "El juego de hoy",
+  play: "Jugar",
+  playGame: "Jugar a {game}",
+  seeAll: "Ver todo",
+  seeAllOf: "Ver todo: {title}",
+  popular: "Juegos populares",
+  popularIn: "Popular {place}",
+  places: "en; en el: GB",
+  forTwo: { one: "{count} juego para 2", other: "{count} juegos para 2" },
+  favourites: "Favoritos",
+  onlyPlayable: "Solo disponibles",
+  showAll: "Mostrar todos",
+  allGames: "Todos los juegos",
+  choose: "Elige un juego",
+  suggest: "Sugiere un juego",
+  types: "Tipos de juego",
+  empty: "Todavía no hay juegos aquí. Llegarán pronto.",
+  favourite: "Favorito: {game}",
+  onePhone: "Solo en un teléfono",
+} satisfies Translation<typeof homeText>;

@@ -1,4 +1,8 @@
 import type { HookPhase, ReelView } from "@web-games/two-player-core/games/77-reel-race";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 /** Logical drawing space of one pond (the view scales it to the region). The core's pond is 390 wide and 480 deep. */
 export const STAGE = { width: 390, height: 540 } as const;
@@ -51,23 +55,24 @@ export const labelOf = (
   seat: "p1" | "p2",
   phase: string,
   isBot: boolean,
-  rival = "Blue",
+  rival: string = seatText.blue,
 ): { text: string; tone: "idle" | "won" | "lost" } => {
-  if (view.result === seat) return { text: "First to 25!", tone: "won" };
-  if (view.result === "draw") return { text: "Dead heat", tone: "idle" };
-  if (view.result !== null) return { text: `${rival} got there first`, tone: "lost" };
-  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
-  if (isBot) return { text: "Bot fishes here", tone: "idle" };
+  if (view.result === seat) return { text: text.first, tone: "won" };
+  if (view.result === "draw") return { text: playText.deadHeat, tone: "idle" };
+  if (view.result !== null)
+    return { text: fill(playText.gotThereFirst, { name: rival }), tone: "lost" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "idle" };
+  if (isBot) return { text: text.botFishes, tone: "idle" };
   switch (view.hook.phase) {
     case "aim":
-      return { text: "Tap to cast", tone: "idle" };
+      return { text: text.cast, tone: "idle" };
     case "flying":
-      return { text: "Casting...", tone: "idle" };
+      return { text: text.casting, tone: "idle" };
     case "reel":
-      return { text: "Mash taps to reel in!", tone: "idle" };
+      return { text: text.reel, tone: "idle" };
     case "locked":
-      return { text: "Zapped! Wait...", tone: "lost" };
+      return { text: text.zapped, tone: "lost" };
     default:
-      return { text: "Line coming home", tone: "idle" };
+      return { text: text.comingHome, tone: "idle" };
   }
 };

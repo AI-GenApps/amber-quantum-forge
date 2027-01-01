@@ -14,6 +14,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { placeBall } from "../../../games/79-ten-pin-bowling/geometry";
 import { Lane } from "../../../games/79-ten-pin-bowling/Lane";
 import { rollOf, type Sample } from "../../../games/79-ten-pin-bowling/swipe";
+import { screenText } from "./messages/screen";
 import "../../../games/79-ten-pin-bowling/bowling.css";
 import type { PlayProps } from "./display";
 
@@ -70,7 +71,7 @@ export function Bowl({ view: v, seq, send }: PlayProps<View>) {
       viewBox="0 0 100 410"
       data-rolling={!!sim}
       role="img"
-      aria-label="Bowling lane"
+      aria-label={screenText.lane}
       onPointerDown={(e) => {
         if (!send || sim || !e.isPrimary) return;
         const box = e.currentTarget.getBoundingClientRect();

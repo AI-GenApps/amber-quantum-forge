@@ -4,6 +4,7 @@ import type {
   WallDashView,
   WallPlacement,
 } from "@web-games/two-player-core/games/6-wall-dash";
+import { fill } from "../../i18n";
 import { sprite } from "../../themes/sprites";
 import {
   type Anchor,
@@ -15,6 +16,7 @@ import {
   type WallLayout,
   wallBox,
 } from "./layout";
+import { text } from "./messages";
 
 export interface Ghost {
   readonly orient: Orient;
@@ -135,7 +137,7 @@ export function WallBoard({
       height={l.height}
       viewBox={`0 0 ${l.width} ${l.height}`}
       role="img"
-      aria-label="Wall Dash board"
+      aria-label={text.board}
       data-testid={testId}
     >
       <rect
@@ -194,7 +196,7 @@ export function WallBoard({
               data-native="true"
               role="button"
               tabIndex={0}
-              aria-label={`Step to row ${at.y + 1}, column ${at.x + 1}`}
+              aria-label={fill(text.stepTo, { row: at.y + 1, column: at.x + 1 })}
               data-testid={`${testId}-step-${cell}`}
               x={b.x + b.w / 2 - hit / 2}
               y={b.y + b.h / 2 - hit / 2}

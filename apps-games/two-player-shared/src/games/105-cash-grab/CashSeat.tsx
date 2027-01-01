@@ -7,12 +7,15 @@ import {
 } from "@web-games/two-player-core/games/105-cash-grab";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
+import { seatText } from "../../shell/messages/seats";
 import { boardViewer, opponentName } from "../../shell/seats";
 import { CASH, SEAT_COLOUR } from "./colours";
 import { frameFor, MOUTH_CENTRE, toPixel, viewBoxOf } from "./frame";
 import { LootLayer } from "./LootLayer";
+import { text } from "./messages";
 import { makeCashSink } from "./sink";
 import { Safe, TableFloor } from "./Table";
 import "./cashGrab.css";
@@ -88,11 +91,7 @@ export function CashSeat({
   const other = view.banks[rival];
   const seconds = Math.ceil(view.ticksLeft / STEPS_PER_SECOND);
   const playing = phase === "playing";
-  const hint = isBot
-    ? "Bot"
-    : playing && view.tick < HINT_TICKS
-      ? "Coins: one finger. Notes: two."
-      : "";
+  const hint = isBot ? seatText.bot : playing && view.tick < HINT_TICKS ? text.hint : "";
   const status = view.over ? (own === other ? "tie" : own > other ? "ahead" : "behind") : "open";
 
   return (
@@ -109,7 +108,7 @@ export function CashSeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Cash Grab table as seen by ${boardViewer(seat, online)}`}
+        aria-label={fill(text.table, { viewer: boardViewer(seat, online) })}
       >
         <TableFloor own={SEAT_COLOUR[seat]} />
         {online && (
@@ -125,7 +124,7 @@ export function CashSeat({
           reducedMotion={reducedMotion}
         />
       </svg>
-      <GameScore label="Banked" value={own} data-testid={`cash-own-${seat}`} />
+      <GameScore label={text.banked} value={own} data-testid={`cash-own-${seat}`} />
       <GameScore
         label={opponentName(mode, seat)}
         value={other}

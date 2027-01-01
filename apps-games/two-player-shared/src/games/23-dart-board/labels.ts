@@ -1,12 +1,15 @@
 import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { DartView, Throw } from "@web-games/two-player-core/games/23-dart-board";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { otherSeat, sideText, subjectName, winText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** What a dart is called on the board: "T20", "D16", "18", "Bull", "25" or "Miss". */
 export const throwLabel = (dart: Throw): string => {
   switch (dart.ring) {
     case "bull":
-      return "Bull";
+      return text.bull;
     case "outer-bull":
       return "25";
     case "treble":
@@ -16,16 +19,16 @@ export const throwLabel = (dart: Throw): string => {
     case "single":
       return String(dart.sector);
     default:
-      return "Miss";
+      return text.miss;
   }
 };
 
 /** The text that floats over a dart that just landed. */
 export const popupText = (dart: Throw): string => {
-  if (dart.bust) return "Bust";
-  if (dart.finish) return "Finish!";
-  if (dart.sudden) return "Closest?";
-  if (dart.value === 0) return "Miss";
+  if (dart.bust) return text.bust;
+  if (dart.finish) return text.finish;
+  if (dart.sudden) return text.closest;
+  if (dart.value === 0) return text.miss;
   return dart.ring === "single" ? `+${dart.value}` : `${throwLabel(dart)}  +${dart.value}`;
 };
 
@@ -44,25 +47,27 @@ export const statusText = (
   mode: MatchMode,
   seat: Seat,
 ): string => {
-  const me = sideName(mode, seat);
-  const other = opponentName(mode, seat);
+  const me = subjectName(mode, seat);
+  const other = subjectName(mode, otherSeat(seat));
   if (view.winner !== null) {
-    if (view.winner === "draw") return "A draw";
-    return view.winner === view.you ? sideSays(mode, seat, "win", "wins") : `${other} wins`;
+    if (view.winner === "draw") return seatText.aDraw;
+    return view.winner === view.you ? winText(mode, seat) : fill(seatText.wins, { name: other });
   }
-  if (!playing) return "Get ready";
+  if (!playing) return text.getReady;
   const last = view.lastThrow;
   if (view.phase === "beat" && last) {
     const mine = last.seat === view.you;
-    if (last.bust) return mine ? "Bust: turn lost" : `${other} busts`;
+    if (last.bust) return mine ? text.bustLost : fill(text.busts, { name: other });
     if (last.finish)
-      return mine ? `${sideSays(mode, seat, "finish", "finishes")}!` : `${other} finishes`;
-    if (last.value === 0) return mine ? "Missed the board" : `${other} missed`;
-    return `${mine ? me : other} scored ${last.value}`;
+      return mine
+        ? sideText(mode, seat, text.youFinish, text.nameFinish)
+        : fill(text.finishes, { name: other });
+    if (last.value === 0) return mine ? text.missedBoard : fill(text.missed, { name: other });
+    return fill(text.scored, { name: mine ? me : other, points: last.value });
   }
   if (view.yourTurn) {
-    if (isBot) return "Bot is aiming";
-    return view.press ? "Lift to throw" : "Press and drag to aim";
+    if (isBot) return text.botAiming;
+    return view.press ? text.liftToThrow : text.pressToAim;
   }
-  return isBot ? "Wait for the player" : `${other} is aiming`;
+  return isBot ? text.waitPlayer : fill(seatText.aiming, { name: other });
 };

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatName, turnText } from "../../shell/seats";
 import { Callout } from "./Callout";
 import {
   type CellRef,
@@ -17,6 +17,10 @@ import {
 } from "./layout";
 import { SuperBoard } from "./SuperBoard";
 import "./superTicTacToe.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { winText } from "../../shell/seats";
+import { text } from "./messages";
 
 const keyOf = (ref: CellRef): string => `${ref.board}:${ref.cell}`;
 
@@ -32,16 +36,16 @@ export const statusText = (
   mode: SeatProps["mode"],
 ): string => {
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Draw";
-    if (view.winner === seat && view.line) return "Three boards in a row!";
-    return sideSays(mode, view.winner, "win", "wins");
+    if (view.winner === "draw") return seatText.draw;
+    if (view.winner === seat && view.line) return text.threeRow;
+    return winText(mode, view.winner);
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return text.getReady;
   if (view.turn !== seat) return turnText(mode, seat, view.turn);
-  if (isBot) return "Bot is thinking";
+  if (isBot) return text.botThinking;
   return view.forced === null
-    ? "Your turn, any board"
-    : `Your turn, ${positionName(view.forced)} board`;
+    ? text.anyBoard
+    : fill(text.forced, { board: positionName(view.forced) });
 };
 
 interface Aim {
@@ -151,7 +155,7 @@ export function SuperSeat(props: SeatProps<SuperView, SuperAction>) {
               key={key}
               type="button"
               data-testid={`sttt-cell-${seat}-${board}-${cell}`}
-              aria-label={`Place in ${cellLabel({ board, cell })}`}
+              aria-label={fill(text.placeIn, { cell: cellLabel({ board, cell }) })}
               onClick={() => submit({ board, cell })}
             />
           );

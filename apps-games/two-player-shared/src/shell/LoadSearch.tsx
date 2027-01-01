@@ -1,5 +1,7 @@
 import type { ComponentProps } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { ready } from "../i18n";
+import { searchText } from "./messages/search";
 
 type Module = typeof import("./SearchResults");
 let retryUrl: URL | undefined;
@@ -14,6 +16,7 @@ async function load(): Promise<Module> {
       const url = retryUrl.href;
       loaded = (await import(url)) as Module;
     } else loaded = await import("./SearchResults");
+    await ready();
     return loaded;
   } catch (error) {
     const resources = performance.getEntriesByType("resource");
@@ -58,21 +61,21 @@ export function Results(props: ComponentProps<Module["SearchResults"]> & { room:
     };
   }, [tries]);
   if (results) return <results.SearchResults {...props} />;
-  if (!failed) return <p role="status">Finding games…</p>;
+  if (!failed) return <p role="status">{searchText.finding}</p>;
   return (
     <div class="search-error">
-      <p role="alert">Couldn’t load search. Check your connection and try again.</p>
+      <p role="alert">{searchText.failed}</p>
       <button class="duo-button" type="button" onClick={retry}>
-        Retry
+        {searchText.retry}
       </button>
       {tries > 0 && (
         <>
           <p>
-            A new version may be available. Reload to update.
-            {props.room ? " You may need to rejoin the room." : ""}
+            {searchText.newVersion}
+            {props.room ? " " + searchText.rejoin : ""}
           </p>
           <button class="duo-button" type="button" onClick={() => location.reload()}>
-            Reload
+            {searchText.reload}
           </button>
         </>
       )}

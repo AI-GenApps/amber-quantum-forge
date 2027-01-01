@@ -7,10 +7,12 @@ import {
 } from "@web-games/two-player-core/games/57-timber-tap";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { BranchArt, Chips, Cutter, FelledLog, Stump, Trunk } from "./Art";
+import { text } from "./messages";
 import {
   branchList,
   chipSpot,
@@ -95,7 +97,12 @@ export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your tree: ${mine} of ${TREE_SEGMENTS} segments chopped, ${opponentName(mode, seat)} ${view.chopped[rival]}`}
+        aria-label={fill(text.tree, {
+          chopped: mine,
+          total: TREE_SEGMENTS,
+          name: opponentName(mode, seat),
+          theirs: view.chopped[rival],
+        })}
       >
         <rect class="tt__sky" x="0" y="0" width={SCENE.width} height={SCENE.height} />
         <g class="tt__clouds">
@@ -139,18 +146,18 @@ export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
           class={`tt__pad tt__pad--left${flash?.side === "left" && !reducedMotion ? " tt__pad--hit" : ""}`}
           data-testid={`timber-pad-left-${seat}`}
         >
-          <span>&lsaquo;</span>
+          <span>&lsaquo;</span> {/* english: arrows */}
         </div>
         <div
           key={`r${flash?.side === "right" ? flash.n : 0}`}
           class={`tt__pad tt__pad--right${flash?.side === "right" && !reducedMotion ? " tt__pad--hit" : ""}`}
           data-testid={`timber-pad-right-${seat}`}
         >
-          <span>&rsaquo;</span>
+          <span>&rsaquo;</span> {/* english: arrows */}
         </div>
       </div>
       <GameScore
-        label="Chopped"
+        label={text.chopped}
         value={mine}
         of={TREE_SEGMENTS}
         data-testid={`timber-count-${seat}`}

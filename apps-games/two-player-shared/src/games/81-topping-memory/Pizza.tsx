@@ -1,3 +1,5 @@
+import { fill } from "../../i18n";
+import { text } from "./messages";
 import { ToppingShape, toppingName } from "./Toppings";
 
 /** Where the four spots sit on a 200 by 200 pizza: 1 at the top, then clockwise. */
@@ -31,7 +33,7 @@ export function Pizza({ toppings, k, covered, mark, size, animate, testId }: Piz
       width={size}
       height={size}
       role="img"
-      aria-label={`Pizza with ${toppings.length} of ${k} toppings`}
+      aria-label={fill(text.pizza, { placed: toppings.length, total: k })}
       data-testid={testId}
       data-count={toppings.length}
     >

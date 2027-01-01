@@ -4,6 +4,7 @@ import { grace } from "@repo/duo-protocol/party";
 import { handshake, lobbyListener, restoreLobby } from "./handshake";
 import { cachedGame, formatResult, preloadGame } from "./loader";
 import { Match, type SavedMatch } from "./match";
+import { onlineText } from "./messages/online";
 import type { Metrics } from "./metrics";
 import { type Listener, Peer } from "./peer";
 import { Room, type saveLobby } from "./room";
@@ -40,7 +41,7 @@ export class Lobby {
   private schedule() {
     if (!this.host || this.scheduled || !this.timing.synced) return;
     if (this.game === "palm-slap" && this.timing.best.rtt > 180)
-      return this.fail("Connection too slow for reaction play.", "latency");
+      return this.fail(onlineText.tooSlow, "latency");
     this.scheduled = performance.now() + (this.paused && this.coordinated ? 3000 : 750);
     this.peer.send({ type: "start", generation: this.generation, at: this.scheduled });
   }
@@ -117,7 +118,7 @@ export class Lobby {
   tick() {
     if (this.status === "error") return;
     if (!this.party && performance.now() > this.expires)
-      return this.fail("Session ended without a winner.", "timeout");
+      return this.fail(onlineText.noWinner, "timeout");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
       if (this.game === "palm-slap" && this.status === "playing" && this.timing.best.rtt > 180) {
@@ -136,9 +137,7 @@ export class Lobby {
     }
     if (this.party || (this.status !== "invite" && this.status !== "pairing")) return;
     if (performance.now() > this.deadline) {
-      const reason = this.room.friend
-        ? "Your friend disconnected."
-        : "Connection timed out. Ask for a new code.";
+      const reason = this.room.friend ? onlineText.friendDisconnected : onlineText.timedOut;
       return this.fail(reason, "timeout");
     }
     if (this.status === "pairing" && this.host && performance.now() >= this.retryAt) {
@@ -183,7 +182,7 @@ export class Lobby {
       this.pausedBy = this.host ? "p2" : "p1";
       return;
     }
-    if (msg.type === "leave") return this.fail("Your friend left.", "left");
+    if (msg.type === "leave") return this.fail(onlineText.friendLeft, "left");
     if (this.status === "playing") this.match?.receive(msg, motion);
     if (msg.type === "ready" && this.status === "lobby") {
       this.theirs = true;

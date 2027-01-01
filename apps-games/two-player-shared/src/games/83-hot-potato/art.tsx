@@ -2,11 +2,6 @@ import type { Heat } from "@web-games/two-player-core/games/83-hot-potato";
 import { arcPath } from "./layout";
 
 const HEAT_LEVEL: Readonly<Record<Heat, number>> = { warm: 1, hot: 2, flaming: 3 };
-export const HEAT_NAMES: Readonly<Record<Heat, string>> = {
-  warm: "The potato is warm",
-  hot: "The potato is hot",
-  flaming: "The potato is on fire",
-};
 
 /** The potato: a spotted butter-and-orange ball, a heat gauge of three arcs and flames when hot. */
 export function Potato({

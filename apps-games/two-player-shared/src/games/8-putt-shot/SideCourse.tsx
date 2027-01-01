@@ -1,5 +1,7 @@
 import { groundAt, type SideCourse } from "@web-games/two-player-core/games/8-putt-shot";
+import { fill } from "../../i18n";
 import { BAR_Y, type Pt } from "./frame";
+import { text } from "./messages";
 import type { LayerProps } from "./skin";
 
 /** How deep the grass band is, in course units. */
@@ -93,7 +95,7 @@ export function SideLayer({ view, place, reduced, reach, mound = false }: SideLa
           class="pt-ruler__cup"
           data-testid="cup-distance"
         >
-          {`cup ${Math.round(cupX - course.tee)} m`}
+          {fill(text.cup, { metres: Math.round(cupX - course.tee) })}
         </text>
       </g>
       <path d={`${line(top)} ${line(grassLow).replace("M", "L")} Z`} class="pt-grass" />

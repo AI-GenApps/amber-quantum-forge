@@ -1,6 +1,7 @@
 import type { CheckersView } from "@web-games/two-player-core/games/45-checkers";
 import { Checker } from "./Checker";
 import { type CheckersLayout, SIZE, SQUARES, squareCentre, squareOrigin } from "./geometry";
+import { text } from "./messages";
 
 export interface BoardProps {
   view: CheckersView;
@@ -53,7 +54,7 @@ export function Board({
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label="Checkers board"
+      aria-label={text.board}
     >
       <rect
         class="ck-frame"

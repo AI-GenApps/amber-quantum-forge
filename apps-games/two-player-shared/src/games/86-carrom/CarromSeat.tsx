@@ -10,6 +10,7 @@ import {
 } from "@web-games/two-player-core/games/86-carrom";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { useHudText } from "../../layout/Hud";
 import { sideName } from "../../shell/seats";
@@ -26,6 +27,7 @@ import {
   slideFraction,
   VB,
 } from "./geometry";
+import { text } from "./messages";
 import { statusText } from "./status";
 import "./carrom.css";
 
@@ -148,7 +150,7 @@ export function CarromSeat({
         active = null;
         if (gesture.mode !== "pull") return;
         submit({ type: "release" });
-        if (gesture.pull < PULL_MIN) tell("Pull the striker back further");
+        if (gesture.pull < PULL_MIN) tell(text.pullFurther);
       },
       cancel: (id) => {
         if (!active || id !== active.id) return;
@@ -240,7 +242,11 @@ export function CarromSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Carrom board: ${myName} has ${view.left[seat]} of ${PUCKS_PER_SEAT} pucks left to pot`}
+          aria-label={fill(text.board, {
+            name: myName,
+            left: view.left[seat],
+            total: PUCKS_PER_SEAT,
+          })}
         >
           <Board seat={seat} />
           {onBoard(view.pieces).map((piece) => (
@@ -270,7 +276,7 @@ export function CarromSeat({
             tone={rival}
             label={rivalLabel}
             value={view.left[rival]}
-            note="to pot"
+            note={text.toPot}
             id={`left-${rival}-${seat}`}
           />
           <Counter
@@ -279,7 +285,7 @@ export function CarromSeat({
             tone={seat}
             label={myName}
             value={view.left[seat]}
-            note="to pot"
+            note={text.toPot}
             id={`left-${seat}-${seat}`}
           />
           <QueenBadge x={116} y={50} status={view.queen.status} tone={view.queen.by} />

@@ -1,7 +1,9 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { BackgammonAction } from "@web-games/two-player-core/games/26-backgammon";
+import { fill } from "../../i18n";
 import { DieFace } from "../../kits/card";
 import type { BgLayout } from "./geometry";
+import { text } from "./messages";
 import type { DiceShown } from "./moves";
 
 export interface DiceStripProps {
@@ -52,7 +54,7 @@ export function DiceStrip({
             data-value={value}
             data-spent={dice?.spent[i] ? "true" : "false"}
             disabled={!canSwap}
-            aria-label={canSwap ? `Swap dice, die ${value}` : `Die ${value}`}
+            aria-label={fill(canSwap ? text.swapDie : text.die, { n: value })}
             onClick={onSwap}
           >
             <DieFace value={value} size={DIE} />
@@ -69,7 +71,7 @@ export function DiceStrip({
           submit({ type: "roll" });
         }}
       >
-        Roll
+        {text.roll}
       </button>
       <p class="bg-say duo-hud duo-hud--inline" data-testid={`bg-say-${seat}`} aria-live="polite">
         {say}

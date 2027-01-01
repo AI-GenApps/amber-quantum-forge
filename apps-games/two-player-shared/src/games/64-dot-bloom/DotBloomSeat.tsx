@@ -1,26 +1,30 @@
 import type { BloomAction, BloomView } from "@web-games/two-player-core/games/64-dot-bloom";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { seatName, turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Board } from "./Board";
 import { bloomLayout, boardIndex, cellCentre, SIZE } from "./geometry";
+import { text } from "./messages";
 import { useBloomInput } from "./useBloomInput";
 import { useBloomReplay } from "./useBloomReplay";
 import "./dotBloom.css";
 
 const statusText = (props: SeatProps<BloomView, BloomAction>, busy: boolean): string => {
   const { view, phase, isBot, mode, seat } = props;
-  if (phase === "countdown") return "Get ready";
-  if (busy) return "Blooming...";
-  if (view.winner === "draw") return "Draw";
+  if (phase === "countdown") return playText.getReady;
+  if (busy) return text.blooming;
+  if (view.winner === "draw") return seatText.draw;
   if (view.winner !== null) {
-    return `${sideSays(mode, view.winner, "win", "wins")}!`;
+    return fill(text.win, { name: winText(mode, view.winner) });
   }
   const mine = view.turn === seat;
-  if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return "Tap a cell of yours";
+  if (isBot) return mine ? playText.thinking : playText.waiting;
+  if (mine) return text.tapCell;
   return turnText(mode, seat, view.turn);
 };
 
@@ -90,7 +94,7 @@ export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
         {mode === "friend" ? <span class="bd__name">{seatName(seat)}</span> : null}
         <span class="bd__say">{statusText(props, replay.busy)}</span>
         <span class="bd__count" data-testid={`bd-count-${seat}`}>
-          Cells {cells(seat)} v {cells(seat === "p1" ? "p2" : "p1")}
+          {fill(text.cells, { own: cells(seat), other: cells(seat === "p1" ? "p2" : "p1") })}
         </span>
       </TurnPrompt>
       <Board
@@ -115,7 +119,10 @@ export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
                 type="button"
                 class="bd__btn"
                 data-testid={`bd-btn-${seat}-${cell}`}
-                aria-label={`Add a petal, row ${Math.floor(index / SIZE) + 1}, column ${(index % SIZE) + 1}`}
+                aria-label={fill(text.addPetal, {
+                  row: Math.floor(index / SIZE) + 1,
+                  column: (index % SIZE) + 1,
+                })}
                 style={{
                   left: `${layout.left + (index % SIZE) * layout.cell}px`,
                   top: `${layout.boardTop + Math.floor(index / SIZE) * layout.cell}px`,

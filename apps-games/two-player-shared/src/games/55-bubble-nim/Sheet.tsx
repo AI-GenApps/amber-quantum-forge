@@ -1,6 +1,7 @@
 import type { NimState } from "@web-games/two-player-core/games/55-bubble-nim";
 import { sprite } from "../../themes/sprites";
 import { bubbleCentre, COLUMNS, type NimLayout, ROWS } from "./geometry";
+import { text } from "./messages";
 
 /** Muted tints, one per row; shape and shading carry the meaning, not the colour. */
 const ROW_TINTS = ["#e9806f", "#e6bf62", "#6fcf9a", "#4bbab0", "#6aa0e6", "#a98be3"] as const;
@@ -60,7 +61,7 @@ export function Sheet({ state, layout, pending, animate, testId }: SheetProps) {
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label="Bubble Nim sheet"
+      aria-label={text.sheet}
     >
       <rect
         class="bn-tray"

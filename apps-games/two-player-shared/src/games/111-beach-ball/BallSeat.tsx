@@ -6,10 +6,13 @@ import {
 } from "@web-games/two-player-core/games/111-beach-ball";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { boardViewer, sideName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Ball, Lagoon, Swimmer } from "./art";
+import { text } from "./messages";
 import "./beachBall.css";
 import {
   captionFor,
@@ -77,7 +80,14 @@ export function BallSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Lagoon seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rival)} ${scores[rival]}, ${seconds} seconds left in the round`}
+        aria-label={fill(text.lagoon, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: scores[seat],
+          them: sideName(mode, rival),
+          theirs: scores[rival],
+          seconds,
+        })}
       >
         <Lagoon
           frame={frame}
@@ -122,7 +132,7 @@ export function BallSeat(props: Props) {
       ) : null}
       <GameScore
         class="duo-hud--side"
-        label="Time"
+        label={playText.time}
         value={`${seconds}s`}
         data-testid={`bb-clock-${seat}`}
       />

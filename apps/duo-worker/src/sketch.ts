@@ -74,7 +74,7 @@ export function sketchCommand(
   if (!("ops" in a)) {
     if ("guess" in a) {
       if (at - (meta.guessAt ?? 0) < 300) {
-        after(() => send(ws, { ...base, feedback: "Slow down", seq: 0, ops: [] }));
+        after(() => send(ws, { ...base, feedback: "slow", seq: 0, ops: [] }));
         return;
       }
       ws.serializeAttachment({ ...meta, guessAt: at });

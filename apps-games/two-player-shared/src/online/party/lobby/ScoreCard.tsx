@@ -1,6 +1,9 @@
 import { players } from "@repo/duo-protocol/party";
+import { plural } from "../../../i18n/format";
+import { rich } from "../../../i18n/rich";
 import { useServices } from "../../../shell/services";
 import { displayName, type LobbyData, outcome, type RoomPlayer, ranked } from "./data";
+import { lobbyText } from "./messages/lobby";
 
 type Props = { data: LobbyData; you: string };
 function Avatar({ player }: { player: RoomPlayer }) {
@@ -25,12 +28,12 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
   const person = (p: RoomPlayer) => (
     <div class="room-person" data-seat={p.seat}>
       <Avatar player={p} />
-      <bdi title={displayName(p)}>{p.id === you ? "You" : displayName(p)}</bdi>
+      <bdi title={displayName(p)}>{p.id === you ? lobbyText.you : displayName(p)}</bdi>
       {p.id === you && <span class="sr-only">{displayName(p)}</span>}
     </div>
   );
   return (
-    <section class="room-card" aria-label="Room scores">
+    <section class="room-card" aria-label={lobbyText.roomScores}>
       {pair && mine && other ? (
         <div class="room-pair">
           {person(mine)}
@@ -40,28 +43,22 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
                 <strong>
                   {pair.wins[first]} – {pair.wins[1 - first]}
                 </strong>
-                <small>
-                  {pair.draws} {pair.draws === 1 ? "draw" : "draws"}
-                </small>
+                <small>{plural(lobbyText.draws, pair.draws)}</small>
               </>
             ) : (
-              <strong class="room-vs">vs</strong>
+              <strong class="room-vs">{lobbyText.vs}</strong>
             )}
           </div>
           {person(other)}
         </div>
       ) : (
-        <ol class="room-ranking" aria-label="Players ranked by wins">
+        <ol class="room-ranking" aria-label={lobbyText.ranked}>
           {ranked(data).map((p) => (
             <li key={p.id} data-seat={p.seat}>
               <Avatar player={p} />
-              <bdi title={displayName(p)}>{p.id === you ? "You" : displayName(p)}</bdi>
+              <bdi title={displayName(p)}>{p.id === you ? lobbyText.you : displayName(p)}</bdi>
               {p.id === you && <span class="sr-only">{displayName(p)}</span>}
-              {last && (
-                <strong>
-                  {p.totals.wins} {p.totals.wins === 1 ? "win" : "wins"}
-                </strong>
-              )}
+              {last && <strong>{plural(lobbyText.wins, p.totals.wins)}</strong>}
             </li>
           ))}
         </ol>
@@ -83,16 +80,19 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
           )}
           <div class="room-last">
             <span>
-              Last · <bdi>{outcome(last, data, you)}</bdi> · {game(last.game)}
+              {rich(lobbyText.last, {
+                outcome: <bdi>{outcome(last, data, you)}</bdi>,
+                game: game(last.game),
+              })}
             </span>
             <button type="button" class="duo-link" onClick={history}>
-              See history
+              {lobbyText.seeHistory}
             </button>
           </div>
         </>
       ) : (
         <div class="room-empty">
-          {data.lastPlayedAt ? "No confirmed games yet" : "Your first game starts here"}
+          {data.lastPlayedAt ? lobbyText.noConfirmed : lobbyText.firstStarts}
         </div>
       )}
     </section>
@@ -101,7 +101,7 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
 export function History({ data, you }: Props) {
   const game = useGameName();
   return (
-    <ol class="room-history" aria-label="Last five games, newest first">
+    <ol class="room-history" aria-label={lobbyText.lastFive}>
       {data.recent.map((result, index) => (
         <li key={index}>
           <strong>{game(result.game)}</strong>

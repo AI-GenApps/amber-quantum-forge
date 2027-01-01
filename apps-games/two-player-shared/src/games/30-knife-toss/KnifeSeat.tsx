@@ -8,12 +8,14 @@ import {
 } from "@web-games/two-player-core/games/30-knife-toss";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameScore, TurnPrompt } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { BladeArt, KNIFE, LogArt, Splinters } from "./art";
 import { dotStates, flightProgress, logLayout, seatAngle, stuckPlace } from "./geometry";
 import "./knifeToss.css";
+import { text } from "./messages";
 
 const THROW: KnifeAction = { type: "throw" };
 /** How long the dull flash of an ignored tap and the clank mark stay on screen, in steps. */
@@ -22,11 +24,11 @@ const SPLINTER_TICKS = 28;
 
 const label = (props: SeatProps<KnifeView, KnifeAction>): string => {
   const { view, phase, isBot, seat } = props;
-  if (view.winner !== null) return view.winner === seat ? "Log master!" : "Out-chopped";
-  if (phase === "countdown") return "Get ready";
-  if (view.suddenDeath) return "Next blade wins";
-  if (view.hand[seat] === 0 && view.flying.every((f) => f.seat !== seat)) return "Next log soon";
-  return isBot ? "Bot throws here" : "Tap to throw";
+  if (view.winner !== null) return view.winner === seat ? text.master : text.outChopped;
+  if (phase === "countdown") return text.getReady;
+  if (view.suddenDeath) return text.nextBlade;
+  if (view.hand[seat] === 0 && view.flying.every((f) => f.seat !== seat)) return text.nextLog;
+  return isBot ? text.botThrows : text.tapThrow;
 };
 
 /** What happened on this seat's side lately, for the marks and the splinter burst. */
@@ -117,7 +119,11 @@ export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Log ${view.stage + 1}: you have ${view.points[seat]} of ${WIN_POINTS} points`}
+        aria-label={fill(text.log, {
+          n: view.stage + 1,
+          points: view.points[seat],
+          total: WIN_POINTS,
+        })}
       >
         <rect width={size.width} height={size.height} fill={KNIFE.field} />
         <ellipse
@@ -231,7 +237,7 @@ export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
         </g>
       </svg>
       <GameScore
-        label="Points"
+        label={text.points}
         value={view.points[seat]}
         of={WIN_POINTS}
         data-testid={`knife-score-${seat}`}
@@ -249,7 +255,7 @@ export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
       >
         {label(props)}
       </TurnPrompt>
-      <p class="knife__spacing sr-only">Blades need {SEPARATION} degrees of free wood.</p>
+      <p class="knife__spacing sr-only">{fill(text.spacing, { degrees: SEPARATION })}</p>
     </div>
   );
 }

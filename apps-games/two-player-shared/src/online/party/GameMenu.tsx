@@ -1,9 +1,11 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { rich } from "../../i18n/rich";
 import { RoomSheet } from "./lobby/RoomSheet";
 import { Settings } from "./lobby/Settings";
+import { partyText } from "./messages/party";
 import "./lobby/lobby.css";
-import { displayName } from "./lobby/data";
+import { displayName, lobbySeats } from "./lobby/data";
 import { Sheet, useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 
@@ -29,7 +31,8 @@ export function GameMenu({
   const room = s.savedRoom;
   const change = room?.change;
   const pending = change && !change.declined;
-  const asker = pending && room?.data?.players.find((p) => p.id === change.from);
+  const asker =
+    pending && room?.data && lobbySeats(room.data).players.find((p) => p.id === change.from);
   const prompt = active && s.host && asker;
   const confirming = active && s.host && !!(confirm || prompt);
   const away = s.roster?.members[0]?.online === false;
@@ -62,7 +65,7 @@ export function GameMenu({
   useMenuBack(() => (settings ? open(false) : close()));
   if (settings && !confirming)
     return (
-      <RoomSheet title="Room settings" close={() => open(false)}>
+      <RoomSheet title={partyText.roomSettings} close={() => open(false)}>
         <Settings session={s} close={() => open(false)} leave={leave} />
       </RoomSheet>
     );
@@ -70,19 +73,15 @@ export function GameMenu({
   return (
     <Sheet
       key={String(confirming)}
-      title={confirming ? "Change game?" : title}
+      title={confirming ? partyText.changeQuestion : title}
       back={close}
       confirming={confirming}
       description={
         <>
           {prompt && (
-            <strong>
-              <bdi>{displayName(prompt)}</bdi> asked to change the game.
-            </strong>
+            <strong>{rich(partyText.asked, { name: <bdi>{displayName(prompt)}</bdi> })}</strong>
           )}
-          {confirming && (
-            <p>This ends the unfinished game for everyone without a score. Earlier scores stay.</p>
-          )}
+          {confirming && <p>{partyText.endsUnfinished}</p>}
         </>
       }
     >
@@ -93,38 +92,36 @@ export function GameMenu({
           disabled={disabled}
           onClick={() => (active && !confirming ? set(true) : act(true))}
         >
-          Change game
+          {partyText.changeGame}
         </button>
       ) : away ? (
-        <p role="status">The host is away. Only the host can change the game.</p>
+        <p role="status">{partyText.hostAway}</p>
       ) : !room?.tools?.hostReady || !active || s.watching ? (
-        <p>Only the host can change the game</p>
+        <p>{partyText.onlyHost}</p>
       ) : pending ? (
         <p role="status">
-          {change.from === s.roster?.you
-            ? "Request sent. Waiting for the host."
-            : "Someone already asked to change the game."}
+          {change.from === s.roster?.you ? partyText.requestSent : partyText.alreadyAsked}
         </p>
       ) : (
         <>
           <button type="button" class="duo-button" disabled={disabled} onClick={() => act(false)}>
-            Ask to change game
+            {partyText.askChange}
           </button>
           {change?.declined && change.from === s.roster?.you && (
-            <p role="status">The host chose to keep playing.</p>
+            <p role="status">{partyText.keptPlaying}</p>
           )}
         </>
       )}
       {!s.signalled ? (
-        <p role="status">Reconnect to change games.</p>
+        <p role="status">{partyText.reconnectToChange}</p>
       ) : (
-        failed && <p role="alert">No response. Please try again.</p>
+        failed && <p role="alert">{partyText.noResponse}</p>
       )}
       {!confirming && room && (
         <>
           {room.current?.settings.name && <bdi>{room.current.settings.name}</bdi>}
           <button type="button" class="duo-button" onClick={() => open(true)}>
-            Room settings
+            {partyText.roomSettings}
           </button>
         </>
       )}

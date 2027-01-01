@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import { useServices } from "../../shell/services";
 import { Board, letter, type QuizView, standings } from "./Board";
+import { text } from "./messages";
 export function Phone({
   view: v,
   name,
@@ -17,7 +19,7 @@ export function Phone({
   const [notice, setNotice] = useState("");
   const me = v.rows.find((r) => r.seat === seat);
   const rank = 1 + v.rows.filter((r) => r.points > (me?.points ?? 0)).length;
-  const verdict = me?.gain ? "Correct!" : v.mine === null ? "No answer" : "Not this time";
+  const verdict = me?.gain ? text.correct : v.mine === null ? text.noAnswer : text.notThisTime;
   const revealed = v.answer !== null;
   useEffect(() => {
     if (v.phase === "open") feel.emit("tap");
@@ -26,16 +28,16 @@ export function Phone({
   useEffect(() => {
     if (!send && sent.current && v.mine === null) {
       sent.current = false;
-      setNotice("Answer not confirmed. Try again");
+      setNotice(text.notConfirmed);
     }
   }, [send, v.mine]);
   function pick(i: number) {
     if (!send || sent.current) return;
     if (send(i)) {
       sent.current = true;
-      setNotice("Sending…");
+      setNotice(text.sending);
       feel.emit("tap");
-    } else setNotice("Answer not sent. Try again");
+    } else setNotice(text.notSent);
   }
   return (
     <div
@@ -49,7 +51,7 @@ export function Phone({
           <div key={r.seat} data-current={revealed ? r.gain > 0 : r.answered}>
             <span>{name(r.seat)}</span>
             <b>{r.points}</b>
-            <span>{revealed ? "+" + r.gain : r.answered ? "Locked" : "—"}</span>
+            <span>{revealed ? "+" + r.gain : r.answered ? text.locked : "—"}</span>
           </div>
         ))}
       </div>
@@ -62,19 +64,19 @@ export function Phone({
       <strong role="status">
         {revealed
           ? me
-            ? verdict + " +" + me.gain + " pts · #" + rank
-            : "Answer " + letter(v.answer!)
+            ? fill(text.result, { verdict, points: me.gain, rank })
+            : fill(text.answerWas, { letter: letter(v.answer!)! })
           : !me
-            ? "Watching"
+            ? text.watching
             : v.mine !== null
-              ? "Answer locked · " + letter(v.mine)
+              ? fill(text.answerLocked, { letter: letter(v.mine)! })
               : v.phase === "ready"
-                ? "First tap is final"
-                : notice || "Choose one answer"}
+                ? text.firstTap
+                : notice || text.choose}
         {revealed && me && (
           <span class="sr-only">
             {" "}
-            Correct answer {letter(v.answer!)}. {v.options[v.answer!]}
+            {fill(text.correctWas, { letter: letter(v.answer!)!, answer: v.options[v.answer!]! })}
           </span>
         )}
       </strong>

@@ -7,6 +7,9 @@ import {
   type SnowView,
   surfaceY,
 } from "@web-games/two-player-core/games/3-snow-fight";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { text } from "./messages";
 
 /** The seat's picture in SVG units: a health strip on top, the arena (100 x 60) below it, a snow bank at the foot. */
 export const STAGE = { width: 100, height: 96 } as const;
@@ -115,7 +118,7 @@ export const snowState = (view: SnowView): SnowSeatState => {
 };
 
 export const throwLabel = (view: SnowView): string =>
-  `Throw ${Math.min(view.throwNo + 1, MAX_THROWS * 2)} of ${MAX_THROWS * 2}`;
+  fill(text.throwOf, { n: Math.min(view.throwNo + 1, MAX_THROWS * 2), total: MAX_THROWS * 2 });
 
 /** The one line at the foot of the picture. `rival` names the other side ("Red", "Blue", "Bot" or "You"). */
 export const statusText = (
@@ -125,22 +128,24 @@ export const statusText = (
   rival: string,
 ): string => {
   const state = snowState(view);
-  if (state === "won") return "Round won!";
-  if (state === "lost") return `${rival} wins the round`;
-  if (state === "draw") return "Round drawn";
-  if (!playing) return "Get ready";
+  if (state === "won") return text.roundWon;
+  if (state === "lost") return fill(text.winsRound, { name: rival });
+  if (state === "draw") return text.roundDrawn;
+  if (!playing) return text.getReady;
   const last = view.last;
   if (view.stage === "beat" && last) {
     if (last.byYou) {
-      if (last.end === "hit") return "Direct hit!";
-      return last.damage > 0 ? "Splash!" : "Missed";
+      if (last.end === "hit") return text.directHit;
+      return last.damage > 0 ? text.splash : text.missed;
     }
-    if (last.end === "hit") return `${rival} scored a hit`;
-    return last.damage > 0 || last.selfDamage > 0 ? `${rival} splashed close` : `${rival} missed`;
+    if (last.end === "hit") return fill(text.scoredHit, { name: rival });
+    return fill(last.damage > 0 || last.selfDamage > 0 ? text.splashedClose : text.nameMissed, {
+      name: rival,
+    });
   }
-  if (view.stage === "flight") return view.yourTurn ? "Snowball away" : "Incoming";
-  if (isBot) return view.yourTurn ? "Bot is aiming" : "Bot waits";
-  return view.yourTurn ? "Pull back, release to throw" : `${rival} is aiming`;
+  if (view.stage === "flight") return view.yourTurn ? text.away : text.incoming;
+  if (isBot) return view.yourTurn ? text.botAiming : text.botWaits;
+  return view.yourTurn ? text.pull : fill(seatText.aiming, { name: rival });
 };
 
 /** Where the pull gesture may start: below the health strip. */

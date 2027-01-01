@@ -1,11 +1,15 @@
 import { manifest, players } from "@repo/duo-protocol/party";
 import { useEffect, useState } from "preact/hooks";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { roomPath } from "../../shell/browser";
+import { seatText } from "../../shell/messages/seats";
 import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
+import { seatWords } from "../messages/seats";
 import { playerName } from "./Bars";
-
-import { outcome } from "./lobby/data";
+import { displayName, lobbySeats, outcome } from "./lobby/data";
+import { partyText } from "./messages/party";
 import { departure } from "./roomNotices";
 import type { Session } from "./session";
 
@@ -18,14 +22,16 @@ export function HousieResult({ session: s }: Props) {
     return (
       <small>
         <br />
-        Time’s up · No Full House
+        {partyText.noFullHouse}
       </small>
     );
   const profile = s.group.summary.cards.find((c) => c.seat === seat)?.profile;
   return (
     <small>
       <br />
-      {seat === s.me?.seat ? "You" : playerName({ seat, profile })} claimed Full House
+      {seat === s.me?.seat
+        ? partyText.youFullHouse
+        : fill(partyText.nameFullHouse, { name: playerName({ seat, profile })! })}
     </small>
   );
 }
@@ -33,10 +39,10 @@ export function HousieResult({ session: s }: Props) {
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;
-  const data = s.savedRoom?.current;
+  const data = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const name = (seat: number) =>
     seat === s.me?.seat
-      ? "You"
+      ? partyText.you
       : playerName({ seat, profile: cards.find((c) => c.seat === seat)?.profile });
   return (
     <details
@@ -44,10 +50,11 @@ export function Scores({ session: s }: Props) {
       open={location.pathname === "/multiplayer/standings"}
       onToggle={(e) => roomPath(e.currentTarget.open ? "/standings" : "/lobby")}
     >
-      <summary>Room scores</summary>
+      <summary>{partyText.roomScores}</summary>
       {cards.map((c) => (
         <p key={c.seat}>
-          {name(c.seat)} · {c.wins} wins · {c.losses} losses · {c.draws} draws · {c.streak} streak
+          {name(c.seat)} · {plural(partyText.wins, c.wins)} · {plural(partyText.losses, c.losses)} ·{" "}
+          {plural(partyText.draws, c.draws)} · {plural(partyText.streak, c.streak)}
         </p>
       ))}
       {recent.map((result, i) => (
@@ -56,8 +63,8 @@ export function Scores({ session: s }: Props) {
           {data?.recent[i]
             ? outcome(data.recent[i], data, s.roster?.you ?? "")
             : result.winner
-              ? name(result.winner) + " won"
-              : "Draw"}
+              ? fill(partyText.nameWon, { name: name(result.winner)! })
+              : seatText.draw}
         </p>
       ))}
     </details>
@@ -69,11 +76,12 @@ export function PeerWait({ session: s }: Props) {
     const timer = setTimeout(() => setSlow(true), 12000);
     return () => clearTimeout(timer);
   }, []);
-  const alternative = (s.roster?.members.length ?? 2) > 2 ? "Poker" : "Chess or Checkers";
+  const trouble =
+    (s.roster?.members.length ?? 2) > 2 ? partyText.troublePoker : partyText.troubleBoard;
   return slow || s.peerUnavailable ? (
-    <p role="status">Having trouble connecting the phones. Try {alternative} in this room.</p>
+    <p role="status">{trouble}</p>
   ) : (
-    <StatusView inline label="Connecting…" detail="Getting both phones ready…" />
+    <StatusView inline label={partyText.connecting} detail={partyText.gettingReady} />
   );
 }
 export function Waiting({
@@ -82,12 +90,15 @@ export function Waiting({
   keep,
   close,
 }: Props & { absent: { id: string; seat: number }; keep: () => void; close: () => void }) {
-  const profile = s.savedRoom?.current?.players.find((p) => p.id === absent.id)?.profile;
-  const label = profile ? profile.avatar + " " + profile.name : players[absent.seat - 1];
+  const saved = s.savedRoom?.current;
+  const player = saved && lobbySeats(saved).players.find((p) => p.id === absent.id);
+  const label = player
+    ? player.profile.avatar + " " + displayName(player)
+    : `${players[absent.seat - 1]?.[0]} ${seatWords.names[absent.seat - 1]}`;
   return (
     <>
       <button type="button" class="duo-button" onClick={keep}>
-        Keep waiting
+        {partyText.keepWaiting}
       </button>
       {s.host && (
         <button
@@ -97,8 +108,8 @@ export function Waiting({
             if (
               confirm(
                 s.savedRoom
-                  ? departure(s.savedRoom, label ?? "this player", absent.id)
-                  : "Remove this player and end the match?",
+                  ? departure(s.savedRoom, label ?? partyText.thisPlayer, absent.id)
+                  : partyText.removeAndEnd,
               )
             ) {
               s.act("remove", absent.id);
@@ -106,7 +117,7 @@ export function Waiting({
             }
           }}
         >
-          Remove {label}
+          {fill(partyText.remove, { name: label })}
         </button>
       )}
     </>
@@ -116,7 +127,7 @@ export function Waiting({
 export function RetryConnection({ session: s }: Props) {
   return (
     <button class="duo-button" type="button" onClick={() => s.retry()}>
-      Retry connection
+      {partyText.retryConnection}
     </button>
   );
 }
@@ -132,10 +143,10 @@ export function MatchVote({
     l = s.group.pair;
   if (!r) return null;
   if (result && s.savedRoom?.roster?.lineup && r.members.length > 2)
-    return <small>Waiting for confirmation…</small>;
+    return <small>{partyText.confirming}</small>;
   const race = r.selected === manifest.game;
   const legacy = r.phase === "paused" && r.coordinated === undefined;
-  if (s.watching) return <small>Watching this game</small>;
+  if (s.watching) return <small>{partyText.watchingGame}</small>;
   const ready = peer ? l?.mine || s.savedRoom?.awaiting : s.me?.ready;
   const canStart =
     !peer &&
@@ -145,7 +156,7 @@ export function MatchVote({
     (race || r.selected === "poker");
   return canStart ? (
     <button type="button" class="duo-button duo-button--primary" onClick={() => s.act("start")}>
-      Start game
+      {partyText.startGame}
     </button>
   ) : (
     <button
@@ -155,14 +166,14 @@ export function MatchVote({
       onClick={resume}
     >
       {ready
-        ? "Waiting for friends…"
+        ? partyText.waitingFriends
         : result
           ? peer
-            ? "Rematch"
-            : "Play again"
+            ? partyText.rematch
+            : partyText.playAgain
           : legacy
-            ? "Resume"
-            : "Ready"}
+            ? partyText.resume
+            : partyText.ready}
     </button>
   );
 }

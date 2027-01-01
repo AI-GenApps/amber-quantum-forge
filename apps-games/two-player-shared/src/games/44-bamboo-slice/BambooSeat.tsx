@@ -26,6 +26,8 @@ import {
 import { statusText } from "./status";
 import { readSwipe, type Sample } from "./swipe";
 import "./bamboo.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const HINT_MS = 1600;
 const TRAIL_MAX = 60;
@@ -112,7 +114,7 @@ export function BambooSeat({
         reset();
         if (!was.live) return;
         if (!read || !submit({ type: "swipe", ...read })) {
-          showHint("Swipe up, longer and faster");
+          showHint(text.swipeMore);
         } else {
           was.feel.emit("tap", { seat: was.seat, ...point });
         }
@@ -188,19 +190,21 @@ export function BambooSeat({
             data-left={view.left[seat]}
           >
             <i class="bs-count__dot" />
-            {sideName(mode, seat)} {view.left[seat]}
-            {online === true ? "/" : " of "}
-            {CANE_COUNT}
+            {fill(online === true ? text.canesSlash : text.canesOf, {
+              name: sideName(mode, seat),
+              left: view.left[seat],
+              total: CANE_COUNT,
+            })}
           </span>
           <span data-testid={`throws-${seat}`}>
-            Throw{" "}
-            {Math.min(
-              view.throws[seat] +
-                (view.yourTurn && (view.stage === "aim" || view.stage === "flight") ? 1 : 0),
-              THROW_CAP,
-            )}
-            {online === true ? "/" : " of "}
-            {THROW_CAP}
+            {fill(online === true ? text.throwSlash : text.throwOf, {
+              n: Math.min(
+                view.throws[seat] +
+                  (view.yourTurn && (view.stage === "aim" || view.stage === "flight") ? 1 : 0),
+                THROW_CAP,
+              ),
+              total: THROW_CAP,
+            })}
           </span>
           <span
             class={`bs-count bs-count--${rivalSeat}`}
@@ -208,9 +212,11 @@ export function BambooSeat({
             data-left={view.left[rivalSeat]}
           >
             <i class="bs-count__dot" />
-            {rivalLabel} {view.left[rivalSeat]}
-            {online === true ? "/" : " of "}
-            {CANE_COUNT}
+            {fill(online === true ? text.canesSlash : text.canesOf, {
+              name: rivalLabel,
+              left: view.left[rivalSeat],
+              total: CANE_COUNT,
+            })}
           </span>
         </div>
         <div
@@ -228,7 +234,11 @@ export function BambooSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Bamboo field: ${view.left[seat]} canes here, ${view.left[rivalSeat]} for ${rivalLabel}`}
+          aria-label={fill(text.field, {
+            own: view.left[seat],
+            rival: view.left[rivalSeat],
+            name: rivalLabel,
+          })}
         >
           <Floor />
           {rows(view).map(({ kind, standing }) =>

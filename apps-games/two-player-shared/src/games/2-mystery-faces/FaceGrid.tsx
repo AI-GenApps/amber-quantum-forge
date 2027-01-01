@@ -1,5 +1,12 @@
 import { FACES, positionLabel } from "@web-games/two-player-core/games/2-mystery-faces";
+import { fill } from "../../i18n";
 import { FaceArt } from "./FaceArt";
+import { text } from "./messages";
+
+const cardText = (out: boolean, chosen: boolean) => {
+  if (out) return chosen ? text.cardOutChosen : text.cardOut;
+  return chosen ? text.cardChosen : text.card;
+};
 
 export interface FaceGridProps {
   seat: string;
@@ -52,7 +59,7 @@ export function FaceGrid({
             data-testid={`mf-card-${seat}-${position}`}
             data-face={id}
             data-state={state}
-            aria-label={`Card ${positionLabel(position)}${out ? ", ruled out" : ""}${marked === id ? ", chosen" : ""}`}
+            aria-label={fill(cardText(out, marked === id), { card: positionLabel(position) })}
             aria-pressed={marked === id}
             disabled={!tappable}
             style={

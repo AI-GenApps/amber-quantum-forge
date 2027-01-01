@@ -1,9 +1,4 @@
-import {
-  type CupView,
-  TABLE_HOP,
-  type Toss,
-  type TossKind,
-} from "@web-games/two-player-core/games/11-cup-toss";
+import { type CupView, TABLE_HOP, type Toss } from "@web-games/two-player-core/games/11-cup-toss";
 
 /** Table units: the table is 100 wide, the thrower stands at y = 160, the cups are at y 34 to 62. */
 const TABLE_W = 100;
@@ -62,15 +57,6 @@ export const flightProgress = (tick: number, start: number, still: boolean): num
 /** True while the beat after the ball is on and the ball has not landed yet. */
 const _inAir = (progress: number, phase: CupView["phase"]): boolean =>
   phase === "flight" && progress < 1;
-
-export const RESULT_TEXT: Readonly<Record<TossKind, string>> = {
-  splash: "Splash!",
-  "rim-in": "Rim and in!",
-  "rim-out": "Off the rim",
-  table: "Bounced out",
-  off: "Off the table",
-  lost: "Time is up",
-};
 
 /** Whether a toss took a cup. */
 export const tookCup = (toss: Toss): boolean => toss.kind === "splash" || toss.kind === "rim-in";

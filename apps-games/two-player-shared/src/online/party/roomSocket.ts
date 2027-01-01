@@ -1,8 +1,11 @@
 import type { LobbyData, Result, Roster, SavedRoster, Summary } from "@repo/duo-protocol/party";
 import { savedRoster } from "@repo/duo-protocol/party";
+import { fill } from "../../i18n";
 import { notify } from "../../shell/notifications";
 import type { Match } from "../match";
+import { seatWords } from "../messages/seats";
 import { release } from "../release";
+import { partyText } from "./messages/party";
 import { Network } from "./network";
 import { seats } from "./remembered";
 import { invalidate, lookup } from "./roomList";
@@ -10,7 +13,12 @@ import { openRoom } from "./socket";
 
 function summary(data: LobbyData): Summary {
   return {
-    cards: data.players.map(({ seat, profile, totals }) => ({ seat, profile, ...totals })),
+    // A saved room words a name nobody chose by the seat it shows, which is not always `seat`.
+    cards: data.players.map(({ id, seat, profile, totals }) => {
+      const name = seatWords.names[(data.settings.seats[id] ?? seat) - 1];
+      const own = profile.name === "Player" && name ? { ...profile, name } : profile;
+      return { seat, profile: own, ...totals };
+    }),
     recent: data.recent
       .filter((r) => r.source === "confirmed" || r.source === "table")
       .map((r) => ({
@@ -108,11 +116,10 @@ export abstract class RoomSocket extends Network {
         if (msg.type === "answerClosed")
           return notify({
             id: "quiz-closed",
-            text: "Question " + msg.question + " is closed. Answer not counted.",
+            text: fill(partyText.answerClosed, { n: msg.question }),
             tone: "error",
           });
-        if (msg.type === "capacity")
-          return this.fail("This room is full of results. Start a new room to keep playing.");
+        if (msg.type === "capacity") return this.fail(partyText.fullResults);
         if (msg.type === "pending") {
           this.code = msg.code;
           this.waiting = msg.waiting;
@@ -120,7 +127,7 @@ export abstract class RoomSocket extends Network {
         if (msg.type === "invite") {
           this.share(msg.invite);
           if (this.savedRoom)
-            notify({ id: "duo-rotate", text: "New invitation code ready", tone: "success" });
+            notify({ id: "duo-rotate", text: partyText.newCodeReady, tone: "success" });
         }
         if (msg.type === "roster") {
           if ("sequence" in msg) {
@@ -139,24 +146,20 @@ export abstract class RoomSocket extends Network {
         if (this.stopped || ws !== this.ws) return;
         if (this.savedRoom?.exiting && (code === 4001 || code === 4003 || this.savedRoom.staying)) {
           void this.savedRoom.verifyExit(this.secret).then(() => {
-            if (this.savedRoom?.departed && !this.stopped)
-              this.fail("This room is no longer available.");
+            if (this.savedRoom?.departed && !this.stopped) this.fail(partyText.goneRoom);
             this.refresh();
           });
           return;
         }
         if (this.savedRoom && !this.roster && [4001, 4002, 4003].includes(code))
           this.checkRequest();
-        if (this.savedRoom && code === 4001)
-          return this.fail("This room has expired or been deleted.");
-        if (this.savedRoom && this.code && code === 4003)
-          return this.fail("Request declined or invitation replaced. Ask for a new link.");
-        if (this.savedRoom && code === 4003)
-          return this.fail("This room is unavailable here. It may be open on another screen.");
-        if (code === 4001) return this.fail("Host left. Start a new room.");
-        if (code === 4002) return this.fail("Room full.");
-        if (code === 4004) return this.fail("Game already started.");
-        if (code === 4003) return this.fail("Room unavailable. Ask for a new code.");
+        if (this.savedRoom && code === 4001) return this.fail(partyText.expired);
+        if (this.savedRoom && this.code && code === 4003) return this.fail(partyText.declined);
+        if (this.savedRoom && code === 4003) return this.fail(partyText.unavailableHere);
+        if (code === 4001) return this.fail(partyText.hostLeft);
+        if (code === 4002) return this.fail(partyText.full);
+        if (code === 4004) return this.fail(partyText.started);
+        if (code === 4003) return this.fail(partyText.askNewCode);
         this.group.pair?.listener.interrupted();
         this.retrying = true;
         this.clear();

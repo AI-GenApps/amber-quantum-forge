@@ -1,4 +1,5 @@
 import type { SaveSchema } from "@web-games/kit";
+import type { Language } from "../i18n";
 import { type ThemeId, themeId } from "../themes/registry";
 
 export const FPS_CAPS = [30, 60] as const;
@@ -6,6 +7,8 @@ export type FpsCap = (typeof FPS_CAPS)[number];
 
 export interface AppSettings {
   theme: ThemeId;
+  /** Absent means automatic: the device languages decide. */
+  language?: Language | undefined;
   sound: boolean;
   haptics: boolean;
   /** Player override; the effective value is also true when the system asks for less motion. */
@@ -24,6 +27,15 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
 
 export const SETTINGS_KEY = "duo-arcade.settings";
 
+// english: each language is always named in itself.
+export const LANGUAGES: readonly (readonly [Language, string])[] = [
+  ["en", "English"],
+  ["es", "Español"],
+  ["pt-BR", "Português (Brasil)"],
+];
+const isLanguage = (value: unknown): value is Language =>
+  LANGUAGES.some(([code]) => code === value);
+
 /** Keeps the known keys with the right types and fills the rest from the defaults. */
 export const sanitizeSettings = (data: unknown): AppSettings | null => {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
@@ -32,6 +44,7 @@ export const sanitizeSettings = (data: unknown): AppSettings | null => {
     typeof input[key] === "boolean" ? (input[key] as boolean) : DEFAULT_SETTINGS[key];
   return {
     theme: themeId(input.theme),
+    ...(isLanguage(input.language) ? { language: input.language } : {}),
     sound: flag("sound"),
     haptics: flag("haptics"),
     reducedMotion: flag("reducedMotion"),

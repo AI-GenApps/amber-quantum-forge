@@ -25,13 +25,15 @@ import {
   canStartAt,
   finalPoint,
   flightProgress,
-  RESULT_TEXT,
   tableLayout,
   tookCup,
   toPixels,
 } from "./geometry";
 import { createSwipeSink } from "./swipe";
 import "./cupToss.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { text } from "./messages";
 
 /** How long a "try again" note stays, and how long the splash burst lasts, in steps. */
 const HINT_TICKS = 100;
@@ -40,25 +42,28 @@ const SPLASH_TICKS = 18;
 const label = (props: SeatProps<CupView, CupAction>, hinted: boolean): string => {
   const { view, phase, isBot, seat, mode } = props;
   if (view.winner !== null) {
-    if (view.winner === "draw") return "All square";
-    return view.winner === seat ? "Table cleared!" : "Out-tossed";
+    if (view.winner === "draw") return text.allSquare;
+    return view.winner === seat ? text.cleared : text.outTossed;
   }
-  if (phase === "countdown") return "Get ready";
-  if (isBot) return view.yourTurn ? "Bot is throwing" : "Bot waits";
+  if (phase === "countdown") return text.getReady;
+  if (isBot) return view.yourTurn ? text.botThrowing : text.botWaits;
   if (!view.yourTurn)
-    return view.phase === "flight" ? "Ball in the air" : `${opponentName(mode, seat)} is throwing`;
-  if (hinted) return "Swipe up, longer and quicker";
+    return view.phase === "flight"
+      ? text.inAir
+      : fill(seatText.throwing, { name: opponentName(mode, seat) });
+  if (hinted) return text.swipeMore;
   const ball = BALLS_PER_TURN - view.ballsLeft + 1;
-  return view.sudden > 0
-    ? "Tie-break: one cup each"
-    : `Ball ${ball} of ${BALLS_PER_TURN}: swipe up`;
+  return view.sudden > 0 ? text.tieBreak : fill(text.ball, { n: ball, total: BALLS_PER_TURN });
 };
 
 /** What the strip says about the last ball, whoever threw it, once it has landed. */
 const resultNote = (view: CupView, landed: boolean, mode: MatchMode): string => {
   const toss = view.last;
   if (!toss || !landed) return "";
-  return `${sideName(mode, toss.seat)}: ${RESULT_TEXT[toss.kind]}`;
+  return fill(text.resultBy, {
+    name: sideName(mode, toss.seat),
+    result: text.results[toss.kind],
+  });
 };
 
 /** Balls this seat still holds to throw in its turn, the one in the air not counted. */
@@ -183,7 +188,11 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Table: ${view.cupsLeft[seat]} cups left. ${opponentName(mode, seat)}: ${view.cupsLeft[rival]} cups left.`}
+        aria-label={fill(text.table, {
+          own: view.cupsLeft[seat],
+          name: opponentName(mode, seat),
+          rival: view.cupsLeft[rival],
+        })}
       >
         <TableArt layout={layout} />
         <g data-testid={`cup-rack-${seat}`} data-count={cups.length}>
@@ -238,7 +247,7 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
         ) : null}
       </svg>
       <GameScore
-        label="Cups"
+        label={text.cups}
         value={view.cupsLeft[seat]}
         of={CUPS_PER_SEAT}
         data-testid={`cup-left-${seat}`}

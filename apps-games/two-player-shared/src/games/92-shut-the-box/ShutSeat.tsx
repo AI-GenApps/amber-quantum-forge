@@ -6,9 +6,12 @@ import {
 } from "@web-games/two-player-core/games/92-shut-the-box";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { TurnPrompt } from "../../layout";
-import { sideName, sideSays, turnText } from "../../shell/seats";
+import { sideName, sideText, turnText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Die } from "./Dice";
+import { text } from "./messages";
 import { useOneFinger } from "./oneFinger";
 import { MiniRail, Rail } from "./Rails";
 import { useRollFx } from "./useRollFx";
@@ -24,20 +27,20 @@ const statusText = (props: Props, held: boolean): string => {
   const { seat, view, phase, isBot, mode } = props;
   const rival = sideName(mode, seat === "p1" ? "p2" : "p1");
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Level: a draw round";
-    return `${sideSays(mode, view.winner, "win", "wins")} the round`;
+    if (view.winner === "draw") return text.draw;
+    return sideText(mode, view.winner, text.youRound, text.round);
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return playText.getReady;
   if (view.stuck && held) {
-    return view.turn === seat ? `${rival} had no move` : "No move: your turn is over";
+    return view.turn === seat ? fill(text.theyStuck, { name: rival }) : text.youStuck;
   }
-  const verb = view.phase === "roll" ? "rolling" : "shutting";
-  if (isBot) return `Bot is ${verb}`;
+  const bot = view.phase === "roll" ? text.botRolling : text.botShutting;
+  if (isBot) return bot;
   if (view.turn !== seat) {
-    return mode === "bot" ? `Bot is ${verb}` : turnText(mode, seat, view.turn);
+    return mode === "bot" ? bot : turnText(mode, seat, view.turn);
   }
-  if (view.phase === "roll") return "Your turn: roll the dice";
-  return `Shut tiles that add up to ${rollOf(view)}`;
+  if (view.phase === "roll") return text.roll;
+  return fill(text.shutUp, { total: rollOf(view) as number });
 };
 
 /** One seat of Shut the Box: your rail large, the rival's small, two dice and the buttons. */
@@ -103,11 +106,11 @@ export function ShutSeat(props: Props) {
   const tileW = Math.max(36, Math.min(short ? 40 : 52, Math.floor((size.width - 40) / 6) - 6));
   const note =
     view.stuck && view.dice !== null
-      ? `${rollOf(view)} cannot be made`
+      ? fill(text.cannot, { total: rollOf(view) as number })
       : view.target !== null && view.winner === null
-        ? `Score to beat: ${view.target}`
+        ? fill(text.toBeat, { score: view.target })
         : "";
-  const text = statusText(props, held);
+  const status = statusText(props, held);
   return (
     <div
       class={`sb${short ? " sb--short" : ""}${reducedMotion ? " sb--still" : ""}${mine ? "" : " sb--waiting"}`}
@@ -123,7 +126,7 @@ export function ShutSeat(props: Props) {
         data-testid={`sb-status-${seat}`}
         data-active={mine ? "true" : "false"}
       >
-        {text}
+        {status}
       </TurnPrompt>
       <MiniRail
         seat={rival}
@@ -144,7 +147,7 @@ export function ShutSeat(props: Props) {
         data-testid={`sb-sum-${seat}`}
         data-note={note ? "true" : "false"}
       >
-        {shutting ? `${total} / ${target}` : note || `Open: ${sumOf(open)}`}
+        {shutting ? `${total} / ${target}` : note || fill(text.open, { sum: sumOf(open) })}
       </p>
       <div class="sb__controls">
         <div class="sb__dice">
@@ -168,7 +171,7 @@ export function ShutSeat(props: Props) {
           disabled={!mine || view.phase !== "roll" || held}
           onClick={onRoll}
         >
-          ROLL
+          {text.rollButton}
         </button>
         <button
           type="button"
@@ -177,7 +180,7 @@ export function ShutSeat(props: Props) {
           disabled={!canShut}
           onClick={onShut}
         >
-          Shut
+          {text.shutButton}
         </button>
       </div>
     </div>

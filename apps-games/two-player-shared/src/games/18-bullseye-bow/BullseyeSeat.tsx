@@ -16,6 +16,8 @@ import { Popup, Sight, StuckMark } from "./Marks";
 import { Board, Valley, Windsock } from "./Scene";
 import { statusText } from "./status";
 import "./bullseye.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /**
  * One seat of Bullseye Bow: the straw board upright in this seat's frame (the shell turns the top
@@ -105,7 +107,7 @@ export function BullseyeSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Target: ${view.totals[view.you]} points`}
+        aria-label={fill(text.target, { points: view.totals[view.you] })}
       >
         <Valley />
         <Board />
@@ -124,7 +126,7 @@ export function BullseyeSeat({
         <Rack view={view} />
       </svg>
       <GameScore
-        label="Total"
+        label={text.total}
         value={view.totals[view.you]}
         data-testid={`hud-${view.you}`}
         data-own={view.totals[view.you]}
@@ -137,7 +139,9 @@ export function BullseyeSeat({
         data-testid={`hud-other-${seat}`}
       />
       <TurnPrompt data-testid="end-label">
-        {view.sudden ? "Sudden death" : `End ${Math.min(ENDS, Math.max(1, view.end))} of ${ENDS}`}
+        {view.sudden
+          ? text.sudden
+          : fill(text.end, { n: Math.min(ENDS, Math.max(1, view.end)), total: ENDS })}
       </TurnPrompt>
       <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`status-${view.you}`}>
         {status}

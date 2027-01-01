@@ -7,6 +7,8 @@ import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { Burst, Hand, Puff } from "./Hand";
 import "./palmSlap.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 import {
   CENTRE_X,
   GOAL,
@@ -120,7 +122,7 @@ export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Two hands face each other. ${label.text}`}
+        aria-label={fill(text.hands, { status: label.text })}
       >
         <rect class="ps__field" x="10" y="14" width="370" height="352" rx="30" />
         <line class="ps__midline" x1="30" x2="360" y1="181" y2="181" />
@@ -147,7 +149,7 @@ export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
         <Aftermath view={view} />
       </svg>
       <GameScore
-        label="Points"
+        label={text.points}
         value={view.scores[seat]}
         of={GOAL}
         data-testid={`palm-score-mine-${seat}`}

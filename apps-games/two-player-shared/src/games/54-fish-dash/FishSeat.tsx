@@ -7,6 +7,8 @@ import { TurnPrompt } from "../../layout";
 import { opponentName, sideName } from "../../shell/seats";
 import { ChaserWall, CoralRow, FishArt, Water } from "./art";
 import "./fishDash.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
 import {
   DANGER_GAP,
   FISH_Y,
@@ -20,6 +22,7 @@ import {
   seatName,
   wordsFor,
 } from "./frame";
+import { text } from "./messages";
 import { makeSteerSink } from "./sink";
 
 /** Gap, in lane units, that fills the bar. */
@@ -89,7 +92,13 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Lane seen by ${props.online ? "you" : seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, ${opponentName(mode, seat)} ${metres(view.rival.distance)}`}
+        aria-label={fill(text.lane, {
+          viewer: props.online ? seatText.youInside : seatName(seat),
+          swum: metres(view.distance),
+          gap: metres(view.gap),
+          name: opponentName(mode, seat),
+          rival: metres(view.rival.distance),
+        })}
       >
         <Water
           vw={frame.vw}
@@ -153,11 +162,13 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
           data-alive={view.rival.alive ? "true" : "false"}
           style={{ color: rivalSeat === "p1" ? "var(--duo-red)" : "var(--duo-blue)" }}
         >
-          {view.rival.alive ? metres(view.rival.distance) : "caught"}
+          {view.rival.alive ? metres(view.rival.distance) : text.caught}
         </strong>
       </p>
       <div class="fish__gap" aria-hidden="true">
-        <span class="fish__gaplabel">Chasers {metres(Math.max(0, view.gap))}</span>
+        <span class="fish__gaplabel">
+          {fill(text.chasers, { gap: metres(Math.max(0, view.gap)) })}
+        </span>
         <span class="fish__gaptrack">
           <span
             class="fish__gapfill"

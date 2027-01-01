@@ -106,7 +106,7 @@ export function finalTally(value: unknown) {
   ]) {
     const pair = viewScores(key, view);
     if (!pair) continue;
-    const unit = key === "remaining" ? " remaining" : key === "cupsLeft" ? " cups left" : "";
+    const unit = key === "remaining" ? "remaining" : key === "cupsLeft" ? "cups" : "";
     return { pair, unit };
   }
   const own = fields(view.me).count;

@@ -1,6 +1,8 @@
 import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { BowView } from "@web-games/two-player-core/games/50-bow-rush";
-import { opponentName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { opponentName, sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** One line that tells the seat what is going on. */
 export const statusText = (
@@ -12,13 +14,13 @@ export const statusText = (
 ): string => {
   if (view.winner !== null)
     return view.winner === view.you
-      ? sideSays(mode, seat, "reached the goal", "reached the goal")
-      : `${opponentName(mode, seat)} got there first`;
-  if (!playing) return "Get ready";
-  if (isBot) return "Bot shoots here";
-  if (view.locked) return "Too quick: hold a little longer";
-  if (view.loaded) return "Loaded: lift to fire";
-  if (view.drawing) return "Keep holding";
-  if (view.arrow) return "Away!";
-  return "Slide, hold, lift";
+      ? sideText(mode, seat, text.youReached, text.reached)
+      : fill(text.gotFirst, { name: opponentName(mode, seat) });
+  if (!playing) return text.getReady;
+  if (isBot) return text.botShoots;
+  if (view.locked) return text.tooQuick;
+  if (view.loaded) return text.loaded;
+  if (view.drawing) return text.holding;
+  if (view.arrow) return text.away;
+  return text.slide;
 };

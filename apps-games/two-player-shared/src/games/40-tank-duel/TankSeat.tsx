@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import {
   frameFor,
   ghostAt,
@@ -22,6 +22,9 @@ import {
 import { makeTankSink, type StickDraw, type TankSink } from "./sticks";
 import { Arena, Shell, Tank } from "./TankArt";
 import "./tank.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
@@ -80,14 +83,14 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
 
   const motion = !reducedMotion;
   const label = isBot
-    ? "Bot drives here"
+    ? text.botDrives
     : phase === "countdown"
-      ? "Get ready"
+      ? text.getReady
       : draws.move || draws.aim
         ? ""
         : oneStick
-          ? "Drag to drive. The turret aims itself"
-          : "Left thumb drives, right thumb aims";
+          ? text.oneStick
+          : text.twoSticks;
   const sticks: readonly StickSide[] = oneStick ? ["move"] : ["move", "aim"];
 
   return (
@@ -107,7 +110,13 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Tank arena seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.own.hp} hit points, ${sideName(mode, rival)} ${view.rival.hp}`}
+        aria-label={fill(text.arena, {
+          viewer: boardViewer(seat, props.online),
+          own: sideName(mode, seat),
+          ownHp: view.own.hp,
+          rival: sideName(mode, rival),
+          rivalHp: view.rival.hp,
+        })}
       >
         <rect
           class="tank-seat__outside"
@@ -160,7 +169,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
                 />
               ) : (
                 <text class="tank-stick__word" x={origin.x} y={origin.y + 4} text-anchor="middle">
-                  {side === "move" ? "DRIVE" : "AIM"}
+                  {side === "move" ? text.drive : text.aim}
                 </text>
               )}
             </g>
@@ -168,7 +177,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
         })}
       </svg>
       <p class="duo-hud duo-hud--score duo-hud--side" aria-hidden="true">
-        <span class="duo-hud__label">{sidePossessive(mode, seat)} HP</span>
+        <span class="duo-hud__label">{sideText(mode, seat, text.yourHp, text.hpOf)}</span>
         <span class="tank-hp tank-hp--mine" data-testid={`tank-hp-mine-${seat}`}>
           {pipsOf(view.own.hp).map((full, i) => (
             <i key={i} class={full ? "tank-hp__pip tank-hp__pip--full" : "tank-hp__pip"} />
@@ -179,7 +188,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
         </span>
       </p>
       <p class="duo-hud duo-hud--score duo-hud--side duo-hud--right" aria-hidden="true">
-        <span class="duo-hud__label">{sidePossessive(mode, rival)} HP</span>
+        <span class="duo-hud__label">{sideText(mode, rival, text.yourHp, text.hpOf)}</span>
         <span class="tank-hp" data-testid={`tank-hp-rival-${seat}`}>
           {pipsOf(view.rival.hp).map((full, i) => (
             <i key={i} class={full ? "tank-hp__pip tank-hp__pip--rival" : "tank-hp__pip"} />

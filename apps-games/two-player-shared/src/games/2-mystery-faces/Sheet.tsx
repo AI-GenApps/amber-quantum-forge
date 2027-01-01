@@ -1,5 +1,6 @@
 import type { Exchange } from "@web-games/two-player-core/games/2-mystery-faces";
 import { QUESTIONS } from "@web-games/two-player-core/games/2-mystery-faces";
+import { text } from "./messages";
 
 export interface SheetProps {
   seat: string;
@@ -12,16 +13,16 @@ export interface SheetProps {
 export function QuestionSheet({ seat, asked, onAsk, onClose }: SheetProps) {
   const answers = new Map(asked.map((e) => [e.question, e.answer]));
   return (
-    <dialog open class="mf-sheet" data-testid={`mf-sheet-${seat}`} aria-label="Questions">
+    <dialog open class="mf-sheet" data-testid={`mf-sheet-${seat}`} aria-label={text.menu}>
       <div class="mf-sheet__bar">
-        <p class="mf-sheet__title">Ask one question</p>
+        <p class="mf-sheet__title">{text.askOne}</p>
         <button
           type="button"
           class="mf-btn mf-btn--quiet"
           data-testid={`mf-sheet-close-${seat}`}
           onClick={onClose}
         >
-          Close
+          {text.close}
         </button>
       </div>
       <div class="mf-sheet__list">
@@ -36,8 +37,10 @@ export function QuestionSheet({ seat, asked, onAsk, onClose }: SheetProps) {
               disabled={answer !== undefined}
               onClick={() => onAsk(index)}
             >
-              <span class="mf-q__text">{question.label}</span>
-              {answer === undefined ? null : <span class="mf-q__ans">{answer ? "Yes" : "No"}</span>}
+              <span class="mf-q__text">{text.questions[index]}</span>
+              {answer === undefined ? null : (
+                <span class="mf-q__ans">{answer ? text.yes : text.no}</span>
+              )}
             </button>
           );
         })}

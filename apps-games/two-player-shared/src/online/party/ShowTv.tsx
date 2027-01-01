@@ -1,11 +1,13 @@
 import { root } from "@repo/duo-protocol/party";
 import { tvCode } from "@repo/duo-protocol/tv";
 import { useEffect, useState } from "preact/hooks";
+import { rich } from "../../i18n/rich";
 import { publicOrigin, serviceOrigin } from "../origin";
 import { Scanner } from "../Scanner";
 import { tvLink } from "../tvLink";
 import { roomTitle } from "./lobby/data";
 import { RoomSheet } from "./lobby/RoomSheet";
+import { partyText } from "./messages/party";
 import { type RoomKey, rooms } from "./remembered";
 import { type Entry, lookup } from "./roomList";
 import type { Session } from "./session";
@@ -44,23 +46,23 @@ function Connect({
       });
       if (res.status === 409) {
         confirm((await res.json()).replace);
-        say("This room is already on a TV. Replace it?");
+        say(partyText.tvReplace);
         return;
       }
       confirm(undefined);
       if (res.ok) {
         set("");
-        say(remove ? "TV disconnected" : "TV connected");
+        say(remove ? partyText.tvDisconnected : partyText.tvConnected);
       } else
         say(
           res.status === 429
-            ? "Too many tries. Wait a minute."
+            ? partyText.tvTooMany
             : res.status === 410
-              ? "Code expired. Try the new TV code."
-              : "Check the room and try again.",
+              ? partyText.tvExpired
+              : partyText.tvCheck,
         );
     } catch {
-      say("Couldn’t connect. Try again.");
+      say(partyText.tvFailed);
     } finally {
       wait(false);
     }
@@ -70,15 +72,17 @@ function Connect({
       {!replace && (
         <>
           <p>
-            Open <b>{publicOrigin().replace(/^https?:\/\//, "")}/tv</b> on the big screen.
+            {rich(partyText.tvOpen, {
+              address: <b>{publicOrigin().replace(/^https?:\/\//, "")}/tv</b>,
+            })}
           </p>
           <button type="button" class="duo-button" onClick={() => camera(true)}>
-            Scan QR code
+            {partyText.scanQr}
           </button>
           <label>
-            Or enter the TV code
+            {partyText.enterTvCode}
             <input
-              aria-label="TV code"
+              aria-label={partyText.tvCodeLabel}
               placeholder="ABC 234"
               value={value}
               autoComplete="off"
@@ -98,7 +102,7 @@ function Connect({
         disabled={!code || busy}
         onClick={() => void send()}
       >
-        {replace ? "Replace TV" : "Connect TV"}
+        {replace ? partyText.replaceTv : partyText.connectTv}
       </button>
       {replace ? (
         <button
@@ -109,12 +113,12 @@ function Connect({
             say("");
           }}
         >
-          Cancel
+          {partyText.cancel}
         </button>
       ) : (
         disconnect && (
           <button type="button" class="duo-button" disabled={busy} onClick={() => void send(true)}>
-            Disconnect TV
+            {partyText.disconnectTv}
           </button>
         )
       )}
@@ -138,10 +142,10 @@ export function ShowTv({ session: s }: { session: Session }) {
   return (
     <>
       <button class="duo-button" type="button" onClick={() => show(true)}>
-        Show on TV{tv ? " · Connected" : ""}
+        {tv ? partyText.showOnTvConnected : partyText.showOnTv}
       </button>
       {open && (
-        <RoomSheet title="Show on TV" close={() => show(false)}>
+        <RoomSheet title={partyText.showOnTv} close={() => show(false)}>
           <Connect access={s.tvKey} disconnect={tv?.canDisconnect ? tv.id : undefined} />
         </RoomSheet>
       )}
@@ -161,29 +165,29 @@ export function ChooseRoom({ code, close }: { code: string; close?: () => void }
   return (
     <section class="duo-online party tv-choose">
       <RoomSheet
-        title="Show on TV"
+        title={partyText.showOnTv}
         close={() => {
           show(false);
           close?.();
         }}
       >
         {!list ? (
-          "Finding rooms…"
+          partyText.findingRooms
         ) : !list.length ? (
-          "Open or create a room first."
+          partyText.openRoomFirst
         ) : selected ? (
           <>
             <strong>{selected.data && roomTitle(selected.data, selected.key.member)}</strong>
             <Connect access={selected.key} initial={code} />
             {list.length > 1 && (
               <button type="button" class="duo-button" onClick={() => choose(undefined)}>
-                Choose another room
+                {partyText.anotherRoom}
               </button>
             )}
           </>
         ) : (
           <>
-            <p>Choose a room to show on this TV.</p>
+            <p>{partyText.chooseTvRoom}</p>
             {list.map((e) => (
               <button
                 type="button"
@@ -192,7 +196,7 @@ export function ChooseRoom({ code, close }: { code: string; close?: () => void }
                 onClick={() => choose(e)}
                 key={e.key.member}
               >
-                {e.data ? roomTitle(e.data, e.key.member) : "Room offline"}
+                {e.data ? roomTitle(e.data, e.key.member) : partyText.roomOffline}
               </button>
             ))}
           </>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { matchText } from "./messages/match";
 
 const EXIT_HOLD_MS = 700;
 
@@ -59,7 +60,7 @@ export function ExitTab({
       class={`duo-exit${holding ? " duo-exit--holding" : ""}`}
       data-testid="exit-tab"
       data-holding={holding ? "true" : "false"}
-      aria-label="Hold to exit the match"
+      aria-label={matchText.exitLabel}
       style={{ "--duo-hold-ms": `${holdMs}ms` }}
       onPointerDown={(event) => {
         event.preventDefault();
@@ -77,7 +78,7 @@ export function ExitTab({
       }}
     >
       <span class="duo-exit__ring" aria-hidden="true" />
-      <span class="duo-exit__label">{hint ? "Hold to exit" : "Hold: exit"}</span>
+      <span class="duo-exit__label">{hint ? matchText.exitHint : matchText.exit}</span>
     </button>
   );
 }

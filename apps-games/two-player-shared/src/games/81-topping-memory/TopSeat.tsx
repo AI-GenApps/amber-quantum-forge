@@ -5,9 +5,12 @@ import type {
 } from "@web-games/two-player-core/games/81-topping-memory";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { TurnPrompt } from "../../layout";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { opponentName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Bell } from "./Bell";
+import { text } from "./messages";
 import { useOneFinger } from "./oneFinger";
 import { Pizza, SPOTS } from "./Pizza";
 import { ToppingGlyph } from "./Toppings";
@@ -26,23 +29,23 @@ const statusText = (props: Props, stage: Stage): string => {
   const mine = view.bells[seat];
   switch (stage) {
     case "ready":
-      return "Get ready";
+      return playText.getReady;
     case "demo":
-      return `Watch the order: ${view.demo?.length ?? 0} of ${view.k}`;
+      return fill(text.watch, { shown: view.demo?.length ?? 0, total: view.k });
     case "beat":
-      return "Your turn to build!";
+      return text.build;
     case "build": {
-      if (mine) return "Locked in. Waiting";
+      if (mine) return text.locked;
       if (view.bells[seat === "p1" ? "p2" : "p1"])
-        return `${opponentName(mode, seat)} rang! Finish and ring`;
-      return `Build it: ${view.pizza.length} of ${view.k}`;
+        return fill(text.theyRang, { name: opponentName(mode, seat) });
+      return fill(text.buildIt, { placed: view.pizza.length, total: view.k });
     }
     default: {
-      if (view.winner === "draw") return "Nobody scores";
-      if (view.winner === seat) return `Right! ${sideSays(mode, seat, "take", "takes")} the round`;
+      if (view.winner === "draw") return text.nobody;
+      if (view.winner === seat) return sideText(mode, seat, text.youTake, text.takes);
       return view.result?.correct[seat]
-        ? `Right, but ${opponentName(mode, seat)} rang first`
-        : "Not quite";
+        ? fill(text.rangFirst, { name: opponentName(mode, seat) })
+        : text.notQuite;
     }
   }
 };
@@ -124,15 +127,20 @@ export function TopSeat(props: Props) {
           {statusText(props, stage)}
         </TurnPrompt>
         <p class="tm__rival" data-testid={`tm-rival-${seat}`}>
-          <span class="sr-only">{`${sideName(mode, rival)} has placed ${view.rivalPlaced} of ${view.k}`}</span>
+          <span class="sr-only">
+            {fill(sideText(mode, rival, text.youPlaced, text.placed), {
+              placed: view.rivalPlaced,
+              total: view.k,
+            } as never)}
+          </span>
           {Array.from({ length: view.k }, (_, i) => (
             <span key={i} class={`tm__pip${i < view.rivalPlaced ? " tm__pip--on" : ""}`} />
           ))}
-          {view.bells[rival] ? <span class="tm__rang">rang</span> : null}
+          {view.bells[rival] ? <span class="tm__rang">{text.rang}</span> : null}
         </p>
       </div>
       {stage === "over" && view.result ? (
-        <ul class="tm__pattern" data-testid={`tm-pattern-${seat}`} aria-label="The pattern">
+        <ul class="tm__pattern" data-testid={`tm-pattern-${seat}`} aria-label={text.pattern}>
           {view.result.pattern.map((topping, i) => (
             <li key={`${i}-${topping}`}>
               <ToppingGlyph topping={topping} size={26} />
@@ -156,7 +164,7 @@ export function TopSeat(props: Props) {
             class="tm__undo"
             style={spotAt(last)}
             data-testid={`tm-undo-${seat}`}
-            aria-label="Take the last topping off"
+            aria-label={text.undo}
             onClick={() => act({ type: "undo" }, "tray")}
           />
         ) : null}

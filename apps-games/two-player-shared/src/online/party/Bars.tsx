@@ -1,5 +1,8 @@
 import type { Profile } from "@repo/duo-protocol";
 import { colors, players } from "@repo/duo-protocol/party";
+import { fill } from "../../i18n";
+import { seatWords } from "../messages/seats";
+import { partyText } from "./messages/party";
 
 import "./stage.css";
 
@@ -16,7 +19,7 @@ export interface Player {
 export function playerName(p: Pick<Player, "profile" | "seat">) {
   return p.profile?.name && p.profile.name !== "Player"
     ? p.profile.name
-    : players[p.seat - 1]?.slice(2);
+    : seatWords.names[p.seat - 1];
 }
 export function Bars({
   people,
@@ -60,7 +63,7 @@ export function Bars({
                 : players[seat - 1]?.slice(0, 1)}
             </span>
             <div class="stage-label">
-              <b>{mine ? "You" : name}</b>
+              <b>{mine ? partyText.you : name}</b>
               <small>{status}</small>
             </div>
             {score !== undefined && <strong class="stage-score">{score}</strong>}
@@ -68,9 +71,13 @@ export function Bars({
               <span
                 role="status"
                 class="stage-turn"
-                aria-label={mine ? "Your turn" : name + "’s turn"}
+                aria-label={mine ? partyText.yourTurn : fill(partyText.turnOf, { name: name! })}
               >
-                {mine ? "Your turn" : people.length > 1 ? "Turn" : "Their turn"}
+                {mine
+                  ? partyText.yourTurn
+                  : people.length > 1
+                    ? partyText.turn
+                    : partyText.theirTurn}
               </span>
             )}
           </div>
@@ -80,12 +87,13 @@ export function Bars({
         <button
           class="stage-menu"
           type="button"
-          aria-label="Game menu"
-          aria-description="Change game, rules and scores"
+          aria-label={partyText.gameMenu}
+          aria-description={partyText.menuHint}
           data-attention={attention || undefined}
           onClick={open}
         >
-          ☰ Menu<small>Change game</small>
+          ☰ {partyText.menu}
+          <small>{partyText.changeGame}</small>
         </button>
       )}
     </div>

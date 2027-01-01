@@ -1,6 +1,7 @@
 import { angleFromMarker, powerFromMarker } from "@web-games/two-player-core/games/25-cannon-duel";
 import { angleLabel, powerLabel } from "@web-games/two-player-core/kits/aim";
 import { angleToMarker, powerToMarker } from "./geometry";
+import { text } from "./messages";
 
 export interface ShotBarsProps {
   stage: "angle" | "power" | "flight" | "beat" | "over";
@@ -71,7 +72,7 @@ export function ShotBars({ stage, marker, angle, power, live }: ShotBarsProps) {
     <ul class={`cd-bars${live ? "" : " cd-bars--idle"}`} data-testid="shot-bars">
       <Bar
         id="angle"
-        label="Angle"
+        label={text.angle}
         position={anglePos}
         locked={angle !== null && !angleRunning}
         running={angleRunning}
@@ -85,7 +86,7 @@ export function ShotBars({ stage, marker, angle, power, live }: ShotBarsProps) {
       />
       <Bar
         id="power"
-        label="Power"
+        label={text.power}
         position={powerPos}
         locked={power !== null && !powerRunning}
         running={powerRunning}

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { Owner } from "../Owner";
+import { partyText } from "./messages/party";
 export function Sheet({
   title,
   back,
@@ -20,7 +21,7 @@ export function Sheet({
       ref={ref}
       class="game-sheet"
       aria-describedby={confirming ? "change-description" : undefined}
-      aria-label={confirming ? "Change game?" : "Game menu"}
+      aria-label={confirming ? partyText.changeQuestion : partyText.gameMenu}
       onCancel={(e) => {
         e.preventDefault();
         back();
@@ -37,7 +38,7 @@ export function Sheet({
           </div>
         )}
         <button class="duo-button duo-button--primary" type="button" onClick={back}>
-          {confirming ? "Keep playing" : "Back to game"}
+          {confirming ? partyText.keepPlaying : partyText.backToGame}
         </button>
         {children}
       </div>

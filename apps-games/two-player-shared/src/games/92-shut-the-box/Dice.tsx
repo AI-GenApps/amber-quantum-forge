@@ -1,3 +1,6 @@
+import { fill } from "../../i18n";
+import { text } from "./messages";
+
 /** Pip positions on a 3 by 3 face, as [column, row] pairs. */
 const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
   1: [[1, 1]],
@@ -51,7 +54,7 @@ export function Die({ value, size, tumbling, testId }: DieProps) {
       width={size}
       height={size}
       role="img"
-      aria-label={value === null ? "Die, not rolled" : `Die showing ${value}`}
+      aria-label={value === null ? text.die : fill(text.dieShowing, { value })}
       data-testid={testId}
       data-value={value ?? ""}
     >

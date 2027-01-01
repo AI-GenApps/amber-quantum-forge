@@ -1,5 +1,6 @@
 import type { SavedEvent, SavedRoster } from "@repo/duo-protocol/party";
 import { clearResume, random, summary } from "./access";
+import { partyText } from "./messages/party";
 import { forgetRoom, type RoomKey, remember } from "./remembered";
 
 type Action = "leaveRoom" | "deleteRoom";
@@ -131,12 +132,7 @@ export class ExitFlow {
     } catch {
       removed = false;
     }
-    if (this.staying || !removed)
-      alert(
-        removed
-          ? "This room is no longer available to you. Your key has been removed."
-          : "You no longer have access. This device couldn’t remove the old key.",
-      );
+    if (this.staying || !removed) alert(removed ? partyText.keyRemoved : partyText.keyNotRemoved);
     p.done();
   }
   async verifyExit(secret: string) {

@@ -1,6 +1,7 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { CarAction } from "@web-games/two-player-core/games/98-car-clash";
 import { useEffect, useRef } from "preact/hooks";
+import { text } from "./messages";
 
 interface ControlProps {
   seat: Seat;
@@ -14,7 +15,7 @@ interface ControlProps {
   submit(action: CarAction): boolean;
 }
 
-const KEY_PRESS = new Set([" ", "Enter"]);
+const KEY_PRESS = new Set([" ", "Enter"]); // english: key names
 
 /** Starts a press on a button: take the pointer so the release still arrives if the finger slides off. */
 const grab = (event: PointerEvent): void => {
@@ -93,7 +94,7 @@ export function Controls({
         <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
           <path class="cc-icon" d="M5 6l7 6l-7 6M12 6l7 6l-7 6" />
         </svg>
-        <span class="cc__btn-label">{toggle ? (driving ? "drive on" : "drive") : "drive"}</span>
+        <span class="cc__btn-label">{toggle && driving ? text.driveOn : text.drive}</span>
       </button>
       <button
         type="button"
@@ -120,7 +121,7 @@ export function Controls({
             <path class="cc-icon" d="M12 19V6M6 12l6-6l6 6" />
           )}
         </svg>
-        <span class="cc__btn-label">{jump === "flip" ? "flip" : "jump"}</span>
+        <span class="cc__btn-label">{jump === "flip" ? text.flip : text.jump}</span>
       </button>
     </div>
   );

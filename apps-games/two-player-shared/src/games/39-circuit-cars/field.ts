@@ -9,6 +9,7 @@ import {
   TRACK_H,
   TRACK_W,
 } from "@web-games/two-player-core/games/39-circuit-cars";
+import { text } from "./messages";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 export const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
@@ -89,4 +90,4 @@ export const degrees = (radians: number): number => (radians * 180) / Math.PI;
 export const START_LINE = { x: LEFT_X, y: 100, half: 8 } as const;
 
 /** The place tag: first or second. */
-export const placeWord = (place: 1 | 2): string => (place === 1 ? "1st" : "2nd");
+export const placeWord = (place: 1 | 2): string => (place === 1 ? text.first : text.second);

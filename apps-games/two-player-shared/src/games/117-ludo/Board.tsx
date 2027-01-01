@@ -2,7 +2,9 @@ import type { ContestView } from "@repo/duo-protocol/table";
 import { ludoMoves } from "@web-games/two-player-core/room";
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import type { PlayProps } from "../../online/party/contest/display";
+import { text } from "./messages";
 import "./board.css";
 
 type View = Extract<ContestView, { game: "ludo" }>;
@@ -147,17 +149,20 @@ export function Board({
         viewBox="-4 -4 608 608"
         class="ludo-board"
         role="img"
-        aria-label={
-          "Ludo board. Stars are safe. " +
-          v.rows
-            .map(
-              (r) =>
-                mark(r.corner) +
-                " pieces: " +
-                r.pieces.map((p) => (p < 0 ? "yard" : p === 57 ? "home" : "step " + p)).join(", "),
+        aria-label={fill(text.board, {
+          pieces: v.rows
+            .map((r) =>
+              fill(text.pieces, {
+                mark: mark(r.corner) ?? "",
+                list: r.pieces
+                  .map((p) =>
+                    p < 0 ? text.yard : p === 57 ? text.home : fill(text.step, { n: p }),
+                  )
+                  .join(", "),
+              }),
             )
-            .join(". ")
-        }
+            .join(". "),
+        })}
         data-step={step}
         data-capture={last?.captured.length || 0}
       >
@@ -234,7 +239,7 @@ export function Board({
                     type="button"
                     class="ludo-hit"
                     tabIndex={-1}
-                    aria-label={"Move " + mark(t.corner) + (t.i + 1)}
+                    aria-label={fill(text.move, { piece: mark(t.corner)! + (t.i + 1) })}
                     onClick={() => choose(t.i)}
                   />
                 </foreignObject>
@@ -251,7 +256,7 @@ export function Board({
               type="button"
               onClick={() => send({ type: "roll" })}
             >
-              Roll dice
+              {text.rollDice}
             </button>
           ) : choose ? (
             moves.map((piece) => {
@@ -262,23 +267,20 @@ export function Board({
                 <button
                   type="button"
                   class="duo-button duo-button--primary"
-                  aria-label={
-                    "Move " +
-                    label +
-                    " from " +
-                    (p < 0 ? "yard" : "step " + p) +
-                    " to " +
-                    (p < 0 ? "start" : p + last!.die)
-                  }
+                  aria-label={fill(text.moveFromTo, {
+                    piece: label,
+                    from: p < 0 ? text.yard : fill(text.step, { n: p }),
+                    to: p < 0 ? text.start : p + last!.die,
+                  })}
                   onClick={() => choose(piece)}
                 >
                   {label}
-                  <small>{p < 0 ? "Start" : p + " → " + (p + last!.die)}</small>
+                  <small>{p < 0 ? text.startLabel : p + " → " + (p + last!.die)}</small>
                 </button>
               );
             })
           ) : (
-            <span>{moves.length ? "Moving…" : "Passing…"}</span>
+            <span>{moves.length ? text.moving : text.passing}</span>
           )}
         </div>
       )}

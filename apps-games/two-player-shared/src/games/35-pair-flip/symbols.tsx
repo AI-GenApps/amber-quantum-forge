@@ -17,19 +17,6 @@ const SYMBOL_COLOUR: Readonly<Record<SymbolName, string>> = {
 };
 
 /** Plain-language names for labels. */
-export const SYMBOL_LABEL: Readonly<Record<SymbolName, string>> = {
-  anchor: "anchor",
-  bell: "bell",
-  key: "key",
-  leaf: "leaf",
-  drop: "drop",
-  gem: "gem",
-  bolt: "bolt",
-  kite: "kite",
-  moon: "moon",
-  sail: "sail",
-};
-
 /** Drawing units of one symbol: a 48 by 48 box. Shapes are our own, built from simple paths. */
 const SHAPES: Readonly<Record<SymbolName, (colour: string) => ComponentChildren>> = {
   anchor: (c) => (

@@ -1,9 +1,12 @@
 import type { MathAction, MathView } from "@web-games/two-player-core/games/56-quick-math";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { GameScore, TurnPrompt } from "../../layout";
-import { opponentName, sideName } from "../../shell/seats";
+import { opponentName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Expression } from "./Expression";
+import { text } from "./messages";
 import { Pill, type PillState } from "./Pill";
 import "./quickMath.css";
 
@@ -18,12 +21,13 @@ const pillState = (view: MathView, index: number): PillState => {
 const resultLine = (view: MathView, seat: "p1" | "p2", mode: SeatProps["mode"]): string => {
   const { reveal } = view;
   if (reveal === null) return "";
-  if (reveal.seat === null) return "Too slow";
-  const first = sideName(mode, reveal.seat);
+  if (reveal.seat === null) return text.tooSlow;
   const right = reveal.award === reveal.seat;
   const other = opponentName(mode, seat);
-  if (reveal.seat === seat) return right ? "Correct! +1" : `Wrong, ${other} +1`;
-  return right ? `${first} got it` : `${first} slipped, +1`;
+  if (reveal.seat === seat) return right ? text.correct : fill(text.wrong, { name: other });
+  return right
+    ? sideText(mode, reveal.seat, text.youGot, text.got)
+    : sideText(mode, reveal.seat, text.youSlipped, text.slipped);
 };
 
 /** One seat of Quick Math: the sum upright, three answer pills along this seat's own edge. */
@@ -68,7 +72,7 @@ export function QuickSeat(props: SeatProps<MathView, MathAction>) {
       <div class="qm-race">
         <GameScore
           class="duo-hud--inline qm-score--mine"
-          label="Points"
+          label={playText.points}
           value={view.scores[seat]}
           of={view.target}
           data-testid={`qm-score-${seat}`}
@@ -97,7 +101,7 @@ export function QuickSeat(props: SeatProps<MathView, MathAction>) {
           <Expression expression={view.expression} text={view.text} testId={`qm-expr-${seat}`} />
         ) : (
           <p class="qm-wait" data-testid={`qm-expr-${seat}`} data-text="">
-            Get ready
+            {playText.getReady}
           </p>
         )}
         <div class="qm-timer" role="presentation">

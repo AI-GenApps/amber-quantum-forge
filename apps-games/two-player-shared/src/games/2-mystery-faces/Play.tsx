@@ -5,8 +5,11 @@ import type {
 import { FACES, positionLabel } from "@web-games/two-player-core/games/2-mystery-faces";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { FaceArt } from "./FaceArt";
 import { FaceGrid } from "./FaceGrid";
+import { text } from "./messages";
 import { Answer, questionLabel } from "./Panels";
 import { QuestionSheet } from "./Sheet";
 
@@ -34,9 +37,9 @@ const statusOf = (
   waiting: string,
 ): string => {
   if (!mine) return waiting;
-  if (view.phase === "pick") return "Choose your face, then Confirm";
+  if (view.phase === "pick") return text.choose;
   if (view.phase === "answered") return questionLabel(view.asked[view.asked.length - 1]);
-  return guessing ? "Tap the face you think it is" : "Ask a question, or guess";
+  return guessing ? text.tapFace : text.askOrGuess;
 };
 
 /** What the rival asked about this seat's face, with the answer: the one thing it learns from them. */
@@ -44,7 +47,11 @@ const askedOfMe = (view: DeductionView, rivalName: string): string => {
   const last = view.askedOfMe[view.askedOfMe.length - 1];
   return last === undefined
     ? ""
-    : `${rivalName} asked: ${questionLabel(last)} ${last.answer ? "Yes" : "No"}`;
+    : fill(text.askedOfYou, {
+        name: rivalName,
+        question: questionLabel(last),
+        answer: last.answer ? text.yes : text.no,
+      });
 };
 
 /** The seat that owns the screen: pick, ask, answer and guess, with this seat's secret in a corner. */
@@ -88,10 +95,10 @@ export function Play({
     mine,
     guessing,
     online
-      ? `${view.candidates.length} faces left`
+      ? plural(text.facesLeft, view.candidates.length)
       : view.phase === "pick"
-        ? "Waiting for the pick"
-        : "Waiting",
+        ? text.waitingPick
+        : text.waiting,
   );
   const hopeless = marked !== null && !lit.has(marked);
 
@@ -117,9 +124,9 @@ export function Play({
               face={secret}
               index={view.secret as number}
               size={30}
-              title="Your secret face"
+              title={text.secretFace}
             />
-            <span>Secret</span>
+            <span>{text.secret}</span>
           </div>
         ) : null}
       </div>
@@ -143,7 +150,7 @@ export function Play({
             disabled={marked === null}
             onClick={() => marked !== null && send({ kind: "pick", face: marked })}
           >
-            Confirm
+            {text.confirm}
           </button>
         ) : null}
         {mine && view.phase === "ask" && !guessing ? (
@@ -154,7 +161,7 @@ export function Play({
               data-testid={`mf-ask-${seat}`}
               onClick={() => !ignore() && setSheet(true)}
             >
-              Ask
+              {text.ask}
             </button>
             <button
               type="button"
@@ -162,7 +169,7 @@ export function Play({
               data-testid={`mf-guess-${seat}`}
               onClick={() => !ignore() && setGuessing(true)}
             >
-              Guess
+              {text.guess}
             </button>
           </>
         ) : null}
@@ -173,7 +180,7 @@ export function Play({
             data-testid={`mf-guess-cancel-${seat}`}
             onClick={() => setGuessing(false)}
           >
-            Cancel
+            {text.cancel}
           </button>
         ) : null}
         {guessMode && marked !== null ? (
@@ -182,11 +189,11 @@ export function Play({
               face={FACES[marked] as NonNullable<(typeof FACES)[number]>}
               index={marked}
               size={44}
-              title={`Card ${positionLabel(view.layout.indexOf(marked))}`}
+              title={fill(text.card, { card: positionLabel(view.layout.indexOf(marked)) })}
             />
             <div class="mf-confirm__text">
-              <p>Is it this one?</p>
-              {hopeless ? <p class="mf-confirm__warn">Your answers ruled it out</p> : null}
+              <p>{text.isIt}</p>
+              {hopeless ? <p class="mf-confirm__warn">{text.hopeless}</p> : null}
             </div>
             <button
               type="button"
@@ -194,7 +201,7 @@ export function Play({
               data-testid={`mf-guess-yes-${seat}`}
               onClick={() => marked !== null && send({ kind: "guess", face: marked })}
             >
-              Yes, guess
+              {text.yesGuess}
             </button>
             <button
               type="button"
@@ -202,7 +209,7 @@ export function Play({
               data-testid={`mf-guess-no-${seat}`}
               onClick={() => setMarked(null)}
             >
-              Cancel
+              {text.cancel}
             </button>
           </div>
         ) : null}
@@ -215,7 +222,7 @@ export function Play({
               data-testid={`mf-done-${seat}`}
               onClick={() => send({ kind: "done" })}
             >
-              Done
+              {text.done}
             </button>
           </>
         ) : null}

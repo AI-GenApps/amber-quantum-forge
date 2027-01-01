@@ -1,6 +1,7 @@
 import type { AppServices } from "../shell/services";
 import { Arena } from "./Arena";
 import type { manifest } from "./manifest";
+import { providerText } from "./messages/provider";
 import type { ThemeId } from "./registry";
 import { installSprites } from "./sprites";
 
@@ -62,7 +63,7 @@ export function attach(services: AppServices) {
   services.arenaCover = (slug) => arenaCover(services.settings.get().theme, slug);
   services.Showcase = function Showcase() {
     return (
-      <section class="showcase" aria-label="Featured games">
+      <section class="showcase" aria-label={providerText.featured}>
         {services.games
           .filter((game) => services.cover?.(game.slug))
           .sort(

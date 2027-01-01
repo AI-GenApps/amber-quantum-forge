@@ -1,0 +1,27 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/23-dart-board/messages", {
+  bull: "Bull",
+  miss: "Miss",
+  bust: "Bust",
+  finish: "Finish!",
+  closest: "Closest?",
+  getReady: "Get ready",
+  bustLost: "Bust: turn lost",
+  busts: "{name} busts",
+  youFinish: "You finish!",
+  nameFinish: "{name} finishes!",
+  finishes: "{name} finishes",
+  missedBoard: "Missed the board",
+  missed: "{name} missed",
+  scored: "{name} scored {points}",
+  botAiming: "Bot is aiming",
+  liftToThrow: "Lift to throw",
+  pressToAim: "Press and drag to aim",
+  waitPlayer: "Wait for the player",
+  board: "Dart board: {points} left",
+  sudden: "Sudden death",
+  round: "Round {n} of {total}",
+  turnLost: "Turn lost",
+  turn: "Turn {points}",
+});

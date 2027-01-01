@@ -6,6 +6,7 @@ import {
   TARGET_RADIUS,
   WIDTH,
 } from "@web-games/two-player-core/games/113-blade-toss";
+import { text } from "./messages";
 
 /** The plum floor with faint wood-grain bands, a pale edge and a dashed centre line. */
 export function Floor() {
@@ -180,7 +181,7 @@ export function Held({
           class="bt-reload"
           data-testid={`${testId}-empty`}
         >
-          <title>Blade away</title>
+          <title>{text.away}</title>
         </circle>
       )}
       <circle cx={hand.x} cy={hand.y} r="3" class="bt-pommel" />

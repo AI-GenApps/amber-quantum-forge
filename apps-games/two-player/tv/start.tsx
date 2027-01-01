@@ -1,5 +1,8 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { ready } from "../../two-player-shared/src/i18n";
+import { rich } from "../../two-player-shared/src/i18n/rich";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import { qrImage } from "../../two-player-shared/src/online/qr";
 import { connect, type Display } from "./connect";
 import "./tv.css";
@@ -14,25 +17,19 @@ function Pair({ code }: { code?: string | undefined }) {
   return (
     <div class="tv-pair">
       <div>
-        <h1>
-          Put your room
-          <br />
-          on the big screen
-        </h1>
+        <h1>{rich(tvText.pairTitle, { br: <br /> })}</h1>
         <ol>
-          <li>Open Thumbfoolery on your phone</li>
-          <li>
-            Go to your room, tap <b>Show on TV</b>
-          </li>
-          <li>Scan this code, or type it in</li>
+          <li>{tvText.openOnPhone}</li>
+          <li>{rich(tvText.goToRoom, { button: <b>{tvText.showOnTv}</b> })}</li>
+          <li>{tvText.scanCode}</li>
         </ol>
         <button type="button" onClick={() => leave()}>
-          New code
+          {tvText.newCode}
         </button>
       </div>
       <div class="tv-card tv-qr">
-        {qr && <img src={qr} alt="Connect TV" />}
-        <b>{code ? code.slice(0, 3) + " " + code.slice(3) : "Connecting…"}</b>
+        {qr && <img src={qr} alt={tvText.connectTv} />}
+        <b>{code ? code.slice(0, 3) + " " + code.slice(3) : tvText.connecting}</b>
       </div>
     </div>
   );
@@ -48,12 +45,13 @@ function Tv({ frame, code, retry }: Display) {
       )}
       {retry && (
         <span class="tv-retry" role="status">
-          Reconnecting…
+          {tvText.reconnecting}
         </span>
       )}
     </main>
   );
 }
+await ready();
 const root = document.getElementById("app")!;
 const leave = connect((d) => render(<Tv {...d} />, root));
 

@@ -6,7 +6,9 @@ import {
   isValidElement,
 } from "preact";
 import { useContext } from "preact/hooks";
+import { language } from "../i18n";
 import type { StageInfo } from "../online/stage";
+import { seatText } from "../shell/messages/seats";
 
 export const OnlineHud = createContext<(StageInfo & { finished?: boolean }) | null>(null);
 
@@ -17,11 +19,37 @@ export type HudProps = HTMLAttributes<HTMLParagraphElement> & {
 
 const classes = (...names: (string | undefined)[]): string => names.filter(Boolean).join(" ");
 
+/** Matches any of the messages, with any name in place of `{name}`. */
+const anyOf = (messages: readonly string[]) =>
+  new RegExp(`^¡?(${messages.join("|").replaceAll("{name}", ".+")})[!.]?$`);
+function patterns() {
+  const t = seatText;
+  return {
+    language,
+    turn: anyOf([
+      t.yourTurn,
+      t.yourMove,
+      t.yourShot,
+      t.turnOf,
+      t.shotOf,
+      t.throwing,
+      t.aiming,
+      t.rolling,
+      t.bowling,
+    ]),
+    result: anyOf([t.youWin, t.wins, t.draw, t.aDraw]),
+  };
+}
+let latest: ReturnType<typeof patterns> | undefined;
+function known() {
+  if (latest?.language !== language) latest = patterns();
+  return latest;
+}
+
+/** The room's own bar already says whose turn it is or who won, in the same shared messages. */
 function redundant(text: string, stage: (StageInfo & { finished?: boolean }) | null) {
-  if (stage?.finished && /^(You win|.+ wins|Draw|A draw)[!.]?$/.test(text)) return true;
   return (
-    !!stage?.turn &&
-    /^(Your (turn|move|shot)|.+'s (turn|shot)|.+ is (throwing|aiming|rolling))$/.test(text)
+    (!!stage?.finished && known().result.test(text)) || (!!stage?.turn && known().turn.test(text))
   );
 }
 
@@ -59,9 +87,10 @@ function withoutTurn(child: ComponentChildren): ComponentChildren {
     return text === null ? null : cloneElement(child, {}, text);
   }
   if (typeof child !== "string") return child;
-  if (/^(Your (turn|move)|.+'s turn)$/.test(child)) return null;
-  if (child === "Check! Your move") return "Check!";
-  return child.replace(/^Your turn, /, "");
+  if (known().turn.test(child)) return null;
+  const { yourTurn, yourMove } = seatText;
+  if (child.startsWith(`${yourTurn}, `)) return child.slice(yourTurn.length + 2);
+  return child.endsWith(`! ${yourMove}`) ? child.slice(0, -yourMove.length - 1) : child;
 }
 
 /** Whose turn it is or what just happened, at the top of the half, next to the score bar. */
@@ -79,7 +108,7 @@ export function TurnPrompt({ class: extra, children, ...rest }: HudProps) {
 
 export type GameScoreProps = Omit<HudProps, "label" | "children"> & {
   /** What the number counts, such as "Goals" or "Pins". Never the match score of the bar. */
-  label: string;
+  label: ComponentChildren;
   value: number | string;
   /** Target or total, shown as "3 / 10". */
   of?: number | string;

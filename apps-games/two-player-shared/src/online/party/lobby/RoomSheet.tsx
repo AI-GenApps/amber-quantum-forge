@@ -1,18 +1,20 @@
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
+import { fill } from "../../../i18n";
+import { rich } from "../../../i18n/rich";
 import { roomPath } from "../../../shell/browser";
 import { notify } from "../../../shell/notifications";
-
 import { useMenuBack, useModal } from "../Sheet";
 import type { Session } from "../session";
 import { displayName, type LobbyData } from "./data";
+import { lobbyText } from "./messages/lobby";
 
 export function RoomSheet({
   title,
   close,
   children,
   history = false,
-  dismiss = "Done",
+  dismiss = lobbyText.done,
 }: {
   title: string;
   close: () => void;
@@ -77,12 +79,12 @@ export function Actions({
                 class="duo-button"
                 data-remove={p.seat}
                 onClick={() => {
-                  if (!confirm("Remove " + displayName(p) + " and lock the invitation?")) return;
+                  if (!confirm(fill(lobbyText.removeLock, { name: displayName(p) }))) return;
                   s.act("remove", p.id);
                   close();
                 }}
               >
-                Remove <bdi>{displayName(p)}</bdi>
+                {rich(lobbyText.remove, { name: <bdi>{displayName(p)}</bdi> })}
               </button>
             ))}
           {!!s.roster?.inviteUntil && (
@@ -92,17 +94,17 @@ export function Actions({
               onClick={() => {
                 s.act("lock");
                 close();
-                notify({ id: "duo-lock", text: "Invitation locked" });
+                notify({ id: "duo-lock", text: lobbyText.inviteLocked });
               }}
             >
-              Lock invite
+              {lobbyText.lockInvite}
             </button>
           )}
         </>
       )}
 
       <button type="button" class="duo-button" onClick={leave}>
-        {s.error ? "Back to games" : s.host ? "Close room" : "Leave room"}
+        {s.error ? lobbyText.backToGames : s.host ? lobbyText.closeRoom : lobbyText.leaveRoom}
       </button>
     </>
   );

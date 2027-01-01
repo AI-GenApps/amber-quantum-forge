@@ -17,6 +17,8 @@ import { PowerBar } from "./PowerBar";
 import type { PuttSkin } from "./skin";
 import { statusText } from "./status";
 import "./putt.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const SEAT_VAR = { p1: "var(--duo-red, #ff6b57)", p2: "var(--duo-blue, #4f9dff)" } as const;
 
@@ -82,7 +84,7 @@ export function PuttSeat({
 
   const labels = {
     own: sideName(mode, seat),
-    rival: isBot ? "Player" : opponentName(mode, seat),
+    rival: isBot ? text.player : opponentName(mode, seat),
   };
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
@@ -108,7 +110,13 @@ export function PuttSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${view.course.name}, hole ${view.holeNo} of ${view.holeCount}`}
+        aria-label={fill(text.course, {
+          name:
+            (text.courses as Readonly<Record<string, string>>)[view.course.name] ??
+            view.course.name,
+          n: view.holeNo,
+          total: view.holeCount,
+        })}
       >
         <Backdrop course={view.course} reduced={reducedMotion} />
         <CourseLayer view={view} place={place} reduced={reducedMotion} />

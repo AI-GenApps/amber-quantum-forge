@@ -2,9 +2,11 @@ import type { SoccerAction, SoccerView } from "@web-games/two-player-core/games/
 import { PITCH_HEIGHT, PITCH_WIDTH } from "@web-games/two-player-core/games/108-mini-soccer";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { boardViewer, sideName } from "../../shell/seats";
 import { Ball, Pitch, Player } from "./art";
+import { text } from "./messages";
 import "./soccer.css";
 import {
   captionFor,
@@ -106,7 +108,14 @@ export function SoccerSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.goals.own} goals, ${sideName(mode, rival)} ${view.goals.rival}, ${clockText(view.timeLeft)} left`}
+        aria-label={fill(text.pitch, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: view.goals.own,
+          them: sideName(mode, rival),
+          theirs: view.goals.rival,
+          time: clockText(view.timeLeft),
+        })}
       >
         <Pitch frame={frame} />
         {view.paused ? (
@@ -167,10 +176,10 @@ export function SoccerSeat(props: Props) {
         data-testid={`sc-clock-${seat}`}
         aria-hidden="true"
       >
-        {view.overtime ? "Golden goal" : clockText(view.timeLeft)}
+        {view.overtime ? text.goldenGoal : clockText(view.timeLeft)}
       </p>
       <p class="duo-hud duo-hud--score duo-hud--right sc__score" aria-hidden="true">
-        <span class="duo-hud__label">Goals</span>
+        <span class="duo-hud__label">{text.goals}</span>
         <Goals goals={view.goals.own} colour={SEAT_COLOUR[seat]} testId={`sc-goals-mine-${seat}`} />
         <Goals
           goals={view.goals.rival}

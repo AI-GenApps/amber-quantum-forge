@@ -2,6 +2,7 @@ import { partyOffer } from "@repo/duo-protocol/party";
 import { mobileRooms, serviceOrigin } from "../../two-player-shared/src/online/origin";
 import { version } from "../release.json";
 
+// english: only thrown to stop the attempt; the notice words it from the mobile messages.
 export const updateMessage = "Update the app to join this room";
 
 export async function requiresUpdate(current = version) {

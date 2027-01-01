@@ -14,6 +14,7 @@ import {
   relOf,
   type Spot,
 } from "./geometry";
+import { text } from "./messages";
 
 export interface BoardArtProps {
   layout: BgLayout;
@@ -90,7 +91,7 @@ export function BoardArt({ layout, seat, view, selected, targets, movable, drag 
       viewBox={`0 0 ${layout.width} ${height}`}
       data-testid={`bg-board-${seat}`}
       role="img"
-      aria-label="Backgammon board"
+      aria-label={text.board}
     >
       <rect
         class="bg-slab"

@@ -1,5 +1,6 @@
-import { lazy } from "preact/compat";
 import { colors, Board as Ludo, mark } from "../../../games/117-ludo/Board";
+import { fill } from "../../../i18n";
+import { lazy } from "../../../i18n/lazy";
 import { effectiveReducedMotion, useServices } from "../../../shell/services";
 import { playerName } from "../Bars";
 import type { Session } from "../session";
@@ -7,6 +8,7 @@ import { Bowl } from "./Bowl";
 import { Darts } from "./Darts";
 import { Dice } from "./Dice";
 import { detail, type PlayProps, points, recent } from "./display";
+import { screenText } from "./messages/screen";
 import "./contest.css";
 
 const Sketch = lazy(() =>
@@ -27,11 +29,11 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
   const mine = actor?.id === s.roster?.you;
   const name = (seat: number) =>
     seat === s.me?.seat
-      ? "You"
+      ? screenText.you
       : (playerName({
           seat,
           profile: s.group.summary.cards.find((c) => c.seat === seat)?.profile,
-        }) ?? "Player " + seat);
+        }) ?? fill(screenText.playerNumber, { n: seat }));
   if (v.game === "sketch-guess")
     return (
       <Sketch
@@ -75,12 +77,12 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
     mine && actor?.online === true && !s.retrying && !s.error && s.roster?.phase === "playing";
   const props = { seq, ...(can ? { send: (a: unknown) => s.move(a) } : {}) };
   const message = !actor
-    ? "Game over"
+    ? screenText.gameOver
     : !actor.online
-      ? "Waiting for " + name(actor.seat)
+      ? fill(screenText.waitingFor, { name: name(actor.seat) })
       : mine
-        ? "Your turn"
-        : name(actor.seat) + "’s turn";
+        ? screenText.yourTurn
+        : fill(screenText.turnOf, { name: name(actor.seat) });
   if (v.game === "crazy-eights")
     return <Eights view={v} name={name} message={message} {...props} />;
   return (
@@ -89,7 +91,9 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
         {v.rows.map((r) => (
           <div key={r.seat} data-current={r.seat === v.turn}>
             <span>{name(r.seat)}</span>
-            {s.players.some((m) => m.seat === r.seat && !m.online) && <small>Away</small>}
+            {s.players.some((m) => m.seat === r.seat && !m.online) && (
+              <small>{screenText.away}</small>
+            )}
             <b>
               {"corner" in r ? (
                 <i class="ludo-mark" style={{ background: colors[r.corner] }}>
@@ -116,9 +120,7 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
       ) : (
         <>
           {v.game === "dart-board" ? <Darts view={v} {...props} /> : <Bowl view={v} {...props} />}
-          {can && (
-            <b>{v.game === "dart-board" ? "Drag to aim · Release to throw" : "Swipe up to bowl"}</b>
-          )}
+          {can && <b>{v.game === "dart-board" ? screenText.aimDart : screenText.swipeBowl}</b>}
         </>
       )}
       <small aria-live="polite">{recent(v, name)}</small>

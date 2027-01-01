@@ -5,7 +5,10 @@ import {
   JUMP_TICKS,
   STUMBLE_TICKS,
 } from "@web-games/two-player-core/games/65-cab-dash";
+import { fill } from "../../i18n";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 
@@ -128,13 +131,13 @@ export const labelOf = (
   isBot: boolean,
   mode: MatchMode = isBot ? "bot" : "friend",
 ): { text: string; tone: Tone } => {
-  if (view.winner === seat) return { text: "First across!", tone: "won" };
-  if (view.winner === "draw") return { text: "Photo finish", tone: "idle" };
+  if (view.winner === seat) return { text: text.first, tone: "won" };
+  if (view.winner === "draw") return { text: text.photo, tone: "idle" };
   if (view.winner !== null)
-    return { text: `${opponentName(mode, seat)} crossed first`, tone: "lost" };
-  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
-  if (view.own.stumble > 0) return { text: "Crash!", tone: "lost" };
-  return { text: isBot ? "Bot drives here" : "Swipe left, right or up", tone: "idle" };
+    return { text: fill(text.crossedFirst, { name: opponentName(mode, seat) }), tone: "lost" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "idle" };
+  if (view.own.stumble > 0) return { text: text.crash, tone: "lost" };
+  return { text: isBot ? text.botDrives : text.swipe, tone: "idle" };
 };
 
 export type Size = { readonly width: number; readonly height: number };

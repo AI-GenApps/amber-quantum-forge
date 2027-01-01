@@ -1,6 +1,10 @@
+import { fill } from "../i18n";
+import { plural } from "../i18n/format";
 import { roomPath } from "../shell/browser";
+import { seatText } from "../shell/messages/seats";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
+import { onlineText } from "./messages/online";
 import { onlineNames } from "./names";
 import { Identity } from "./Options";
 export function Roster({ room: l }: { room: Lobby }) {
@@ -15,39 +19,42 @@ export function Roster({ room: l }: { room: Lobby }) {
   );
   const seatName = (s: keyof typeof names) => names[s];
   return (
-    <section class="phone-roster" aria-label="Room players">
+    <section class="phone-roster" aria-label={onlineText.roomPlayers}>
       <small>
-        <Identity player={host} /> · Host {l.host ? "(you)" : ""}
+        <Identity player={host} /> · {l.host ? onlineText.hostYou : onlineText.host}
       </small>
       <small>
-        <Identity player={guest} /> {l.host ? "" : "(you)"}
+        <Identity player={guest} /> {l.host ? "" : onlineText.you}
       </small>
       <details
         data-standings=""
         open={location.pathname === "/multiplayer/standings"}
         onToggle={(e) => roomPath(e.currentTarget.open ? "/standings" : "/lobby")}
       >
-        <summary>
-          Room scores · {s.p1} – {s.p2}
-        </summary>
+        <summary>{fill(onlineText.roomScores, { p1: s.p1, p2: s.p2 })}</summary>
         <p>
-          {seatName("p1")} · {s.p1} wins · {s.p2} losses
+          {seatName("p1")} · {plural(onlineText.wins, s.p1)} · {plural(onlineText.losses, s.p2)}
         </p>
         <p>
-          {seatName("p2")} · {s.p2} wins · {s.p1} losses
+          {seatName("p2")} · {plural(onlineText.wins, s.p2)} · {plural(onlineText.losses, s.p1)}
         </p>
         <p>
-          {s.draws} draws ·{" "}
+          {plural(onlineText.draws, s.draws)} ·{" "}
           {s.streak
-            ? seatName(s.streak > 0 ? "p1" : "p2") + " streak " + Math.abs(s.streak)
-            : "No streak"}
+            ? fill(onlineText.streak, {
+                name: seatName(s.streak > 0 ? "p1" : "p2"),
+                n: Math.abs(s.streak),
+              })
+            : onlineText.noStreak}
         </p>
-        <h3>Recent results</h3>
-        {!s.recent.length && <p>Finish a match to see results here.</p>}
+        <h3>{onlineText.recentResults}</h3>
+        {!s.recent.length && <p>{onlineText.finishToSee}</p>}
         {s.recent.map((r, i) => (
           <p key={s.p1 + s.p2 + s.draws - i}>
             {games.find((g) => g.slug === r.game)?.name} ·{" "}
-            {r.winner === "draw" ? "Draw" : seatName(r.winner) + " won"}
+            {r.winner === "draw"
+              ? seatText.draw
+              : fill(onlineText.nameWon, { name: seatName(r.winner) })}
           </p>
         ))}
       </details>

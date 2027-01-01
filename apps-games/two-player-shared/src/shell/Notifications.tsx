@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { toastText } from "./messages/toast";
 import { dismissNotification, getNotifications, subscribeNotifications } from "./notifications";
 import "../styles/notifications.css";
 
@@ -43,7 +44,7 @@ export function Notifications() {
             <button
               type="button"
               class="duo-toast__close"
-              aria-label="Dismiss notification"
+              aria-label={toastText.dismiss}
               onClick={() => dismissNotification(item.id)}
             >
               ×

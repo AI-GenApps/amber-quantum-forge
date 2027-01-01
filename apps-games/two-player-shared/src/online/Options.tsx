@@ -1,9 +1,12 @@
 import { type Profile, profile } from "@repo/duo-protocol";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { lazy } from "../i18n/lazy";
 import { notify } from "../shell/notifications";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
+import { onlineText } from "./messages/online";
+import { shownName } from "./messages/seats";
 import { loadProfile, saveProfile } from "./room";
 import { environmentError, invitation, Scanner } from "./Scanner";
 
@@ -21,7 +24,7 @@ export function Identity({ player }: { player: Profile }) {
       <span class="phone-avatar" style={{ background: palette[player.color] }}>
         {player.avatar}
       </span>{" "}
-      <bdi>{player.name}</bdi>
+      <bdi>{shownName(player.name)}</bdi>
     </strong>
   );
 }
@@ -38,11 +41,12 @@ export function Editor({ room }: { room: Lobby | undefined }) {
   return (
     <details class="phone-profile">
       <summary>
-        <Identity player={value} /> · <span style={{ whiteSpace: "nowrap" }}>Edit profile</span>
+        <Identity player={value} /> ·{" "}
+        <span style={{ whiteSpace: "nowrap" }}>{onlineText.editProfile}</span>
       </summary>
-      <p>Your friend sees this name, icon and colour.</p>
+      <p>{onlineText.profileSeen}</p>
       <input
-        aria-label="Player name"
+        aria-label={onlineText.playerName}
         maxLength={20}
         value={value.name}
         onInput={(e) => edit({ name: e.currentTarget.value })}
@@ -64,7 +68,7 @@ export function Editor({ room }: { room: Lobby | undefined }) {
           <button
             type="button"
             key={color}
-            aria-label={color}
+            aria-label={onlineText.colors[color]}
             aria-pressed={value.color === color}
             onClick={() => edit({ color })}
           >
@@ -78,22 +82,21 @@ export function Editor({ room }: { room: Lobby | undefined }) {
         disabled={saving}
         onClick={async () => {
           const safe = profile.safeParse(value);
-          if (!safe.success) return say("Use a short name with letters or numbers.");
+          if (!safe.success) return say(onlineText.shortName);
           if (savePlayer) {
             setSaving(true);
             const ok = await savePlayer(safe.data, revision);
             setSaving(false);
-            if (!ok) return say("Couldn’t sync. Refresh your profile in Settings and try again.");
+            if (!ok) return say(onlineText.syncFailed);
             setRevision(playerRevision?.() ?? 0);
-          } else if (!saveProfile(safe.data))
-            return say("Couldn’t save. Check your storage settings.");
+          } else if (!saveProfile(safe.data)) return say(onlineText.saveFailed);
           room?.room.update(safe.data, room.peer.send, room.generation);
           room?.change();
-          say("Saved");
-          notify({ id: "duo-profile", text: "Profile saved", tone: "success" });
+          say(onlineText.saved);
+          notify({ id: "duo-profile", text: onlineText.profileSaved, tone: "success" });
         }}
       >
-        Save profile
+        {onlineText.saveProfile}
       </button>
       <span role="status">{hint}</span>
     </details>
@@ -126,23 +129,23 @@ export function Options({
   return (
     <div class="phone-stack">
       <div class="phone-row">
-        <h2>Play together</h2>
+        <h2>{onlineText.playTogether}</h2>
         <button class="duo-link" type="button" onClick={close}>
-          Done
+          {onlineText.done}
         </button>
       </div>
       <button class="phone-option" type="button" onClick={room ? leave : close}>
-        <strong>One Phone</strong>
-        <small>{room ? "Leave this room · " : ""}Share a screen or play a bot</small>
+        <strong>{onlineText.onePhone}</strong>
+        <small>{room ? onlineText.leaveShareScreen : onlineText.shareScreen}</small>
       </button>
       <div>
-        <strong>Multiple Phones</strong>
-        <p>Everyone plays on their own phone.</p>
+        <strong>{onlineText.multiplePhones}</strong>
+        <p>{onlineText.everyonePhone}</p>
       </div>
       <Editor room={room} />
       {room ? (
         <button type="button" class="duo-button duo-button--primary" onClick={close}>
-          Back to room
+          {onlineText.backToRoom}
         </button>
       ) : (
         <>
@@ -157,11 +160,11 @@ export function Options({
               class="duo-button duo-button--primary"
               onClick={() => router.push("party", {})}
             >
-              Create room · 2–5 players
+              {onlineText.createGroup}
             </button>
           )}
           <button class="duo-button" type="button" onClick={() => setScan(true)}>
-            Scan QR code
+            {onlineText.scanQr}
           </button>
           {scan && (
             <Scanner
@@ -174,8 +177,8 @@ export function Options({
           )}
           <input
             ref={input}
-            aria-label="Paste invitation link"
-            placeholder="Paste invitation link"
+            aria-label={onlineText.pasteInvitation}
+            placeholder={onlineText.pasteInvitation}
             type="url"
             value={link}
             onInput={(e) => {
@@ -186,7 +189,7 @@ export function Options({
           {error && (
             <p role="alert">
               {(import.meta.env.VITE_DUO_MOBILE === "true" && environmentError(link)) ||
-                "Paste a game invitation from this site."}
+                onlineText.pasteFromSite}
             </p>
           )}
           <button
@@ -198,7 +201,7 @@ export function Options({
               else setError(true);
             }}
           >
-            Join room
+            {onlineText.joinRoom}
           </button>
         </>
       )}

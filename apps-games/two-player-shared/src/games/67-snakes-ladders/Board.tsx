@@ -16,6 +16,7 @@ import {
   snakeShape,
   tokenPoint,
 } from "./geometry";
+import { text } from "./messages";
 
 /** Body colour, pattern colour and head colour for each snake, in turn: violet, green, rose. */
 const SNAKE_COLOURS = [
@@ -170,7 +171,7 @@ export function Board({ shown, you, animate, svgRef }: BoardProps) {
       viewBox={`0 0 ${BOARD_VIEW.width} ${BOARD_VIEW.height}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Snakes and ladders board"
+      aria-label={text.board}
       data-testid="board"
     >
       <Cells />
@@ -178,7 +179,7 @@ export function Board({ shown, you, animate, svgRef }: BoardProps) {
       <Ladders />
       <Snakes />
       <text x="1" y="105" class="sl-start">
-        Start
+        {text.start}
       </text>
       <Token seat={rival} square={shown[rival]} animate={animate} mine={false} />
       <Token seat={you} square={shown[you]} animate={animate} mine />

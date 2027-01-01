@@ -1,5 +1,6 @@
 import type { StuckArrow } from "@web-games/two-player-core/games/18-bullseye-bow";
 import { toPicture } from "./geometry";
+import { text } from "./messages";
 
 /** An arrow seen end-on, stuck in the face: a coloured nock, teal fletching and a short shadow. */
 export function StuckMark({
@@ -61,7 +62,7 @@ export function Sight({ at, own }: { at: { x: number; y: number }; own: boolean 
 export function Popup({ arrow, mine }: { arrow: StuckArrow; mine: boolean }) {
   const at = toPicture(arrow);
   const y = Math.max(34, at.y - 16);
-  const label = arrow.sudden ? "Closer?" : arrow.points > 0 ? `+${arrow.points}` : "Miss";
+  const label = arrow.sudden ? text.closer : arrow.points > 0 ? `+${arrow.points}` : text.miss;
   return (
     <text
       x={at.x}

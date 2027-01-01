@@ -1,10 +1,12 @@
 import { type Choice, choice, type LobbyData, type Result } from "@repo/duo-protocol/party";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { lazy } from "../../../i18n/lazy";
 import { useServices } from "../../../shell/services";
 import { roomDate } from "../roomNotices";
 import type { SavedRoom } from "../savedRoom";
 import { outcome } from "./data";
+import { lobbyText } from "./messages/lobby";
 
 import { cacheReads } from "./scoreReads";
 
@@ -68,10 +70,10 @@ export function SavedHistory({
       {room.tools && (
         <fieldset
           class="room-filters"
-          aria-label="Score view"
+          aria-label={lobbyText.scoreView}
           style={{ gridTemplateColumns: "1fr 1fr", border: 0, padding: 0, margin: 0, minWidth: 0 }}
         >
-          {["History", "By game"].map((label, index) => (
+          {[lobbyText.history, lobbyText.byGame].map((label, index) => (
             <button
               type="button"
               key={label}
@@ -97,18 +99,18 @@ export function SavedHistory({
               setPair(!pair);
             }}
           >
-            {pair ? "Just us" : "Whole room"}
+            {pair ? lobbyText.justUs : lobbyText.wholeRoom}
           </button>
         )}
         <select
-          aria-label="Filter by game"
+          aria-label={lobbyText.filterByGame}
           value={filter ?? ""}
           onChange={(e) => {
             show({});
             setFilter(choice.safeParse(e.currentTarget.value).data);
           }}
         >
-          <option value="">All games</option>
+          <option value="">{lobbyText.allGames}</option>
           {games
             .filter((g) => choice.safeParse(g.slug).success)
             .map((g) => (
@@ -119,7 +121,7 @@ export function SavedHistory({
         </select>
       </div>
       {room.tools && (byGame || filter) && (
-        <Suspense fallback={<p role="status">Loading scores…</p>}>
+        <Suspense fallback={<p role="status">{lobbyText.loadingScores}</p>}>
           <ByGame
             key={last}
             room={room}
@@ -133,7 +135,7 @@ export function SavedHistory({
       )}
       {(!room.tools || !byGame) && (
         <>
-          <ol class="room-history" aria-label="Games, newest first">
+          <ol class="room-history" aria-label={lobbyText.newestFirst}>
             {results.map((r) => (
               <li key={r.ordinal}>
                 <div>
@@ -142,25 +144,25 @@ export function SavedHistory({
                   <small>{roomDate(r.finishedAt)}</small>
                 </div>
                 <bdi>
-                  {r.status === "pending" ? "Waiting for confirmation" : outcome(r, data, you)}
+                  {r.status === "pending" ? lobbyText.waitingConfirmation : outcome(r, data, you)}
                 </bdi>
               </li>
             ))}
           </ol>
           {state === "limited" ? (
-            <p role="status">Try again in a moment</p>
+            <p role="status">{lobbyText.tryLater}</p>
           ) : state === "loading" ? (
-            <p role="status">Loading games…</p>
+            <p role="status">{lobbyText.loadingGames}</p>
           ) : state === "retry" ? (
             <button type="button" class="duo-button" onClick={() => show({ ...page })}>
-              Retry history
+              {lobbyText.retryHistory}
             </button>
           ) : next ? (
             <button type="button" class="duo-button" onClick={() => show({ before: next })}>
-              Older games
+              {lobbyText.olderGames}
             </button>
           ) : !results.length ? (
-            <p>No games here yet.</p>
+            <p>{lobbyText.noGamesHere}</p>
           ) : null}
         </>
       )}

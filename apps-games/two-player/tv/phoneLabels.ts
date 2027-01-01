@@ -1,23 +1,23 @@
 import type { Audience, PhoneBoard } from "@repo/duo-protocol/tv";
 import { positionName } from "../../two-player-shared/src/games/9-super-tic-tac-toe/layout";
+import { fill } from "../../two-player-shared/src/i18n";
+import { plural } from "../../two-player-shared/src/i18n/format";
+import { tvText } from "../../two-player-shared/src/messages/tv";
+import { seatText } from "../../two-player-shared/src/shell/messages/seats";
 
 export function detail(p: PhoneBoard, i: number) {
-  const color = i ? "Blue" : "Red";
-  const mark = i ? "O" : "X";
   switch (p.game) {
     case "four-in-a-row":
-      return i ? "Blue ring" : "Red dot";
-    case "tic-tac-toe":
-      return color + " " + mark;
+    case "reversi":
+      return i ? tvText.blueRing : tvText.redDot;
     case "bubble-nim":
-      return color;
+      return i ? seatText.blue : seatText.red;
+    case "tic-tac-toe":
     case "super-tic-tac-toe":
     case "dots-and-boxes":
-      return color + " " + mark;
-    case "reversi":
-      return i ? "Blue ring" : "Red dot";
+      return i ? tvText.blueO : tvText.redX;
     case "mancala":
-      return i ? "Top" : "Bottom";
+      return i ? tvText.top : tvText.bottom;
   }
 }
 export function tally(p: PhoneBoard) {
@@ -25,7 +25,7 @@ export function tally(p: PhoneBoard) {
     case "super-tic-tac-toe": {
       const owners = p.board.view.owners;
       return {
-        label: "Boards won",
+        label: tvText.boardsWon,
         values: {
           p1: owners.filter((o) => o === "p1").length,
           p2: owners.filter((o) => o === "p2").length,
@@ -33,14 +33,14 @@ export function tally(p: PhoneBoard) {
       };
     }
     case "reversi":
-      return { label: "Discs", values: p.board.view.counts };
+      return { label: tvText.discs, values: p.board.view.counts };
     case "mancala":
-      return { label: "Seeds stored", values: p.board.view.stores };
+      return { label: tvText.seedsStored, values: p.board.view.stores };
     case "dots-and-boxes":
-      return { label: "Boxes", values: p.board.view.score };
+      return { label: tvText.boxes, values: p.board.view.score };
     default:
       return {
-        label: "Round " + p.board.round + " of " + (p.game === "tic-tac-toe" ? 5 : 3),
+        label: fill(tvText.roundOf, { n: p.board.round, total: p.game === "tic-tac-toe" ? 5 : 3 }),
         values: p.board.scores,
       };
   }
@@ -49,114 +49,115 @@ export function note(p: PhoneBoard) {
   const { winner } = p.board.view;
   if (winner)
     return winner === "draw"
-      ? "Round drawn"
-      : (winner === "p1" ? "Red" : "Blue") + " wins the round";
+      ? tvText.roundDrawn
+      : winner === "p1"
+        ? tvText.redWinsRound
+        : tvText.blueWinsRound;
   switch (p.game) {
     case "super-tic-tac-toe":
       return p.board.view.forced === null
-        ? "Any open board"
-        : "Next board · " + positionName(p.board.view.forced);
+        ? tvText.anyBoard
+        : fill(tvText.nextBoard, { board: positionName(p.board.view.forced) });
     case "mancala":
       return p.board.view.last?.extraTurn
-        ? "Extra turn"
+        ? tvText.extraTurn
         : p.board.view.last?.captured
-          ? p.board.view.last.captured + " captured"
+          ? plural(tvText.captured, p.board.view.last.captured)
           : "";
     case "bubble-nim": {
       const { left, last } = p.board.view;
-      return (
-        left +
-        " left" +
-        (last ? " · " + (last.to - last.from + 1) + " just taken" : " · Last bubble loses")
-      );
+      return last
+        ? fill(tvText.justTaken, { left, taken: last.to - last.from + 1 })
+        : fill(tvText.lastBubble, { left });
     }
     case "reversi":
       return p.board.view.flipped.length
-        ? p.board.view.flipped.length +
-            " flipped" +
-            (p.board.view.passed ? " · Opponent passes" : "")
+        ? plural(
+            p.board.view.passed ? tvText.flippedPass : tvText.flipped,
+            p.board.view.flipped.length,
+          )
         : "";
     case "dots-and-boxes":
-      return p.board.view.completed.length ? "Box claimed · Draw again" : "";
+      return p.board.view.completed.length ? tvText.boxClaimed : "";
     default:
       return "";
   }
 }
 
 export function tableLabels(v: Audience) {
-  const sides = ["Red dot", "Blue ring"];
+  const sides = [tvText.redDot, tvText.blueRing];
   const values = v.scores;
   switch (v.game) {
     case "backgammon":
       return {
-        label: "Borne off",
+        label: tvText.borneOff,
         values,
         sides,
         hint: v.roll?.blocked
-          ? "Blocked · Turn passed"
+          ? tvText.blocked
           : v.landing === "off"
-            ? "Checker borne off"
+            ? tvText.checkerOff
             : v.remaining.length
-              ? "Move a checker"
-              : "Roll the dice",
+              ? tvText.moveChecker
+              : tvText.rollDice,
       };
     case "wall-dash":
       return {
-        label: "Steps to goal",
+        label: tvText.stepsToGoal,
         values,
         sides,
-        hint: "Walls left · Red " + v.wallsLeft.p1 + " · Blue " + v.wallsLeft.p2,
+        hint: fill(tvText.wallsLeft, { red: v.wallsLeft.p1, blue: v.wallsLeft.p2 }),
       };
     case "dot-bloom":
       return {
-        label: "Flowers",
+        label: tvText.flowers,
         values,
-        sides: ["Round petals", "Pointed petals"],
-        hint: v.bursts ? v.bursts + " burst" + (v.bursts === 1 ? "" : "s") : "Grow a flower",
+        sides: [tvText.roundPetals, tvText.pointedPetals],
+        hint: v.bursts ? plural(tvText.bursts, v.bursts) : tvText.growFlower,
       };
     case "pair-flip":
       return {
-        label: "Pairs",
+        label: tvText.pairs,
         values,
         sides,
         hint:
           v.recent.length === 2
             ? v.cards.some((c) => c.state === "up")
-              ? "No match"
-              : "Match · Flip again"
-            : "Find a pair",
+              ? tvText.noMatch
+              : tvText.match
+            : tvText.findPair,
       };
     case "card-chase":
       return {
-        label: "Progress",
+        label: tvText.progress,
         values,
         sides,
         hint:
           v.phase === "move"
-            ? "Play the card"
+            ? tvText.playCard
             : v.last?.kind === "pass"
-              ? "No move · Turn passed"
+              ? tvText.noMove
               : v.extra
-                ? "Draw again"
+                ? tvText.drawAgain
                 : v.last?.kind === "swap"
-                  ? "Swapped pawns"
+                  ? tvText.swapped
                   : v.last?.bumped != null
-                    ? "Sent back to base"
-                    : "Draw a card",
+                    ? tvText.sentBack
+                    : tvText.drawCard,
       };
     case "shut-the-box":
       return {
-        label: "Open total",
+        label: tvText.openTotal,
         values,
-        sides: ["Top", "Bottom"],
-        hint: v.stuck ? "No tiles fit" : v.phase === "shut" ? "Shut tiles" : "Lowest total wins",
+        sides: [tvText.top, tvText.bottom],
+        hint: v.stuck ? tvText.noTiles : v.phase === "shut" ? tvText.shutTiles : tvText.lowestWins,
       };
     case "dice-sheet-2":
       return {
-        label: "Points",
+        label: tvText.pointsLabel,
         values,
-        sides: ["Left", "Right"],
-        hint: v.rolled ? "Roll " + (3 - v.rollsLeft) + " of 3" : "Ready to roll",
+        sides: [tvText.left, tvText.right],
+        hint: v.rolled ? fill(tvText.rollOf, { n: 3 - v.rollsLeft, total: 3 }) : tvText.readyToRoll,
       };
   }
 }

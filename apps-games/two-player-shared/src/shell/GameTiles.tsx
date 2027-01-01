@@ -1,6 +1,8 @@
 import type { GameEntry } from "../catalog";
+import { fill } from "../i18n";
 import { toggleFavourite } from "./favourites";
 import { Icon } from "./icons";
+import { homeText } from "./messages/home";
 import { useServices } from "./services";
 import { useStore } from "./store";
 import { thumbnailFor } from "./thumbnails";
@@ -20,7 +22,7 @@ export function Thumbnail({ game, eager = false }: { game: GameEntry; eager?: bo
   ) : (
     <span class={`catalog__thumb catalog__thumb--${game.archetype}`} aria-hidden="true">
       {game.name
-        .split(/[^A-Za-z0-9]+/)
+        .split(/[^\p{L}\p{N}]+/u)
         .slice(0, 2)
         .map((word) => word.charAt(0))
         .join("")}
@@ -45,7 +47,7 @@ export function FavouriteButton({
       class={`heart ${className}`}
       data-testid={testId}
       aria-pressed={on}
-      aria-label={`Favourite ${game.name}`}
+      aria-label={fill(homeText.favourite, { game: game.name })}
       onClick={() =>
         void services.favourites.update((current) => toggleFavourite(current, game.slug))
       }
@@ -85,7 +87,7 @@ export function GameGrid({ games, testId, choose, available, hearts = true }: Ga
                   · {game.slug === "sketch-guess" ? 3 : 2}–{game.maxPlayers}
                 </small>
               )}
-              {available && !available(game) && <small> · One phone only</small>}
+              {available && !available(game) && <small> · {homeText.onePhone}</small>}
             </span>
           </button>
           {hearts ? (

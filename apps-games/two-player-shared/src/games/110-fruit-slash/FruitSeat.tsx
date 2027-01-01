@@ -9,17 +9,19 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { slashLayout } from "./geometry";
 import { Medallion } from "./Medallion";
+import { text } from "./messages";
 import "./fruitSlash.css";
 
 const COLOUR = { p1: "var(--duo-red, #ff6b57)", p2: "var(--duo-blue, #4f9dff)" } as const;
 
 const label = (props: SeatProps<SlashView, SlashAction>): string => {
   const { view, phase, isBot } = props;
-  if (phase === "countdown") return "Get ready";
-  if (view.lock > 0) return "Locked out";
-  return isBot ? "Bot slashes here" : "Slash fruit only";
+  if (phase === "countdown") return playText.getReady;
+  if (view.lock > 0) return text.locked;
+  return isBot ? text.botSlashes : text.fruitOnly;
 };
 
 /** The blade at the bottom edge: a hilt, a guard in the seat colour and a bright blade, turned by CSS on a tap. */
@@ -111,7 +113,7 @@ export function FruitSeat(props: SeatProps<SlashView, SlashAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label="The centre medallion shows an icon: slash only when it is a fruit"
+        aria-label={text.medallion}
       >
         <g
           transform={`translate(${layout.cx} ${layout.cy})`}
@@ -124,7 +126,7 @@ export function FruitSeat(props: SeatProps<SlashView, SlashAction>) {
         </g>
       </svg>
       <GameScore
-        label="Points"
+        label={playText.points}
         value={own}
         of={POINTS_TO_WIN}
         data-testid={`fruit-score-${seat}`}
@@ -156,7 +158,7 @@ export function FruitSeat(props: SeatProps<SlashView, SlashAction>) {
           <svg
             class="fruit__cross"
             role="img"
-            aria-label="False tap"
+            aria-label={text.falseTap}
             viewBox="0 0 60 60"
             width="60"
             height="60"

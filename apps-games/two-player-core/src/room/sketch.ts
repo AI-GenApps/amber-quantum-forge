@@ -69,7 +69,7 @@ export function matchWord(names: string[], input: string) {
       return "right";
     if (word.length >= 5 && near(word, guess)) close = true;
   }
-  return close ? ("Very close!" as const) : ("Try again" as const);
+  return close ? ("close" as const) : ("wrong" as const);
 }
 export function sketchInput(
   c: Sketch,

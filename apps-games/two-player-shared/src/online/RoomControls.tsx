@@ -1,8 +1,10 @@
 import { useLayoutEffect, useState } from "preact/hooks";
+import { fill } from "../i18n";
 import { Thumbnail } from "../shell/GameTiles";
 import { useServices } from "../shell/services";
 import { Board } from "./Board";
 import type { Lobby } from "./lobby";
+import { onlineText } from "./messages/online";
 import { FriendName, matchResult } from "./names";
 import { paint } from "./paint";
 import { Bars, playerName } from "./party/Bars";
@@ -37,11 +39,11 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
       turn: live && match?.state?.phase === "playing" && info.turn === side,
       score: info.scores?.[side],
       status: away
-        ? "Reconnecting…"
+        ? onlineText.reconnecting
         : l.pausedBy === side
-          ? "Paused"
+          ? onlineText.paused
           : (mine ? l.mine : l.theirs) && !live
-            ? "Ready ✓"
+            ? onlineText.readyTick
             : undefined,
     };
   };
@@ -55,7 +57,7 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
   };
   const exit = (
     <button class="duo-button exit-room" type="button" onClick={leave}>
-      {l.host ? "Close room" : "Leave room"}
+      {l.host ? onlineText.closeRoom : onlineText.leaveRoom}
     </button>
   );
   const choose = (
@@ -63,11 +65,10 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
       class="duo-button"
       type="button"
       onClick={() => {
-        if (!match || l.result || confirm("End this match for everyone and choose another game?"))
-          l.browse();
+        if (!match || l.result || confirm(onlineText.endForEveryone)) l.browse();
       }}
     >
-      Choose another game
+      {onlineText.chooseAnother}
     </button>
   );
   return (
@@ -96,7 +97,7 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
               disabled={l.mine}
               onClick={() => l.ready()}
             >
-              {l.mine ? "Waiting for friend…" : l.paused ? "Resume" : "Ready"}
+              {l.mine ? onlineText.waitingFriend : l.paused ? onlineText.resume : onlineText.ready}
             </button>
           </div>
         )}
@@ -109,7 +110,7 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
         <div class="match-overlay" role={l.error ? "alert" : "status"}>
           {l.error ? (
             <>
-              <strong>Match ended. {l.error}</strong>
+              <strong>{fill(onlineText.matchEnded, { reason: l.error })}</strong>
               {exit}
             </>
           ) : (
@@ -118,9 +119,10 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
                 {l.result
                   ? matchResult(match.state, match.seat, playerName(player(false)))
                   : l.pausedBy
-                    ? (l.pausedBy === l.session.seat ? "You" : playerName(player(false))) +
-                      " paused the game"
-                    : "Game paused"}
+                    ? l.pausedBy === l.session.seat
+                      ? onlineText.youPaused
+                      : fill(onlineText.namePaused, { name: playerName(player(false)) ?? "" })
+                    : onlineText.gamePaused}
               </strong>
               <button
                 class="duo-button duo-button--primary"
@@ -128,7 +130,11 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
                 disabled={l.mine}
                 onClick={() => l.ready()}
               >
-                {l.mine ? "Waiting for friend…" : l.result ? "Rematch" : "Resume"}
+                {l.mine
+                  ? onlineText.waitingFriend
+                  : l.result
+                    ? onlineText.rematch
+                    : onlineText.resume}
               </button>
               {l.result && choose}
             </>
@@ -137,7 +143,7 @@ export function RoomControls({ room: l, leave }: { room: Lobby; leave: () => voi
       )}
       <Bars people={[player(true)]} />
       {menu && (
-        <Sheet title={game?.name ?? "Room"} back={back}>
+        <Sheet title={game?.name ?? onlineText.room} back={back}>
           <RoomRules game={game} />
           <Roster room={l} />
           {!l.error && choose}

@@ -2,10 +2,13 @@ import type { Seat } from "@web-games/two-player-core";
 import type { HopAction, SpikeView } from "@web-games/two-player-core/games/88-spike-grid";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { boardViewer } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { frameFor, isStruck, SEAT_COLOUR } from "./floor";
+import { text } from "./messages";
 import { Danger, Floor, Hopper, Stone, Strip, Warning } from "./SpikeArt";
 import { makeSwipeSink } from "./swipe";
 import "./spikeGrid.css";
@@ -67,12 +70,12 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
   const rivalStruck = isStruck(view.rival, view.waves);
   const warning = view.waves.some((wave) => wave.phase === "telegraph");
   const label = isBot
-    ? "Bot dodges here"
+    ? text.botDodges
     : phase === "countdown"
-      ? "Get ready"
+      ? playText.getReady
       : ownStruck
-        ? "Ouch!"
-        : "Swipe to hop";
+        ? text.ouch
+        : text.swipe;
 
   return (
     <div
@@ -92,7 +95,10 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Spike floor seen by ${boardViewer(seat, props.online)}, ${view.survived} waves survived`}
+        aria-label={fill(text.floor, {
+          viewer: boardViewer(seat, props.online),
+          waves: view.survived,
+        })}
       >
         <Floor />
         <Danger waves={view.waves} pulse={!reducedMotion} />
@@ -130,7 +136,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
         )}
       </svg>
       <p class="duo-hud duo-hud--score duo-hud--left" data-testid={`spike-waves-${seat}`}>
-        <span class="duo-hud__label">Waves</span>{" "}
+        <span class="duo-hud__label">{text.waves}</span>{" "}
         <strong class="duo-hud__value">{view.survived}</strong>
       </p>
       <GameHint data-testid={`spike-label-${seat}`}>{label}</GameHint>

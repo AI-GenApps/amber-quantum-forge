@@ -1,5 +1,6 @@
 import { type Game, type RoomClient, type Session, session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
+import { onlineText } from "./messages/online";
 import { mobileRooms, serviceOrigin } from "./origin";
 export class RoomError extends Error {
   constructor(
@@ -40,15 +41,15 @@ export const request: RoomClient = async (path, body, secret) => {
   if (!res.ok) {
     if (check) await check(res);
     const reasons: Record<number, string> = {
-      400: "Update or refresh the game on both phones and try again.",
-      403: "This invite or mode is unavailable.",
-      409: "Someone already joined.",
-      410: "This room has closed.",
-      429: "Too many attempts. Try again in a minute.",
-      503: "The connection service is unavailable.",
+      400: onlineText.updateBoth,
+      403: onlineText.inviteUnavailable,
+      409: onlineText.alreadyJoined,
+      410: onlineText.roomClosed,
+      429: onlineText.tooMany,
+      503: onlineText.serviceDown,
     };
     throw new RoomError(
-      reasons[res.status] ?? "Could not reach the room.",
+      reasons[res.status] ?? onlineText.noRoom,
       category[res.status] ?? "network",
     );
   }
@@ -61,6 +62,6 @@ export async function connect(
 ): Promise<Session> {
   if (slug || invite === undefined) return session.parse(await client("", { game: slug, version }));
   const parts = invite?.match(/^([a-f0-9]{64})\.([a-f0-9]{64})$/);
-  if (!parts) throw new RoomError("Invalid invitation. Scan a new code.", "invalid_invite");
+  if (!parts) throw new RoomError(onlineText.badInvite, "invalid_invite");
   return session.parse(await client("/" + parts[1] + "/join", { version, invite: parts[2] }));
 }

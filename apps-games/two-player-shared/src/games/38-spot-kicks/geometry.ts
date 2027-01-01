@@ -1,4 +1,3 @@
-import type { Seat } from "@web-games/two-player-core";
 import {
   mirrorZone,
   REVEAL_TICKS,
@@ -69,10 +68,6 @@ export const flightOf = (view: SpotView, reducedMotion: boolean): Flight => {
   const t = view.elapsed / REVEAL_TICKS;
   return { ball: Math.min(1, t / 0.6), dive: Math.min(1, t / 0.5) };
 };
-
-/** One name for a seat's role this kick, for the label and the hint. */
-const _roleName = (seat: Seat, view: SpotView): string =>
-  view.kicker === seat ? "Kicker" : "Keeper";
 
 /** Steps since the ball reached the goal: the reveal lands it at 60% of its run. */
 export const sinceLanding = (view: SpotView): number => {

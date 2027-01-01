@@ -11,9 +11,11 @@ import type {
 import { STARTS, WIDTH } from "@web-games/two-player-core/games/107-star-catcher";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
 import { boardViewer, opponentName, sideName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import {
   backIn,
   frameFor,
@@ -23,6 +25,7 @@ import {
   stickToSteer,
   toPixel,
 } from "./field";
+import { text } from "./messages";
 import { BlackHole, Comet, GoldStar, Space } from "./StarArt";
 import "./starCatcher.css";
 
@@ -125,14 +128,14 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
 
   const own = view.own;
   const label = isBot
-    ? "Bot flies here"
+    ? text.botFlies
     : phase === "countdown"
-      ? "Get ready"
+      ? playText.getReady
       : own.stun > 0
-        ? `Back in ${backIn(own.stun).toFixed(1)}s`
+        ? fill(text.backIn, { seconds: backIn(own.stun).toFixed(1) })
         : draw
           ? ""
-          : "Drag to steer";
+          : text.drag;
   const mine = pipsOf(own.stars, view.target);
   const theirs = pipsOf(view.rival.stars, view.target);
   const motion = !reducedMotion;
@@ -156,7 +159,13 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Star field seen by ${boardViewer(seat, props.online)}: you ${own.stars} stars, ${opponentName(mode, seat)} ${view.rival.stars}, first to ${view.target}`}
+        aria-label={fill(text.field, {
+          viewer: boardViewer(seat, props.online),
+          mine: own.stars,
+          name: opponentName(mode, seat),
+          theirs: view.rival.stars,
+          target: view.target,
+        })}
       >
         <Space frame={frame} tick={view.tick} still={!motion} />
         {view.holes.map((hole, index) => (

@@ -7,11 +7,15 @@ import {
 } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { useCallback, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { DieFace } from "../../kits/card";
 import { TurnPrompt } from "../../layout";
+import { seatText } from "../../shell/messages/seats";
 import { sideName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { Board } from "./Board";
 import { BOARD_VIEW, tokenPoint } from "./geometry";
+import { text } from "./messages";
 import { placeInSeat } from "./seatPlace";
 import { useWalk } from "./useWalk";
 import "./snakes.css";
@@ -39,18 +43,28 @@ export const statusText = (
   const called = (seat: Seat): string => (seat === view.you ? names.you : names.rival);
   if (view.winner !== null) {
     const who = called(view.winner);
-    return who === "You" ? "You reached 100!" : `${who} reached 100`;
+    return who === seatText.you ? text.youReached : fill(text.reached, { name: who });
   }
-  if (!playing) return "Get ready";
+  if (!playing) return playText.getReady;
   const move = view.lastMove;
   if (walking && move) {
     const jump = move.jump;
     const who = called(move.seat);
-    if (!jump) return `${who} rolled ${move.roll}`;
-    return `${who} rolled ${move.roll}: ${jump.kind} ${jump.kind === "ladder" ? "up" : "down"} to ${jump.to}`;
+    const mine = who === seatText.you;
+    const values = { name: who, roll: move.roll };
+    if (!jump) return fill(mine ? text.youRolled : text.rolled, values);
+    const line =
+      jump.kind === "ladder"
+        ? mine
+          ? text.youLadder
+          : text.ladder
+        : mine
+          ? text.youSnake
+          : text.snake;
+    return fill(line, { ...values, to: jump.to });
   }
   const next = called(view.turn);
-  return next === "You" ? "Your roll" : `${next}'s roll`;
+  return next === seatText.you ? text.yourRoll : fill(text.rollOf, { name: next });
 };
 
 /** One seat of Snakes & Ladders: an upright board, the die and a big Roll button. */
@@ -94,7 +108,8 @@ export function SnakesSeat({
   };
   const mover = view.lastMove?.seat === seat;
   const names = namesFor(seat, isBot, mode);
-  const place = (square: number): string => (square <= 0 ? "start" : `${square}/${LAST_SQUARE}`);
+  const place = (square: number): string =>
+    square <= 0 ? text.atStart : `${square}/${LAST_SQUARE}`;
 
   return (
     <div
@@ -134,7 +149,7 @@ export function SnakesSeat({
           disabled={!live}
           onClick={roll}
         >
-          {isBot ? "Bot rolls" : live ? "Roll" : view.winner !== null ? "Done" : "Wait"}
+          {isBot ? text.botRolls : live ? text.roll : view.winner !== null ? text.done : text.wait}
         </button>
       </div>
     </div>

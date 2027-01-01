@@ -3,10 +3,13 @@ import type { SplatAction, SplatView } from "@web-games/two-player-core/games/76
 import { BOARD_H, BOARD_W } from "@web-games/two-player-core/games/76-splat-race";
 import { useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { boardViewer, opponentName, sideSays } from "../../shell/seats";
+import { boardViewer, opponentName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { FINAL_STEPS, frameFor, paintPaths, percent, secondsOf, toSeatFrame } from "./board";
+import { text } from "./messages";
 import { EdgeMarker, Roller, Splat } from "./Roller";
 import "./splatRace.css";
 
@@ -95,15 +98,15 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
         : rival;
   const label = view.done
     ? winner === null
-      ? "A drawn round"
-      : `${sideSays(mode, winner, "painted", "painted")} more${winner === seat ? "!" : ""}`
+      ? text.drawn
+      : sideText(mode, winner, text.youPainted, winner === seat ? text.paintedMine : text.painted)
     : isBot
-      ? "Bot paints here"
+      ? text.botPaints
       : phase === "countdown"
-        ? "Get ready"
+        ? playText.getReady
         : origin
           ? ""
-          : "Press and drag to paint";
+          : text.drag;
   const centre = { x: BOARD_W / 2, y: frame.top + frame.rows / 2 };
 
   return (
@@ -122,7 +125,12 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio={online ? "xMidYMid meet" : "xMidYMax meet"}
         role="img"
-        aria-label={`Paint board seen by ${boardViewer(seat, props.online)}: ${share.mine} percent yours, ${share.rival} percent ${opponentName(mode, seat)}`}
+        aria-label={fill(text.board, {
+          viewer: boardViewer(seat, props.online),
+          mine: share.mine,
+          theirs: share.rival,
+          name: opponentName(mode, seat),
+        })}
       >
         <rect class="splat__cream" x="0" y="0" width={BOARD_W} height={BOARD_H} rx="1.2" />
         <path

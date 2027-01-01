@@ -4,6 +4,7 @@ import {
   METRES_PER_UNIT,
   type RowView,
 } from "@web-games/two-player-core/games/54-fish-dash";
+import { text as gameText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
@@ -61,7 +62,7 @@ export const metres = (units: number): string => {
   return `${m.toFixed(m < 99.95 ? 1 : 0)} m`;
 };
 
-export const seatName = (seat: Seat): string => (seat === "p1" ? "Coral" : "Blue");
+export const seatName = (seat: Seat): string => (seat === "p1" ? gameText.coral : gameText.blue);
 
 /** A coral row remembered with its place on the lane, so it can scroll off behind the fish. */
 export interface Remembered {
@@ -113,9 +114,9 @@ export const wordsFor = (
   stunned: boolean,
   touched: boolean,
 ): Words => {
-  if (isBot) return { text: "Bot swims here", tone: "info" };
-  if (phase === "countdown") return { text: "Get ready", tone: "info" };
-  if (!alive) return { text: "Caught!", tone: "warn" };
-  if (stunned) return { text: "Ouch, coral!", tone: "warn" };
-  return { text: touched ? "Swim for the gaps!" : "Drag left and right", tone: "info" };
+  if (isBot) return { text: gameText.botSwims, tone: "info" };
+  if (phase === "countdown") return { text: gameText.getReady, tone: "info" };
+  if (!alive) return { text: gameText.caughtBang, tone: "warn" };
+  if (stunned) return { text: gameText.ouch, tone: "warn" };
+  return { text: touched ? gameText.swim : gameText.drag, tone: "info" };
 };

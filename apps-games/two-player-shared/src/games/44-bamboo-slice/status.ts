@@ -1,6 +1,9 @@
 import type { MatchMode } from "@web-games/two-player-core";
 import type { BambooView } from "@web-games/two-player-core/games/44-bamboo-slice";
-import { opponentName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { opponentName, winText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** One line that tells the seat what is going on. */
 export const statusText = (
@@ -11,22 +14,22 @@ export const statusText = (
   mode: MatchMode = "friend",
 ): string => {
   // The bot half calls the person "Player" so the sentences still read.
-  const them = isBot ? "Player" : opponentName(mode, view.you);
+  const them = isBot ? text.player : opponentName(mode, view.you);
   if (view.winner !== null || view.draw) {
-    if (view.draw) return "A draw";
+    if (view.draw) return seatText.aDraw;
     return view.winner === view.you
-      ? sideSays(mode, view.you, "win", "wins")
-      : `${opponentName(mode, view.you)} wins`;
+      ? winText(mode, view.you)
+      : fill(seatText.wins, { name: opponentName(mode, view.you) });
   }
-  if (!playing) return "Get ready";
+  if (!playing) return text.getReady;
   const last = view.last;
   if (view.stage === "return" && last) {
-    if (last.lost) return view.yourTurn ? "Out of time" : `${them} ran out of time`;
+    if (last.lost) return view.yourTurn ? text.outOfTime : fill(text.ranOut, { name: them });
     const n = last.cut.length;
-    if (last.byYou) return n === 0 ? "Missed" : n === 1 ? "Cut one cane" : "Cut two canes";
-    return n === 0 ? `${them} missed` : n === 1 ? "Lost one cane" : "Lost two canes";
+    if (last.byYou) return n === 0 ? text.missed : n === 1 ? text.cutOne : text.cutTwo;
+    return n === 0 ? fill(text.nameMissed, { name: them }) : n === 1 ? text.lostOne : text.lostTwo;
   }
-  if (view.stage === "flight") return view.yourTurn ? "Star away" : "Incoming";
-  if (view.yourTurn) return isBot ? "Bot is aiming" : (hint ?? "Swipe up from the star");
-  return isBot ? "Wait for the player" : `${them} is aiming`;
+  if (view.stage === "flight") return view.yourTurn ? text.away : text.incoming;
+  if (view.yourTurn) return isBot ? text.botAiming : (hint ?? text.swipeStar);
+  return isBot ? text.waitPlayer : fill(seatText.aiming, { name: them });
 };

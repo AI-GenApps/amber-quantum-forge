@@ -1,4 +1,4 @@
-import { ARCHETYPES, type GameEntry } from "../catalog";
+import { type GameEntry, kindText } from "../catalog";
 import { ALIASES } from "./aliases";
 
 /** Letters and digits only, without accents, in any script. */
@@ -7,8 +7,7 @@ export const searchKey = (text: string) =>
     .normalize("NFD")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
-export const gameType = (game: GameEntry) =>
-  ARCHETYPES.find((type) => type.id === game.archetype)?.label ?? "";
+export const gameType = (game: GameEntry) => kindText[game.archetype];
 
 function near(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -22,10 +21,18 @@ function near(a: string, b: string) {
   );
 }
 
+/** The shown name ranks first, then the English one and the aliases. */
 function rank(game: GameEntry, key: string) {
-  const name = searchKey(game.name);
+  const shown = rankName(game.name, game, key);
+  if (!game.english || game.english === game.name) return shown;
+  const english = rankName(game.english, game, key);
+  return shown < 0 || english < 0 ? Math.max(shown, english) : Math.min(shown, english);
+}
+
+function rankName(title: string, game: GameEntry, key: string) {
+  const name = searchKey(title);
   if (name.startsWith(key)) return 0;
-  const words = game.name
+  const words = title
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()

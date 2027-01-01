@@ -3,11 +3,13 @@ import type { StampedeAction, StampedeView } from "@web-games/two-player-core/ga
 import { HAZARD_KINDS, JUMP_STEPS } from "@web-games/two-player-core/games/93-stampede";
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
 import { Backdrop, Boulder, Critter, EdgeWarning, Runner } from "./art";
 import { CANVAS, labelFor, seatName } from "./frame";
+import { text } from "./messages";
 import "./stampede.css";
 import { useStampedeFeel } from "./useStampedeFeel";
 
@@ -74,7 +76,12 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
         viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${props.online ? "Your" : `${seatName(seat)}'s`} lane: ${mine.cleared} hazards cleared, ${opponentName(props.mode, seat)} ${theirs.cleared}`}
+        aria-label={fill(props.online ? text.yourLane : text.lane, {
+          side: seatName(seat),
+          cleared: mine.cleared,
+          name: opponentName(props.mode, seat),
+          theirs: theirs.cleared,
+        } as never)}
       >
         <Backdrop seat={seat} tick={view.tick} still={reducedMotion} />
         {view.hazards.map((hazard) =>
@@ -89,14 +96,14 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
         <Runner seat={seat} runner={mine} ring={ring} />
       </svg>
       <GameScore
-        label="Jumped"
+        label={text.jumped}
         value={mine.cleared}
         data-testid={`stampede-cleared-${seat}`}
         data-count={mine.cleared}
       />
       <GameScore
         label={opponentName(props.mode, seat)}
-        value={theirs.alive ? theirs.cleared : "out"}
+        value={theirs.alive ? theirs.cleared : text.out}
         corner="right"
         data-testid={`stampede-rival-${seat}`}
         data-count={theirs.cleared}

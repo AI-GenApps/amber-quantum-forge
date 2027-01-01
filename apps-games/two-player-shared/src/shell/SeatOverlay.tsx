@@ -4,14 +4,15 @@ import {
   type MatchState,
   type Seat,
 } from "@web-games/two-player-core";
-import { sideSays } from "./seats";
+import { fill } from "../i18n";
+import { matchText } from "./messages/match";
+import { seatText } from "./messages/seats";
+import { winText } from "./seats";
 
 export { sideName } from "./seats";
 
-const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string => {
-  if (winner === "draw") return "Draw";
-  return sideSays(mode, winner, "win", "wins");
-};
+const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string =>
+  winner === "draw" ? seatText.draw : winText(mode, winner);
 
 /** Ticks after the countdown during which "Go!" shows. */
 const GO_FLASH_TICKS = 40;
@@ -41,7 +42,7 @@ export function SeatOverlay({
   if (match.paused) {
     return (
       <div class="duo-banner" data-testid={`overlay-${seat}`} data-kind="paused">
-        <p class="duo-banner__title">Paused</p>
+        <p class="duo-banner__title">{matchText.paused}</p>
         {isBot ? null : (
           <button
             type="button"
@@ -49,7 +50,7 @@ export function SeatOverlay({
             data-testid={`resume-${seat}`}
             onClick={onResume}
           >
-            Resume
+            {matchText.resume}
           </button>
         )}
       </div>
@@ -62,7 +63,7 @@ export function SeatOverlay({
         data-testid={`overlay-${seat}`}
         data-kind="countdown"
       >
-        <p class="duo-banner__small">Round {match.round}</p>
+        <p class="duo-banner__small">{fill(matchText.round, { n: match.round })}</p>
         <p class="duo-banner__digit">{countdownDigit(match)}</p>
       </div>
     );
@@ -70,7 +71,7 @@ export function SeatOverlay({
   if (phase === "playing" && match.playTicks < GO_FLASH_TICKS) {
     return (
       <div class="duo-banner duo-banner--clear" data-testid={`overlay-${seat}`} data-kind="go">
-        <p class="duo-banner__digit">Go!</p>
+        <p class="duo-banner__digit">{matchText.go}</p>
       </div>
     );
   }
@@ -82,7 +83,9 @@ export function SeatOverlay({
         data-kind="round-end"
       >
         <p class="duo-banner__title">{resultLabel(mode, match.lastOutcome.winner)}</p>
-        <p class="duo-banner__small">{match.final ? "Final round" : `Round ${match.round} done`}</p>
+        <p class="duo-banner__small">
+          {match.final ? matchText.finalRound : fill(matchText.roundDone, { n: match.round })}
+        </p>
       </div>
     );
   }
@@ -90,7 +93,7 @@ export function SeatOverlay({
     return (
       <div class="duo-banner" data-testid={`overlay-${seat}`} data-kind="match-end">
         {action}
-        <p class="duo-banner__small">Match over</p>
+        <p class="duo-banner__small">{matchText.over}</p>
         <p class="duo-banner__title">{resultLabel(mode, match.winner)}</p>
         <p class="duo-banner__score">
           {match.scores.p1} : {match.scores.p2}
@@ -103,7 +106,7 @@ export function SeatOverlay({
               data-testid={`rematch-${seat}`}
               onClick={onRematch}
             >
-              Rematch
+              {matchText.rematch}
             </button>
             <button
               type="button"
@@ -111,7 +114,7 @@ export function SeatOverlay({
               data-testid={`home-${seat}`}
               onClick={onHome}
             >
-              Home
+              {matchText.home}
             </button>
           </div>
         )}

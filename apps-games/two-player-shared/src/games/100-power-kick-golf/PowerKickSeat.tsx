@@ -9,6 +9,7 @@ import { SideLayer } from "../8-putt-shot/SideCourse";
 import type { LayerProps, PuttSkin } from "../8-putt-shot/skin";
 import { KickGizmo } from "./KickGizmo";
 import { Meadow } from "./Meadow";
+import { text } from "./messages";
 import "./kick.css";
 
 const KickCourse = (props: LayerProps) => (
@@ -19,7 +20,9 @@ const KickCourse = (props: LayerProps) => (
 const POWER_KICK_SKIN: PuttSkin = {
   name: "kick",
   config: POWER_KICK_CONFIG,
-  words: { aim: "Press and hold, point at the cup", armed: "Lift to kick", score: "points" },
+  get words() {
+    return { aim: text.aim, armed: text.armed, score: "points" as const };
+  },
   Backdrop: Meadow,
   Course: KickCourse,
   Gizmo: KickGizmo,

@@ -33,12 +33,6 @@ export function DishGlyph({ kind, turn }: { kind: DishKind; turn: number }) {
   );
 }
 
-export const DISH_NAMES: Readonly<Record<DishKind, string>> = {
-  slice: "Fish slice, 1 point",
-  rice: "Rice ball, 3 points",
-  decoy: "Chilli pot, minus 1 point",
-};
-
 /** The turntable: tray, painted ring, spokes that turn with the ring and the teal centre disc. */
 export function Tray({
   cx,

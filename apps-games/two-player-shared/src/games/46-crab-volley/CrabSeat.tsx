@@ -22,6 +22,7 @@ import {
   toWorld,
   WORLD,
 } from "./frame";
+import { text } from "./messages";
 
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
@@ -153,11 +154,7 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={
-          online
-            ? "Beach court with your crab below the net"
-            : "Your half of the beach court, with your crab and the net at the top"
-        }
+        aria-label={online ? text.court : text.half}
       >
         <g
           transform={`translate(${frame.ox} ${frame.oy}) scale(${frame.scale}) translate(${-WORLD.left} ${-WORLD.top})`}

@@ -5,6 +5,8 @@ import {
   type Ship,
   shipCells,
 } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const EDGE = 12;
 const SIDE = 10;
@@ -102,7 +104,10 @@ export interface Box {
 
 /** Name of a cell as the rules text says it: "Row C, column 4". */
 export const cellName = (cell: number): string =>
-  `Row ${String.fromCharCode(65 + Math.floor(cell / GRID))}, column ${(cell % GRID) + 1}`;
+  fill(text.cell, {
+    row: String.fromCharCode(65 + Math.floor(cell / GRID)),
+    column: (cell % GRID) + 1,
+  });
 
 /** The short name of a cell, for the aim label: "C4". */
 export const cellShort = (cell: number): string =>

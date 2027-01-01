@@ -1,0 +1,28 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/25-cannon-duel/messages", {
+  getReady: "Get ready",
+  outOfShells: "Out of shells: a draw",
+  directHit: "Direct hit!",
+  youWereHit: "You were hit",
+  wasHit: "{name} was hit",
+  missed: "{name} missed",
+  outOfArena: "Out of the arena",
+  tooShort: "Too short",
+  tooLong: "Too long",
+  shellAway: "Shell away",
+  incoming: "Incoming",
+  botAiming: "Bot is aiming",
+  stopAngle: "Stop the angle",
+  stopPower: "Stop the power",
+  locksPower: "locks the power and fires",
+  locksAngle: "locks the angle",
+  inFlight: "shell in flight",
+  botSide: "bot plays this side",
+  waitTurn: "wait for your turn",
+  bot: "Bot",
+  stop: "Stop",
+  angle: "Angle",
+  power: "Power",
+  arena: "Cannon duel arena",
+});

@@ -2,6 +2,7 @@ import type { Scoresheet as Sheet } from "@web-games/two-player-core/kits/card";
 import { isFilled } from "@web-games/two-player-core/kits/card";
 import type { PerSeat, Seat } from "@web-games/two-player-core/match";
 import "./card.css";
+import { cardText } from "../messages/card";
 
 export interface ScoreRow<K extends string> {
   readonly key: K;
@@ -37,13 +38,13 @@ export function Scoresheet<K extends string>({
   names,
 }: ScoresheetProps<K>) {
   const other = rival(seat);
-  const label = (s: Seat): string => names?.[s] ?? (s === seat ? "You" : "Rival");
+  const label = (s: Seat): string => names?.[s] ?? (s === seat ? cardText.you : cardText.rival);
   return (
     <table class="scoresheet" data-testid={`scoresheet-${seat}`}>
       <thead>
         <tr>
           <th scope="col">
-            <span class="sr-only">Row</span>
+            <span class="sr-only">{cardText.row}</span>
           </th>
           <th scope="col" class={`scoresheet__head scoresheet__head--${seat}`}>
             {label(seat)}
@@ -74,7 +75,7 @@ export function Scoresheet<K extends string>({
                   </button>
                 ) : (
                   <span class="scoresheet__empty">
-                    <span class="sr-only">empty</span>
+                    <span class="sr-only">{cardText.empty}</span>
                     <span aria-hidden="true">-</span>
                   </span>
                 )}
@@ -88,7 +89,7 @@ export function Scoresheet<K extends string>({
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row">Total</th>
+          <th scope="row">{cardText.total}</th>
           <td data-testid={`total-${seat}`}>{totals[seat]}</td>
           <td data-testid={`total-${other}`}>{totals[other]}</td>
         </tr>

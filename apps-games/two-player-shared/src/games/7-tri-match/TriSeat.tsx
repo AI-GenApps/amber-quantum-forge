@@ -8,13 +8,16 @@ import {
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { TurnPrompt } from "../../layout";
-import { opponentName, sideName, sideSays } from "../../shell/seats";
+import { otherSeat, subjectName } from "../../shell/seats";
 import { tableLayout } from "./layout";
 import { StripeDefs } from "./shapes";
 import { TriCard } from "./TriCard";
 import { useResultFlash } from "./useResultFlash";
 import { useSinglePointer } from "./useSinglePointer";
 import "./triMatch.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 type Phase = SeatProps["phase"];
 
@@ -27,27 +30,30 @@ const statusText = (
   flash: TriView["lastResult"],
 ): string => {
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Level on points";
-    return `${sideSays(mode, view.winner, "win", "wins")} the race`;
+    if (view.winner === "draw") return text.level;
+    return sideText(mode, view.winner, text.youWinRace, text.winsRace);
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return text.getReady;
   const claim = view.claim;
   if (claim !== null) {
-    if (claim.seat === seat) return `Pick three cards (${claim.picks.length}/3)`;
-    return `${sideName(mode, claim.seat)} claimed`;
+    if (claim.seat === seat) return fill(text.pickThree, { n: claim.picks.length });
+    return sideText(mode, claim.seat, text.youClaimed, text.claimed);
   }
   if (flash !== null) {
-    const who = sideName(mode, flash.seat);
-    return flash.ok ? `${who} found a trio, +1` : `${who} missed, -1`;
+    return flash.ok
+      ? sideText(mode, flash.seat, text.youFound, text.found)
+      : sideText(mode, flash.seat, text.youMissed, text.missed);
   }
-  return view.cooldown > 0 ? "Not a trio, wait" : "Press Claim first";
+  return view.cooldown > 0 ? text.notTrio : text.claimFirst;
 };
 
 const claimLabel = (view: TriView, seat: Seat, mode: SeatProps["mode"]): string => {
   if (view.claim !== null) {
-    return view.claim.seat === seat ? "Pick 3" : `${opponentName(mode, seat)}'s claim`;
+    return view.claim.seat === seat
+      ? text.pick3
+      : fill(text.nameClaim, { name: subjectName(mode, otherSeat(seat)) });
   }
-  return view.cooldown > 0 ? "Wait" : "Claim";
+  return view.cooldown > 0 ? text.wait : text.claim;
 };
 
 /** One seat of Tri-Match: its own copy of the table and its own Claim button. */
@@ -120,11 +126,11 @@ export function TriSeat({
           data-mine={mine}
           data-rival={theirs}
         >
-          <span class="duo-hud__label">Points</span>
+          <span class="duo-hud__label">{text.points}</span>
           <span class="tm-score__mine">{mine}</span>
           <span class="tm-score__dash"> : </span>
           <span class="tm-score__rival">{theirs}</span>
-          <span class="tm-goal duo-hud__label">to {POINTS_TO_WIN}</span>
+          <span class="tm-goal duo-hud__label">{fill(text.to, { points: POINTS_TO_WIN })}</span>
         </b>
         <TurnPrompt
           class={`duo-hud--inline tm-status${flash ? (flash.ok ? " tm-status--ok" : " tm-status--bad") : ""}`}

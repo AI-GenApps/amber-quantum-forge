@@ -9,6 +9,7 @@ import {
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Board } from "../../../games/23-dart-board/Board";
 import { Sight, StuckDart } from "../../../games/23-dart-board/Marks";
+import { screenText } from "./messages/screen";
 import "../../../games/23-dart-board/dartBoard.css";
 import type { PlayProps } from "./display";
 
@@ -73,7 +74,7 @@ export function Darts({ view: v, send, seq }: PlayProps<View>) {
     <svg
       class="contest-darts"
       role="img"
-      aria-label="Dart board"
+      aria-label={screenText.dartBoard}
       viewBox="15 -4 360 360"
       onPointerDown={(e) => {
         if (!send || pending || !e.isPrimary) return;

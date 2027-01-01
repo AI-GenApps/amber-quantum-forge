@@ -7,11 +7,14 @@ import type {
 import { NET_Y, TARGET_POINTS } from "@web-games/two-player-core/games/102-table-tennis";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
+import { seatText } from "../../shell/messages/seats";
 import { boardViewer, sideName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { farRacketOpacity, frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
+import { text } from "./messages";
 import { Ball, Racket } from "./Pieces";
 import { Table } from "./Table";
 import "./tennis.css";
@@ -82,21 +85,22 @@ const useTennisFeel = (
   }, [seat, view.events, view.ball, view.own, frame, feel]);
 };
 
+/** The tag beside the table is too narrow for a long name, so its coloured edge stands for it. */
+const tag = (name: string) => (name.length > 5 ? <span class="sr-only">{name}</span> : name);
+
 const statusText = (
   { seat, mode, isBot }: Pick<SeatProps<TennisView>, "seat" | "mode" | "isBot">,
   view: TennisView,
 ): string => {
   if (view.phase !== "pause") return "";
-  if (isBot) return "Bot";
+  if (isBot) return seatText.bot;
   if (view.points.p1 + view.points.p2 === 0) {
-    return view.server === seat
-      ? "Your serve. Drag to move your racket"
-      : "Drag to move your racket";
+    return view.server === seat ? text.serve : text.drag;
   }
   if (view.lastPoint === null) return "";
-  if (view.lastPoint === seat) return "Point!";
+  if (view.lastPoint === seat) return text.point;
   const name = sideName(mode, view.lastPoint);
-  return `Point to ${name}`;
+  return fill(text.pointTo, { name });
 };
 
 /** One seat of Table Tennis: its end of the table, the net, both rackets and the ball, drawn upright. */
@@ -129,7 +133,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Table tennis table as seen by ${boardViewer(seat, props.online)}`}
+        aria-label={fill(text.table, { viewer: boardViewer(seat, props.online) })}
       >
         <Table online={online} seat={seat} frame={frame} />
         <Racket
@@ -152,7 +156,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         />
       </svg>
       <GameScore
-        label={sideName(mode, seat)}
+        label={tag(sideName(mode, seat))}
         value={view.points[seat]}
         of={TARGET_POINTS}
         data-testid={`points-${seat}`}
@@ -162,7 +166,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
       />
       <GameScore
         corner="right"
-        label={sideName(mode, rival)}
+        label={tag(sideName(mode, rival))}
         value={view.points[rival]}
         of={TARGET_POINTS}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}

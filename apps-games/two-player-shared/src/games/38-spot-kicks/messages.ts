@@ -1,0 +1,25 @@
+import { messages } from "../../i18n";
+
+export const text = messages("games/38-spot-kicks/messages", {
+  level: "Level after 12 pairs",
+  won: "Shoot-out won!",
+  beaten: "Beaten from the spot",
+  getReady: "Get ready",
+  goal: "GOAL!",
+  saved: "SAVED!",
+  missed: "MISSED!",
+  botPicks: "Bot picks here",
+  locked: "Locked in",
+  nobody: "Nobody locked: again",
+  swipeShoot: "Swipe to shoot",
+  swipeDive: "Swipe to dive",
+  kicking: "Penalty {n}: you are the kicker. {own} goals to {rival}",
+  keeping: "Penalty {n}: you are the keeper. {own} goals to {rival}",
+  goals: "Goals",
+  hasLocked: "{name} has locked a pick",
+  choosing: "{name} is choosing",
+  kickKicker: "Kick {n}: kicker",
+  kickKeeper: "Kick {n}: keeper",
+  shoot: { L: "Shoot left", C: "Shoot centre", R: "Shoot right" },
+  dive: { L: "Dive left", C: "Dive centre", R: "Dive right" },
+});

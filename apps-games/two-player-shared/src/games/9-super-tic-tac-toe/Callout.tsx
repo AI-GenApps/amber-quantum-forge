@@ -1,6 +1,7 @@
 import type { Point, Seat } from "@web-games/two-player-core";
 import type { SuperLayout } from "./layout";
 import { Mark } from "./Marks";
+import { text } from "./messages";
 
 export interface CalloutProps {
   layout: SuperLayout;
@@ -45,7 +46,7 @@ export function Callout({ layout, seat, point, label, legal, testId }: CalloutPr
       />
       <Mark seat={seat} cx={24} cy={HEIGHT / 2} size={36} opacity={legal ? 1 : 0.35} />
       <text class="sttt-callout__text" x="46" y={HEIGHT / 2} dy="0.35em">
-        {legal ? label : "Not here"}
+        {legal ? label : text.notHere}
       </text>
     </svg>
   );

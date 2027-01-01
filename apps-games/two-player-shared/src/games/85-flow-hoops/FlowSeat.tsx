@@ -7,10 +7,13 @@ import {
 } from "@web-games/two-player-core/games/85-flow-hoops";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { sideName, sideText } from "../../shell/seats";
 import { Ball, PushButton, Tank } from "./art";
+import { text } from "./messages";
 import "./flowHoops.css";
 import {
   alive,
@@ -86,7 +89,7 @@ export function FlowSeat(props: Props) {
 
   const caption = captionFor(view, phase, isBot);
   const { tank, mini } = layout;
-  const direction = view.current > 0 ? "right" : "left";
+  const direction = view.current > 0 ? text.right : text.left;
   const miniWidth = TANK_W * mini.scale;
 
   return (
@@ -106,7 +109,17 @@ export function FlowSeat(props: Props) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`${sidePossessive(mode, seat)} tank: ${view.me.count} of ${view.target} balls through the hoop, ${sideName(mode, rival)} ${view.rival.count}. The water drifts ${direction}.`}
+        aria-label={fill<string>(
+          sideName(mode, seat) === seatText.you ? text.yourTank : text.tank,
+          {
+            side: sideName(mode, seat),
+            mine: view.me.count,
+            target: view.target,
+            name: sideName(mode, rival),
+            theirs: view.rival.count,
+            direction,
+          } as never,
+        )}
       >
         <rect class="fh-bed" x="0" y="0" width={size.width} height={size.height} />
         <g transform={`translate(${tank.x} ${tank.y}) scale(${tank.scale})`}>
@@ -166,7 +179,7 @@ export function FlowSeat(props: Props) {
       <p
         class="duo-hud duo-hud--score duo-hud--left fh__count"
         data-testid={`fh-count-${seat}`}
-        data-label={`${sidePossessive(mode, seat)} balls`}
+        data-label={sideText(mode, seat, text.yourBalls, text.balls)}
         aria-hidden="true"
       >
         <strong

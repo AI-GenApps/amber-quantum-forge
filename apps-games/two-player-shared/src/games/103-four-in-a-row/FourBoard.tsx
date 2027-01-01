@@ -4,6 +4,7 @@ import { cellAt } from "@web-games/two-player-core/kits/grid";
 import { useMemo } from "preact/hooks";
 import { sprite } from "../../themes/sprites";
 import { cellCentre, type FourLayout, ghostCentre } from "./layout";
+import { text } from "./messages";
 
 const circlePath = (cx: number, cy: number, r: number): string =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
@@ -87,7 +88,7 @@ export function FourBoard({
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label="Four in a Row board"
+      aria-label={text.board}
     >
       <rect
         class="fiar-back"

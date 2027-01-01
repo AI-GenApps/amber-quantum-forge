@@ -2,9 +2,12 @@ import type { GestureSink, Seat } from "@web-games/two-player-core";
 import type { DotsAction, DotsView } from "@web-games/two-player-core/games/84-dots-and-boxes";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { TurnPrompt } from "../../layout";
-import { sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { DotsBoard } from "./DotsBoard";
 import {
   boxCentre,
@@ -15,6 +18,7 @@ import {
   lineMid,
   nearestLine,
 } from "./layout";
+import { text } from "./messages";
 import "./dots.css";
 
 /** The line above a seat's grid. */
@@ -23,14 +27,14 @@ export const statusText = (
 ): string => {
   const { seat, view, phase, isBot, mode } = props;
   if (view.winner !== null) {
-    const says = sideSays(mode, view.winner, "win", "wins");
-    if (view.winner !== seat) return says;
-    return `Most boxes, ${says === "You win" ? "you win" : says}`;
+    const winner = winText(mode, view.winner);
+    if (view.winner !== seat) return winner;
+    return winner === seatText.youWin ? text.mostYou : fill(text.most, { winner });
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return playText.getReady;
   if (view.turn === seat) {
-    if (isBot) return "Thinking...";
-    return view.completed.length > 0 ? "Go again" : "Your move";
+    if (isBot) return playText.thinking;
+    return view.completed.length > 0 ? playText.goAgain : seatText.yourMove;
   }
   return turnText(mode, seat, view.turn);
 };
@@ -110,7 +114,7 @@ export function DotsSeat(props: SeatProps<DotsView, DotsAction>) {
           {statusText(props)}
         </TurnPrompt>
         <span class="duo-hud duo-hud--inline dab__score">
-          <span class="duo-hud__label">Boxes</span>
+          <span class="duo-hud__label">{text.boxes}</span>
           {[seat, ...SEATS.filter((s) => s !== seat)].map((s) => (
             <span
               key={s}
@@ -142,7 +146,7 @@ export function DotsSeat(props: SeatProps<DotsView, DotsAction>) {
                   type="button"
                   class="dab__pick"
                   data-testid={`dab-pick-${seat}-${line}`}
-                  aria-label={`Draw line ${line + 1} of ${LINE_COUNT}`}
+                  aria-label={fill(text.drawLine, { line: line + 1, total: LINE_COUNT })}
                   style={{
                     left: `${Math.min(a.x, b.x) - (wide ? 0 : 14)}px`,
                     top: `${Math.min(a.y, b.y) - (wide ? 14 : 0)}px`,

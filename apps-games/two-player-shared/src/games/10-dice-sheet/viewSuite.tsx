@@ -141,6 +141,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       }
       const mover = turnSeat();
       expect(q(`ds-p${mover === "p1" ? 2 : 1}`)?.dataset.turn).toBe("theirs");
+      // english: test expectation
       expect(text(`ds-status-${other(mover)}`)).toBe("Red's turn");
     });
 
@@ -184,6 +185,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       press(`ds-row-${mover}-1`);
       await settle();
       const points = Number(text(`ds-own-${mover}-1`));
+      // english: test expectation
       expect(text(`ds-roll-${mover}`)).toContain(`Score ${points}`);
       press(`ds-roll-${mover}`);
       await settle();
@@ -221,6 +223,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       for (let i = 0; i < 3; i += 1) await rollOnce(mover);
       expect(q(`ds-${mover}`)?.dataset.rollsLeft).toBe("0");
       expect(must(`ds-roll-${mover}`).hasAttribute("disabled")).toBe(true);
+      // english: test expectation
       expect(text(`ds-roll-${mover}`)).toContain("Pick a row");
       expect(must(`ds-die-${mover}-0`).hasAttribute("disabled")).toBe(true);
       press(`ds-row-${mover}-2`);
@@ -241,6 +244,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       press("ds-roll-p1");
       await settle();
       expect(turnSeat()).toBe("p2");
+      // english: test expectation
       expect(text("ds-status-p2")).toBe("Bot is playing");
       for (let i = 0; i < 60 && turnSeat() === "p2"; i += 1) {
         app?.frames(10);
@@ -249,6 +253,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       expect(turnSeat()).toBe("p1");
       expect(filled("p2")).toBe(1);
       expect(filled("p1")).toBe(1);
+      // english: test expectation
       expect(text("ds-status-p1")).toBe("Your turn: roll");
     });
 

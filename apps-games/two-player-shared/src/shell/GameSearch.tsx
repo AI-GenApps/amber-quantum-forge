@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { GameEntry } from "../catalog";
 import { Icon } from "./icons";
 import { Results } from "./LoadSearch";
+import { searchText } from "./messages/search";
 import { useServices } from "./services";
 import "./search.css";
 
@@ -88,7 +89,7 @@ export function GameSearch({
         class="duo-button search-trigger"
         type="button"
         ref={trigger}
-        aria-label="Search games"
+        aria-label={searchText.open}
         aria-haspopup="dialog"
         onClick={() => show(false)}
       >
@@ -96,7 +97,7 @@ export function GameSearch({
       </button>
       <dialog
         class="game-search"
-        aria-label="Find a game"
+        aria-label={searchText.dialog}
         ref={dialog}
         onKeyDown={(event) => {
           if (event.key === "Escape" && !event.isComposing) {
@@ -118,16 +119,16 @@ export function GameSearch({
         }}
       >
         <div class="search-bar">
-          <button type="button" aria-label="Back" onClick={close}>
+          <button type="button" aria-label={searchText.back} onClick={close}>
             <Icon name="back" />
           </button>
           <div class="search-field">
             <input
               ref={input}
               type="search"
-              aria-label="Search games"
+              aria-label={searchText.input}
               data-testid="catalog-search"
-              placeholder="Search games"
+              placeholder={searchText.input}
               autocomplete="off"
               spellcheck={false}
               enterkeyhint="search"
@@ -139,7 +140,7 @@ export function GameSearch({
               }}
             />
             {query && (
-              <button type="button" aria-label="Clear search" onClick={clear}>
+              <button type="button" aria-label={searchText.clear} onClick={clear}>
                 <Icon name="close" />
               </button>
             )}

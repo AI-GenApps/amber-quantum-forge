@@ -1,8 +1,13 @@
 import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications as notifications } from "@capacitor/local-notifications";
 import { useRef, useState } from "preact/hooks";
+import { fill } from "../../../two-player-shared/src/i18n";
+import { date } from "../../../two-player-shared/src/i18n/format";
+import { mobileText } from "../../../two-player-shared/src/messages/mobile";
 import { id, tomorrow } from "./time";
 
+const dateTime = (value: Date) => date(value, { dateStyle: "short", timeStyle: "medium" });
+// english: a native plugin name.
 const phone = registerPlugin<{ open(): Promise<void> }>("PhoneSettings");
 export function Reminder({ slug }: { slug?: string }) {
   const modal = useRef<HTMLDialogElement>(null);
@@ -12,6 +17,7 @@ export function Reminder({ slug }: { slug?: string }) {
   const [busy, lock] = useState(false);
   const [pending, mark] = useState(false);
   const at = tomorrow(time);
+  const text = mobileText.reminder;
   async function update(action: "check" | "save" | "cancel") {
     lock(true);
     try {
@@ -19,12 +25,12 @@ export function Reminder({ slug }: { slug?: string }) {
       mark(!!current);
       if (action === "check") {
         setDenied((await notifications.checkPermissions()).display === "denied");
-        const date = current?.schedule?.at;
+        const due = current?.schedule?.at;
         say(
-          date
-            ? "Current reminder · " + new Date(date).toLocaleString()
+          due
+            ? fill(text.current, { time: dateTime(new Date(due)) })
             : current
-              ? "A reminder is scheduled."
+              ? text.scheduled
               : "",
         );
         return;
@@ -32,16 +38,16 @@ export function Reminder({ slug }: { slug?: string }) {
       if (action === "cancel") {
         await notifications.cancel({ notifications: [{ id }] });
         mark(false);
-        say("Reminder cancelled.");
+        say(text.cancelled);
         return;
       }
       if (!at || tomorrow(time)?.getTime() !== at.getTime()) {
-        say("The date changed. Check the time and try again.");
+        say(text.dateChanged);
         return;
       }
       if ((await notifications.requestPermissions()).display !== "granted") {
         setDenied(true);
-        say("Notifications are off. You can enable them in your phone’s notification settings.");
+        say(text.off);
         return;
       }
       setDenied(false);
@@ -49,8 +55,8 @@ export function Reminder({ slug }: { slug?: string }) {
         notifications: [
           {
             id,
-            title: "Thumbfoolery",
-            body: "Time for another game?",
+            title: "Thumbfoolery", // english: the product name.
+            body: text.body,
             schedule: { at },
             isExactNotification: false,
             extra: slug ? { slug } : {},
@@ -58,9 +64,9 @@ export function Reminder({ slug }: { slug?: string }) {
         ],
       });
       mark(true);
-      say("Reminder set for " + at.toLocaleString());
+      say(fill(text.set, { time: dateTime(at) }));
     } catch {
-      say("Couldn’t update reminders. Check notification settings on your phone.");
+      say(text.failed);
     } finally {
       lock(false);
     }
@@ -75,41 +81,34 @@ export function Reminder({ slug }: { slug?: string }) {
           void update("check");
         }}
       >
-        Remind me tomorrow
+        {text.open}
       </button>
-      <dialog class="remind" ref={modal} aria-label="Game reminder">
-        <h2>One more game?</h2>
-        <p>Choose one reminder for tomorrow. Your phone may deliver it later.</p>
+      <dialog class="remind" ref={modal} aria-label={text.label}>
+        <h2>{text.title}</h2>
+        <p>{text.choose}</p>
         <input
-          aria-label="Reminder time"
+          aria-label={text.time}
           type="time"
           value={time}
           onInput={(e) => pick(e.currentTarget.value)}
         />
-        <strong>{at?.toLocaleString() ?? "Choose another time."}</strong>
+        <strong>{at ? dateTime(at) : text.another}</strong>
         <p role="status">{message}</p>
         {denied && (
-          <button
-            type="button"
-            onClick={() =>
-              void phone
-                .open()
-                .catch(() => say("Open Settings and choose Thumbfoolery to enable notifications."))
-            }
-          >
-            Open phone settings
+          <button type="button" onClick={() => void phone.open().catch(() => say(text.enable))}>
+            {text.settings}
           </button>
         )}
         <button type="button" disabled={busy || !at} onClick={() => void update("save")}>
-          {pending ? "Replace reminder" : "Set reminder"}
+          {pending ? text.replace : text.save}
         </button>
         {pending && (
           <button type="button" disabled={busy} onClick={() => void update("cancel")}>
-            Cancel reminder
+            {text.cancel}
           </button>
         )}
         <button type="button" onClick={() => modal.current?.close()}>
-          Done
+          {text.done}
         </button>
       </dialog>
     </>

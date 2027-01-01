@@ -6,9 +6,11 @@ import {
 } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { useSeatSink } from "../../input";
 import { useHudText } from "../../layout/Hud";
-import { opponentName, sideName, sidePossessive } from "../../shell/seats";
+import { opponentName, sideName, sideText } from "../../shell/seats";
 import {
   boxOf,
   FOUL_Y,
@@ -26,6 +28,7 @@ import {
   VIEW_W,
 } from "./geometry";
 import { Lane, lanePins } from "./Lane";
+import { text } from "./messages";
 import { Header, Strip, Totals } from "./Score";
 import { statusText } from "./status";
 import { rollOf, type Sample } from "./swipe";
@@ -153,7 +156,7 @@ export function BowlSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bowling lane: ${view.totals[view.you]} pins`}
+        aria-label={fill(text.lane, { pins: plural(text.pins, view.totals[view.you]) })}
       >
         <rect width={VIEW_W} height={VIEW_H} class="bw-backdrop" />
         <Lane
@@ -172,7 +175,7 @@ export function BowlSeat({
           detail
         />
         <text x={MINI_CX} y="50" text-anchor="middle" class="bw-label" data-testid="mini-label">
-          {sidePossessive(mode, rival)} lane
+          {sideText(mode, rival, text.yourLane, text.theirLane)}
         </text>
         <Lane
           seat={rival}

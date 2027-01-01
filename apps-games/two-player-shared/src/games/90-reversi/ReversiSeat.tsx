@@ -3,10 +3,14 @@ import type { ReversiAction, ReversiView } from "@web-games/two-player-core/game
 import type { Coord } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { type CellHighlight, GridBoard } from "../../kits/grid";
 import { TurnPrompt } from "../../layout";
-import { opponentName, sideSays, turnText } from "../../shell/seats";
+import { seatText } from "../../shell/messages/seats";
+import { boardViewer, opponentName, sideText, turnText, winText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { DiscFace, FlipDisc } from "./Disc";
+import { text } from "./messages";
 import "./reversi.css";
 
 const SIZE = 8;
@@ -36,20 +40,18 @@ export const statusText = (
   props: Pick<SeatProps<ReversiView, ReversiAction>, "seat" | "view" | "phase" | "isBot" | "mode">,
 ): string => {
   const { seat, view, phase, isBot, mode } = props;
-  if (view.winner === "draw") return "Level on discs";
+  if (view.winner === "draw") return text.level;
   if (view.winner !== null) {
-    if (view.winner === seat) {
-      return `More discs, ${mode === "bot" ? "you win" : sideSays(mode, seat, "win", "wins")}`;
-    }
-    return sideSays(mode, view.winner, "win", "wins");
+    if (view.winner === seat) return sideText(mode, seat, text.moreYou, text.more);
+    return winText(mode, view.winner);
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return playText.getReady;
   if (view.passed !== null) {
     return view.passed === seat
-      ? "No move, passing"
-      : `${opponentName(mode, seat)} passes, go again`;
+      ? text.passing
+      : fill(text.theyPass, { name: opponentName(mode, seat) });
   }
-  if (view.turn === seat) return isBot ? "Thinking..." : "Your move";
+  if (view.turn === seat) return isBot ? playText.thinking : seatText.yourMove;
   return turnText(mode, seat, view.turn);
 };
 
@@ -129,7 +131,7 @@ export function ReversiSeat(props: SeatProps<ReversiView, ReversiAction>) {
           {statusText(props)}
         </TurnPrompt>
         <span class="duo-hud duo-hud--inline rev-counts">
-          <span class="duo-hud__label">Discs</span>
+          <span class="duo-hud__label">{text.discs}</span>
           <CountChip seat={seat} count={view.counts[seat]} mine />
           <CountChip seat={otherSeat(seat)} count={view.counts[otherSeat(seat)]} mine={false} />
         </span>
@@ -141,14 +143,25 @@ export function ReversiSeat(props: SeatProps<ReversiView, ReversiAction>) {
         <GridBoard
           board={view.board}
           testId={`rev-board-${seat}`}
-          label={`Reversi board, ${seat === "p1" ? "Red" : "Blue"} seat`}
+          label={fill(text.board, { name: boardViewer(seat) })}
           checker={false}
           disabled={!mine}
           tappable="all"
           onCellTap={onCellTap}
           highlights={highlights}
           cellLabel={(disc, at) =>
-            `Row ${at.y + 1}, column ${at.x + 1}, ${disc === null ? (legal.has(cellOf(at)) ? "playable" : "empty") : disc === "p1" ? "red disc" : "blue disc"}`
+            fill(text.square, {
+              row: at.y + 1,
+              column: at.x + 1,
+              what:
+                disc === null
+                  ? legal.has(cellOf(at))
+                    ? text.playable
+                    : text.empty
+                  : disc === "p1"
+                    ? text.redDisc
+                    : text.blueDisc,
+            })
           }
           renderCell={(disc, at) => {
             const cell = cellOf(at);

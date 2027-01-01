@@ -5,22 +5,26 @@ import type {
 } from "@web-games/two-player-core/games/26-backgammon";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideSays, turnText } from "../../shell/seats";
+import { turnText } from "../../shell/seats";
 import { BoardArt } from "./BoardArt";
 import { DiceStrip } from "./DiceStrip";
 import { bgLayout, centreOf, pointBox, relOf, type Spot, spotBox } from "./geometry";
 import { diceShown, type Option } from "./moves";
 import { useBackgammonInput } from "./useBackgammonInput";
 import "./backgammon.css";
+import { fill } from "../../i18n";
+import { resultText } from "../../kits/messages/result";
+import { sideText, winText } from "../../shell/seats";
+import { text } from "./messages";
 
 type Props = SeatProps<BackgammonView, BackgammonAction>;
 
-const playList = (remaining: readonly number[]): string => {
-  const [first] = remaining;
+const playLine = (remaining: readonly number[]): string => {
+  const [first, second] = remaining;
   if (first === undefined) return "";
-  return remaining.every((d) => d === first)
-    ? `${first} x${remaining.length}`
-    : remaining.join(" and ");
+  return second !== undefined && second !== first
+    ? fill(text.playTwo, { first, second })
+    : fill(text.playSame, { die: first, count: remaining.length });
 };
 
 /** The line beside the dice. */
@@ -30,25 +34,30 @@ export const statusText = (
 ): string => {
   const { seat, view, phase, isBot, mode } = props;
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Draw on pips";
-    const tail = view.capped ? " on pips" : "";
-    const mark = view.winner === seat ? "!" : "";
-    return `${sideSays(mode, view.winner, "win", "wins")}${tail}${mark}`;
+    if (view.winner === "draw") return text.drawOnPips;
+    const mine = view.winner === seat;
+    if (view.capped)
+      return mine
+        ? sideText(mode, view.winner, text.youWinPipsBang, text.winsPipsBang)
+        : sideText(mode, view.winner, text.youWinPips, text.winsPips);
+    return mine
+      ? sideText(mode, view.winner, resultText.youWin, resultText.wins)
+      : winText(mode, view.winner);
   }
-  if (phase !== "playing") return "Get ready";
+  if (phase !== "playing") return text.getReady;
   if (view.turn === seat) {
-    if (isBot) return view.phase === "roll" ? "Bot is rolling" : "Bot is moving";
-    if (view.phase === "roll") return props.online === true ? "" : "Your roll";
-    return lifted ? "Tap a ringed spot" : `Play ${playList(view.remaining)}`;
+    if (isBot) return view.phase === "roll" ? text.botRolling : text.botMoving;
+    if (view.phase === "roll") return props.online === true ? "" : text.yourRoll;
+    return lifted ? text.tapSpot : playLine(view.remaining);
   }
-  if (view.roll?.blocked && view.roll.seat === seat) return "No legal move";
+  if (view.roll?.blocked && view.roll.seat === seat) return text.noMove;
   return props.online === true ? "" : turnText(mode, seat, view.turn);
 };
 
 const keyLabel = (view: BackgammonView, seat: Seat, spot: Spot): string => {
-  if (spot === "off") return "Bear off";
-  if (spot === "bar") return `Bar, ${view.bar[seat]} checkers`;
-  return `Point ${relOf(seat, spot) + 1}`;
+  if (spot === "off") return text.bearOff;
+  if (spot === "bar") return fill(text.bar, { count: view.bar[seat] });
+  return fill(text.point, { n: relOf(seat, spot) + 1 });
 };
 
 const total = (view: BackgammonView): { bar: number; off: number } => ({
@@ -133,7 +142,9 @@ export function BackgammonSeat(props: Props) {
               type="button"
               class="bg__key"
               data-testid={`bg-key-${seat}-${spot}`}
-              aria-label={`${input.selected === null ? "Pick up from" : "Move to"} ${keyLabel(view, seat, spot)}`}
+              aria-label={fill(input.selected === null ? text.pickUp : text.moveTo, {
+                spot: keyLabel(view, seat, spot),
+              })}
               style={{
                 left: `${box.x}px`,
                 top: `${box.y}px`,

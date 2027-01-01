@@ -1,11 +1,16 @@
 import type { TvFrame } from "@repo/duo-protocol/tv";
 import { bonusSubtotal, CLASSIC_SHEET } from "@web-games/two-player-core/games/10-dice-sheet";
 import { scoreCard } from "@web-games/two-player-core/games/79-ten-pin-bowling";
+import { ROOM_GAMES } from "@web-games/two-player-shared/catalog";
 import type { ComponentChildren } from "preact";
-import { lazy } from "preact/compat";
+import { text as sheetText } from "../../two-player-shared/src/games/10-dice-sheet/messages";
 import { rollMarks } from "../../two-player-shared/src/games/79-ten-pin-bowling/marks";
 import { colors, Board as Ludo, mark } from "../../two-player-shared/src/games/117-ludo/Board";
+import { fill } from "../../two-player-shared/src/i18n";
+import { plural } from "../../two-player-shared/src/i18n/format";
+import { lazy } from "../../two-player-shared/src/i18n/lazy";
 import { DieFace } from "../../two-player-shared/src/kits/card/DieFace";
+import { tvText } from "../../two-player-shared/src/messages/tv";
 import { Bowl } from "../../two-player-shared/src/online/party/contest/Bowl";
 import { Darts } from "../../two-player-shared/src/online/party/contest/Darts";
 import { Dice } from "../../two-player-shared/src/online/party/contest/Dice";
@@ -22,13 +27,6 @@ const Piles = lazy(() =>
 const Sketch = lazy(() => import("./Sketch").then((m) => ({ default: m.Sketch })));
 const Quiz = lazy(() => import("./Quiz").then((m) => ({ default: m.Quiz })));
 const Housie = lazy(() => import("./Housie").then((m) => ({ default: m.Housie })));
-const titles = {
-  "crazy-eights": "Crazy Eights",
-  ludo: "Ludo",
-  "dart-board": "Dart Board",
-  "ten-pin-bowling": "Ten Pin Bowling",
-  "dice-sheet": "Dice Sheet",
-};
 type Props = NonNullable<TvFrame["contest"]> & {
   frame: TvFrame;
   result: ComponentChildren;
@@ -36,7 +34,7 @@ type Props = NonNullable<TvFrame["contest"]> & {
 };
 export function Contest({ view: v, seq, frame: f, result, children }: Props) {
   const member = (seat: number) => f.members.find((p) => p.seat === seat);
-  const name = (seat: number) => member(seat)?.name ?? "Former player";
+  const name = (seat: number) => member(seat)?.name ?? tvText.formerPlayer;
   if (v.game === "sketch-guess")
     return (
       <Sketch view={v} name={name} seq={seq} result={result}>
@@ -86,9 +84,11 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
         ) : dice ? (
           <>
             <Dice view={v} seq={seq} tv />
-            <b class="tv-cut">{sheetSeat ? name(sheetSeat) + "’s sheet" : "Score sheet"}</b>
+            <b class="tv-cut">
+              {sheetSeat ? fill(tvText.sheetOf, { name: name(sheetSeat) }) : tvText.scoreSheet}
+            </b>
             <div class="tv-options">
-              {CLASSIC_SHEET.rows.map(({ name, score }, i) => {
+              {CLASSIC_SHEET.rows.map(({ key, score }, i) => {
                 const filled = active && "entries" in active ? active.entries[i] : undefined;
                 return (
                   <span
@@ -97,7 +97,8 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
                       v.choice?.seat === sheetSeat && v.choice.row === i && v.hand.rollsLeft === 3
                     }
                   >
-                    {name} <b>{filled ?? (v.hand.rollsLeft < 3 ? score(v.hand.values) : "–")}</b>
+                    {sheetText.rows[key as keyof typeof sheetText.rows]}{" "}
+                    <b>{filled ?? (v.hand.rollsLeft < 3 ? score(v.hand.values) : "–")}</b>
                   </span>
                 );
               })}
@@ -109,7 +110,7 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
       </div>
       <div class="tv-panel">
         <header>
-          <b>{titles[v.game]}</b>
+          <b>{ROOM_GAMES.find((g) => g.slug === v.game)?.name}</b>
           {children}
         </header>
         {result ? (
@@ -127,34 +128,37 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
           <div class="tv-current" data-rolled={v.game === "ludo" && !!v.last}>
             {v.game === "ludo" && <DieFace value={v.last?.die ?? 0} />}
             <b class="tv-cut">
-              {waiting ? "Waiting for " : ""}
-              {v.turn ? name(v.turn) : ""}
+              {waiting
+                ? fill(tvText.waitingFor, { name: v.turn ? name(v.turn) : "" })
+                : v.turn
+                  ? name(v.turn)
+                  : ""}
             </b>
-            <span>{waiting ? "Away" : detail(v)}</span>
+            <span>{waiting ? tvText.away : detail(v)}</span>
           </div>
         )}
         <div class="tv-cut">{recent(v, name)}</div>
         <div class="tv-board-label">
           {bowl ? (
             <>
-              <span>Player</span>
+              <span>{tvText.player}</span>
               {[1, 2, 3, 4].map((n) => (
-                <b>F{n}</b>
+                <b>{fill(tvText.frameHead, { n })}</b>
               ))}
-              <span>Total</span>
+              <span>{tvText.total}</span>
             </>
           ) : (
             <>
-              <span>Player</span>
-              {dice && <span>Bonus</span>}
+              <span>{tvText.player}</span>
+              {dice && <span>{tvText.bonus}</span>}
               <span>
                 {v.game === "crazy-eights"
-                  ? "Cards"
+                  ? tvText.cards
                   : v.game === "ludo"
-                    ? "Home"
+                    ? tvText.home
                     : dice
-                      ? "Total"
-                      : "Left"}
+                      ? tvText.total
+                      : tvText.toGo}
               </span>
             </>
           )}
@@ -194,14 +198,14 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
                   : bonusSubtotal(CLASSIC_SHEET, p.entries) + "/63"}
               </span>
             )}
-            {"left" in p && p.finish !== null && <span>Out · {p.finish}</span>}
+            {"left" in p && p.finish !== null && (
+              <span>{fill(tvText.out, { place: p.finish })}</span>
+            )}
             {"count" in p &&
               (p.value !== null ? (
-                <span>
-                  {p.value} {p.value === 1 ? "pt" : "pts"}
-                </span>
+                <span>{plural(tvText.pts, p.value)}</span>
               ) : p.count === 1 ? (
-                <span>Last card!</span>
+                <span>{tvText.lastCard}</span>
               ) : null)}
             <strong>{points(p)}</strong>
           </div>

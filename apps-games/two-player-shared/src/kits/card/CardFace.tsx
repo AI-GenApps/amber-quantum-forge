@@ -2,6 +2,7 @@ import { type PipCard, pipLabel } from "@web-games/two-player-core/kits/card";
 import { PALETTE } from "../../theme";
 import { SUIT_COLOURS, SuitGlyph } from "./SuitGlyph";
 import "./card.css";
+import { cardText } from "../messages/card";
 
 /** Drawing units of a card: 100 wide, 140 tall. */
 export const CARD_WIDTH = 100;
@@ -56,7 +57,7 @@ export function CardFace({ card, width, selected = false, disabled = false }: Ca
 }
 
 /** The back of a card: the pack's woven pattern in the seat colours. */
-export function CardBack({ width, label = "Face-down card" }: { width?: number; label?: string }) {
+export function CardBack({ width, label = cardText.faceDown }: { width?: number; label?: string }) {
   return (
     <svg
       class="card-face card-face--back"

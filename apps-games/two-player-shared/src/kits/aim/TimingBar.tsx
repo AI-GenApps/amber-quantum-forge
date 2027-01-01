@@ -4,6 +4,7 @@ import {
   type TimingResult,
   timingPosition,
 } from "@web-games/two-player-core/kits/aim";
+import { aimText } from "../messages/aim";
 import { INK, PAPER, TRACK, toneColour } from "./tone";
 
 export interface TimingBarProps {
@@ -33,7 +34,7 @@ export function TimingBar({ bar, tick, stoppedAt = null, hideZones = false }: Ti
       data-position={position.toFixed(3)}
       data-zone={result?.zone ?? "running"}
     >
-      <svg viewBox={`0 0 ${W} 18`} width="100%" role="img" aria-label="Timing bar">
+      <svg viewBox={`0 0 ${W} 18`} width="100%" role="img" aria-label={aimText.timing}>
         <rect x="0" y="4" width={W} height="10" rx="5" fill={TRACK} />
         {!hideZones && (
           <>
@@ -68,7 +69,11 @@ export function TimingBar({ bar, tick, stoppedAt = null, hideZones = false }: Ti
       </svg>
       {result && (
         <figcaption class="aim-meter__label" data-testid="timing-result">
-          {result.zone === "perfect" ? "Perfect!" : result.zone === "good" ? "Good" : "Missed"}
+          {result.zone === "perfect"
+            ? aimText.perfect
+            : result.zone === "good"
+              ? aimText.good
+              : aimText.missed}
         </figcaption>
       )}
     </figure>

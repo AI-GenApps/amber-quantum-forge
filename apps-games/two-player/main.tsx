@@ -9,12 +9,15 @@ import {
 } from "@web-games/kit";
 import { appGames } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { App } from "../two-player-shared/src/app";
 import { installSfx } from "../two-player-shared/src/feel";
+import { pickLanguage, ready, setLanguage } from "../two-player-shared/src/i18n";
+import { lazy } from "../two-player-shared/src/i18n/lazy";
 import { tvLink } from "../two-player-shared/src/online/tvLink";
 import { bootServices } from "../two-player-shared/src/shell/boot";
 import { startBrowser } from "../two-player-shared/src/shell/browser";
+import { appText } from "../two-player-shared/src/shell/messages/app";
 import { StatusView } from "../two-player-shared/src/shell/StatusView";
 import { installTheme, PALETTE } from "../two-player-shared/src/theme";
 
@@ -35,6 +38,7 @@ injectKitStyles();
 installTheme();
 
 if (location.pathname.replace(/\/$/, "") === "/tv") {
+  await setLanguage(pickLanguage());
   await import("./tv/start");
 } else {
   const lifecycle = createLifecycle();
@@ -62,6 +66,7 @@ if (location.pathname.replace(/\/$/, "") === "/tv") {
       sandbox,
       systemReducedMotion: () => systemPrefersReducedMotion(),
     });
+    await setLanguage(pickLanguage(services.settings.get().language));
     if (import.meta.env.VITE_DUO_GAMES) {
       let sync: import("./account/sync").Sync | undefined;
       try {
@@ -83,7 +88,7 @@ if (location.pathname.replace(/\/$/, "") === "/tv") {
         import("./account/Settings").then((m) => ({ default: m.PlayerSettings })),
       );
       services.ProfileSettings = () => (
-        <Suspense fallback={<StatusView inline label="Loading profile…" />}>
+        <Suspense fallback={<StatusView inline label={appText.loadingProfile} />}>
           <PlayerSettings sync={sync} />
         </Suspense>
       );
@@ -108,6 +113,7 @@ if (location.pathname.replace(/\/$/, "") === "/tv") {
     const Choose = tvCode
       ? (await import("../two-player-shared/src/online/party/ShowTv")).ChooseRoom
       : null;
+    await ready();
     render(
       <>
         <App services={services} />

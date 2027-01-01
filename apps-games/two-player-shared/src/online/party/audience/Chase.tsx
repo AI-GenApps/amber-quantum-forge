@@ -1,6 +1,8 @@
 import { CardArt, cardName } from "../../../games/1-card-chase/cardArt";
 import { laneCells, pawnPoint, ringCells } from "../../../games/1-card-chase/geometry";
+import { fill } from "../../../i18n";
 import { color, gold, ink, label, paper, seats, tile, token, type View } from "./art";
+import { boardText } from "./messages/board";
 
 export function chase(v: View<"card-chase">, names: string[]) {
   return (
@@ -62,11 +64,11 @@ export function chase(v: View<"card-chase">, names: string[]) {
           </g>
         );
       })}
-      {label(29, 19, "Deck · " + v.deckLeft, 5)}
+      {label(29, 19, fill(boardText.deck, { n: v.deckLeft }), 5)}
       <g transform="translate(19 22)">
         <CardArt card={null} width={20} testId="deck" />
       </g>
-      {label(81, 46, v.shown ? cardName(v.shown) : "Draw", 5, gold)}
+      {label(81, 46, v.shown ? cardName(v.shown) : boardText.draw, 5, gold)}
       <g transform="translate(70 49)">
         {v.shown && (
           <>
@@ -76,7 +78,7 @@ export function chase(v: View<"card-chase">, names: string[]) {
         )}
       </g>
       {v.shownBy && <g transform="translate(81 89) scale(.16)">{token(v.shownBy, 0, 0, 25)}</g>}
-      {label(29, 58, "Played", 4.4)}
+      {label(29, 58, boardText.played, 4.4)}
       {v.played.map((card, i) => (
         <g key={i} transform={`translate(${12 + i * 11} 60)`}>
           <rect width="10" height="8" rx="1" fill={paper} />

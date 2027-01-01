@@ -1,5 +1,6 @@
 import type { SpinnerView } from "@web-games/two-player-core/games/29-spinner-bowl";
 import { BOWL_RADIUS } from "@web-games/two-player-core/games/29-spinner-bowl";
+import { text } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 
@@ -59,9 +60,9 @@ export const labelOf = (
   phase: string,
   isBot: boolean,
 ): { text: string; tone: Tone } => {
-  if (view.winner === seat) return { text: "Still spinning!", tone: "won" };
-  if (view.winner === "draw") return { text: "Both fell", tone: "idle" };
-  if (view.winner !== null) return { text: "Over the rim", tone: "lost" };
-  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
-  return { text: isBot ? "Bot steers here" : "Drag to steer", tone: "idle" };
+  if (view.winner === seat) return { text: text.spinning, tone: "won" };
+  if (view.winner === "draw") return { text: text.bothFell, tone: "idle" };
+  if (view.winner !== null) return { text: text.overRim, tone: "lost" };
+  if (phase === "countdown") return { text: text.getReady, tone: "idle" };
+  return { text: isBot ? text.botSteers : text.drag, tone: "idle" };
 };

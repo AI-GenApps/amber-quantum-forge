@@ -21,6 +21,8 @@ import {
 import { usePullGesture } from "./usePull";
 import { useSnowFeel } from "./useSnowFeel";
 import "./snowFight.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /**
  * One seat of Snow Fight: the whole arena drawn upright with the seat's own thrower on the left. The
@@ -70,7 +72,11 @@ export function SnowSeat(props: SeatProps<SnowView, SnowAction>) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Snow arena, ${view.health[seat]} health here and ${view.health[rivalSeat]} for ${rivalName}`}
+        aria-label={fill(text.arena, {
+          own: view.health[seat],
+          rival: view.health[rivalSeat],
+          name: rivalName,
+        })}
       >
         <Backdrop id={seat} still={reducedMotion} />
         <Snow view={view} />

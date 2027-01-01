@@ -1,11 +1,14 @@
 import { Suspense } from "preact/compat";
+import { fill } from "../../i18n";
 import { Thumbnail } from "../../shell/GameTiles";
+import { seatText } from "../../shell/messages/seats";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
 import { FriendName } from "../names";
 import { paint } from "../paint";
 import { shapes, stageStyle } from "../shape";
-import { displayName } from "./lobby/data";
+import { displayName, lobbySeats } from "./lobby/data";
+import { partyText } from "./messages/party";
 import { useMenuBack } from "./Sheet";
 import { Spectator } from "./Spectator";
 import type { Session } from "./session";
@@ -27,10 +30,10 @@ export function Final({
   const { result, match, table } = final;
   const game = games.find((g) => g.slug === result.game);
   const r = s.savedRoom?.roster;
-  const data = s.savedRoom?.current;
+  const data = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const name = (id: string) => {
     const p = data?.players.find((m) => m.id === id);
-    return p ? displayName(p) : "Former player";
+    return p ? displayName(p) : partyText.formerPlayer;
   };
   const first = data?.players.find((m) => m.id === result.playerIds[0]);
   const rival = result.playerIds.find((id) => id !== r?.you);
@@ -49,9 +52,9 @@ export function Final({
         <h1 aria-live="polite">
           {result.winnerId
             ? result.winnerId === r?.you
-              ? "You win"
-              : name(result.winnerId) + " wins"
-            : "Draw"}
+              ? partyText.youWin
+              : fill(partyText.nameWins, { name: name(result.winnerId) })
+            : seatText.draw}
         </h1>
       </div>
       <main
@@ -71,7 +74,7 @@ export function Final({
           ) : (
             <>
               {game && <Thumbnail game={game} eager />}
-              <strong>{result.playerIds.map(name).join(" vs ")}</strong>
+              <strong>{result.playerIds.map(name).join(partyText.versus)}</strong>
             </>
           )}
         </FriendName.Provider>
@@ -79,11 +82,15 @@ export function Final({
       <div class="room-finish">
         {next && next.length === 2 && (
           <strong>
-            Up next · {next.map((id) => (id === r?.you ? "You" : name(id))).join(" vs ")}
+            {fill(partyText.upNext, {
+              names: next
+                .map((id) => (id === r?.you ? partyText.you : name(id)))
+                .join(partyText.versus),
+            })}
           </strong>
         )}
         <button type="button" class="duo-button duo-button--primary" onClick={close}>
-          Room lobby
+          {partyText.roomLobby}
         </button>
       </div>
     </section>

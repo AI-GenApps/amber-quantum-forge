@@ -1,7 +1,8 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { Exchange } from "@web-games/two-player-core/games/2-mystery-faces";
-import { QUESTION_COUNT, QUESTION_LABELS } from "@web-games/two-player-core/games/97-animal-quiz";
+import { QUESTION_COUNT } from "@web-games/two-player-core/games/97-animal-quiz";
 import { type AqLayout, sheetOrigin } from "./layout";
+import { text } from "./messages";
 
 export interface QuestionSheetProps {
   layout: AqLayout;
@@ -18,14 +19,14 @@ export function QuestionSheet({ layout, seat, asked, onAsk, onBack }: QuestionSh
   return (
     <div class="aq-sheet" data-testid={`aq-sheet-${seat}`}>
       <div class="aq-sheet__head" style={{ height: `${layout.sheetHeadH}px` }}>
-        <p class="aq-sheet__title">Ask about their animal</p>
+        <p class="aq-sheet__title">{text.askAbout}</p>
         <button
           type="button"
           class="duo-button aq-back"
           data-testid={`aq-back-${seat}`}
           onClick={onBack}
         >
-          Back
+          {text.back}
         </button>
       </div>
       {Array.from({ length: QUESTION_COUNT }, (_, index) => {
@@ -48,8 +49,8 @@ export function QuestionSheet({ layout, seat, asked, onAsk, onBack }: QuestionSh
             }}
             onClick={() => onAsk(index)}
           >
-            <span class="aq-q__text">{QUESTION_LABELS[index]}</span>
-            {used ? <span class="aq-q__answer">{answer ? "Yes" : "No"}</span> : null}
+            <span class="aq-q__text">{text.questions[index]}</span>
+            {used ? <span class="aq-q__answer">{answer ? text.yes : text.no}</span> : null}
           </button>
         );
       })}

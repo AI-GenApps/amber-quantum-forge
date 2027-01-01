@@ -1,3 +1,4 @@
+import { text } from "./messages";
 export interface BellProps {
   seat: string;
   ready: boolean;
@@ -14,7 +15,7 @@ export function Bell({ seat, ready, rung, shake, onRing }: BellProps) {
       class={`tm-bell${ready ? " tm-bell--ready" : ""}${rung ? " tm-bell--rung" : ""}${shake ? " tm-bell--shake" : ""}`}
       data-testid={`tm-bell-${seat}`}
       data-state={rung ? "rung" : ready ? "ready" : "idle"}
-      aria-label={rung ? "Bell rung" : "Ring the bell"}
+      aria-label={rung ? text.rung : text.ring}
       disabled={!ready}
       onClick={onRing}
     >

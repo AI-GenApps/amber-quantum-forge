@@ -113,10 +113,14 @@ import {
   findGame,
   loadGame,
 } from "../../two-player-shared/src/catalog";
+import { blurbText } from "../../two-player-shared/src/catalog/blurbs";
+import { RULES } from "../../two-player-shared/src/catalog/rules";
 import { SANDBOX_ENTRIES } from "../../two-player-shared/src/shell/sandbox";
 import { game } from "./helpers";
 
 afterEach(() => clearGameCache());
+
+const rulesOf = (id: number) => RULES[CATALOG.find((g) => g.id === id)?.slug ?? ""];
 
 describe("catalog", () => {
   it("lists the games of batches 1 to 11, sorted by number", () => {
@@ -144,9 +148,10 @@ describe("catalog", () => {
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
     expect(new Set(CATALOG.map((g) => g.id)).size).toBe(CATALOG.length);
     expect(new Set(CATALOG.map((g) => g.slug)).size).toBe(CATALOG.length);
+    const blurbs: Record<string, string> = blurbText;
     for (const entry of CATALOG) {
-      expect(entry.blurb.length, entry.slug).toBeGreaterThan(8);
-      expect(entry.rules.length, entry.slug).toBeGreaterThan(40);
+      expect(blurbs[entry.slug]?.length, entry.slug).toBeGreaterThan(8);
+      expect(RULES[entry.slug]?.length, entry.slug).toBeGreaterThan(40);
     }
   });
 
@@ -403,7 +408,7 @@ describe("catalog", () => {
       expect(entry.minTouchPoints, entry.slug).toBe(entry.id === 105 ? 4 : 2);
     }
     const cash = CATALOG.find((g) => g.id === 105);
-    expect(cash?.rules).toContain("4 touch points");
+    expect(RULES[cash?.slug ?? ""]).toContain("4 touch points");
   });
 
   it("registers the ten reaction games of batch 5 with the touch points the rules need", () => {
@@ -415,7 +420,7 @@ describe("catalog", () => {
       expect(entry.minTouchPoints, entry.slug).toBe(entry.id === 57 || entry.id === 69 ? 4 : 2);
     }
     const wheelieEntry = CATALOG.find((g) => g.id === 69);
-    expect(wheelieEntry?.rules).toContain("4 touch points");
+    expect(RULES[wheelieEntry?.slug ?? ""]).toContain("4 touch points");
   });
 
   it("registers the ten games of batch 6 with the touch points the rules need", () => {
@@ -449,7 +454,7 @@ describe("catalog", () => {
       109: 4,
     });
     for (const entry of batch6) expect(entry.hasBot, entry.slug).toBe(true);
-    expect(CATALOG.find((g) => g.id === 109)?.rules).toContain("4 touch points");
+    expect(rulesOf(109)).toContain("4 touch points");
   });
 
   it("registers the ten aim-and-shoot games of batch 7 under the Aim tab with the touch points the rules need", () => {
@@ -461,7 +466,7 @@ describe("catalog", () => {
       // One finger on a seat's own turn; Rocket Barrage has both seats firing at the same moment.
       expect(entry.minTouchPoints, entry.slug).toBe(entry.id === 49 ? 2 : 1);
     }
-    expect(CATALOG.find((g) => g.id === 49)?.rules).toContain("2 touch points");
+    expect(RULES["rocket-barrage"]).toContain("2 touch points");
     expect(filterCatalog(CATALOG, "AS")).toHaveLength(18);
   });
 
@@ -473,7 +478,7 @@ describe("catalog", () => {
       expect(entry.hasBot, entry.slug).toBe(true);
       // Both seats act at the same moment in every one of them.
       expect(entry.minTouchPoints, entry.slug).toBe(2);
-      expect(entry.rules, entry.slug).toContain("2 touch points");
+      expect(RULES[entry.slug], entry.slug).toContain("2 touch points");
     }
   });
 
@@ -499,7 +504,7 @@ describe("catalog", () => {
       104: 2,
       111: 2,
     });
-    expect(CATALOG.find((g) => g.id === 40)?.rules).toContain("4 touch points");
+    expect(rulesOf(40)).toContain("4 touch points");
     expect(filterCatalog(CATALOG, "RP")).toHaveLength(32);
   });
 
@@ -536,13 +541,13 @@ describe("catalog", () => {
       98: 4,
       39: 2,
     });
-    expect(CATALOG.find((g) => g.id === 106)?.rules).toContain("4 touch points");
-    expect(CATALOG.find((g) => g.id === 98)?.rules).toContain("4 touch points");
+    expect(rulesOf(106)).toContain("4 touch points");
+    expect(rulesOf(98)).toContain("4 touch points");
     for (const id of [27, 108, 112, 113, 62, 66, 39]) {
-      expect(CATALOG.find((g) => g.id === id)?.rules, String(id)).toContain("2 touch points");
+      expect(rulesOf(id), String(id)).toContain("2 touch points");
     }
     for (const id of [36, 86]) {
-      expect(CATALOG.find((g) => g.id === id)?.rules, String(id)).toContain("one touch point");
+      expect(rulesOf(id), String(id)).toContain("one touch point");
     }
     expect(filterCatalog(CATALOG, "AS").map((g) => g.id)).toEqual(
       expect.arrayContaining([27, 36, 86]),

@@ -1,5 +1,8 @@
 import type { HoleResult, PuttView } from "@web-games/two-player-core/games/8-putt-shot";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
 import { VIEW_W } from "./frame";
+import { text } from "./messages";
 import type { PuttSkin } from "./skin";
 
 const SEAT_VAR = { p1: "var(--duo-red, #ff6b57)", p2: "var(--duo-blue, #4f9dff)" } as const;
@@ -9,13 +12,11 @@ const rowText = (skin: PuttSkin, result: HoleResult, seat: "p1" | "p2"): string 
   const points = result.points[seat];
   switch (skin.config.scoring) {
     case "strokes":
-      return `${result.strokes[seat]} ${result.strokes[seat] === 1 ? "stroke" : "strokes"}`;
+      return plural(text.strokes, result.strokes[seat]);
     case "hole-points":
-      return `${result.strokes[seat]} ${result.strokes[seat] === 1 ? "stroke" : "strokes"}${points > 0 ? `  +${points}` : ""}`;
+      return `${plural(text.strokes, result.strokes[seat])}${points > 0 ? `  +${points}` : ""}`;
     default:
-      return result.holed[seat]
-        ? `${tries} ${tries === 1 ? "kick" : "kicks"}  +${points}`
-        : "not holed";
+      return result.holed[seat] ? `${plural(text.kicks, tries)}  +${points}` : text.notHoled;
   }
 };
 
@@ -40,7 +41,7 @@ export function HoleCard({
     <g data-testid="hole-card" data-hole={view.history.length}>
       <rect x="50" y="116" width={VIEW_W - 100} height="130" rx="18" class="pt-card" />
       <text x={VIEW_W / 2} y="148" text-anchor="middle" class="pt-card__title">
-        {`Hole ${view.history.length} done`}
+        {fill(text.cardTitle, { n: view.history.length })}
       </text>
       {rows.map(([seat, label], i) => (
         <g key={seat} data-testid={`card-${seat}`}>

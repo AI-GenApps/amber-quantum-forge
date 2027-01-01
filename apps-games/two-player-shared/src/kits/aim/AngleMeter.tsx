@@ -4,6 +4,8 @@ import {
   angleToDirection,
   DEFAULT_AIM_LIMITS,
 } from "@web-games/two-player-core/kits/aim";
+import { fill } from "../../i18n";
+import { aimText } from "../messages/aim";
 import { type AimTone, TRACK, toneColour } from "./tone";
 
 export interface AngleMeterProps {
@@ -34,7 +36,12 @@ export function AngleMeter({
   const needle = arcPoint(angle, R - 4);
   return (
     <figure class="aim-meter aim-meter--angle" data-testid="angle-meter" data-angle={angle}>
-      <svg viewBox="0 0 120 62" width="100%" role="img" aria-label={`Angle ${angleLabel(angle)}`}>
+      <svg
+        viewBox="0 0 120 62"
+        width="100%"
+        role="img"
+        aria-label={fill(aimText.angleAt, { angle: angleLabel(angle) })}
+      >
         <path
           d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`}
           fill="none"
@@ -63,7 +70,7 @@ export function AngleMeter({
         <circle cx={CX} cy={CY} r="4" fill={colour} />
       </svg>
       <figcaption class="aim-meter__label">
-        Angle <strong data-testid="angle-value">{angleLabel(angle)}</strong>
+        {aimText.angle} <strong data-testid="angle-value">{angleLabel(angle)}</strong>
       </figcaption>
     </figure>
   );

@@ -1,17 +1,19 @@
 import type { Card } from "@web-games/two-player-core/games/1-card-chase";
+import { fill } from "../../i18n";
 import { PALETTE } from "../../theme";
+import { text } from "./messages";
 
 /** What a card says, in words, for the screen reader and the status line. */
 export const cardName = (card: Card): string => {
   switch (card.kind) {
     case "step":
-      return `Forward ${card.steps}`;
+      return fill(text.forward, { n: card.steps });
     case "back":
-      return "Back 3";
+      return text.back;
     case "swap":
-      return "Swap";
+      return text.swap;
     case "launch":
-      return "Launch";
+      return text.launch;
   }
 };
 
@@ -19,15 +21,14 @@ export const cardName = (card: Card): string => {
 export const cardHint = (card: Card): string => {
   switch (card.kind) {
     case "step":
-      return card.steps <= 2
-        ? `Move a pawn ${card.steps}, or launch one${card.steps === 2 ? ". Draw again after" : ""}`
-        : `Move a pawn ${card.steps}`;
+      if (card.steps > 2) return fill(text.move, { n: card.steps });
+      return fill(card.steps === 2 ? text.moveOrLaunchAgain : text.moveOrLaunch, { n: card.steps });
     case "back":
-      return "Send a pawn back 3 squares";
+      return text.backHint;
     case "swap":
-      return "Swap one of your pawns with an opposing pawn";
+      return text.swapHint;
     case "launch":
-      return "Launch a pawn from your dish";
+      return text.launchHint;
   }
 };
 
@@ -78,7 +79,7 @@ export function CardArt({ card, width, testId }: CardArtProps) {
       width={width}
       height={height}
       role="img"
-      aria-label={card === null ? "Face-down deck" : `Card ${cardName(card)}`}
+      aria-label={card === null ? text.deck : fill(text.card, { name: cardName(card) })}
       data-testid={testId}
       data-card={card === null ? "back" : cardName(card)}
     >

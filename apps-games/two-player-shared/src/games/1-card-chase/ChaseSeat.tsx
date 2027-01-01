@@ -2,12 +2,15 @@ import type { ChaseAction, ChaseView } from "@web-games/two-player-core/games/1-
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { TurnPrompt } from "../../layout";
-import { opponentName, sidePossessive, sideSays, turnText } from "../../shell/seats";
+import { opponentName, turnText } from "../../shell/seats";
 import { ChaseBoard } from "./ChaseBoard";
 import { cardHint, cardName } from "./cardArt";
 import { BOARD } from "./geometry";
 import { useChaseTurn } from "./useChaseTurn";
 import "./cardChase.css";
+import { fill } from "../../i18n";
+import { sideName, sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const STATUS_HEIGHT = 32;
 
@@ -24,13 +27,13 @@ const statusLine = (
   mode: SeatProps["mode"],
 ): string => {
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Drawn race";
-    return `${sideSays(mode, view.winner, "win", "wins")} the race`;
+    if (view.winner === "draw") return text.drawnRace;
+    return sideText(mode, view.winner, text.youWinRace, text.winsRace);
   }
-  if (phase !== "playing") return "Get ready";
-  if (view.turn !== seat) return isBot ? "Bot is thinking" : turnText(mode, seat, view.turn);
-  if (view.phase === "draw") return view.extra ? "Draw again" : "Tap the deck";
-  return view.shown ? cardHint(view.shown) : "Tap the deck";
+  if (phase !== "playing") return text.getReady;
+  if (view.turn !== seat) return isBot ? text.botThinking : turnText(mode, seat, view.turn);
+  if (view.phase === "draw") return view.extra ? text.drawAgain : text.tapDeck;
+  return view.shown ? cardHint(view.shown) : text.tapDeck;
 };
 
 /** One seat's copy of the board, upright for this player; the shell turns the top copy. */
@@ -64,7 +67,7 @@ export function ChaseSeat({
     else feel.emit("tap", at);
   }, [seat, view.last, feel, side, size.width]);
 
-  const text = statusLine(view, seat, phase, isBot, mode);
+  const status = statusLine(view, seat, phase, isBot, mode);
   return (
     <div
       class={`cc${reducedMotion ? " cc--still" : ""}${view.turn === seat ? "" : " cc--wait"}`}
@@ -79,21 +82,21 @@ export function ChaseSeat({
         data-testid={`cc-status-${seat}`}
         data-active={turn.mine ? "true" : "false"}
       >
-        {text}
+        {status}
       </TurnPrompt>
       <ChaseBoard
         seat={seat}
         view={view}
         turn={turn}
         side={side}
-        mineName={sidePossessive(mode, seat)}
+        mineName={sideName(mode, seat)}
         opponent={opponentName(mode, seat)}
         onDeck={() => {
           if (turn.tapDeck()) feel.emit("tap");
         }}
       />
       <p class="cc-sr" aria-live="polite">
-        {view.shown ? `Card ${cardName(view.shown)}` : ""}
+        {view.shown ? fill(text.card, { name: cardName(view.shown) }) : ""}
       </p>
     </div>
   );

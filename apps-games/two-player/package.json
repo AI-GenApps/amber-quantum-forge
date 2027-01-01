@@ -14,6 +14,7 @@
     "e2e:pilot": "playwright test -c online.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
+    "english": "bun scripts/english.ts",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "cap:sync": "vite build && cap sync",

@@ -8,9 +8,12 @@ import { useEffect, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { type CellHighlight, GridBoard } from "../../kits/grid";
 import { TurnPrompt } from "../../layout";
-import { seatName, sideSays, turnText } from "../../shell/seats";
+import { seatName, turnText } from "../../shell/seats";
 import { MarkGlyph } from "./MarkGlyph";
 import "./ticTacToe.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 export type TicTacToeView = GridView<TicTacToeState>;
 
@@ -31,12 +34,12 @@ const statusText = (
   mode: SeatProps["mode"],
 ): string => {
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Draw round";
-    return `${sideSays(mode, view.winner, "win", "wins")} the round`;
+    if (view.winner === "draw") return text.drawRound;
+    return sideText(mode, view.winner, text.youWinRound, text.winsRound);
   }
-  if (phase !== "playing") return "Get ready";
-  if (view.turn === seat && isBot) return "Bot is thinking";
-  if (isBot) return "Bot waits";
+  if (phase !== "playing") return text.getReady;
+  if (view.turn === seat && isBot) return text.botThinking;
+  if (isBot) return text.botWaits;
   return turnText(mode, seat, view.turn);
 };
 
@@ -84,7 +87,7 @@ export function TicTacToeSeat({
     at: { x: cell % BOARD_SIZE, y: Math.floor(cell / BOARD_SIZE) },
     kind: "win",
   }));
-  const text = statusText(seat, view, phase, isBot, mode);
+  const status = statusText(seat, view, phase, isBot, mode);
 
   return (
     <div
@@ -101,7 +104,7 @@ export function TicTacToeSeat({
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <MarkGlyph seat={seat} />
         </svg>
-        {text}
+        {status}
       </TurnPrompt>
       <div
         class={`ttt-board${mine ? "" : " ttt-board--waiting"}`}
@@ -110,14 +113,17 @@ export function TicTacToeSeat({
         <GridBoard
           board={view.board}
           testId={`board-${seat}`}
-          label={`Tic Tac Toe board, ${seatName(seat)} seat`}
+          label={fill(text.board, { name: seatName(seat) })}
           checker={false}
           disabled={!mine}
           tappable="all"
           onCellTap={onCellTap}
           highlights={win}
           cellLabel={(mark, at) =>
-            `Row ${at.y + 1}, column ${at.x + 1}, ${mark === null ? "empty" : mark === "p1" ? "cross" : "ring"}`
+            fill(mark === null ? text.empty : mark === "p1" ? text.cross : text.ring, {
+              row: at.y + 1,
+              column: at.x + 1,
+            })
           }
           renderCell={(mark, at) => {
             if (mark === null) return null;

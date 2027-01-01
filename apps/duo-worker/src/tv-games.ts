@@ -1,5 +1,5 @@
 import type { SavedCommand } from "@repo/duo-protocol/saved-party";
-import { publicFeed, type TvFrame } from "@repo/duo-protocol/tv";
+import { pokerHands, publicFeed, type TvFrame } from "@repo/duo-protocol/tv";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { best } from "@web-games/two-player-core/games/116-poker";
 import type { Saved } from "./saved-state";
@@ -22,10 +22,14 @@ export function publicPoker(t?: Round): TvFrame["poker"] {
       last: p.folded ? "Fold" : (labels.find((label) => label === p.last) ?? ""),
       reveal:
         show && !p.folded
-          ? { pair: [p.cards[0]!, p.cards[1]!], label: best([...board, ...p.cards]).label! }
+          ? { pair: [p.cards[0]!, p.cards[1]!], label: handCode(p.cards, board) }
           : undefined,
     })),
   };
+}
+function handCode(cards: number[], board: number[]) {
+  const { label } = best([...board, ...cards]);
+  return pokerHands.find((hand) => hand === label)!;
 }
 const labels = ["SB", "BB", "Bet", "Raise", "Call", "Check", "All in"] as const;
 

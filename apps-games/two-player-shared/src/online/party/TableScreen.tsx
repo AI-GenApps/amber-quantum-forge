@@ -1,11 +1,16 @@
 import { players } from "@repo/duo-protocol/party";
 import type { TableView } from "@repo/duo-protocol/table";
-import { lazy, Suspense } from "preact/compat";
+import { Suspense } from "preact/compat";
 import { useEffect, useState } from "preact/hooks";
 import type { GameModule } from "../../catalog";
+import { fill } from "../../i18n";
+import { lazy } from "../../i18n/lazy";
 import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
 import { Board } from "../Board";
+import { seatWords } from "../messages/seats";
+import { partyText } from "./messages/party";
+import { tableText } from "./messages/table";
 import type { Session } from "./session";
 import "./table.css";
 
@@ -54,12 +59,14 @@ export function TableScreen({
   const seat = s.me?.seat;
   const name = (n: number) => {
     const profile = s.group.summary.cards.find((c) => c.seat === n)?.profile;
-    return profile?.name && profile.name !== "Player" ? profile.name : players[n - 1];
+    return profile?.name && profile.name !== "Player"
+      ? profile.name
+      : `${players[n - 1]?.[0]} ${seatWords.names[n - 1]}`;
   };
   const v = t.view;
   if ("game" in v)
     return (
-      <Suspense fallback={<p>Loading game…</p>}>
+      <Suspense fallback={<p>{partyText.loadingGame}</p>}>
         <ContestScreen key={s.roster?.generation} session={s} view={v} seq={t.seq} />
       </Suspense>
     );
@@ -70,20 +77,30 @@ export function TableScreen({
       {import.meta.env.VITE_DUO_MOBILE !== "true" && "board" in v && "pot" in v ? (
         <div class="holdem">
           <div class="pot">
-            <strong>Pot · {v.pot}</strong>
-            <div>{v.board.length ? <Cards cards={v.board} /> : "Before the flop"}</div>
+            <strong>{fill(tableText.pot, { n: v.pot })}</strong>
+            <div>{v.board.length ? <Cards cards={v.board} /> : tableText.beforeFlop}</div>
           </div>
           <div class="bets">
             {v.players.map((p) => (
               <div key={p.seat} class="bet-row" data-turn={p.seat === t.turn}>
                 <span>
-                  {p.seat === seat ? "You" : name(p.seat)}
+                  {p.seat === seat ? partyText.you : name(p.seat)}
                   <small>
-                    {p.chips} chips ·{" "}
-                    {p.folded ? "Folded" : p.won ? "Won " + p.won : "In " + p.paid}
+                    {fill(tableText.chips, {
+                      count: p.chips,
+                      state: p.folded
+                        ? tableText.folded
+                        : p.won
+                          ? fill(tableText.won, { n: p.won })
+                          : fill(tableText.paid, { n: p.paid }),
+                    })}
                   </small>
                 </span>
-                {p.cards.length ? <Cards cards={p.cards} /> : <span title="Hidden cards">◆ ◆</span>}
+                {p.cards.length ? (
+                  <Cards cards={p.cards} />
+                ) : (
+                  <span title={tableText.hidden}>◆ ◆</span>
+                )}
               </div>
             ))}
           </div>
@@ -91,28 +108,28 @@ export function TableScreen({
             <div class="bet-actions" inert={s.retrying || !!s.error}>
               <div class="party-row">
                 <button type="button" class="duo-button" onClick={() => s.move("fold")}>
-                  Fold
+                  {tableText.fold}
                 </button>
                 <button
                   type="button"
                   class="duo-button duo-button--primary"
                   onClick={() => s.move("call")}
                 >
-                  {bet.call ? "Call " + bet.call : "Check"}
+                  {bet.call ? fill(tableText.call, { n: bet.call }) : tableText.check}
                 </button>
               </div>
               {bet.canRaise && (
                 <div class="party-row">
                   <input
                     type="range"
-                    aria-label="Raise amount"
+                    aria-label={tableText.amount}
                     min={bet.min}
                     max={bet.max}
                     value={chips}
                     onInput={(e) => raise(e.currentTarget.valueAsNumber)}
                   />
                   <button type="button" class="duo-button" onClick={() => s.move(chips)}>
-                    Raise to {chips}
+                    {fill(tableText.raiseTo, { n: chips })}
                   </button>
                 </div>
               )}
@@ -120,7 +137,7 @@ export function TableScreen({
           )}
         </div>
       ) : failed ? (
-        <p role="alert">Couldn’t load the board. Reload to reconnect.</p>
+        <p role="alert">{partyText.loadFailed}</p>
       ) : module ? (
         <Board
           frozen={s.retrying || !!s.error || s.roster?.phase !== "playing"}
@@ -157,7 +174,7 @@ export function TableScreen({
           }}
         />
       ) : (
-        <StatusView label="Loading board" detail="Syncing match state…" />
+        <StatusView label={partyText.loadingBoard} detail={partyText.syncing} />
       )}
     </>
   );

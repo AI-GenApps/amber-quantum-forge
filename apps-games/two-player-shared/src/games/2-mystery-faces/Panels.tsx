@@ -1,20 +1,22 @@
 import type { DeductionView, Exchange } from "@web-games/two-player-core/games/2-mystery-faces";
-import { FACES, positionLabel, QUESTIONS } from "@web-games/two-player-core/games/2-mystery-faces";
+import { FACES, positionLabel } from "@web-games/two-player-core/games/2-mystery-faces";
+import { fill } from "../../i18n";
 import { FaceArt } from "./FaceArt";
+import { text } from "./messages";
 
 /** The half that must show nothing while the rival plays: no grid, no face, no answer. */
 export function Cover({ seat, name }: { seat: string; name: string }) {
   return (
     <div class="mf-cover" data-testid={`mf-cover-${seat}`}>
-      <p class="mf-cover__big">Look away</p>
-      <p class="mf-cover__small">{name} is playing</p>
+      <p class="mf-cover__big">{text.lookAway}</p>
+      <p class="mf-cover__small">{fill(text.playing, { name })}</p>
     </div>
   );
 }
 
 const botLine = (view: DeductionView): string => {
-  if (view.phase === "pick") return "Bot is choosing a face";
-  return view.phase === "answered" ? "Bot is reading its answer" : "Bot is asking";
+  if (view.phase === "pick") return text.botChoosing;
+  return view.phase === "answered" ? text.botReading : text.botAsking;
 };
 
 /** The bot's half: no cards, only how the bot is doing. */
@@ -25,7 +27,7 @@ export function BotPanel({ seat, view }: { seat: string; view: DeductionView }) 
         {botLine(view)}
       </p>
       <p class="mf-cover__small" data-testid={`mf-bot-count-${seat}`}>
-        Questions asked: {view.asked.length}
+        {fill(text.asked, { count: view.asked.length })}
       </p>
     </div>
   );
@@ -59,13 +61,13 @@ export function Answer({ exchange, seat }: { exchange: Exchange; seat: string })
           />
         )}
       </svg>
-      <span>{exchange.answer ? "Yes" : "No"}</span>
+      <span>{exchange.answer ? text.yes : text.no}</span>
     </div>
   );
 }
 
 export const questionLabel = (exchange: Exchange | undefined): string =>
-  exchange === undefined ? "" : (QUESTIONS[exchange.question]?.label ?? "");
+  exchange === undefined ? "" : (text.questions[exchange.question] ?? "");
 
 interface RevealProps {
   seat: string;
@@ -86,10 +88,10 @@ export function Reveal({ seat, view, names }: RevealProps) {
           face={face}
           index={id}
           size={96}
-          title={`${name}'s face, card ${positionLabel(view.layout.indexOf(id))}`}
+          title={fill(text.faceOf, { name, card: positionLabel(view.layout.indexOf(id)) })}
         />
         <figcaption>
-          {name}: {positionLabel(view.layout.indexOf(id))}
+          {fill(text.revealed, { name, card: positionLabel(view.layout.indexOf(id)) })}
         </figcaption>
       </figure>
     ) : null;

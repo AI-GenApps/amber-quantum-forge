@@ -9,12 +9,16 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { WindGauge } from "../../kits/aim";
 import { TurnPrompt } from "../../layout";
-import { opponentName, sideSays } from "../../shell/seats";
+import { otherSeat, subjectName } from "../../shell/seats";
 import { Arena } from "./Arena";
 import { ARENA_VIEW } from "./geometry";
 import { ShotBars } from "./ShotBars";
 import { placeInSeat } from "./seatPlace";
 import "./cannon.css";
+import { fill } from "../../i18n";
+import { seatText } from "../../shell/messages/seats";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 const STOP: CannonAction = { type: "stop" };
 
@@ -25,22 +29,26 @@ const statusText = (
   isBot: boolean,
   mode: SeatProps["mode"],
 ): string => {
-  if (!playing && view.stage !== "over") return "Get ready";
+  if (!playing && view.stage !== "over") return text.getReady;
   if (view.stage === "over") {
-    if (view.winner === null) return "Out of shells: a draw";
+    if (view.winner === null) return text.outOfShells;
     return view.winner === view.you
-      ? "Direct hit!"
-      : `${sideSays(mode, view.you, "were", "was")} hit`;
+      ? text.directHit
+      : sideText(mode, view.you, text.youWereHit, text.wasHit);
   }
   if (view.stage === "beat" && view.last) {
-    if (!view.last.byYou) return `${opponentName(mode, view.you)} missed`;
-    if (view.last.end === "out") return "Out of the arena";
-    return view.last.landing.x < view.rival.x ? "Too short" : "Too long";
+    if (!view.last.byYou)
+      return fill(text.missed, { name: subjectName(mode, otherSeat(view.you)) });
+    if (view.last.end === "out") return text.outOfArena;
+    return view.last.landing.x < view.rival.x ? text.tooShort : text.tooLong;
   }
-  if (view.stage === "flight") return view.yourTurn ? "Shell away" : "Incoming";
-  if (!view.yourTurn) return isBot ? "Bot is aiming" : `${opponentName(mode, view.you)} is aiming`;
-  if (isBot) return "Bot is aiming";
-  return view.stage === "angle" ? "Stop the angle" : "Stop the power";
+  if (view.stage === "flight") return view.yourTurn ? text.shellAway : text.incoming;
+  if (!view.yourTurn)
+    return isBot
+      ? text.botAiming
+      : fill(seatText.aiming, { name: subjectName(mode, otherSeat(view.you)) });
+  if (isBot) return text.botAiming;
+  return view.stage === "angle" ? text.stopAngle : text.stopPower;
 };
 
 /** One seat of Cliff Cannons: the arena, the wind, the two bars and a big Stop button. */
@@ -113,13 +121,13 @@ export function CannonSeat({
 
   const hint = live
     ? view.stage === "power"
-      ? "locks the power and fires"
+      ? text.locksPower
       : view.stage === "angle"
-        ? "locks the angle"
-        : "shell in flight"
+        ? text.locksAngle
+        : text.inFlight
     : isBot
-      ? "bot plays this side"
-      : "wait for your turn";
+      ? text.botSide
+      : text.waitTurn;
   return (
     <div
       class={`cd-seat cd-seat--${seat}${live ? " cd-seat--live" : ""}`}
@@ -152,7 +160,7 @@ export function CannonSeat({
         disabled={!live}
         onClick={stop}
       >
-        <span class="cd-stop__word">{isBot ? "Bot" : "Stop"}</span>
+        <span class="cd-stop__word">{isBot ? text.bot : text.stop}</span>
         {!online || live ? <span class="cd-stop__hint">{hint}</span> : null}
       </button>
     </div>

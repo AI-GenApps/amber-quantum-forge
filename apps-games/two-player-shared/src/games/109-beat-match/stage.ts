@@ -6,7 +6,10 @@ import {
   type Lane,
   SCROLL_TICKS,
 } from "@web-games/two-player-core/games/109-beat-match";
-import { opponentName, sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { opponentName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 /** Height of the band at the top of the seat that holds the score and the song bar. */
 const HUD_HEIGHT = 46;
@@ -79,15 +82,6 @@ export const padTone = (locked: number, flash: Flash | null, tick: number): PadT
   return BAD.has(flash.judgement) ? "bad" : "good";
 };
 
-const WORDS: Readonly<Record<Judgement, string>> = {
-  perfect: "Perfect",
-  good: "Good",
-  early: "Early",
-  late: "Late",
-  miss: "Miss",
-  wrong: "Wrong pad",
-};
-
 export interface Word {
   readonly judgement: Judgement;
   readonly lane: Lane;
@@ -104,7 +98,11 @@ export const latestWord = (view: BeatView): Word | null => {
   if (!best || view.tick - best.flash.tick >= WORD_TICKS || view.tick < best.flash.tick) {
     return null;
   }
-  return { judgement: best.flash.judgement, lane: best.lane, text: WORDS[best.flash.judgement] };
+  return {
+    judgement: best.flash.judgement,
+    lane: best.lane,
+    text: messageText.words[best.flash.judgement],
+  };
 };
 
 /** Fraction of the song played, 0 to 1. */
@@ -120,14 +118,14 @@ export const beatLabel = (
   seat: BeatSide,
 ): string => {
   if (view.result !== null) {
-    if (view.result === "draw") return "Dead heat";
+    if (view.result === "draw") return playText.deadHeat;
     return view.result === view.you
-      ? sideSays(mode, seat, "have the beat", "has the beat")
-      : `${opponentName(mode, seat)} has the beat`;
+      ? sideText(mode, seat, messageText.youBeat, messageText.beat)
+      : fill(messageText.beat, { name: opponentName(mode, seat) });
   }
-  if (isBot) return "Bot plays here";
-  if (countdown || view.tick < 60) return "Tap the pads on the beat";
-  return view.streak >= 3 ? `${view.streak} perfect in a row` : "Tap on the beat";
+  if (isBot) return playText.botPlays;
+  if (countdown || view.tick < 60) return messageText.tapPads;
+  return view.streak >= 3 ? fill(messageText.streak, { count: view.streak }) : messageText.tap;
 };
 
 /** Equaliser bar heights (0 to 1) that rise with points; they sway with the beat unless motion is reduced. */

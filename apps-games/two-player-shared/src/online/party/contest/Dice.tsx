@@ -5,8 +5,11 @@ import {
   scoreRow,
 } from "@web-games/two-player-core/games/10-dice-sheet";
 import { useRef, useState } from "preact/hooks";
+import { text as sheetText } from "../../../games/10-dice-sheet/messages";
+import { fill } from "../../../i18n";
 import { DieFace } from "../../../kits/card/DieFace";
 import type { PlayProps } from "./display";
+import { screenText } from "./messages/screen";
 
 type View = Extract<ContestView, { game: "dice-sheet" }>;
 export function Dice({ view: v, send, tv = false }: PlayProps<View> & { tv?: boolean }) {
@@ -39,7 +42,7 @@ export function Dice({ view: v, send, tv = false }: PlayProps<View> & { tv?: boo
           <button
             key={key}
             type="button"
-            aria-label={"Die " + (i + 1)}
+            aria-label={fill(screenText.die, { n: i + 1 })}
             aria-pressed={pinned}
             disabled={!active || !rolled || !h.rollsLeft}
             data-held={pinned}
@@ -58,12 +61,13 @@ export function Dice({ view: v, send, tv = false }: PlayProps<View> & { tv?: boo
     <>
       {faces}
       <div class="contest-sheet">
-        {CLASSIC_SHEET.rows.map(({ name }, i) => {
+        {CLASSIC_SHEET.rows.map(({ key }, i) => {
+          const name = sheetText.rows[key as keyof typeof sheetText.rows];
           const filled = row.entries[i] != null;
           return (
             <button
               type="button"
-              key={name}
+              key={key}
               data-filled={filled}
               disabled={!active || filled || !rolled}
               onClick={() => send?.({ type: "score", row: i })}
@@ -73,7 +77,7 @@ export function Dice({ view: v, send, tv = false }: PlayProps<View> & { tv?: boo
             </button>
           );
         })}
-        <span>Bonus {upper >= 63 ? "+35" : upper + "/63"}</span>
+        <span>{fill(screenText.bonus, { value: upper >= 63 ? "+35" : upper + "/63" })}</span>
       </div>
       <button
         type="button"
@@ -83,7 +87,7 @@ export function Dice({ view: v, send, tv = false }: PlayProps<View> & { tv?: boo
           if (send?.({ type: "roll" })) set(v);
         }}
       >
-        {!send ? "Watching" : h.rollsLeft ? "Roll dice" : "Pick a row"}
+        {!send ? screenText.watching : h.rollsLeft ? screenText.rollDice : screenText.pickRow}
       </button>
     </>
   );

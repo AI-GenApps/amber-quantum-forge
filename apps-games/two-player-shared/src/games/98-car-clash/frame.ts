@@ -9,7 +9,9 @@ import {
   PLANK_PIVOT_X,
   PLANK_PIVOT_Y,
 } from "@web-games/two-player-core/games/98-car-clash";
-import { sideSays } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 
@@ -105,19 +107,16 @@ export const captionFor = (
 ): Caption => {
   const other: Seat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
-    if (view.hits.own === view.hits.rival)
-      return { text: "Level at the bell: a draw", tone: "plain" };
+    if (view.hits.own === view.hits.rival) return { text: playText.levelBell, tone: "plain" };
     return view.hits.own > view.hits.rival
-      ? { text: `${sideSays(mode, me, "win", "wins")} the clash`, tone: "go" }
-      : { text: `${sideSays(mode, other, "win", "wins")} the clash`, tone: "warn" };
+      ? { text: sideText(mode, me, messageText.youClash, messageText.winsClash), tone: "go" }
+      : { text: sideText(mode, other, messageText.youClash, messageText.winsClash), tone: "warn" };
   }
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  if (view.frozen) return { text: "Head hit!", tone: "go" };
-  if (isBot) return { text: "Bot drives here", tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  if (view.frozen) return { text: messageText.headHit, tone: "go" };
+  if (isBot) return { text: messageText.botDrives, tone: "plain" };
   return {
-    text: toggle
-      ? "Tap drive on or off, jump, jump again to flip"
-      : "Hold drive, tap jump, tap again to flip",
+    text: toggle ? messageText.tapControls : messageText.holdControls,
     tone: "plain",
   };
 };

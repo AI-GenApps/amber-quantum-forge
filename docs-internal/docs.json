@@ -51,6 +51,7 @@
               "architecture/crowd-cannon-online",
               "architecture/match-service",
               "architecture/match-relay",
+              "architecture/two-player-languages",
               "architecture/kotlin-multiplatform"
             ]
           }

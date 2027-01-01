@@ -140,7 +140,7 @@ test("late TV gets the latest move, bad snapshots do not block progress or chang
   const board = { ...c.feed.board, positions: [100, 4], winner: 1, turn: 1, move: 5 };
   await send(host, { ...finish, feed: { ...c.feed, board } });
   expect(read().last?.race).toEqual(board);
-  expect(read().last?.winner).toBe("Sun");
+  expect(read().last?.winner).toBe("#1");
 });
 test("a host transfer invalidates the old leader and prior board", async () => {
   const { host, guest, state, send, finish, a } = setup(true);

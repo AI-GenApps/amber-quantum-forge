@@ -8,10 +8,13 @@ import {
 } from "@web-games/two-player-core/games/101-brick-rally";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName, sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { type CourtFrame, frameFor, nearestToEnd, SEAT_COLOUR, toCourtX, toPixel } from "./field";
+import { text } from "./messages";
 import { Ball, BrickShape, Court, Paddle } from "./RallyArt";
 import "./rally.css";
 
@@ -96,12 +99,12 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
 
   const motion = !reducedMotion;
   const label = isBot
-    ? "Bot plays here"
+    ? playText.botPlays
     : phase === "countdown"
-      ? "Get ready"
+      ? playText.getReady
       : view.own.held
         ? ""
-        : "Drag left and right to move your paddle";
+        : text.drag;
 
   return (
     <div
@@ -123,7 +126,14 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} ${view.points.own}, ${sideName(mode, rival)} ${view.points.rival}, first to ${view.target}`}
+        aria-label={fill(text.court, {
+          viewer: boardViewer(seat, props.online),
+          me: sideName(mode, seat),
+          mine: view.points.own,
+          them: sideName(mode, rival),
+          theirs: view.points.rival,
+          target: view.target,
+        })}
       >
         <rect
           class="rally__outside"
@@ -162,7 +172,7 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         ))}
       </svg>
       <GameScore
-        label={`${sidePossessive(mode, seat)} points`}
+        label={sideText(mode, seat, playText.yourPoints, playText.theirPoints)}
         value={view.points.own}
         of={view.target}
         class="duo-hud--side"
@@ -172,7 +182,7 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
       <GameScore
         corner="right"
         class="duo-hud--side"
-        label={`${sidePossessive(mode, rival)} points`}
+        label={sideText(mode, rival, playText.yourPoints, playText.theirPoints)}
         value={view.points.rival}
         of={view.target}
         data-testid={`rally-score-rival-${seat}`}

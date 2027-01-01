@@ -1,7 +1,8 @@
 import type { MatchMode } from "@web-games/two-player-core";
 import type { RoadView } from "@web-games/two-player-core/games/91-road-dodge";
-
-import { sideName } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 /** Logical drawing space of one road (the view scales it to the region). */
 export const STAGE = { width: 390, height: 380 } as const;
@@ -64,10 +65,11 @@ export const labelOf = (
   isBot: boolean,
   mode: MatchMode = "friend",
 ): { text: string; tone: Tone } => {
-  if (view.result === seat) return { text: "Last car running!", tone: "won" };
-  if (view.result === "draw") return { text: "Dead heat", tone: "idle" };
-  if (view.result !== null) return { text: `${sideName(mode, seat)} crashed`, tone: "lost" };
-  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
-  if (view.crashed) return { text: "Crashed!", tone: "lost" };
-  return { text: isBot ? "Bot drives here" : "Tap left or right", tone: "idle" };
+  if (view.result === seat) return { text: text.lastCar, tone: "won" };
+  if (view.result === "draw") return { text: playText.deadHeat, tone: "idle" };
+  if (view.result !== null)
+    return { text: sideText(mode, seat, text.youCrashed, text.crashedName), tone: "lost" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "idle" };
+  if (view.crashed) return { text: text.crashed, tone: "lost" };
+  return { text: isBot ? text.botDrives : text.tap, tone: "idle" };
 };

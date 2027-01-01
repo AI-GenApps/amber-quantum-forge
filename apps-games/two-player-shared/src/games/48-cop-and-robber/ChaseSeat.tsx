@@ -8,9 +8,11 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, TurnPrompt } from "../../layout";
-import { boardViewer, sideName, sidePossessive } from "../../shell/seats";
+import { boardViewer, sideName } from "../../shell/seats";
 import { Beam, ClockDisc, Coin, Cop, Plant, Robber, Room } from "./art";
 import "./copAndRobber.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
 import {
   actorsOf,
   captionFor,
@@ -24,6 +26,7 @@ import {
   secondsLeft,
   toPixel,
 } from "./frame";
+import { text } from "./messages";
 import { makeStickSink, type StickDraw } from "./stick";
 
 type Props = SeatProps<ChaseView, ChaseAction>;
@@ -100,7 +103,13 @@ export function ChaseSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Night room seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} as ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
+        aria-label={fill(view.role === "robber" ? text.roomRobber : text.roomCop, {
+          viewer: boardViewer(seat, props.online),
+          name: sideName(mode, seat),
+          own: view.totals.you,
+          rival: view.totals.rival,
+          seconds,
+        })}
       >
         <Room frame={frame} />
         {view.plants.map((plant, i) => (
@@ -148,11 +157,11 @@ export function ChaseSeat(props: Props) {
         data-testid={`cr-role-${seat}`}
         aria-hidden="true"
       >
-        {view.role === "robber" ? "Robber" : "Cop"}
+        {view.role === "robber" ? text.robber : text.cop}
       </TurnPrompt>
       <p class="duo-hud duo-hud--score duo-hud--side" aria-hidden="true">
         <i class="cr__chip" />
-        <span class="duo-hud__label">{sidePossessive(mode, seat)} coins</span>
+        <span class="duo-hud__label">{sideText(mode, seat, text.yourCoins, text.coinsOf)}</span>
         <strong
           class="duo-hud__value"
           data-testid={`cr-purse-${seat}`}
@@ -163,7 +172,7 @@ export function ChaseSeat(props: Props) {
       </p>
       <p class="duo-hud duo-hud--score duo-hud--side duo-hud--right" aria-hidden="true">
         <i class="cr__chip" />
-        <span class="duo-hud__label">{sidePossessive(mode, rival)} coins</span>
+        <span class="duo-hud__label">{sideText(mode, rival, text.yourCoins, text.coinsOf)}</span>
         <strong
           class="duo-hud__value"
           data-testid={`cr-rival-${seat}`}

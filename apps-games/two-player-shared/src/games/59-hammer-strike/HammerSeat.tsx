@@ -6,9 +6,10 @@ import {
 } from "@web-games/two-player-core/games/59-hammer-strike";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore, TurnPrompt } from "../../layout";
-import { opponentName, sidePossessive } from "../../shell/seats";
+import { opponentName, sideText } from "../../shell/seats";
 import {
   fitStage,
   footLabel,
@@ -20,6 +21,7 @@ import {
   swingLabel,
 } from "./dial";
 import { Bell, Mallet, Needle, PivotBox, Scale } from "./HammerArt";
+import { text } from "./messages";
 import "./hammerStrike.css";
 
 /** Height kept under the stage for the hint. */
@@ -88,7 +90,7 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Strength gauge, swing ${view.swing}, you have ${view.totals[seat]} points`}
+        aria-label={fill(text.gauge, { swing: view.swing, points: view.totals[seat] })}
       >
         <Scale />
         <Bell ringing={bell} still={reducedMotion} />
@@ -97,13 +99,13 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         <Mallet seat={seat} angle={malletAngle(since, reducedMotion)} />
         {bell ? (
           <text class="ham-bell-call" x={STAGE.width / 2} y="66" text-anchor="middle">
-            BELL!
+            {text.bell}
           </text>
         ) : null}
         {view.ownHit !== null ? (
           <>
             <text class="ham-cap-label" x="22" y="98">
-              {`${sidePossessive(mode, seat).toUpperCase()} HIT`}
+              {sideText(mode, seat, text.yourHit, text.hit).toUpperCase()}
             </text>
             <text class="ham-hit ham-hit--own" x="22" y="132" data-testid={`hammer-hit-${seat}`}>
               {view.ownHit}
@@ -113,7 +115,7 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         {view.rivalHit !== null ? (
           <>
             <text class="ham-cap-label" x={STAGE.width - 22} y="98" text-anchor="end">
-              {`${sidePossessive(mode, rival).toUpperCase()} HIT`}
+              {sideText(mode, rival, text.yourHit, text.hit).toUpperCase()}
             </text>
             <text
               class="ham-hit ham-hit--rival"
@@ -128,7 +130,11 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         ) : null}
         <circle class="ham-grip" cx={MALLET_PIVOT.x} cy={MALLET_PIVOT.y} r="6" />
       </svg>
-      <GameScore label="Total" value={view.totals[seat]} data-testid={`hammer-total-${seat}`} />
+      <GameScore
+        label={text.total}
+        value={view.totals[seat]}
+        data-testid={`hammer-total-${seat}`}
+      />
       <GameScore
         label={opponentName(mode, seat)}
         value={view.totals[rival]}

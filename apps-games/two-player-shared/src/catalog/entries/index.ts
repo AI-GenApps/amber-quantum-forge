@@ -38,9 +38,6 @@ export const ENTRIES: readonly GameEntry[] = [
           minTouchPoints: 1,
           hasBot: true,
           batch: 11,
-          blurb: "Play Texas Hold’em with a friend and up to three computer rivals.",
-          rules:
-            "Start with 1,000 chips. Hold to peek at your two cards. Make the best five-card hand using the shared board, or get everyone else to fold. Lead after five hands or play until one stack remains.",
           load: () => import("../../games/116-poker"),
         } satisfies GameEntry,
       ]),

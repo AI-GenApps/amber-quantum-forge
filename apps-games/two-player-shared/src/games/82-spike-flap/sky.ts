@@ -7,8 +7,8 @@ import {
   type WaveSide,
   waveDepth,
 } from "@web-games/two-player-core/games/82-spike-flap";
-
-import { sideSays } from "../../shell/seats";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** Steps a wave telegraphs before its spikes move: read off the core's own depth curve, not copied. */
 export const TELEGRAPH_TICKS: number = (() => {
@@ -98,12 +98,12 @@ export const skyLabel = (
   mode: MatchMode = "friend",
 ): string => {
   const state = skyState(view);
-  if (state === "won") return `${sideSays(mode, view.you, "outlast", "outlasts")} them`;
-  if (state === "lost") return "Out of the sky";
-  if (state === "draw") return "Both out";
-  if (!view.alive) return `${sideSays(mode, view.you, "are", "is")} out`;
-  if (isBot) return "Bot flies here";
-  return countdown ? "Tap to flap" : "Tap anywhere";
+  if (state === "won") return sideText(mode, view.you, text.youOutlast, text.outlasts);
+  if (state === "lost") return text.outOfSky;
+  if (state === "draw") return text.bothOut;
+  if (!view.alive) return sideText(mode, view.you, text.youOut, text.isOut);
+  if (isBot) return text.botFlies;
+  return countdown ? text.flap : text.anywhere;
 };
 
 /** Seconds a seat has survived, one decimal. */

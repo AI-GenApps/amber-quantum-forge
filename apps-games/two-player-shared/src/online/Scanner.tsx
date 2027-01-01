@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { onlineText } from "./messages/online";
 import { useMenuBack } from "./party/Sheet";
 import "./scanner.css";
 import { publicOrigin } from "./origin";
@@ -6,12 +7,9 @@ export function environmentError(text: string) {
   try {
     const url = new URL(text.trim());
     if (import.meta.env.VITE_DUO_OTHER?.split(",").includes(url.origin))
-      return (
-        "This invitation is for " +
-        (import.meta.env.MODE === "staging"
-          ? "production. Use the production app."
-          : "staging. Use the staging app.")
-      );
+      return import.meta.env.MODE === "staging"
+        ? onlineText.otherIsProduction
+        : onlineText.otherIsStaging;
   } catch {
     return null;
   }
@@ -64,9 +62,7 @@ export function Scanner({ join, close, read }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const exit = useRef<(paste?: boolean, invite?: string) => void>(() => {});
-  const [message, setMessage] = useState(
-    read ? "Point at the TV code" : "Point at the code on your friend’s phone",
-  );
+  const [message, setMessage] = useState<string>(read ? onlineText.pointTv : onlineText.pointPhone);
   const [torch, setTorch] = useState<MediaStreamTrack>();
   const [light, setLight] = useState(false);
   useMenuBack(() => exit.current());
@@ -113,10 +109,10 @@ export function Scanner({ join, close, read }: Props) {
       setTorch(undefined);
       setMessage(
         read
-          ? "Camera unavailable. Enter the TV code instead."
+          ? onlineText.cameraTv
           : e instanceof DOMException && e.name === "NotAllowedError"
-            ? "Camera blocked. Allow camera access or paste a link."
-            : "Camera unavailable. Paste a link instead.",
+            ? onlineText.cameraBlocked
+            : onlineText.cameraPaste,
       );
     };
     const start = async () => {
@@ -156,7 +152,7 @@ export function Scanner({ join, close, read }: Props) {
               if (invite) return finish(false, invite);
               setMessage(
                 (import.meta.env.VITE_DUO_MOBILE === "true" && environmentError(result.data)) ||
-                  (read ? "Scan the code on the TV." : "Wrong code. Try a game invitation."),
+                  (read ? onlineText.scanTvCode : onlineText.wrongCode),
               );
             }
           }
@@ -182,30 +178,35 @@ export function Scanner({ join, close, read }: Props) {
     <dialog
       class="scanner"
       ref={dialog}
-      aria-label={read ? "Scan TV code" : "Scan to join"}
+      aria-label={read ? onlineText.scanTv : onlineText.scanJoin}
       onCancel={(e) => {
         e.preventDefault();
         exit.current();
       }}
     >
       <div class="scan-top">
-        <strong>{read ? "Scan TV code" : "Scan to join"}</strong>
+        <strong>{read ? onlineText.scanTv : onlineText.scanJoin}</strong>
         <button
           class="duo-button"
           type="button"
-          aria-label="Close camera"
+          aria-label={onlineText.closeCamera}
           onClick={() => exit.current()}
         >
           ×
         </button>
       </div>
-      <video muted playsInline ref={ref} aria-label={read ? "Scan TV code" : "Scan invitation"} />
+      <video
+        muted
+        playsInline
+        ref={ref}
+        aria-label={read ? onlineText.scanTv : onlineText.scanInvitation}
+      />
       <div ref={guide} class="scan-target" />
       <div class="scan-bottom">
         <div role="status">{message}</div>
         <div class="scan-actions">
           <button type="button" class="duo-button" onClick={() => exit.current(true)}>
-            {read ? "Enter code" : "Paste a link"}
+            {read ? onlineText.enterCode : onlineText.pasteLink}
           </button>
           {torch && (
             <button
@@ -219,12 +220,12 @@ export function Scanner({ join, close, read }: Props) {
                   });
                   setLight(!light);
                 } catch {
-                  setMessage("Light unavailable. Try a brighter spot.");
+                  setMessage(onlineText.lightFailed);
                   setTorch(undefined);
                 }
               }}
             >
-              Light
+              {onlineText.light}
             </button>
           )}
         </div>

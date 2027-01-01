@@ -1,9 +1,11 @@
 import { Suspense } from "preact/compat";
 import { useState } from "preact/hooks";
+import { fill } from "../../i18n";
 import { Thumbnail } from "../../shell/GameTiles";
 import { useServices } from "../../shell/services";
 import { GameMenu } from "./GameMenu";
-import { displayName } from "./lobby/data";
+import { displayName, lobbySeats } from "./lobby/data";
+import { partyText } from "./messages/party";
 import { Requests } from "./Requests";
 import { Spectator } from "./Spectator";
 import type { Session } from "./session";
@@ -12,7 +14,7 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
   const { games } = useServices();
   const [menu, show] = useState(false);
   const r = s.savedRoom?.roster,
-    data = s.savedRoom?.current;
+    data = s.savedRoom?.current && lobbySeats(s.savedRoom.current);
   const line = r?.lineup;
   if (!r || !line || !data) return null;
   const game = games.find((g) => g.slug === r.selected);
@@ -25,19 +27,24 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
   const status =
     r.phase === "playing"
       ? turn
-        ? name(turn.id) + "’s turn"
-        : "Playing"
+        ? fill(partyText.turnOf, { name: name(turn.id) })
+        : partyText.playing
       : r.phase === "paused"
-        ? "Paused"
+        ? partyText.paused
         : r.phase === "result"
-          ? "Game over"
-          : "Getting ready";
+          ? partyText.gameOver
+          : partyText.starting;
   return (
     <section class="duo-online party room-watch">
       <header>
-        <strong>Watching</strong>
-        <button class="duo-button" type="button" aria-label="Game menu" onClick={() => show(true)}>
-          Menu
+        <strong>{partyText.watching}</strong>
+        <button
+          class="duo-button"
+          type="button"
+          aria-label={partyText.gameMenu}
+          onClick={() => show(true)}
+        >
+          {partyText.menu}
         </button>
       </header>
       <main class="room-watching">
@@ -49,10 +56,12 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
           game && <Thumbnail game={game} eager />
         )}
         <h1>{game?.name}</h1>
-        <strong>{line.players.map(name).join(" vs ")}</strong>
+        <strong>{line.players.map(name).join(partyText.versus)}</strong>
         {line.scores && <strong>{line.scores.join(" – ")}</strong>}
-        <p role="status">{s.error || (s.retrying ? "Reconnecting…" : status)}</p>
-        <strong>{index === 0 ? "You’re next" : "You’re #" + (index + 1) + " in line"}</strong>
+        <p role="status">{s.error || (s.retrying ? partyText.reconnecting : status)}</p>
+        <strong>
+          {index === 0 ? partyText.youNext : fill(partyText.youInLine, { n: index + 1 })}
+        </strong>
         <button
           class="duo-button"
           type="button"
@@ -61,14 +70,14 @@ export function Watcher({ session: s, leave }: { session: Session; leave: () => 
             s.refresh();
           }}
         >
-          Room lobby
+          {partyText.roomLobby}
         </button>
       </main>
       {(menu || (s.host && change && !change.declined)) && (
         <GameMenu
           session={s}
           leave={leave}
-          title={game?.name ?? "Room"}
+          title={game?.name ?? partyText.room}
           back={() => show(false)}
           active={!!r.matchId}
         >

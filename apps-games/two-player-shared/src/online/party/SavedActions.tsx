@@ -1,3 +1,4 @@
+import { partyText } from "./messages/party";
 import { departure } from "./roomNotices";
 import type { Session } from "./session";
 export function SavedActions({
@@ -17,9 +18,9 @@ export function SavedActions({
     room.exit(deleting ? "deleteRoom" : "leaveRoom", back, (closes) =>
       confirm(
         closes && !deleting
-          ? "Leave this room? Nobody else has finished joining with a saved key. Leaving will close the room for good and delete its history for everyone."
+          ? partyText.leaveForGood
           : deleting
-            ? "Delete this room and its history for everyone?"
+            ? partyText.deleteQuestion
             : departure(room),
       ),
     );
@@ -28,12 +29,12 @@ export function SavedActions({
   return (
     <>
       <button class="duo-button" type="button" onClick={back}>
-        Back to games
+        {partyText.backToGames}
       </button>
       {!s.error && (
         <>
           <button class="duo-button" disabled={disabled} type="button" onClick={() => exit(false)}>
-            Leave room
+            {partyText.leaveRoom}
           </button>
           {s.host && (
             <button
@@ -42,7 +43,7 @@ export function SavedActions({
               type="button"
               onClick={() => exit(true)}
             >
-              Delete room
+              {partyText.deleteRoom}
             </button>
           )}
         </>
@@ -63,11 +64,10 @@ export function ExitStatus({ session: s }: { session: Session }) {
           <>
             <p role="alert">
               {room.staying
-                ? "Couldn’t confirm you’re still in the room."
+                ? partyText.stayUnconfirmed
                 : deleting
-                  ? "Couldn’t confirm deletion."
-                  : "Couldn’t confirm leaving the room."}{" "}
-              Your room key has not been removed.
+                  ? partyText.deleteUnconfirmed
+                  : partyText.leaveUnconfirmed}
             </p>
             <button
               type="button"
@@ -78,7 +78,7 @@ export function ExitStatus({ session: s }: { session: Session }) {
                 s.refresh();
               }}
             >
-              Retry
+              {partyText.retry}
             </button>
             {!room.staying && (
               <button
@@ -90,17 +90,17 @@ export function ExitStatus({ session: s }: { session: Session }) {
                   s.refresh();
                 }}
               >
-                Stay
+                {partyText.stay}
               </button>
             )}
           </>
         ) : (
           <p role="status">
             {room.staying
-              ? "Checking room membership…"
+              ? partyText.checkingMembership
               : deleting
-                ? "Deleting room…"
-                : "Leaving room…"}
+                ? partyText.deletingRoom
+                : partyText.leavingRoom}
           </p>
         )}
       </main>

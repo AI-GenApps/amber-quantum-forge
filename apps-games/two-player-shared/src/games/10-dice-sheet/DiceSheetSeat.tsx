@@ -9,6 +9,8 @@ import { SheetBlock } from "./SheetBlock";
 import type { SheetSpec } from "./spec";
 import { useFinger } from "./useFinger";
 import "./diceSheet.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 /** Steps and length of the roll animation: 8 steps of 75 ms, 0.6 s. */
 const TUMBLE_STEPS = 8;
@@ -42,19 +44,19 @@ const statusText = (
   isBot: boolean,
   mode: SeatProps["mode"],
 ): string => {
-  if (view.turn === null) return "Sheets full";
+  if (view.turn === null) return text.sheetsFull;
   if (view.turn !== seat) return turnText(mode, seat, view.turn);
-  if (isBot) return "Bot is playing";
-  if (!view.rolled) return "Your turn: roll";
-  return view.rollsLeft > 0 ? "Hold, roll or write" : "Write a row";
+  if (isBot) return text.botPlaying;
+  if (!view.rolled) return text.yourTurnRoll;
+  return view.rollsLeft > 0 ? text.holdRollWrite : text.writeRow;
 };
 
 /** The label on the big button under the dice. */
 const buttonText = (view: DiceView, picked: number | null, seat: DiceView["you"]): string => {
-  if (view.turn !== seat) return "Waiting";
-  if (picked !== null) return `Score ${view.preview[picked] ?? 0}`;
-  if (view.rollsLeft <= 0) return "Pick a row";
-  return `Roll ${ROLLS - view.rollsLeft + 1}`;
+  if (view.turn !== seat) return text.waiting;
+  if (picked !== null) return fill(text.score, { points: view.preview[picked] ?? 0 });
+  if (view.rollsLeft <= 0) return text.pickRow;
+  return fill(text.rollNumber, { n: ROLLS - view.rollsLeft + 1 });
 };
 
 /** Builds the seat view of a dice-sheet game from its sheet spec: games 10 and 89 differ only in data. */
@@ -189,7 +191,7 @@ export function createDiceSheetSeat(spec: SheetSpec) {
               class="ds-totals duo-hud duo-hud--score duo-hud--inline"
               data-testid={`ds-totals-${seat}`}
             >
-              <span class="duo-hud__label">Total</span>
+              <span class="duo-hud__label">{text.total}</span>
               <span class="ds-totals__own" data-testid={`ds-total-${seat}`}>
                 {view.totals[seat]}
               </span>
@@ -237,7 +239,7 @@ export function createDiceSheetSeat(spec: SheetSpec) {
             {...press(action)}
           >
             <span class="ds-roll__label">
-              {online === true && view.turn !== seat ? "Roll" : buttonText(view, picked, seat)}
+              {online === true && view.turn !== seat ? text.roll : buttonText(view, picked, seat)}
             </span>
             <span class="ds-roll__pips" aria-hidden="true">
               {Array.from({ length: ROLLS }, (_, i) => (

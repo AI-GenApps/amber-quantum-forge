@@ -3,10 +3,13 @@ import type { WheelieAction, WheelieView } from "@web-games/two-player-core/game
 import { CAP_STEPS } from "@web-games/two-player-core/games/69-wheelie";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
 import { BikeArt, Gauge, OWN_BIKE, PedalPad, Scene } from "./art";
+import { text } from "./messages";
 import "./wheelie.css";
 import {
   BUTTON,
@@ -104,7 +107,11 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${props.online ? "Your" : `${seatName(seat)}'s`} bike, nose ${Math.round(mine.a)} degrees up, wheelie time ${clock(mine.held)}`}
+        aria-label={fill(props.online ? text.yourBike : text.bike, {
+          name: seatName(seat),
+          degrees: Math.round(mine.a),
+          time: clock(mine.held),
+        } as never)}
       >
         <Scene tick={view.tick} still={reducedMotion} />
         <BikeArt
@@ -148,7 +155,7 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         />
         {isBot ? (
           <text class="wh__bot" x={CANVAS.width / 2} y={BUTTON.brake.y + 6} text-anchor="middle">
-            Bot rides here
+            {text.botRides}
           </text>
         ) : null}
       </svg>
@@ -158,7 +165,7 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         data-testid={`wheelie-rival-time-${seat}`}
       />
       <GameScore
-        label="Time"
+        label={playText.time}
         value={clock(mine.held)}
         corner="right"
         data-testid={`wheelie-time-${seat}`}

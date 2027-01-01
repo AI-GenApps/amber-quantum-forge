@@ -10,6 +10,7 @@ import {
 import { appGames, CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
 import { installSfx } from "../../two-player-shared/src/feel";
+import { pickLanguage, setLanguage } from "../../two-player-shared/src/i18n";
 import { newMatchSeed } from "../../two-player-shared/src/loop/rng";
 import { hidden } from "../../two-player-shared/src/online/capabilities";
 import { bootServices } from "../../two-player-shared/src/shell/boot";
@@ -43,6 +44,7 @@ if (root) {
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
 
+  await setLanguage(pickLanguage(services.settings.get().language));
   const key = "thumb.match";
   const [slug, mode] = localStorage.getItem(key)?.split("/") ?? [];
   if (

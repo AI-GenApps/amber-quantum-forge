@@ -29,7 +29,7 @@ export type Routes = {
   favourites: undefined;
   score: undefined;
   settings: undefined;
-  preference: { page: "appearance" | "performance" | "profile" | "help" };
+  preference: { page: "appearance" | "language" | "performance" | "profile" | "help" };
 };
 
 /** The screens with a place in the dock. */

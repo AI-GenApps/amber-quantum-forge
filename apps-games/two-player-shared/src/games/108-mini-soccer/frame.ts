@@ -9,7 +9,10 @@ import {
   POCKET_DEPTH,
   type SoccerView,
 } from "@web-games/two-player-core/games/108-mini-soccer";
-import { sideSays } from "../../shell/seats";
+import { fill } from "../../i18n";
+import { winText } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 /** The keeper wears a darker tone of its seat colour. */
@@ -119,14 +122,14 @@ export const captionFor = (
   const other: SideSeat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
     if (view.goals.own === view.goals.rival)
-      return { text: "Level at the whistle: a draw", tone: "plain" };
+      return { text: messageText.levelWhistle, tone: "plain" };
     return view.goals.own > view.goals.rival
-      ? { text: `Full time: ${sideSays(mode, me, "win", "wins")}`, tone: "go" }
-      : { text: `Full time: ${sideSays(mode, other, "win", "wins")}`, tone: "warn" };
+      ? { text: fill(messageText.fullTime, { winner: winText(mode, me) }), tone: "go" }
+      : { text: fill(messageText.fullTime, { winner: winText(mode, other) }), tone: "warn" };
   }
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  if (view.paused) return { text: "Goal! Kick-off next", tone: "go" };
-  if (isBot) return { text: "Bot runs here", tone: "plain" };
-  if (view.overtime) return { text: "Golden goal: next goal wins", tone: "go" };
-  return { text: "Drag to run, bump the ball", tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  if (view.paused) return { text: messageText.kickOff, tone: "go" };
+  if (isBot) return { text: messageText.botRuns, tone: "plain" };
+  if (view.overtime) return { text: messageText.golden, tone: "go" };
+  return { text: messageText.drag, tone: "plain" };
 };

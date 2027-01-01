@@ -13,14 +13,16 @@ import { opponentName } from "../../shell/seats";
 import { fieldLayout, holeAt, holeCentre, molePose } from "./field";
 import { EarthField, HoleBack, HoleLip, MoleBody, Puff, StarRing } from "./MoleArt";
 import "./molePop.css";
+import { fill } from "../../i18n";
+import { text } from "./messages";
 
 const STAGE = 120;
 
 const label = (props: SeatProps<MoleView, MoleAction>): string => {
   const { view, phase, isBot, seat } = props;
-  if (view.winner !== null) return view.winner === seat ? "Pop champion!" : "Beaten to 30";
-  if (phase === "countdown") return "Get ready";
-  return isBot ? "Bot plays here" : "Pop your colour";
+  if (view.winner !== null) return view.winner === seat ? text.champion : text.beaten;
+  if (phase === "countdown") return text.getReady;
+  return isBot ? text.botPlays : text.pop;
 };
 
 /** One seat of Mole Pop: its own 3 by 3 field upright, the colour to hit and both scores. */
@@ -71,7 +73,7 @@ export function MoleSeat(props: SeatProps<MoleView, MoleAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Mole field: ${own} of ${POINTS_TO_WIN} points`}
+        aria-label={fill(text.field, { points: own, total: POINTS_TO_WIN })}
       >
         <defs>
           <clipPath id={`mole-clip-${seat}`}>
@@ -111,7 +113,12 @@ export function MoleSeat(props: SeatProps<MoleView, MoleAction>) {
           );
         })}
       </svg>
-      <GameScore label="Points" value={own} of={POINTS_TO_WIN} data-testid={`mole-score-${seat}`} />
+      <GameScore
+        label={text.points}
+        value={own}
+        of={POINTS_TO_WIN}
+        data-testid={`mole-score-${seat}`}
+      />
       <GameScore
         label={opponentName(props.mode, seat)}
         value={view.scores[rival]}

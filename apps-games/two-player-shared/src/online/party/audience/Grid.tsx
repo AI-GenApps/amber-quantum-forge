@@ -1,5 +1,7 @@
 import { SymbolMark } from "../../../games/35-pair-flip/symbols";
+import { fill } from "../../../i18n";
 import { color, gold, ink, label, paper, seats, tile, token, type View } from "./art";
+import { boardText } from "./messages/board";
 
 export function pairs(v: View<"pair-flip">) {
   return v.cards.map((card, i) => {
@@ -92,7 +94,9 @@ export function walls(v: View<"wall-dash">, names: string[]) {
   const a = v.last?.action;
   return (
     <>
-      {seats.map((s, i) => label(300, i ? 590 : 31, "Goal · " + names[i], 25, color[s], 350))}
+      {seats.map((s, i) =>
+        label(300, i ? 590 : 31, fill(boardText.goal, { name: names[i]! }), 25, color[s], 350),
+      )}
       {Array.from({ length: 49 }, (_, i) => (
         <rect
           key={i}

@@ -7,8 +7,11 @@ import {
 } from "@web-games/two-player-core/games/82-spike-flap";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 import { Bird, Clouds, SpikeStrip } from "./SpikeArt";
 import { seconds, skyFrame, skyLabel, skyState, telegraphOn } from "./sky";
 import "./spikeFlap.css";
@@ -71,7 +74,9 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
         viewBox={`0 0 ${frame.width} ${SKY_HEIGHT}`}
         preserveAspectRatio="xMinYMin meet"
         role="img"
-        aria-label={`Your bird is ${view.alive ? "flying" : "out"}, ${seconds(view.survival[seat])} seconds survived`}
+        aria-label={fill(view.alive ? text.birdFlying : text.birdOut, {
+          seconds: seconds(view.survival[seat]),
+        })}
       >
         <defs>
           <linearGradient id={`spk-sky-${seat}`} x1="0" y1="0" x2="0" y2="1">
@@ -112,7 +117,7 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
       </svg>
       <GameScore
         class="spk__time"
-        label="Time"
+        label={playText.time}
         value={`${seconds(view.survival[seat])} s`}
         corner="right"
         data-testid={`spike-time-${seat}`}

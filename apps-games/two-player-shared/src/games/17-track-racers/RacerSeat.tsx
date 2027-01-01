@@ -16,6 +16,9 @@ import { opponentName } from "../../shell/seats";
 import { CarArt, RACE, TrackBackdrop } from "./art";
 import { carPose, LANE_DRAW, trackLayout } from "./geometry";
 import "./trackRacers.css";
+import { fill } from "../../i18n";
+import { plural } from "../../i18n/format";
+import { text } from "./messages";
 
 const ON: TrackAction = { type: "throttle", on: true };
 const OFF: TrackAction = { type: "throttle", on: false };
@@ -23,13 +26,13 @@ const OFF: TrackAction = { type: "throttle", on: false };
 const label = (props: SeatProps<TrackView, TrackAction>): string => {
   const { view, phase, isBot, seat } = props;
   if (view.winner !== null) {
-    if (view.winner === "draw") return "Dead heat";
-    return view.winner === seat ? "First over the line!" : "Beaten on the line";
+    if (view.winner === "draw") return text.deadHeat;
+    return view.winner === seat ? text.first : text.beaten;
   }
-  if (phase === "countdown") return isBot ? "Bot is on the grid" : "Hold to rev";
-  if (view.spin > 0) return "Spun out!";
-  if (isBot) return "Bot drives here";
-  return view.throttle ? "Easy in the bends" : "Hold to race";
+  if (phase === "countdown") return isBot ? text.botOnGrid : text.holdToRev;
+  if (view.spin > 0) return text.spunOut;
+  if (isBot) return text.botDrives;
+  return view.throttle ? text.easy : text.holdToRace;
 };
 
 const lapOf = (laps: number): number => Math.min(LAPS, laps + 1);
@@ -112,7 +115,7 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Lap ${lapOf(own.laps)} of ${LAPS}`}
+        aria-label={fill(text.lapOf, { lap: lapOf(own.laps), total: LAPS })}
       >
         <g transform={`translate(${layout.cx} ${layout.cy}) scale(${layout.scale})`}>
           <TrackBackdrop />
@@ -141,7 +144,7 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
         </g>
         <g transform={`translate(60 ${barY})`}>
           <text class="racer__tag" x={-46} y={9}>
-            Speed
+            {text.speed}
           </text>
           <rect class="racer__track" width={barWidth} height={12} rx={6} />
           <rect
@@ -160,7 +163,7 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
           />
           <g transform="translate(0 24)">
             <text class="racer__tag" x={-46} y={9}>
-              Heat
+              {text.heat}
             </text>
             <rect class="racer__track" width={barWidth} height={12} rx={6} />
             <rect
@@ -174,7 +177,7 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
           </g>
         </g>
       </svg>
-      <GameScore label="Lap" value={lapOf(own.laps)} of={LAPS} data-testid={`lap-${seat}`} />
+      <GameScore label={text.lap} value={lapOf(own.laps)} of={LAPS} data-testid={`lap-${seat}`} />
       <GameScore
         corner="right"
         label={opponentName(mode, seat)}
@@ -184,7 +187,7 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
       />
       <GameHint data-testid={`racer-label-${seat}`}>{label(props)}</GameHint>
       <p class="racer__time sr-only" aria-live="off">
-        {(view.tick / STEPS_PER_SECOND).toFixed(0)} seconds
+        {plural(text.seconds, Math.round(view.tick / STEPS_PER_SECOND))}
       </p>
     </div>
   );

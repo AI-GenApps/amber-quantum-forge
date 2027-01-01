@@ -7,12 +7,15 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { boardViewer, opponentName, sideName, sideSays } from "../../shell/seats";
+import { boardViewer, opponentName, sideName } from "../../shell/seats";
 import { frameFor, placeWord, rivalOf, SEAT_COLOUR, STICK_RADIUS, toPixel } from "./field";
 import { Racer } from "./Racer";
 import { type CarSink, makeCarSink, type StickDraw } from "./stick";
 import { TrackArt } from "./TrackArt";
 import "./cars.css";
+import { fill } from "../../i18n";
+import { sideText } from "../../shell/seats";
+import { text } from "./messages";
 
 /** A car that sheds more than this share of its speed in one frame has hit something (a barrier costs 20%). */
 const BUMP = 0.12;
@@ -42,13 +45,13 @@ const labelOf = (
   drawing: boolean,
   mode: SeatProps<RaceView>["mode"],
 ): string => {
-  if (isBot) return "Bot drives here";
+  if (isBot) return text.botDrives;
   if (view.result !== null)
     return view.result === "draw"
-      ? "Dead heat"
-      : `${sideSays(mode, view.result, "win", "wins")} the race`;
-  if (phase === "countdown") return "Get ready";
-  return drawing ? "" : "Drag to steer, lift to brake";
+      ? text.deadHeat
+      : sideText(mode, view.result, text.youWinRace, text.winsRace);
+  if (phase === "countdown") return text.getReady;
+  return drawing ? "" : text.drag;
 };
 
 /** One seat of Circuit Cars: the whole circuit upright, this seat's car drawn with its own colour. */
@@ -92,7 +95,13 @@ export function CarSeat(props: SeatProps<RaceView, CarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label={`Circuit seen by ${boardViewer(seat, props.online)}: ${sideName(mode, seat)} on lap ${view.me.lap} of ${LAPS}, ${placeWord(view.place)}`}
+        aria-label={fill(text.circuit, {
+          viewer: boardViewer(seat, props.online),
+          name: sideName(mode, seat),
+          lap: view.me.lap,
+          total: LAPS,
+          place: placeWord(view.place),
+        })}
       >
         <TrackArt seat={seat} />
         <Racer
@@ -138,12 +147,12 @@ export function CarSeat(props: SeatProps<RaceView, CarAction>) {
         data-testid={`cars-lap-${seat}`}
         data-lap={view.me.lap}
       >
-        Lap {view.me.lap}/{LAPS}
+        {fill(text.lap, { lap: view.me.lap, total: LAPS })}
       </p>
       <GameScore
         corner="right"
         class="cars-pill--rival"
-        label={`${opponentName(mode, seat)} lap`}
+        label={fill(text.rivalLap, { name: opponentName(mode, seat) })}
         value={view.rival.lap}
         of={LAPS}
         data-testid={`cars-rival-lap-${seat}`}

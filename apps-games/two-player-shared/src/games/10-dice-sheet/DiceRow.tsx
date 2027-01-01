@@ -1,5 +1,12 @@
+import { fill } from "../../i18n";
 import { DieFace } from "../../kits/card";
+import { text } from "./messages";
 import type { PressHandlers } from "./useFinger";
+
+const dieLabel = (shown: boolean, held: boolean) => {
+  if (held) return shown ? text.dieShowingHeld : text.dieHeld;
+  return shown ? text.dieShowing : text.die;
+};
 
 export interface DiceRowProps {
   seat: string;
@@ -33,7 +40,7 @@ export function DiceRow({ seat, dice, held, canHold, tumble, size, press, onHold
               style={{ width: `${size}px`, height: `${size}px` }}
               disabled={!canHold}
               aria-pressed={isHeld}
-              aria-label={`Die ${die + 1}${value > 0 ? `, ${value}` : ""}${isHeld ? ", held" : ""}`}
+              aria-label={fill(dieLabel(value > 0, isHeld), { n: die + 1, value })}
               data-testid={`ds-die-${seat}-${die}`}
               data-value={value}
               {...press(() => onHold(die))}

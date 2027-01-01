@@ -6,7 +6,10 @@ import {
   POOL_H,
   POOL_W,
 } from "@web-games/two-player-core/games/111-beach-ball";
+import { fill } from "../../i18n";
 import { sideName } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text as messageText } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full speed, as the rules say. */
@@ -96,14 +99,14 @@ export const captionFor = (
   mode: MatchMode = "friend",
 ): Caption => {
   if (view.result !== null) {
-    if (view.result === "draw") return { text: "Level at the whistle: replay", tone: "plain" };
+    if (view.result === "draw") return { text: messageText.replay, tone: "plain" };
     const mine = view.result === view.you;
     const name = sideName(mode, view.result);
     const tone = mine ? "go" : "warn";
-    if (view.clockLeft === 0) return { text: `Time! The round goes to ${name}`, tone };
-    return { text: `Goal for ${name}`, tone };
+    if (view.clockLeft === 0) return { text: fill(messageText.roundTo, { name }), tone };
+    return { text: fill(messageText.goalFor, { name }), tone };
   }
-  if (isBot) return { text: "Bot swims here", tone: "plain" };
-  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
-  return { text: "Drag to swim, tap to dash", tone: "plain" };
+  if (isBot) return { text: messageText.botSwims, tone: "plain" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "plain" };
+  return { text: messageText.drag, tone: "plain" };
 };

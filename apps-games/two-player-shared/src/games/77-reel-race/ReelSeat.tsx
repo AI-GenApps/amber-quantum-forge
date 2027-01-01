@@ -2,9 +2,12 @@ import type { GestureSink } from "@web-games/two-player-core";
 import type { ReelView, TapAction } from "@web-games/two-player-core/games/77-reel-race";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { fill } from "../../i18n";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 import {
   AIM_LINE,
   ANCHOR,
@@ -127,7 +130,7 @@ export function ReelSeat(props: Props) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMax meet"
         role="img"
-        aria-label={`Your pond: ${points} of ${WIN_POINTS} points`}
+        aria-label={fill(text.pond, { points, total: WIN_POINTS })}
       >
         <Water seat={seat} tick={reducedMotion ? 0 : view.tick} />
         {hook.phase === "aim" ? <AimGuide angle={hook.angle} /> : null}
@@ -184,7 +187,7 @@ export function ReelSeat(props: Props) {
       </svg>
       <GameScore
         class="duo-hud--foot"
-        label="Points"
+        label={playText.points}
         value={points}
         of={WIN_POINTS}
         data-testid={`reel-points-${seat}`}

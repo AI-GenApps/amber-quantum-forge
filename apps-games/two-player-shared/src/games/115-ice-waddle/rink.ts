@@ -5,7 +5,10 @@ import {
   RINK_HEIGHT,
   RINK_WIDTH,
 } from "@web-games/two-player-core/games/115-ice-waddle";
+import { fill } from "../../i18n";
 import { opponentName } from "../../shell/seats";
+import { playText } from "../messages/play";
+import { text } from "./messages";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#c8402f", p2: "#2f74cc" } as const;
@@ -70,11 +73,11 @@ export const labelOf = (
   isBot: boolean,
   mode: MatchMode = isBot ? "bot" : "friend",
 ): { text: string; tone: Tone } => {
-  if (view.winner === seat) return { text: "Fish feast!", tone: "won" };
-  if (view.winner === "draw") return { text: "Even catch", tone: "idle" };
+  if (view.winner === seat) return { text: text.feast, tone: "won" };
+  if (view.winner === "draw") return { text: text.even, tone: "idle" };
   if (view.winner !== null)
-    return { text: `${opponentName(mode, seat)} got there first`, tone: "lost" };
-  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
-  if (view.own.out > 0) return { text: "In the hole!", tone: "lost" };
-  return { text: isBot ? "Bot waddles here" : "Hold to walk, let go to slide", tone: "idle" };
+    return { text: fill(playText.gotThereFirst, { name: opponentName(mode, seat) }), tone: "lost" };
+  if (phase === "countdown") return { text: playText.getReady, tone: "idle" };
+  if (view.own.out > 0) return { text: text.inHole, tone: "lost" };
+  return { text: isBot ? text.botWaddles : text.walk, tone: "idle" };
 };

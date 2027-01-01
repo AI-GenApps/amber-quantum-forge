@@ -1,5 +1,6 @@
 import type { Point, Seat } from "@web-games/two-player-core";
 import type { DotsView } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { fill } from "../../i18n";
 import { sprite } from "../../themes/sprites";
 import {
   BOX_COUNT,
@@ -12,6 +13,7 @@ import {
   LINE_COUNT,
   lineEnds,
 } from "./layout";
+import { text } from "./messages";
 
 const SEAT_COLOUR: Readonly<Record<Seat, { line: string; tint: string; edge: string }>> = {
   p1: { line: "#ff6b57", tint: "rgba(255, 107, 87, 0.34)", edge: "#b83a28" },
@@ -88,7 +90,7 @@ export function DotsBoard({ view, layout, seat, preview, animate }: DotsBoardPro
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label={`Dots and Boxes grid, ${view.score.p1} boxes for Red, ${view.score.p2} for Blue`}
+      aria-label={fill(text.grid, { red: view.score.p1, blue: view.score.p2 })}
     >
       <rect
         class="dab-slab"
