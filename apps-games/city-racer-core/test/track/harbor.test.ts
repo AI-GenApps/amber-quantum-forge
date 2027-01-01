@@ -38,6 +38,17 @@ describe("Harbor Loop", () => {
     expect(median).toBeLessThan(0.7);
   });
 
+  it("is not lapped faster by holding Drift all the way round", async () => {
+    const lap = async (handbrake: boolean) => {
+      const sim = await RaceSim.create(map);
+      const pilot = createAutopilot(sim.track, RACER);
+      for (let i = 0; i < 60 * 120 && sim.state().lap.lap < 2; i++)
+        sim.step({ ...pilot(sim.state().car), handbrake, reset: false });
+      return sim.state().lap.last?.time ?? Number.NaN;
+    };
+    expect(await lap(true)).toBeGreaterThan(await lap(false));
+  });
+
   it("never lets a car through a wall at top speed, anywhere round the lap", async () => {
     const sim = await RaceSim.create(map);
     for (let i = 0; i < 180; i++)

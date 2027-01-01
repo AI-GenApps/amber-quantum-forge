@@ -31,6 +31,26 @@ const DRIFT = {
   push: 8,
 };
 
+/** Holding Drift without sliding drags like a handbrake, after a moment to press it early. */
+const DRAG = { after: 0.35, slow: 3 };
+
+/** A drift that took the car round a real corner, off the walls, ends with a short push. */
+const EXIT = {
+  /** Radians the car must have turned. */
+  turn: 0.6,
+  seconds: 0.6,
+  push: 7,
+  topSpeed: 200 / 3.6,
+};
+
+const STEER = {
+  /** Full lock per second when steering in, standing still and at 200 km/h. */
+  slowRate: 7,
+  fastRate: 2.6,
+  /** Letting go or crossing over straightens the wheels quicker. */
+  returnRate: 9,
+};
+
 const WALL = {
   /** How close a corner of the car counts as touching. */
   reach: 0.15,
@@ -55,6 +75,15 @@ export class Racer {
   /** Speed (m/s) a wall took off the car in the last step. */
   hit = 0;
   private held = false;
+  /** Where the steering is now: a key goes straight to full, the wheels take a moment. */
+  private steer = 0;
+  /** Seconds Drift has been held without a slide. */
+  private heldFor = 0;
+  /** Radians turned in this drift, and whether it touched a wall. */
+  private turned = 0;
+  private clean = true;
+  /** Seconds left of the push out of a good drift. */
+  boost = 0;
   /** Speed (m/s) the drift began at: the push never takes the car past it. */
   private entrySpeed = 0;
   /** True while a corner of the car is against a wall. */
@@ -81,6 +110,9 @@ export class Racer {
     this.slip = 0;
     this.hit = 0;
     this.held = false;
+    this.steer = 0;
+    this.heldFor = 0;
+    this.boost = 0;
     this.touching = false;
     this.lastDirection = undefined;
     this.position = undefined;
@@ -101,13 +133,27 @@ export class Racer {
     ) {
       this.drifting = true;
       this.entrySpeed = speed;
+      this.turned = 0;
+      this.clean = true;
+      this.boost = 0;
     }
+    this.turnWheels(input.steer, speed);
     this.airborne = state.wheelContacts.every((c) => !c);
     this.car.applyInput({
       throttle: input.throttle,
-      steer: this.airborne ? 0 : input.steer,
+      steer: this.airborne ? 0 : this.steer,
       handbrake: this.drifting || input.handbrake,
     });
+  }
+
+  private turnWheels(wanted: number, speed: number): void {
+    const inward = Math.abs(wanted) > Math.abs(this.steer) && wanted * this.steer >= 0;
+    const fast = Math.min(1, speed / (200 / 3.6));
+    const rate = inward
+      ? STEER.slowRate + (STEER.fastRate - STEER.slowRate) * fast
+      : STEER.returnRate;
+    const step = rate * this.physics.dt;
+    this.steer += Math.min(step, Math.max(-step, wanted - this.steer));
   }
 
   rebind(): void {}
@@ -144,6 +190,7 @@ export class Racer {
       const keep = 1 - AIR_DAMPING * dt;
       body.setAngvel({ x: w.x * keep, y: w.y, z: w.z * keep }, true);
     } else if (this.drifting) this.holdDrift(dt, speed, turnRate, fx, fz);
+    else this.leaveDrift(dt, speed, fx, fz);
     this.collide(dt, fx, fz);
   }
 
@@ -153,21 +200,39 @@ export class Racer {
     const steering = Math.abs(steer) >= DRIFT.endSteer;
     if (speed < DRIFT.endSpeed || (!steering && Math.abs(this.slip) < DRIFT.endSlip)) {
       this.drifting = false;
+      if (this.clean && Math.abs(this.turned) > EXIT.turn) this.boost = EXIT.seconds;
       return;
     }
+    this.turned += turnRate * dt;
+    if (this.touching) this.clean = false;
     const target = steering ? steer * (this.held ? DRIFT.heldSlip : DRIFT.freeSlip) : 0;
     const gain = steering ? DRIFT.hold : DRIFT.recover;
     const wanted = turnRate - gain * (target - this.slip);
     const w = body.angvel();
     const blend = Math.min(1, DRIFT.yawResponse * dt);
     body.setAngvel({ x: w.x, y: w.y + (wanted - w.y) * blend, z: w.z }, true);
-    // Speed a wall took is gone for good.
-    if (this.touching) this.entrySpeed = Math.min(this.entrySpeed, speed);
+    // Speed a wall or the brakes took is gone for good.
+    if (this.touching || throttle <= 0) this.entrySpeed = Math.min(this.entrySpeed, speed);
     else if (throttle > 0 && speed < this.entrySpeed) {
       const gain = Math.min(DRIFT.push * throttle * dt, this.entrySpeed - speed);
       const push = this.car.spec.mass * gain;
       body.applyImpulse({ x: fx * push, y: 0, z: fz * push }, true);
     }
+  }
+
+  /** Out of a slide: the push a good drift earned, or the drag of a button held for nothing. */
+  private leaveDrift(dt: number, speed: number, fx: number, fz: number): void {
+    this.heldFor = this.held ? this.heldFor + dt : 0;
+    let gain = 0;
+    if (this.boost > 0) {
+      this.boost = this.touching || this.input.throttle <= 0 ? 0 : Math.max(0, this.boost - dt);
+      if (this.boost > 0 && speed < EXIT.topSpeed) gain = EXIT.push;
+    }
+    if (this.heldFor > DRAG.after && speed > DRIFT.startSpeed) gain -= DRAG.slow;
+    if (gain === 0) return;
+    const push = this.car.spec.mass * gain * dt;
+    const body = this.physics.world.getRigidBody(this.car.bodyHandle);
+    body.applyImpulse({ x: fx * push, y: 0, z: fz * push }, true);
   }
 
   /** Stop the car at the walls, and turn a glancing nose along them. */

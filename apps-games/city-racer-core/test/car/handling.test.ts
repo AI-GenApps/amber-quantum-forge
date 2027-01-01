@@ -77,6 +77,19 @@ describe("cornering", () => {
     expect(radius).toBeLessThan(16);
   });
 
+  it("builds the steering up at speed, so a tap is a nudge and a hold is a full turn", async () => {
+    const turned = async (seconds: number) => {
+      const a = await flatCar();
+      a.accelerate(160);
+      a.run(seconds, 1, 1);
+      return Math.abs(headingOf(a.run(0.5, 1).velocity));
+    };
+    const tap = await turned(0.1);
+    expect(tap).toBeGreaterThan(0.2);
+    expect(tap).toBeLessThan(1.5);
+    expect(await turned(0.6)).toBeGreaterThan(8);
+  });
+
   it("turns right when steered right", async () => {
     const a = await flatCar();
     a.accelerate(60);
@@ -150,6 +163,35 @@ describe("drift", () => {
       expect(drift.top).toBeLessThanOrEqual(plain.top + 0.1);
       expect(drift.end).toBeLessThanOrEqual(plain.end + 0.1);
     }
+  });
+
+  it("slows the car when Drift is held on a straight without sliding", async () => {
+    const plain = await flatCar();
+    const held = await flatCar();
+    plain.accelerate(150);
+    held.accelerate(150);
+    const lost = plain.run(3, 1).speedKmh - held.run(3, 1, 0, true).speedKmh;
+    expect(lost).toBeGreaterThan(10);
+  });
+
+  it("pushes out of a drift that turned a corner, not out of a flick", async () => {
+    const leave = async (seconds: number) => {
+      const a = await flatCar();
+      a.accelerate(120);
+      a.run(seconds, 1, 1, true);
+      for (let i = 0; i < 120 && a.racer.drifting; i++) a.step(1);
+      return a;
+    };
+    expect((await leave(0.3)).racer.boost).toBe(0);
+    const a = await leave(1.2);
+    expect(a.racer.boost).toBeGreaterThan(0);
+    const before = a.car.state().speedKmh;
+    const pushed = a.run(0.6, 1).speedKmh - before;
+    const b = await flatCar();
+    b.accelerate(before);
+    const plain = b.run(0.6, 1).speedKmh - before;
+    expect(pushed).toBeGreaterThan(plain + 8);
+    expect(pushed).toBeLessThan(plain + 18);
   });
 
   it("does not start below 43 km/h", async () => {

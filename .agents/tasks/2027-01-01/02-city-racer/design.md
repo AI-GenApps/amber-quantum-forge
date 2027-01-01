@@ -400,3 +400,12 @@ Tests with fixed lists that must change with it:
 - **Car:** brighter tail lights on a dark panel, and the cream stripe now shows (its faces were wound backwards).
 - **Water** reflects less of the sky, so it reads as water beside the pale paving.
 - **HUD** time and speed sit on a dark backing; they were lost against sunlit walls.
+
+## 13. Changed after the owner's first drive (2027-01-01)
+
+The owner said it runs smoothly, that steering is sometimes too sharp, and agreed that drifting should give a small reward but not pay when held all lap.
+
+- **Steering** builds up instead of jumping to full: full lock takes 0.14 s from standstill and about 0.4 s at 200 km/h. Letting go straightens in 0.11 s. The largest steering angle is unchanged.
+- **Drift** no longer wins back speed the brakes took. Holding the button for over 0.35 s without sliding drags at 3 m/s².
+- **Drift exit:** a slide that turned the car more than 0.6 rad without touching a wall ends with a push of 7 m/s² for 0.6 s, up to 200 km/h. `Racer.boost` tells the picture and sound when it is on.
+- Scripted lap: 59.5 s clean, 63.9 s holding Drift.
