@@ -423,6 +423,11 @@ export const stepText = messages("catalog/instructions", {
     "Tap your half to jump over boulders and critters; watch the arrows.",
     "One hit and you are out of the round. First to 3 rounds wins.",
   ],
+  dominoes: [
+    "Be first to 30 points.",
+    "Lay a tile that matches an open end. If nothing fits, draw until one does.",
+    "Empty your hand to score the tiles left in the other hand.",
+  ],
   "fleet-hunt": [
     "Sink all four hidden ships first.",
     "Place your fleet, then aim and press Fire.",

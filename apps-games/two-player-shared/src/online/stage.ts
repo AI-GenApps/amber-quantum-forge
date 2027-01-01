@@ -54,6 +54,7 @@ const barScore: Partial<Record<StageGame, string>> = {
   "dice-sheet-2": "totals",
   "common-symbol": "scores",
   "shield-fleet": "hits",
+  dominoes: "scores",
   "crab-volley": "points",
 };
 

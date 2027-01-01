@@ -9,6 +9,7 @@ import { BATCH_7 } from "./batch-07";
 import { BATCH_8 } from "./batch-08";
 import { BATCH_9 } from "./batch-09";
 import { BATCH_10 } from "./batch-10";
+import { BATCH_13 } from "./batch-13";
 
 /**
  * The games in the pack, one file per batch. A batch adds its file (`batch-NN.ts`) and one line
@@ -27,6 +28,7 @@ export const ENTRIES: readonly GameEntry[] = [
   ...BATCH_8,
   ...BATCH_9,
   ...BATCH_10,
+  ...BATCH_13,
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? []
     : [

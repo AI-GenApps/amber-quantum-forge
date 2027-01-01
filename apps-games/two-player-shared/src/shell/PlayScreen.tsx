@@ -180,26 +180,25 @@ export function Match({
     runner.rematch();
     refresh();
   };
-  const region = (seat: Seat) => (
-    <SeatRegion
-      seat={seat}
-      disabled={runner.isBot(seat)}
-      overlay={
-        <SeatOverlay
-          action={
-            seat === "p1" && services.ResultAction ? (
-              <services.ResultAction slug={params.slug} />
-            ) : null
-          }
-          seat={seat}
-          match={match}
-          isBot={runner.isBot(seat)}
-          onRematch={rematch}
-          onHome={leave}
-          onResume={resume}
-        />
+  const overlay = (seat: Seat) => (
+    <SeatOverlay
+      action={
+        seat === "p1" && services.ResultAction ? <services.ResultAction slug={params.slug} /> : null
       }
-    >
+      seat={seat}
+      match={match}
+      isBot={runner.isBot(seat)}
+      onRematch={rematch}
+      onHome={leave}
+      onResume={resume}
+    />
+  );
+  const release = () => {
+    runner.release();
+    refresh();
+  };
+  const region = (seat: Seat) => (
+    <SeatRegion seat={seat} disabled={runner.isBot(seat)} overlay={overlay(seat)}>
       {views === null ? null : (
         <SeatView
           seat={seat}
@@ -220,8 +219,21 @@ export function Match({
   if (failure !== null) return <MatchFailure failure={failure} leave={leave} />;
   if (game.FullTable && views)
     return (
-      <section class="duo-match" data-screen="play" data-testid="match" data-phase={match.phase}>
+      <section
+        class={`duo-match${reduced ? " duo-reduced" : ""}`}
+        data-screen="play"
+        data-testid="match"
+        data-phase={match.phase}
+        data-round={match.round}
+        data-mode={match.mode}
+      >
         <game.FullTable
+          mode={match.mode}
+          holdFor={snap.holdFor}
+          matchKey={match.matches}
+          reducedMotion={reduced}
+          overlay={overlay}
+          onReady={release}
           views={views}
           submit={submitters}
           feel={feel}
@@ -267,15 +279,7 @@ export function Match({
         overlay={
           <>
             <ParticleLayer feel={feel} shakeTarget={surface} />
-            {snap.holdFor ? (
-              <PassDeviceOverlay
-                to={snap.holdFor}
-                onReady={() => {
-                  runner.release();
-                  refresh();
-                }}
-              />
-            ) : null}
+            {snap.holdFor ? <PassDeviceOverlay to={snap.holdFor} onReady={release} /> : null}
           </>
         }
       />

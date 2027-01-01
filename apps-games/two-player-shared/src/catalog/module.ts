@@ -68,4 +68,13 @@ export interface FullTableProps<V, A> {
   onRematch(): void;
   onHome(): void;
   exit: import("preact").ComponentChildren;
+  mode: MatchMode;
+  holdFor: Seat | null;
+  /** Changes with every new match, including a rematch. */
+  matchKey: number;
+  reducedMotion: boolean;
+  /** Countdown, pause and result panel for one seat. */
+  overlay(seat: Seat): import("preact").ComponentChildren;
+  /** The phone has been handed over. */
+  onReady(): void;
 }

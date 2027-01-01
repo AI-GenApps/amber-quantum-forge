@@ -1,0 +1,54 @@
+/* Ivory tiles on a deep felt table. Themed builds pass their own tile colours through --tile. */
+.dom { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; padding: 4px 8px calc(6px + var(--duo-inset-bottom)); max-width: 520px; margin: 0 auto; color: var(--duo-paper); font-family: var(--wg-font-body); }
+.dom-rival { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 4px; }
+.dom-backs { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.dom-backs strong { margin-left: 8px; font-family: var(--wg-font-display); font-size: 1.1rem; }
+.dom-back { flex: none; width: 17px; height: 34px; object-fit: cover; }
+.dom-back__body { fill: #3b3f7a; stroke: #f3ead2; stroke-width: 4; }
+.dom-back__line { fill: none; stroke: var(--duo-butter); stroke-width: 3; }
+.dom-back__mark { fill: var(--duo-butter); }
+.dom-deal { flex: none; padding: 4px 12px; border-radius: 999px; background: var(--duo-ink-raised); font-size: 0.85rem; font-weight: 700; }
+.dom-felt { position: relative; flex: 1; min-height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 20px; background: radial-gradient(ellipse at 50% 45%, #1f6b57, #10382f 85%); box-shadow: inset 0 0 0 3px #0b2a23, inset 0 0 0 5px #c79a54; }
+.dom-chain { display: block; overflow: visible; }
+.dom-slot { width: 52px; height: 28px; border: 2px dashed #f3ead266; border-radius: 8px; }
+.dom-edge { fill: var(--shade, #c9b68a); }
+.dom-face { fill: var(--tile, #fbf5e4); }
+.dom-bar { stroke: #1d173066; stroke-width: 1.5; stroke-linecap: round; fill: none; }
+.dom-pips { fill: #1d1730; }
+.dom-link { filter: drop-shadow(0 2px 2px #0006); }
+.dom-link--new { animation: dom-drop 260ms ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes dom-drop { from { opacity: 0; transform: scale(1.45); } }
+.dom-end { fill: none; stroke: #ffd166; stroke-width: 2; stroke-dasharray: 4 3; }
+.dom-end--aim { fill: #ffd16655; stroke-width: 3; stroke-dasharray: none; animation: dom-aim 900ms ease-in-out infinite alternate; }
+@keyframes dom-aim { to { fill: #ffd16611; } }
+.dom-status { flex: none; margin: 0; height: 28px; line-height: 28px; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dom-actions { flex: none; display: flex; justify-content: center; align-items: center; gap: 10px; height: 52px; }
+.dom-button { min-width: 140px; min-height: 48px; padding: 0 22px; font-size: 1.05rem; touch-action: manipulation; }
+.dom-hand { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px 5px; margin: 0; padding: 12px 3px 4px; border: 0; min-width: 0; min-height: 100px; max-height: 252px; box-sizing: border-box; overflow-y: auto; touch-action: pan-y; }
+.dom-hand--many { gap: 5px; }
+.dom-tile { flex: none; width: 44px; height: 84px; padding: 0; border: 0; border-radius: 9px; background: none; cursor: pointer; touch-action: manipulation; transition: transform 140ms ease; }
+.dom-hand--many .dom-tile { height: 72px; }
+.dom-upright { display: block; width: 100%; height: 100%; }
+/* Hands lie on the page, not the felt, and some themes have a page as pale as a tile. */
+.dom-upright .dom-edge { stroke: #1d1730; stroke-width: 2; }
+.dom-tile[data-dim="true"] { filter: brightness(0.66) saturate(0.6); }
+.dom-tile[aria-pressed="true"] { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--duo-butter), 0 8px 12px #0007; }
+.dom-summary { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; overflow-y: auto; touch-action: pan-y; }
+.dom-shown { padding: 10px 8px 12px; border-radius: 16px; background: var(--duo-ink-raised); }
+.dom-shown p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 8px; font-weight: 700; }
+.dom-shown strong { font: 800 1.6rem var(--wg-font-display); color: var(--duo-butter); }
+.dom-shown__tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 60px; }
+.dom-shown__tiles > span { width: 30px; height: 60px; }
+.dom-verdict { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 60px; text-align: center; }
+.dom-verdict strong { font: 800 1.6rem var(--wg-font-display); }
+.dom-verdict small { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--duo-butter); }
+.dom-summary .dom-status { flex: none; }
+/* In a room the bar above already keeps its distance from the edges. */
+.dom--online { padding-bottom: 4px; }
+.dom--online .dom-felt { min-height: 140px; }
+/* The result panel takes the foot of the screen, so the last hands sit above it. */
+.pt .dom-summary--over { justify-content: flex-start; }
+/* A turned screen is upside down, so its end is the top of the phone. */
+.pt__seat--turned .dom-summary--over { justify-content: safe flex-end; }
+.dom-summary--over .dom-actions { display: none; }
+.pt .dom:has(.dom-summary--over) .dom-deal { visibility: hidden; }

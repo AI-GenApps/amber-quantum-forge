@@ -19,7 +19,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await localAssets(host, guest, late);
   const link = await create(host);
   await enter(host, guest, link);
-  await expect(host.getByText("104 games for 2")).toBeVisible();
+  await expect(host.getByText("105 games for 2")).toBeVisible();
   await tile(guest, "tic-tac-toe").click();
   await button(host, "Play this").click();
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
@@ -58,7 +58,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await button(host, "Room menu").click();
   await host.locator('[data-remove="3"]').click();
   await expect(late.getByRole("alert")).toBeVisible();
-  await expect(host.getByText("104 games for 2")).toBeVisible();
+  await expect(host.getByText("105 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
   await button(host, "Invite another player").click();
   await button(host, "New code").click();
@@ -86,7 +86,7 @@ for (let offset = 0; offset < pairs.length; offset += 18) {
         for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
         await expectBoards(host, guest, slug);
         await chooseAnother(host);
-        await expect(guest.getByText("104 games for 2")).toBeVisible();
+        await expect(guest.getByText("105 games for 2")).toBeVisible();
       }
       await guest.close();
     },
@@ -121,7 +121,14 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
   await startTable(host, guest, "Play again", true);
   await button(guest, "Fold").click();
   await chooseAnother(host);
-  for (const slug of ["pair-flip", "fleet-hunt", "mystery-faces", "animal-quiz", "card-chase"]) {
+  for (const slug of [
+    "pair-flip",
+    "fleet-hunt",
+    "mystery-faces",
+    "animal-quiz",
+    "card-chase",
+    "dominoes",
+  ]) {
     await tile(host, slug).click();
     await expect(host.getByAltText("Scan to join the room")).toHaveCount(0);
     await startTable(host, guest);

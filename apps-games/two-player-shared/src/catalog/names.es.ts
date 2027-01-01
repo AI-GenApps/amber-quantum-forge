@@ -103,6 +103,7 @@ export default {
   "hoops-duel": "Duelo de canastas",
   "blade-toss": "Duelo de cuchillas",
   "ice-waddle": "Pingüinos en el hielo",
+  dominoes: "Dominó",
   ludo: "Ludo",
   housie: "Bingo",
   "crazy-eights": "Ocho loco",

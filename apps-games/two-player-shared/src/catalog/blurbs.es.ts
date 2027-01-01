@@ -86,6 +86,7 @@ export default {
   "road-dodge": "Cambia de carril y esquiva las barreras.",
   "shut-the-box": "Lanza dos dados y cierra fichas que sumen igual.",
   stampede: "Salta las rocas y los animales que ruedan hacia ti.",
+  dominoes: "Une los extremos y vacía tu mano.",
   "fleet-hunt": "Esconde tu flota y busca la rival.",
   "animal-quiz": "Haz preguntas para descubrir el animal oculto.",
   "car-clash": "Conduce, salta y gira para golpear la cabeza rival.",

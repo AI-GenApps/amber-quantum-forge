@@ -1,0 +1,18 @@
+.pt { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: var(--duo-inset-top); }
+.pt--waiting { justify-content: center; align-items: center; }
+.pt__bar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; height: var(--duo-strip-height); box-sizing: border-box; padding: 0 12px; background: var(--duo-ink-raised); border-bottom: 2px solid var(--wg-color-border); }
+/* The name sits over the points, so long names stay whole beside the exit button. */
+.pt__score { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: start; align-items: center; column-gap: 6px; min-width: 0; line-height: 1.15; font-family: var(--wg-font-display); }
+.pt__score > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt__score[data-seat="p2"] { justify-content: end; }
+.pt__score i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red); }
+.pt__score[data-seat="p2"] i { background: var(--duo-blue); }
+.pt__score strong { grid-column: 2; font-size: 1.25rem; }
+.pt__bar .duo-exit { min-width: 0; padding: 0 10px; }
+.pt__seat { position: relative; flex: 1; min-height: 0; }
+.pt__seat--turned { transform: rotate(180deg); }
+.pt__over { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: calc(16px + var(--duo-inset-bottom)); box-sizing: border-box; pointer-events: none; }
+.pt__over > * { pointer-events: auto; }
+.pt__over > .duo-banner--clear { pointer-events: none; }
+/* The bar already shows the points; the banner's score would only count matches. */
+.pt .duo-banner__score { display: none; }

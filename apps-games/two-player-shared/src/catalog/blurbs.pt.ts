@@ -86,6 +86,7 @@ export default {
   "road-dodge": "Troque de faixa e desvie das barreiras.",
   "shut-the-box": "Role dois dados e feche peças que deem a soma.",
   stampede: "Pule as pedras e os bichos que vêm rolando.",
+  dominoes: "Combine as pontas e esvazie a mão.",
   "fleet-hunt": "Esconda sua frota e cace a rival.",
   "animal-quiz": "Faça perguntas e descubra o animal escondido.",
   "car-clash": "Dirija, salte e gire para acertar a cabeça do rival.",

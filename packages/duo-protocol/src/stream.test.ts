@@ -69,7 +69,7 @@ test("only reviewed audience games may project", () => {
     "wobble-stack",
   ]);
   expect(streams("constructor")).toBe(false);
-  for (const game of ["fleet-hunt", "mystery-faces", "animal-quiz", "topping-memory"])
+  for (const game of ["fleet-hunt", "mystery-faces", "animal-quiz", "topping-memory", "dominoes"])
     expect(streams(game)).toBe(false);
 });
 test("choices never enter the picture until reveal", () => {
@@ -95,7 +95,7 @@ test("choices never enter the picture until reveal", () => {
   expect(picture()?.view).toEqual({ locked: [true, true], beat: 2, revealed: null });
   const locked = picture()!;
   expect(decode(locked)).toEqual(locked);
-  for (const game of ["fleet-hunt", "mystery-faces", "animal-quiz", "topping-memory"])
+  for (const game of ["fleet-hunt", "mystery-faces", "animal-quiz", "topping-memory", "dominoes"])
     expect(decode({ ...locked, game })).toBeUndefined();
   for (const own of ["rock", "paper", "scissors"]) {
     view.own = own;

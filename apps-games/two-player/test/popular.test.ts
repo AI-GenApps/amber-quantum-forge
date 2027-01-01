@@ -55,6 +55,8 @@ it.each([
   ["tambola", "housie"],
   ["bingo", "housie"],
   ["uno", "crazy-eights"],
+  ["domino", "dominoes"],
+  ["домино", "dominoes"],
   ["poker", "poker"],
   ["parchís", "ludo"],
   ["ajedrez", "chess"],

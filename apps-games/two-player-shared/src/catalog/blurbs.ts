@@ -86,6 +86,7 @@ export const blurbText = messages("catalog/blurbs", {
   "road-dodge": "Switch lanes and dodge the barriers.",
   "shut-the-box": "Roll two dice and shut tiles that add up.",
   stampede: "Jump the boulders and critters rolling in.",
+  dominoes: "Match the ends and empty your hand.",
   "fleet-hunt": "Hide your fleet, hunt theirs.",
   "animal-quiz": "Ask questions to find the hidden animal.",
   "car-clash": "Drive, jump and flip to hit the other car's head.",

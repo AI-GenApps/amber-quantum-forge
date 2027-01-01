@@ -6,7 +6,7 @@
   "production": "https://games.w3dev.app",
   "legacy": "https://w3games-two-player.apis.workers.dev",
   "staging": "https://duo-pilot-staging.apis.workers.dev",
-  "reviewedCatalog": 104,
+  "reviewedCatalog": 105,
   "excluded": ["poker"],
   "ios": {
     "teamName": "W3 Dev Private Limited",

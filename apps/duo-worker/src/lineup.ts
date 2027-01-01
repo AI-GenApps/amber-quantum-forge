@@ -56,6 +56,7 @@ export function publicScore(t?: Round) {
     case "pair-flip":
     case "fleet-hunt":
     case "card-chase":
+    case "dominoes":
       break;
     default:
       return;

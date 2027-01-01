@@ -54,6 +54,7 @@ const fixed = new Set<StageGame>([
   "hoop-flap",
   "spike-grid",
   "road-dodge",
+  "dominoes",
   "stampede",
   "car-clash",
   "fish-dash",

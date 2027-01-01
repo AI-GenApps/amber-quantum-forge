@@ -114,7 +114,7 @@ test("Back keeps the solo picker open and group results only include playable ga
   await expect(button(host, "Search games")).toBeFocused();
   await button(host, "Done").click();
   await enter(host, guest, link);
-  await expect(host.getByText("104 games for 2")).toBeVisible();
+  await expect(host.getByText("105 games for 2")).toBeVisible();
   await button(guest, "Search games").click();
   await guest.getByRole("searchbox").fill("chess");
   await expect(button(guest, "Chess · Grid")).toBeVisible();

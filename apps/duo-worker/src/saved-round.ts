@@ -1,5 +1,6 @@
 import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/1-card-chase";
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { DEALS, type DominoesState, TILES } from "@web-games/two-player-core/games/122-dominoes";
 import {
   ludoMoves,
   validEights,
@@ -214,6 +215,32 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
         layout.length !== count ||
         new Set(layout).size !== count ||
         !layout.every((v) => Number.isInteger(v) && v >= 0 && v < count)
+      )
+        return false;
+    }
+    if (t.game === "dominoes") {
+      const d = t.state as DominoesState;
+      const tiles = [
+        ...(d.hands?.p1 ?? []),
+        ...(d.hands?.p2 ?? []),
+        ...(d.stock ?? []),
+        ...(d.chain ?? []).map((link) => link.tile),
+      ];
+      const open = (d.chain ?? []).map(({ tile, flip }) => {
+        const pair = TILES[tile] ?? [-1, -1];
+        return flip ? [pair[1], pair[0]] : [pair[0], pair[1]];
+      });
+      if (
+        tiles.length !== TILES.length ||
+        new Set(tiles).size !== TILES.length ||
+        !tiles.every((n) => Number.isInteger(n) && n >= 0 && n < TILES.length) ||
+        !open.every((link, i) => !i || open[i - 1]![1] === link[0]) ||
+        !Number.isInteger(d.opening) ||
+        d.opening < 0 ||
+        d.opening >= Math.max(1, d.chain.length) ||
+        !Number.isInteger(d.deal) ||
+        d.deal < 1 ||
+        d.deal > DEALS
       )
         return false;
     }

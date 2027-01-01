@@ -58,35 +58,38 @@ const ZONES: Record<string, string> = {
 };
 
 const WORLD =
-  "chess ludo four-in-a-row pool-8 checkers crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
+  "chess ludo four-in-a-row pool-8 dominoes checkers crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
 
 /** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
 const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
-  ["US", "chess four-in-a-row pool-8 fleet-hunt dice-sheet checkers poker"],
-  ["CA AU NZ GB IE", "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet checkers poker"],
+  ["US", "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker"],
+  [
+    "CA AU NZ GB IE",
+    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker",
+  ],
   ["ZA", "ludo chess pool-8 crazy-eights"],
   ["IN", "ludo chess carrom housie snakes-ladders crazy-eights table-tennis"],
   ["PK BD LK NP", "ludo chess carrom crazy-eights snakes-ladders"],
-  ["ID MY SG", "ludo chess crazy-eights carrom"],
+  ["ID MY SG", "ludo chess crazy-eights dominoes carrom"],
   ["PH", "chess crazy-eights housie pool-8"],
-  ["TH", "chess crazy-eights checkers"],
+  ["TH", "chess crazy-eights dominoes checkers"],
   ["VN", "chess pool-8 table-tennis"],
   ["JP", "reversi crazy-eights chess rock-paper-scissors"],
   ["KR", "chess crazy-eights reversi rock-paper-scissors"],
   ["CN TW HK", "pool-8 chess table-tennis reversi rock-paper-scissors"],
-  ["BR PY", "chess ludo checkers crazy-eights pool-8 mini-soccer"],
-  ["AR UY", "chess ludo crazy-eights mini-soccer dice-sheet"],
-  ["CO VE EC PE BO CL", "ludo chess crazy-eights mini-soccer pool-8"],
-  ["MX", "chess ludo crazy-eights housie mini-soccer"],
-  ["ES", "chess ludo crazy-eights mini-soccer"],
-  ["IT", "chess housie crazy-eights poker mini-soccer"],
-  ["FR", "chess crazy-eights poker sketch-guess"],
+  ["BR PY", "chess ludo dominoes checkers crazy-eights pool-8 mini-soccer"],
+  ["AR UY", "chess ludo crazy-eights mini-soccer dice-sheet dominoes"],
+  ["CO VE EC PE BO CL", "ludo chess dominoes crazy-eights mini-soccer pool-8"],
+  ["MX", "chess ludo dominoes crazy-eights housie mini-soccer"],
+  ["ES", "chess ludo dominoes crazy-eights mini-soccer"],
+  ["IT", "chess housie crazy-eights poker dominoes mini-soccer"],
+  ["FR", "chess crazy-eights poker sketch-guess dominoes"],
   ["DE AT CH", "chess ludo crazy-eights dice-sheet"],
   ["PL", "chess ludo checkers crazy-eights"],
-  ["RU UA", "chess checkers fleet-hunt crazy-eights backgammon"],
+  ["RU UA", "chess checkers fleet-hunt dominoes crazy-eights backgammon"],
   ["TR", "chess backgammon housie crazy-eights pool-8"],
-  ["SA AE EG", "ludo chess carrom backgammon crazy-eights"],
-  ["NG GH", "ludo chess checkers crazy-eights"],
+  ["SA AE EG", "ludo chess carrom backgammon dominoes crazy-eights"],
+  ["NG GH", "ludo chess checkers crazy-eights dominoes"],
   ["KE", "ludo chess checkers mancala crazy-eights"],
 ];
 

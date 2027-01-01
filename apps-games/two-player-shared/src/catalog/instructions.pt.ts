@@ -422,6 +422,11 @@ export default {
     "Toque na sua metade para pular pedras e bichos; olhe as setas.",
     "Uma trombada e você sai da rodada. Vence quem ganhar 3 rodadas primeiro.",
   ],
+  dominoes: [
+    "Chegue primeiro a 30 pontos.",
+    "Coloque uma peça que combine com uma ponta. Se nada encaixar, compre até conseguir.",
+    "Esvazie a mão para somar os pontos da outra.",
+  ],
   "fleet-hunt": [
     "Afunde primeiro os quatro navios escondidos.",
     "Posicione sua frota, depois mire e aperte Fogo.",

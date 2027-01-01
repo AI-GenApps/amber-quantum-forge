@@ -422,6 +422,11 @@ export default {
     "Toca tu mitad para saltar rocas y animales; mira las flechas.",
     "Un golpe y quedas fuera de la ronda. Gana quien llegue a 3 rondas.",
   ],
+  dominoes: [
+    "Llega primero a 30 puntos.",
+    "Pon una ficha que coincida con un extremo. Si nada encaja, roba hasta poder jugar.",
+    "Vacía tu mano para sumar los puntos de la otra.",
+  ],
   "fleet-hunt": [
     "Hunde antes los cuatro barcos ocultos.",
     "Coloca tu flota, apunta y pulsa Fuego.",

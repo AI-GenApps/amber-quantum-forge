@@ -9,7 +9,8 @@ Evidence: Apple's top 25 free iPhone board, card and word charts in about 40 cou
   - Country comes from the device's time zone, then its language (`catalog/popular.ts`). No request, nothing stored or sent.
   - Other names (`shell/aliases.ts`) only help search and are never shown, because several are other companies' trademarks.
 - **B. Translation setup, then Spanish and Brazilian Portuguese.** Before the new games, so they are written ready to translate. Done: guide in `docs-internal/architecture/two-player-languages.md`. Quiz questions and drawing words stay English. A native speaker has not checked the wording.
-- **C. Dominoes, two-player action-card game, Gomoku.**
+- **C. Dominoes, two-player action-card game, Gomoku.** Design in `new-games.md`. One workflow launch per game so each ships alone. Dominoes done.
+- **Design follow-ups, before the action-card game:** new look in the phone app, cut-off Spanish and Portuguese text in the new look, old-look pictures in `two-player-docs`.
 - **D. Impostor and Charades** for rooms (3-5 players) and the TV. Secret roles and words never reach the TV or another phone.
 - **E. Truco (Argentine first, then Brazilian), Rummy, a word game.**
 

@@ -1,6 +1,7 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { arcade } from "./arcade";
+import { dominoes } from "./dominoes";
 import { eights } from "./eights";
 import { grid } from "./grid";
 import { housie } from "./housie";
@@ -58,6 +59,7 @@ for (const theme of themes) {
   draw("67-snakes-ladders", snake, token(kit.a), token(kit.b));
   draw("1-card-chase", chase, pawn(kit.a), pawn(kit.b));
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));
+  const bones = dominoes(kit);
   for (const [game, source] of [
     ...arcade(kit),
     ["74-chess", chess],
@@ -71,6 +73,7 @@ for (const theme of themes) {
     ["119-crazy-eights", eights(kit)],
     ["117-ludo", ludo(kit)],
     ["10-dice-sheet", dice],
+    ["122-dominoes", bones.cover],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
@@ -79,6 +82,10 @@ for (const theme of themes) {
       source.replace(/<svg ([^>]+)>/, "<svg $1><title>" + game + " " + theme + "</title>"),
     );
   }
+  writeFileSync(
+    "../two-player-shared/src/games/122-dominoes/artwork/" + theme + "/back.svg",
+    bones.back.replace(/<svg ([^>]+)>/, "<svg $1><title>dominoes " + theme + " back</title>"),
+  );
 }
 copyFileSync(
   "../two-player-shared/src/games/117-ludo/artwork/pop/cover.svg",
