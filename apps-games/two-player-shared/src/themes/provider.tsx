@@ -16,6 +16,9 @@ import type { AppServices } from "../shell/services";
 import { type ThemeId, themes } from "./registry";
 import { palettes } from "./tokens";
 
+/** Themes with a light page, which need dark status bar text on a phone. */
+const pale = new Set<ThemeId>(["pop", "puff"]);
+
 export async function install(services: AppServices, lifecycle: Lifecycle) {
   attach(services);
   const root = document.documentElement;
@@ -39,7 +42,11 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
     root.dataset.duoTheme = id;
     for (const [key, value] of Object.entries(p.style)) root.style.setProperty(key, value);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", p.background);
-    void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: p.background });
+    void lifecycle.setupDisplay({
+      lockPortrait: true,
+      statusBarColor: p.background,
+      statusBarStyle: pale.has(id) ? "dark-text" : "light-text",
+    });
   };
   const initial = services.settings.get().theme;
   let failed = false;

@@ -31,13 +31,15 @@
 /* Longer languages on a narrow phone: each side takes only the width its words need. */
 @media (max-width: 430px) {
   .duo-strip { grid-template-columns: minmax(0, auto) auto minmax(0, auto); justify-content: space-between; }
-  .duo-badge { max-width: 100%; }
+  .duo-strip { gap: 6px; }
+  .duo-badge { max-width: 100%; gap: 5px; font-size: 0.92rem; }
+  .duo-badge__points { min-width: 1em; }
+  .duo-exit { min-width: 0; padding: 0 10px; }
 }
 @media (max-width: 374px) {
-  .duo-strip { gap: 6px; padding-inline: max(8px, var(--duo-inset-left)) max(8px, var(--duo-inset-right)); }
-  .duo-badge { gap: 5px; font-size: 0.85rem; }
-  .duo-badge__points { min-width: 1em; }
-  .duo-exit { min-width: 0; padding: 0 8px; }
+  .duo-strip { padding-inline: max(8px, var(--duo-inset-left)) max(8px, var(--duo-inset-right)); }
+  .duo-badge { font-size: 0.85rem; }
+  .duo-exit { padding: 0 8px; }
 }
 .duo-banner { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 22px; margin: 0 auto; border-radius: 20px; background: color-mix(in srgb, var(--duo-ink) 88%, transparent); border: 2px solid var(--wg-color-border); text-align: center; }
 .duo-banner--clear { background: transparent; border-color: transparent; }

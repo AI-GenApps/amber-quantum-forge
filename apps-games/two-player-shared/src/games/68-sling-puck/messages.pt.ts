@@ -4,7 +4,7 @@ import type { text } from "./messages";
 export default {
   pullFurther: "Puxe o disco mais para trás",
   rink: "Mesa: {across} de {total} discos já passaram",
-  atHome: "no seu lado",
+  atHome: "em casa",
   flick: "Lançar",
   sliding: "Discos deslizando",
   outOfTime: "Tempo esgotado",

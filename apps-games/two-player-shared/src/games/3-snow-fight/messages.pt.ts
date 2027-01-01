@@ -2,7 +2,7 @@ import type { Translation } from "../../i18n";
 import type { text } from "./messages";
 
 export default {
-  throwOf: "Arremesso {n} de {total}",
+  throwOf: "Lance {n}/{total}",
   roundWon: "Rodada vencida!",
   winsRound: "{name} venceu a rodada",
   roundDrawn: "Rodada empatada",

@@ -90,6 +90,9 @@ export default defineConfig(({ mode }) => {
             );
           if (/\/i18n\/(es|pt)\.ts$/.test(id))
             return code.replace(/"(\.\.\/\*\*\/\*\.\w+\.ts)"/, '["$1","!../games/116-poker/**"]');
+          // Poker is not in the phone apps, so neither is its artwork.
+          if (/\/themes\/(gallery\.tsx|\w+Assets\.ts)$/.test(id))
+            return code.replace(/"(\.\.\/games\/\*\/[^"]+)"/, '["$1","!../games/116-poker/**"]');
           if (id.endsWith("/online/posthog.ts")) return "export function capture(){}";
         },
         generateBundle(_, bundle) {

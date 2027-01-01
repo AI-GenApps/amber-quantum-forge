@@ -119,6 +119,7 @@ const targets: Partial<Record<StageGame, string>> = {
   "dice-sheet-2": '[data-testid^="ds-row-"]',
   "mystery-faces": '[data-testid^="mf-card-"]',
   "animal-quiz": '[data-testid^="aq-card-"]',
+  dominoes: ".dom-tile",
 };
 async function drawStage(slug: StageGame, n: number, other = false) {
   render(null, root);

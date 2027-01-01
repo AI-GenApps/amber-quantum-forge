@@ -105,7 +105,7 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
           <>
             <div class="fan">
               {["air-hockey", "four-in-a-row", "snakes-ladders"].map((slug) => (
-                <img key={slug} alt="" src={thumbnailFor(slug) ?? undefined} />
+                <img key={slug} alt="" src={s.cover?.(slug) ?? thumbnailFor(slug) ?? undefined} />
               ))}
               <Demo />
             </div>
@@ -177,7 +177,11 @@ export function Welcome({ services: s, finish }: { services: AppServices; finish
             <i key={n} class={n === step ? "current" : ""} />
           ))}
         </div>
-        <button class="next" type="button" onClick={() => (step === 2 ? start() : go(step + 1))}>
+        <button
+          class="next duo-button duo-button--primary"
+          type="button"
+          onClick={() => (step === 2 ? start() : go(step + 1))}
+        >
           {
             [
               text.play,

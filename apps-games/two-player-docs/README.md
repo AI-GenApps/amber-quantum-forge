@@ -6,6 +6,8 @@ Pictures of how the two-player games look, kept for later design and store work.
 - [Android TV](android-tv/README.md) shows the launcher, remote controls and offline screen in the native TV app.
 - [Dominoes](dominoes/README.md) shows the hidden hands, the chain, the deal count and the result.
 
+Take pictures in the default Pop look: `bun run build:themes`, `bun run build:production` or the live site. `build:pilot` has the plain look that players never see.
+
 Name files `<game>-<state>.png`. Replace a picture when its screen changes; Git keeps the old one.
 
 ## Languages
@@ -24,3 +26,11 @@ The first row follows the player's country, from the device's time zone.
 | India | Colombia |
 |---|---|
 | ![Home in India](home/popular-india.png) | ![Home in Colombia](home/popular-colombia.png) |
+
+## Phone app
+
+The installed app opens in the same Pop look as the site, with all five looks in Settings.
+
+| Welcome | How to play | Home |
+|---|---|---|
+| ![Welcome](phone-app/welcome.png) | ![Choosing how to play](phone-app/how-to-play.png) | ![Home](phone-app/home.png) |

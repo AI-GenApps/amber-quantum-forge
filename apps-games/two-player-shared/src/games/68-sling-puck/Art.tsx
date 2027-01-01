@@ -166,11 +166,18 @@ export function Badge({
   note: string;
   id: string;
 }) {
+  const long = label.length > 5;
   return (
     <g transform={`translate(${x} ${y})`} data-testid={id} data-value={value}>
       <rect x="-18" y="-12" width="36" height="28" rx="7" class="sp-badge" />
-      <circle cx="-8" cy="-6" r="2.4" class={`sp-badge__dot sp-badge__dot--${tone}`} />
-      <text x="-3" y="-4" class="sp-badge__label">
+      <circle cx={long ? -14 : -8} cy="-6" r="2.4" class={`sp-badge__dot sp-badge__dot--${tone}`} />
+      <text
+        x={long ? -10 : -3}
+        y="-4"
+        textLength={long ? 26 : undefined}
+        lengthAdjust="spacingAndGlyphs"
+        class="sp-badge__label"
+      >
         {label}
       </text>
       <text x="0" y="6" text-anchor="middle" class="sp-badge__value">

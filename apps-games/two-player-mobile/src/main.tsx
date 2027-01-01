@@ -15,6 +15,7 @@ import { newMatchSeed } from "../../two-player-shared/src/loop/rng";
 import { hidden } from "../../two-player-shared/src/online/capabilities";
 import { bootServices } from "../../two-player-shared/src/shell/boot";
 import { installTheme, PALETTE } from "../../two-player-shared/src/theme";
+import { install } from "../../two-player-shared/src/themes/provider";
 import { register } from "./launch";
 import { Root } from "./Root";
 
@@ -45,6 +46,7 @@ if (root) {
   });
 
   await setLanguage(pickLanguage(services.settings.get().language));
+  await install(services, lifecycle);
   const key = "thumb.match";
   const [slug, mode] = localStorage.getItem(key)?.split("/") ?? [];
   if (
