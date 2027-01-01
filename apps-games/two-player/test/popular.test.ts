@@ -54,9 +54,10 @@ it.each([
   ["draughts", "checkers"],
   ["tambola", "housie"],
   ["bingo", "housie"],
-  ["uno", "crazy-eights"],
+  ["uno", "tint-twist"],
   ["domino", "dominoes"],
   ["домино", "dominoes"],
+  ["colour match", "tint-twist"],
   ["poker", "poker"],
   ["parchís", "ludo"],
   ["ajedrez", "chess"],
@@ -66,6 +67,10 @@ it.each([
   ["ludo", "ludo"],
 ])("finds %s", (query, slug) => {
   expect(found(query)[0]).toBe(slug);
+});
+
+it("still finds the room game under the same name", () => {
+  expect(found("uno")).toEqual(expect.arrayContaining(["tint-twist", "crazy-eights"]));
 });
 
 it("finds every football and basketball game", () => {

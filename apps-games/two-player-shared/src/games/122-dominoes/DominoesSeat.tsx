@@ -29,6 +29,7 @@ function Summary({ view, mode, submit, enabled }: Props & { enabled: boolean }) 
     <div class="dom-shown" data-seat={seat}>
       <p>
         <span>{sideName(mode, seat)}</span>
+        <small>{dealText.left}</small>
         <strong data-testid={`dom-pips-${seat}`}>{result?.pips[seat]}</strong>
       </p>
       <div class="dom-shown__tiles">

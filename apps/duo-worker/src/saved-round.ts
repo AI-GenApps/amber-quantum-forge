@@ -2,6 +2,12 @@ import { buildDeck, type Card, cardKey } from "@web-games/two-player-core/games/
 import { FLEET_LENGTHS } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { DEALS, type DominoesState, TILES } from "@web-games/two-player-core/games/122-dominoes";
 import {
+  COLORS,
+  DECK,
+  DEALS as TINT_DEALS,
+  type TintState,
+} from "@web-games/two-player-core/games/123-tint-twist";
+import {
   ludoMoves,
   validEights,
   validHousie,
@@ -241,6 +247,29 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
         !Number.isInteger(d.deal) ||
         d.deal < 1 ||
         d.deal > DEALS
+      )
+        return false;
+    }
+    if (t.game === "tint-twist") {
+      const s = t.state as TintState;
+      const cards = [
+        ...(s.hands?.p1 ?? []),
+        ...(s.hands?.p2 ?? []),
+        ...(s.pile ?? []),
+        ...(s.played ?? []),
+      ];
+      if (
+        cards.length !== DECK ||
+        new Set(cards).size !== DECK ||
+        !cards.every((n) => Number.isInteger(n) && n >= 0 && n < DECK) ||
+        !s.played.length ||
+        !Number.isInteger(s.color) ||
+        s.color < 0 ||
+        s.color >= COLORS ||
+        (s.drawn !== null && !(s.turn && s.hands[s.turn].includes(s.drawn))) ||
+        !Number.isInteger(s.deal) ||
+        s.deal < 1 ||
+        s.deal > TINT_DEALS
       )
         return false;
     }

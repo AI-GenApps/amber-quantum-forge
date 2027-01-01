@@ -110,6 +110,7 @@ export const shapes = {
   "card-chase": "G",
   "snakes-ladders": "G",
   dominoes: "F",
+  "tint-twist": "F",
 } satisfies Record<StageGame, "G" | "P" | "A" | "C" | "D" | "F">;
 const bounds: Partial<Record<StageGame, string>> = {
   chess: "calc(100cqw + 38px)",

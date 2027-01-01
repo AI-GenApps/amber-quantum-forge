@@ -55,6 +55,7 @@ const barScore: Partial<Record<StageGame, string>> = {
   "common-symbol": "scores",
   "shield-fleet": "hits",
   dominoes: "scores",
+  "tint-twist": "scores",
   "crab-volley": "points",
 };
 

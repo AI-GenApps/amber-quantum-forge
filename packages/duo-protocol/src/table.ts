@@ -98,6 +98,42 @@ export const dominoes = z.strictObject({
     .nullable(),
   winner: z.union([seat, z.literal("draw"), no]),
 });
+const tint = n.max(87),
+  color = n.max(3),
+  tints = z.array(tint).max(88);
+export const tintTwist = z.strictObject({
+  you: seat,
+  turn: seat.nullable(),
+  phase: z.enum(["play", "summary", "over"]),
+  deal: n.min(1).max(7),
+  starter: seat,
+  hand: tints,
+  rival: tints.nullable(),
+  sizes: both(n),
+  pile: n.max(87),
+  played: tints,
+  color,
+  drawn: tint.nullable(),
+  scores: both(n),
+  last: z
+    .strictObject({
+      seat,
+      kind: z.enum(["lay", "draw", "pass"]),
+      card: tint.nullable(),
+      color: color.nullable(),
+      added: n.max(3),
+    })
+    .nullable(),
+  result: z
+    .strictObject({
+      winner: seat.nullable(),
+      points: n,
+      reason: z.enum(["out", "stuck"]),
+      left: both(n),
+    })
+    .nullable(),
+  winner: z.union([seat, z.literal("draw"), no]),
+});
 const card = z.union([
   z.strictObject({ kind: z.enum(["back", "swap", "launch"]) }),
   z.strictObject({ kind: z.literal("step"), steps: n }),
@@ -149,7 +185,7 @@ export const tableView = z.strictObject({
   seq: n,
   turn: player.nullable(),
   winner: player.nullable(),
-  view: z.union([contest, poker, flip, deduction, fleet, chase, dominoes, ...boards]),
+  view: z.union([contest, poker, flip, deduction, fleet, chase, dominoes, tintTwist, ...boards]),
 });
 export const move = z.strictObject({
   type: z.literal("move"),
@@ -171,6 +207,7 @@ export const move = z.strictObject({
     z.strictObject({ type: z.literal("pass") }),
     z.strictObject({ type: z.literal("next") }),
     z.strictObject({ type: z.literal("lay"), tile, end: z.enum(["left", "right"]) }),
+    z.strictObject({ type: z.literal("lay"), card: tint, color: color.optional() }),
     z.strictObject({ type: z.literal("move"), pawn: n }),
     z.strictObject({ type: z.literal("swap"), pawn: n, rival: n }),
   ]),

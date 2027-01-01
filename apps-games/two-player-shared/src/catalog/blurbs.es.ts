@@ -87,6 +87,7 @@ export default {
   "shut-the-box": "Lanza dos dados y cierra fichas que sumen igual.",
   stampede: "Salta las rocas y los animales que ruedan hacia ti.",
   dominoes: "Une los extremos y vacía tu mano.",
+  "tint-twist": "Une color o número. Cambia el turno.",
   "fleet-hunt": "Esconde tu flota y busca la rival.",
   "animal-quiz": "Haz preguntas para descubrir el animal oculto.",
   "car-clash": "Conduce, salta y gira para golpear la cabeza rival.",

@@ -104,6 +104,7 @@ export default {
   "blade-toss": "Duelo de Lâminas",
   "ice-waddle": "Pinguins no Gelo",
   dominoes: "Dominó",
+  "tint-twist": "Vira Cor",
   ludo: "Ludo",
   housie: "Bingo",
   "crazy-eights": "Oito Maluco",

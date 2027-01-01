@@ -25,47 +25,67 @@ async function domino(page: Page) {
   await page.getByTestId("dom-play").click();
 }
 
+/** One turn of Tint Twist: a colour, the selected card, Next, the first card that fits, or a draw. */
+async function twist(page: Page) {
+  const first = page
+    .getByTestId("tt-color-0")
+    .or(page.getByTestId("tt-play"))
+    .or(page.getByTestId("tt-next"));
+  if (await first.first().isVisible()) return first.first().click();
+  const card = page.locator('.tt-card[data-dim="false"]').first();
+  if (await card.isVisible()) return card.click();
+  await page.getByTestId("tt-draw").or(page.getByTestId("tt-pass")).click();
+}
+
+const GAMES = {
+  dominoes: { prefix: "dom", turn: domino },
+  "tint-twist": { prefix: "tt", turn: twist },
+};
+
 /** Takes every turn until the match ends. Between friends each cover must hide the hand. */
-async function playOut(page: Page) {
+async function playOut(page: Page, slug: keyof typeof GAMES) {
+  const { prefix, turn } = GAMES[slug];
   const over = page.locator("[data-testid='match'][data-phase='match-end']");
   const ready = page.getByTestId("pass-device-ready");
   const mine = page
-    .locator('[data-testid^="dom-p"][data-enabled="true"]')
-    .or(page.locator('[data-testid="dom-next"]:enabled'));
+    .locator(`[data-testid^="${prefix}-p"][data-enabled="true"]`)
+    .or(page.locator(`[data-testid="${prefix}-next"]:enabled`));
   let covers = 0;
   for (let i = 0; i < 600; i++) {
     await expect(over.or(ready).or(mine.first())).toBeVisible({ timeout: 20_000 });
     if (await over.isVisible()) return covers;
     if (await ready.isVisible()) {
-      await expect(page.locator(".dom-hand, .dom-summary")).toHaveCount(0);
-      if (!covers++) await shot(page, "dominoes-cover.png");
+      await expect(page.locator(`.${prefix}-hand, .${prefix}-summary`)).toHaveCount(0);
+      if (!covers++) await shot(page, `${slug}-cover.png`);
       await ready.click();
     } else {
-      await domino(page);
+      await turn(page);
       await fits(page);
     }
   }
   throw new Error("no result");
 }
 
-test("dominoes between friends reaches a result and hides each hand until it changes hands", async ({
-  page,
-}) => {
-  test.setTimeout(240_000);
-  const errors = watchConsole(page);
-  await openAndStart(page, "dominoes");
-  await waitForPlaying(page);
-  expect(await playOut(page)).toBeGreaterThan(3);
-  await shot(page, "dominoes-friend.png");
-  errors.assertClean();
-});
+for (const slug of ["dominoes", "tint-twist"] as const) {
+  test(`${slug} between friends reaches a result and hides each hand until it changes hands`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const errors = watchConsole(page);
+    await openAndStart(page, slug);
+    await waitForPlaying(page);
+    expect(await playOut(page, slug)).toBeGreaterThan(3);
+    await shot(page, `${slug}-friend.png`);
+    errors.assertClean();
+  });
 
-test("dominoes against the bot reaches a result", async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors = watchConsole(page);
-  await openAndStart(page, "dominoes", { mode: "bot", level: 3 });
-  await waitForPlaying(page);
-  expect(await playOut(page)).toBe(0);
-  await shot(page, "dominoes-bot.png");
-  errors.assertClean();
-});
+  test(`${slug} against the bot reaches a result`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = watchConsole(page);
+    await openAndStart(page, slug, { mode: "bot", level: 3 });
+    await waitForPlaying(page);
+    expect(await playOut(page, slug)).toBe(0);
+    await shot(page, `${slug}-bot.png`);
+    errors.assertClean();
+  });
+}

@@ -1,6 +1,6 @@
 # Dominoes
 
-Block and draw dominoes with a double-six set, at 390 x 844. The match pictures are from two phones in a room; the Spanish one is one phone against the bot.
+Block and draw dominoes with a double-six set, at 390 x 844. The first two pictures are from two phones in a room; the deal end, result and Spanish ones are one phone against the bot.
 
 | Start | Play, with a tile chosen |
 |---|---|

@@ -12,6 +12,7 @@ import { sketch } from "./sketch";
 import { strategy } from "./strategy";
 import { studio } from "./studio";
 import { table } from "./table";
+import { tint } from "./tint";
 
 for (const theme of themes) {
   const kit = studio(theme);
@@ -60,6 +61,7 @@ for (const theme of themes) {
   draw("1-card-chase", chase, pawn(kit.a), pawn(kit.b));
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));
   const bones = dominoes(kit);
+  const twist = tint(kit);
   for (const [game, source] of [
     ...arcade(kit),
     ["74-chess", chess],
@@ -74,6 +76,7 @@ for (const theme of themes) {
     ["117-ludo", ludo(kit)],
     ["10-dice-sheet", dice],
     ["122-dominoes", bones.cover],
+    ["123-tint-twist", twist.cover],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
@@ -85,6 +88,10 @@ for (const theme of themes) {
   writeFileSync(
     "../two-player-shared/src/games/122-dominoes/artwork/" + theme + "/back.svg",
     bones.back.replace(/<svg ([^>]+)>/, "<svg $1><title>dominoes " + theme + " back</title>"),
+  );
+  writeFileSync(
+    "../two-player-shared/src/games/123-tint-twist/artwork/" + theme + "/back.svg",
+    twist.back.replace(/<svg ([^>]+)>/, "<svg $1><title>tint twist " + theme + " back</title>"),
   );
 }
 copyFileSync(

@@ -5,6 +5,7 @@ export const dealText = messages("kits/messages/deal", {
   next: "Next deal",
   deal: "Deal {n}",
   scored: "{name}: +{n}",
+  left: "Points left",
   equal: "Equal hands. No points.",
   waiting: "Waiting for {name}",
 });

@@ -427,6 +427,11 @@ export default {
     "Pon una ficha que coincida con un extremo. Si nada encaja, roba hasta poder jugar.",
     "Vacía tu mano para sumar los puntos de la otra.",
   ],
+  "tint-twist": [
+    "Llega primero a 50 puntos.",
+    "Coincide en color, número o símbolo, o roba una carta. Las cartas Cualquier color te dejan elegir.",
+    "Vacía tu mano para sumar las cartas de la otra.",
+  ],
   "fleet-hunt": [
     "Hunde antes los cuatro barcos ocultos.",
     "Coloca tu flota, apunta y pulsa Fuego.",

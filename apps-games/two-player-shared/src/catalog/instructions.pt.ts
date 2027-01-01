@@ -427,6 +427,11 @@ export default {
     "Coloque uma peça que combine com uma ponta. Se nada encaixar, compre até conseguir.",
     "Esvazie a mão para somar os pontos da outra.",
   ],
+  "tint-twist": [
+    "Chegue primeiro a 50 pontos.",
+    "Combine cor, número ou símbolo, ou compre uma carta. As cartas Qualquer cor deixam você escolher.",
+    "Esvazie a mão para somar as cartas da outra.",
+  ],
   "fleet-hunt": [
     "Afunde primeiro os quatro navios escondidos.",
     "Posicione sua frota, depois mire e aperte Fogo.",

@@ -428,6 +428,11 @@ export const stepText = messages("catalog/instructions", {
     "Lay a tile that matches an open end. If nothing fits, draw until one does.",
     "Empty your hand to score the tiles left in the other hand.",
   ],
+  "tint-twist": [
+    "Be first to 50 points.",
+    "Match the colour, number or symbol, or draw one card. Any cards let you choose the colour.",
+    "Empty your hand to score the cards left in the other hand.",
+  ],
   "fleet-hunt": [
     "Sink all four hidden ships first.",
     "Place your fleet, then aim and press Fire.",

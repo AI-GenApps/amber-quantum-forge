@@ -12,4 +12,14 @@ export const BATCH_13: readonly GameEntry[] = [
     batch: 13,
     load: () => import("../../games/122-dominoes"),
   },
+  {
+    id: 123,
+    slug: "tint-twist",
+    name: "Tint Twist",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 13,
+    load: () => import("../../games/123-tint-twist"),
+  },
 ];

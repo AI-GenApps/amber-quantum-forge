@@ -145,6 +145,7 @@ export const tables = [
   "animal-quiz",
   "card-chase",
   "dominoes",
+  "tint-twist",
 ] as const;
 export type TableGame = (typeof tables)[number];
 export function isTable(value: unknown): value is TableGame {

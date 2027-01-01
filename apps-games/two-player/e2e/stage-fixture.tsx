@@ -120,6 +120,7 @@ const targets: Partial<Record<StageGame, string>> = {
   "mystery-faces": '[data-testid^="mf-card-"]',
   "animal-quiz": '[data-testid^="aq-card-"]',
   dominoes: ".dom-tile",
+  "tint-twist": ".tt-card",
 };
 async function drawStage(slug: StageGame, n: number, other = false) {
   render(null, root);

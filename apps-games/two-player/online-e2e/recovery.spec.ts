@@ -68,7 +68,7 @@ for (const slug of ["tic-tac-toe", "snakes-ladders"]) {
         await expect(p.getByRole("alert")).toContainText("Match ended", { timeout: 12000 });
       expect(await board?.isVisible()).toBe(true);
       await button(host, "Choose another game").click();
-      await expect(guest.getByText("105 games for 2")).toBeVisible();
+      await expect(guest.getByText("106 games for 2")).toBeVisible();
       await guest.close();
     },
   );

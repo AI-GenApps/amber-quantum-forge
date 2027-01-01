@@ -3,7 +3,7 @@ import type { GameEntry } from "../catalog";
 import { enabled } from "./flags";
 
 const turns = new Set(
-  "crazy-eights,card-chase,mystery-faces,wall-dash,super-tic-tac-toe,dice-sheet,backgammon,tic-tac-toe,pair-flip,checkers,bubble-nim,mancala,dot-bloom,snakes-ladders,chess,dots-and-boxes,dice-sheet-2,reversi,shut-the-box,fleet-hunt,animal-quiz,four-in-a-row,dominoes".split(
+  "crazy-eights,card-chase,mystery-faces,wall-dash,super-tic-tac-toe,dice-sheet,backgammon,tic-tac-toe,pair-flip,checkers,bubble-nim,mancala,dot-bloom,snakes-ladders,chess,dots-and-boxes,dice-sheet-2,reversi,shut-the-box,fleet-hunt,animal-quiz,four-in-a-row,dominoes,tint-twist".split(
     ",",
   ),
 );
@@ -14,6 +14,7 @@ export const hidden = new Set([
   "animal-quiz",
   "fleet-hunt",
   "dominoes",
+  "tint-twist",
   "housie",
   "sketch-guess",
   "quiz-night",

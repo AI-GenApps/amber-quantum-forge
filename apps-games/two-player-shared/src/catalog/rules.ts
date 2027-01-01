@@ -170,6 +170,8 @@ export const RULES: Readonly<Record<string, string>> = {
     "Rolling boulders and darting critters run at your runner from the left or right, with an arrow warning just before. Tap your half to jump over them: you cannot jump again until you land and recover. Get hit and you are out; the last runner standing wins the round. A round where both are out together is a draw with no point. First to 3 rounds wins, at most 5 rounds.",
   dominoes:
     "Match a tile to either end of the chain. If nothing fits, draw until a tile does; when the stock is empty, pass. Empty your hand to score the pips in the other hand. If nobody can play, the lower hand scores the difference. First to 30 points wins, or the leader after nine deals.",
+  "tint-twist":
+    "Match the colour, number or symbol of the top card, or draw one card and play it if it fits. Skip, Return and Add cards give you another turn. Any cards choose the colour; Any +3 needs a hand without the current colour. Empty your hand to score the other hand: numbers at face value, actions 10, Any cards 20. First to 50 points wins, or the leader after seven deals.",
   "fleet-hunt":
     "Each player secretly places four ships. Then take turns aiming at the other grid and pressing Fire. Sink the whole other fleet first to win. Pass the device when asked.",
   "animal-quiz":

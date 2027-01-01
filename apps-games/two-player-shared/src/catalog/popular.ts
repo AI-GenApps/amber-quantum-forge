@@ -58,39 +58,39 @@ const ZONES: Record<string, string> = {
 };
 
 const WORLD =
-  "chess ludo four-in-a-row pool-8 dominoes checkers crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
+  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess backgammon fleet-hunt dice-sheet air-hockey";
 
 /** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
 const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
-  ["US", "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker"],
+  ["US", "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker tint-twist"],
   [
     "CA AU NZ GB IE",
-    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker",
+    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker tint-twist",
   ],
-  ["ZA", "ludo chess pool-8 crazy-eights"],
-  ["IN", "ludo chess carrom housie snakes-ladders crazy-eights table-tennis"],
-  ["PK BD LK NP", "ludo chess carrom crazy-eights snakes-ladders"],
-  ["ID MY SG", "ludo chess crazy-eights dominoes carrom"],
-  ["PH", "chess crazy-eights housie pool-8"],
-  ["TH", "chess crazy-eights dominoes checkers"],
+  ["ZA", "ludo chess pool-8 tint-twist crazy-eights"],
+  ["IN", "ludo chess carrom housie snakes-ladders tint-twist crazy-eights table-tennis"],
+  ["PK BD LK NP", "ludo chess carrom tint-twist crazy-eights snakes-ladders"],
+  ["ID MY SG", "ludo chess tint-twist crazy-eights dominoes carrom"],
+  ["PH", "chess crazy-eights tint-twist housie pool-8"],
+  ["TH", "chess tint-twist crazy-eights dominoes checkers"],
   ["VN", "chess pool-8 table-tennis"],
-  ["JP", "reversi crazy-eights chess rock-paper-scissors"],
-  ["KR", "chess crazy-eights reversi rock-paper-scissors"],
+  ["JP", "reversi tint-twist crazy-eights chess rock-paper-scissors"],
+  ["KR", "chess tint-twist crazy-eights reversi rock-paper-scissors"],
   ["CN TW HK", "pool-8 chess table-tennis reversi rock-paper-scissors"],
-  ["BR PY", "chess ludo dominoes checkers crazy-eights pool-8 mini-soccer"],
-  ["AR UY", "chess ludo crazy-eights mini-soccer dice-sheet dominoes"],
-  ["CO VE EC PE BO CL", "ludo chess dominoes crazy-eights mini-soccer pool-8"],
-  ["MX", "chess ludo dominoes crazy-eights housie mini-soccer"],
-  ["ES", "chess ludo dominoes crazy-eights mini-soccer"],
-  ["IT", "chess housie crazy-eights poker dominoes mini-soccer"],
-  ["FR", "chess crazy-eights poker sketch-guess dominoes"],
-  ["DE AT CH", "chess ludo crazy-eights dice-sheet"],
-  ["PL", "chess ludo checkers crazy-eights"],
-  ["RU UA", "chess checkers fleet-hunt dominoes crazy-eights backgammon"],
-  ["TR", "chess backgammon housie crazy-eights pool-8"],
-  ["SA AE EG", "ludo chess carrom backgammon dominoes crazy-eights"],
-  ["NG GH", "ludo chess checkers crazy-eights dominoes"],
-  ["KE", "ludo chess checkers mancala crazy-eights"],
+  ["BR PY", "chess ludo tint-twist dominoes checkers crazy-eights pool-8 mini-soccer"],
+  ["AR UY", "chess ludo tint-twist crazy-eights mini-soccer dice-sheet dominoes"],
+  ["CO VE EC PE BO CL", "ludo chess dominoes tint-twist crazy-eights mini-soccer pool-8"],
+  ["MX", "chess ludo dominoes tint-twist crazy-eights housie mini-soccer"],
+  ["ES", "chess ludo dominoes tint-twist crazy-eights mini-soccer"],
+  ["IT", "chess housie tint-twist crazy-eights poker dominoes mini-soccer"],
+  ["FR", "chess tint-twist crazy-eights poker sketch-guess dominoes"],
+  ["DE AT CH", "chess ludo tint-twist crazy-eights dice-sheet"],
+  ["PL", "chess ludo checkers tint-twist crazy-eights"],
+  ["RU UA", "chess checkers fleet-hunt dominoes tint-twist crazy-eights backgammon"],
+  ["TR", "chess backgammon housie tint-twist crazy-eights pool-8"],
+  ["SA AE EG", "ludo chess carrom backgammon dominoes tint-twist crazy-eights"],
+  ["NG GH", "ludo chess checkers tint-twist crazy-eights dominoes"],
+  ["KE", "ludo chess checkers mancala tint-twist crazy-eights"],
 ];
 
 /** The player's country from the device's time zone, then its language. Nothing leaves the device. */

@@ -322,7 +322,7 @@ Per colour, 20 cards: numbers 1 to 8 twice each, one **Skip**, one **Return**, t
 
 Ids: `color * 20 + i`. For `i` 0–15 the number is `(i >> 1) + 1`; 16 is Skip, 17 is Return, 18–19 are Add 2. Ids 80–83 are Any; 84–87 are Any +3.
 
-**Original look.** Square-cornered panels with a cut top-right corner. The shape fills the lower half, and the number sits alone in the upper left. No tilted oval, no centred giant number, no black cards with a four-colour wheel, and no red-yellow-green-blue set. Any cards are cream with the four shapes in a row. Never use the words or symbols of a branded game outside `shell/aliases.ts`.
+**Original look.** Square-cornered panels with a cut top-right corner. The shape fills the lower half, and the number sits alone in the upper left. No tilted oval, no centred giant number, no black cards with a four-colour wheel, and no red-yellow-green-blue set. Any cards are cream with the four shapes in a two-by-two block. Never use the words or symbols of a branded game outside `shell/aliases.ts`.
 
 ### 4.2 Rules
 
@@ -402,9 +402,9 @@ Think ticks `{ 1: 60, 2: 48, 3: 36 }`.
 
 - **Easy:** random among legal lays 70% of the time, otherwise the highest-value card. Draws only when nothing fits. Lays a drawn card when it fits. Picks a random colour it holds.
 - **Medium:** prefers high value and the colour it holds most of. Saves Any cards until nothing else fits, or the rival has 2 cards or fewer. Uses Skip, Return and Add cards when the rival has 3 or fewer. Picks its most common colour.
-- **Hard:** sampling. Make 16 guesses: unseen cards are all 88 minus its hand and `played`; shuffle, give the rival `sizes.p1`, and use the rest as the pile. Identical faces count as one candidate, and at most 12 candidates are kept, by the medium score, always including draw when no lay scores above zero. Play each out with the medium rule for at most 60 actions. An unfinished playout counts the difference in hand values.
+- **Hard:** sampling. Make 64 guesses: unseen cards are all 88 minus its hand and `played`; shuffle, give the rival `sizes.p1`, and use the rest as the pile. Identical faces count as one candidate, and at most 12 candidates are kept, by the medium score, always including draw when no lay scores above zero. Play each out with the medium rule for at most 60 actions. An unfinished playout counts the difference in hand values.
 
-Budget: 16 x 12 x 60 = 11,520 steps. Same time check as Dominoes.
+Budget: 64 x 12 x 60 = 46,080 steps (16 guesses were too noisy: hard barely beat easy). Every candidate in one guess gets the same random seed. Same time check as Dominoes.
 
 The bot makes no guess from what the rival drew, because drawing is allowed at any time.
 
@@ -468,6 +468,15 @@ Instructions:
 ### 4.7 Artwork
 
 Cover: three cut-corner cards in a fan (Sun, Wave, Bloom) with a curling arrow made of the Night crescent. The five themes vary material and setting. Sprite: `back.svg` (card back, 60 x 86) per theme, with a spiral of the four shapes. Card faces are drawn in code and have the same colours in every theme.
+
+### 4.8 As built (Tint Twist)
+
+- Hard makes 64 guesses, not 16.
+- The card just drawn starts selected, unless it is an Any card, which still needs a colour.
+- Four extra message keys: `noFit`, `onlyDrawn`, `drewFits` and `youTook`, plus the draw and pass lines and a label for the pile.
+- The normal suite plays 120 matches for each pair with a hard bot; `TINT_FULL=1` plays 400. Full run: hard beats easy 67%, medium beats easy 62%, hard beats medium 58%; the first seat wins 49%, 47% and 51% at equal levels.
+- The Any cards show their shapes in a two-by-two block: in a row they were unreadable at hand size.
+- Pictures are in `apps-games/two-player-docs/tint-twist/`.
 
 ## 5. Gomoku
 
