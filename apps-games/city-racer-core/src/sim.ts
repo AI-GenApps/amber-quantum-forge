@@ -39,6 +39,8 @@ export interface RaceState {
   position: TrackPosition;
   lap: LapState;
   drifting: boolean;
+  /** Being pushed out of a good drift. */
+  pushed: boolean;
   /** Speed (m/s) a wall took off the car this step. 0 when nothing was hit. */
   hit: number;
   /** True for the step in which the car was put back on the road. */
@@ -259,6 +261,7 @@ export class RaceSim {
       position,
       lap: this.lap.state(),
       drifting: this.racer.drifting,
+      pushed: this.racer.boost > 0,
       hit,
       respawned,
       pinned: false,

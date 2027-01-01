@@ -82,6 +82,8 @@ export class Session {
   /** Seconds into the opening shot. */
   introTime = 0;
   braking = false;
+  /** The gas as the car last had it, for the ears. */
+  throttle = 0;
   previousRivals: RivalState[] = [];
   rivals: RivalState[] = [];
   previousTraffic: TrafficState[] = [];
@@ -197,6 +199,7 @@ export class Session {
     this.splitsSeen = 0;
     this.lapSeen = 1;
     this.braking = false;
+    this.throttle = 0;
     this.options.onRestart?.();
   }
 
@@ -282,6 +285,7 @@ export class Session {
     let throttle =
       this.options.touch && this.saved.autoGas ? (input.throttle < 0 ? -1 : 1) : input.throttle;
     if (this.saved.autoBrake && this.corner?.action === "brake") throttle = -1;
+    this.throttle = throttle;
     const before = this.sim.state().lap.countdown;
     this.sim.step({ ...input, throttle });
     const state = this.sim.state();

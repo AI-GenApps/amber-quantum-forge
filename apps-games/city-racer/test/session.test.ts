@@ -78,6 +78,7 @@ describe("storage", () => {
       autoGas: false,
       cornerSigns: false,
       autoBrake: true,
+      sound: false,
     };
     const spy = (k: string, v: string) => {
       key = k;

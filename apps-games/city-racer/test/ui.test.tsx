@@ -61,6 +61,7 @@ const SAVED = {
   autoGas: true,
   cornerSigns: true,
   autoBrake: false,
+  sound: true,
   mode: "race",
   difficulty: "easy",
 } as const;
@@ -333,6 +334,8 @@ describe("corner sign", () => {
     const props = show("settings");
     button("Corner signs: on")?.click();
     expect(props.actions.set).toHaveBeenCalledWith({ cornerSigns: false });
+    button("Sound: on")?.click();
+    expect(props.actions.set).toHaveBeenCalledWith({ sound: false });
     button("Brake for me at corners: off")?.click();
     expect(props.actions.set).toHaveBeenCalledWith({ autoBrake: true });
   });

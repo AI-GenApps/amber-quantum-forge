@@ -6,6 +6,8 @@ import type { PlayerInput } from "@city-drive/app/src/input/types";
 import { type CarInput, quatFromForward } from "@city-drive/core";
 import { createAutopilot, type Difficulty, RACER, RaceSim, rightOf } from "@city-racer/core";
 import { h, render } from "preact";
+import { GameSound } from "./audio/sound";
+import { makeSounds } from "./audio/synth";
 import { GAME_TITLE } from "./brand";
 import { loadMap } from "./game/load";
 import { FIXTURE_URL, MAP_URL } from "./game/mapUrl";
@@ -86,6 +88,9 @@ async function start(): Promise<void> {
     world.setDetail(DETAIL[level]);
   };
   applyQuality();
+  await loading.next("Warming up the engines...", 0.8);
+  const sound = new GameSound(makeSounds(), saved.sound);
+  sound.listen(window);
 
   const { input, touch } = createControls(window, navigator);
   const auto = dev && params.has("auto");
@@ -125,10 +130,12 @@ async function start(): Promise<void> {
         quality.choose(chosen);
         applyQuality();
       }
+      sound.set(session.saved.sound);
       draw();
     },
     onRestart: () => {
       racePilot = undefined;
+      sound.restart();
       world.effects.clear();
       world.camera.snap();
     },
@@ -159,10 +166,12 @@ async function start(): Promise<void> {
   };
 
   function draw(): void {
+    const hud = session.hud();
+    sound.hud(session, hud);
     render(
       h(App, {
         screen: session.screen,
-        hud: session.hud(),
+        hud,
         shape,
         actions,
         saved: {
@@ -170,6 +179,7 @@ async function start(): Promise<void> {
           autoGas: session.saved.autoGas,
           cornerSigns: session.saved.cornerSigns,
           autoBrake: session.saved.autoBrake,
+          sound: session.saved.sound,
           mode: session.saved.mode,
           difficulty: session.saved.difficulty,
         },
@@ -217,6 +227,12 @@ async function start(): Promise<void> {
   window.addEventListener("keydown", (event) => {
     if (event.code !== "Escape" && event.code !== "KeyP") session.skipIntro();
   });
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "KeyM" && !event.repeat) actions.set({ sound: !session.saved.sound });
+  });
+  host.addEventListener("click", (event) => {
+    if ((event.target as Element).closest(".panel button, .pause-button")) sound.tap();
+  });
   bindMenuKeys(window, menu);
   const menuPad = createMenuPad(() => navigator.getGamepads?.() ?? [], menu);
 
@@ -227,6 +243,7 @@ async function start(): Promise<void> {
   portraitQuery.addEventListener("change", onPortrait);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) session.pause();
+    sound.hide(document.hidden);
   });
   window.addEventListener("resize", () => {
     engine.resize();
@@ -318,7 +335,9 @@ async function start(): Promise<void> {
       const state = sim.state();
       world.car.update(pose, session.braking, world.shadedAt(state.position.index));
       const others = showOthers(session.running || session.screen === "results" ? alpha : 1);
-      for (const knock of session.takeKnocks()) {
+      const knocks = session.takeKnocks();
+      sound.frame(seconds, session, knocks);
+      for (const knock of knocks) {
         world.vehicles.sparks(knock.x, knock.z, knock.speed);
         if (knock.player) world.camera.shake(knock.speed);
       }
@@ -379,6 +398,7 @@ async function start(): Promise<void> {
         session,
         sim,
         world,
+        sound,
         stats: () => frameStats(world.scene),
         warp(index: number) {
           const p = sim.track.point(index);

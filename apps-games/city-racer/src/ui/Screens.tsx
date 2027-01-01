@@ -107,7 +107,7 @@ export function Screens(props: Props) {
           Drive
         </button>
         {more}
-        <p class="keys">Arrows or WASD drive, Space drifts, R resets, Esc pauses.</p>
+        <p class="keys">Arrows or WASD drive, Space drifts, R resets, M mutes, Esc pauses.</p>
         <p class="tip">Sharp corner: brake first, then hold Drift and steer into it.</p>
         <MapCredit />
       </Panel>
@@ -146,6 +146,13 @@ export function Screens(props: Props) {
             </button>
           ))}
         </fieldset>
+        <button
+          type="button"
+          aria-pressed={saved.sound}
+          onClick={() => actions.set({ sound: !saved.sound })}
+        >
+          Sound: {saved.sound ? "on" : "off"}
+        </button>
         <button
           type="button"
           aria-pressed={saved.autoGas}

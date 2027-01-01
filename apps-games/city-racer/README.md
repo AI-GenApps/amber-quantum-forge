@@ -50,6 +50,10 @@ bun run city-racer:build      # apps-games/city-racer/dist
 
 Steering alone does not get round the four sharp corners at speed: brake to about 90 km/h, then hold Drift and steer in. `CornerGuide` in `@city-racer/core` works out when, a sign says what to press, and on a phone the buttons to press light up. Settings can turn the signs off, or brake for the player ("Brake for me at corners", off at first).
 
+## Sound
+
+Everything is made in code when the game loads (`src/audio/synth.ts`), so there are no sound files or licences. `mapping.ts` turns speed and gas into gears and revs, `stage.ts` is the Web Audio graph and `cues.ts` the beeps and chimes. It starts on the first press; M or Settings turns it off.
+
 ## Address flags
 
 `?fps` shows frame rate, draw calls and triangles. `?quality=low|medium|high`, `?touch` and `?skipintro` force those. In the dev server only, `?map=fixture` loads a small test map and `?auto` drives the car, in a race too.
