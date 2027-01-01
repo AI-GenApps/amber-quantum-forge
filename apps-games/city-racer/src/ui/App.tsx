@@ -2,7 +2,7 @@ import type { TouchInput } from "@city-drive/app/src/input/touch";
 import { ordinal } from "../game/racers";
 import type { Results } from "../game/raceView";
 import type { HudView, Screen } from "../game/session";
-import type { RaceBest, Saved } from "../game/storage";
+import type { RaceBest } from "../game/storage";
 import { Hud } from "./Hud";
 import type { MapShape } from "./Minimap";
 import { type Actions, type Menu, Screens } from "./Screens";
@@ -13,7 +13,7 @@ export interface AppProps {
   hud: HudView;
   shape: MapShape;
   actions: Actions;
-  saved: Menu & Pick<Saved, "autoGas">;
+  saved: Menu;
   best?: RaceBest | undefined;
   results?: Results | undefined;
   focusLevel?: boolean | undefined;
@@ -29,7 +29,7 @@ export function App(props: AppProps) {
   const { screen, touchUi } = props;
   return (
     <div class={touchUi ? "app touch-ui" : "app"}>
-      {screen === "race" && <Hud hud={props.hud} shape={props.shape} />}
+      {screen === "race" && <Hud hud={props.hud} shape={props.shape} touchUi={touchUi} />}
       {screen === "race" && (
         <button
           type="button"
@@ -40,7 +40,9 @@ export function App(props: AppProps) {
           II
         </button>
       )}
-      {screen === "race" && touchUi && <Touch input={props.touch} autoGas={props.saved.autoGas} />}
+      {screen === "race" && touchUi && (
+        <Touch input={props.touch} autoGas={props.saved.autoGas} corner={props.hud.corner} />
+      )}
       <Screens
         screen={screen}
         actions={props.actions}

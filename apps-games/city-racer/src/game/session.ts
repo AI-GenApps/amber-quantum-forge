@@ -2,6 +2,8 @@ import type { PlayerInput } from "@city-drive/app/src/input/types";
 import { type CarState, FIXED_DT } from "@city-drive/core";
 import {
   type ContactEvent,
+  type CornerCue,
+  CornerGuide,
   type Difficulty,
   type RaceMode,
   type RaceSetup,
@@ -13,7 +15,7 @@ import {
 } from "@city-racer/core";
 import { FLYOVER_SECONDS } from "../render/camera";
 import { type RaceHud, RaceWatch, type Results, results } from "./raceView";
-import { load, type QualitySetting, type Saved, type Store, save } from "./storage";
+import { load, type Saved, type Setting, type Store, save } from "./storage";
 
 export type Screen = "title" | "intro" | "race" | "pause" | "settings" | "credits" | "results";
 
@@ -32,6 +34,8 @@ export interface HudView {
   wrongWay: boolean;
   /** The car is against a wall: say how to get off it. */
   stuck: boolean;
+  /** What to do about the sharp corner ahead. */
+  corner: CornerCue | undefined;
   /** The car, for the small map: metres and the unit direction of its nose. */
   x: number;
   z: number;
@@ -86,6 +90,8 @@ export class Session {
   focusLevel = false;
   private knocks: ContactEvent[] = [];
   private watch = new RaceWatch();
+  private readonly guide: CornerGuide;
+  private corner: CornerCue | undefined;
   private result: Results | undefined;
   private homeTicks = 0;
   private seed: number;
@@ -102,6 +108,7 @@ export class Session {
 
   constructor(private readonly options: SessionOptions) {
     this.saved = load(options.store);
+    this.guide = new CornerGuide(options.sim.track);
     this.introDue = options.intro;
     this.seed = options.seed?.() ?? 1;
     if (this.saved.mode === "race") options.sim.restart(this.setup());
@@ -177,6 +184,8 @@ export class Session {
     this.followOthers(state);
     this.knocks = [];
     this.watch = new RaceWatch();
+    this.guide.reset();
+    this.corner = undefined;
     this.result = undefined;
     this.homeTicks = 0;
     this.resumeTicks = 0;
@@ -247,7 +256,7 @@ export class Session {
     else this.back();
   }
 
-  set(change: Partial<{ quality: QualitySetting; autoGas: boolean }>): void {
+  set(change: Partial<Pick<Saved, Setting>>): void {
     Object.assign(this.saved, change);
     save(this.options.store, this.saved);
     this.options.onChange();
@@ -270,14 +279,19 @@ export class Session {
       return;
     }
     const input = this.options.input(FIXED_DT);
-    const throttle =
+    let throttle =
       this.options.touch && this.saved.autoGas ? (input.throttle < 0 ? -1 : 1) : input.throttle;
+    if (this.saved.autoBrake && this.corner?.action === "brake") throttle = -1;
     const before = this.sim.state().lap.countdown;
     this.sim.step({ ...input, throttle });
     const state = this.sim.state();
     this.current = state.car;
     if (state.respawned) this.previous = this.current;
     this.braking = throttle < 0 && state.car.speedKmh > 2 && !state.finished;
+    this.corner =
+      state.lap.countdown > 0 || state.lap.wrongWay || state.finished
+        ? undefined
+        : this.guide.step(state.car, state.position);
     this.followOthers(state);
     this.knocks.push(...state.contacts);
     this.scrape(state.hit, state.car, true);
@@ -387,6 +401,7 @@ export class Session {
       go: this.goTicks > 0,
       wrongWay: lap.wrongWay,
       stuck: this.stuckTicks > 0,
+      corner: this.saved.cornerSigns && this.stuckTicks === 0 ? this.corner : undefined,
       x: car.position.x,
       z: car.position.z,
       fx: 2 * (x * z + w * y),

@@ -1,14 +1,13 @@
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder.js";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh.js";
 import type { Scene } from "@babylonjs/core/scene.js";
-import { rightOf, type Track } from "@city-racer/core";
+import { rightOf, type Track, tightCorners } from "@city-racer/core";
 import { type CityMap, CM, type SurfaceKind } from "@city-racer/core/map";
 import { cityMaterial } from "./cityPlugin";
 import { Builder, type P3 } from "./geometry";
 import { unlit } from "./materials";
 import { COLOR, type Rgb, rgb } from "./palette";
 import { toMetres, type XZ } from "./shapes";
-import { tightCorners } from "./street";
 
 /** `id` tells the shader which surface a point is. */
 const SURFACES: Record<

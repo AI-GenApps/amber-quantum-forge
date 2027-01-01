@@ -21,6 +21,7 @@ const HUD: HudView = {
   go: false,
   wrongWay: true,
   stuck: false,
+  corner: undefined,
   x: 0,
   z: 0,
   fx: 0,
@@ -55,7 +56,14 @@ const RESULTS: Results = {
   next: "medium",
 };
 
-const SAVED = { quality: "auto", autoGas: true, mode: "race", difficulty: "easy" } as const;
+const SAVED = {
+  quality: "auto",
+  autoGas: true,
+  cornerSigns: true,
+  autoBrake: false,
+  mode: "race",
+  difficulty: "easy",
+} as const;
 
 const actions = () => ({
   drive: vi.fn(),
@@ -301,5 +309,41 @@ describe("menu keys and pad", () => {
     poll();
     expect(actions.togglePause).toHaveBeenCalledTimes(1);
     expect(actions.press).not.toHaveBeenCalled();
+  });
+});
+
+describe("corner sign", () => {
+  const sign = () => host.querySelector('[data-testid="corner"]')?.textContent;
+
+  it.each([
+    ["ready", false, "Sharp left", "60 m"],
+    ["brake", false, "Brake", "\u2193 or S"],
+    ["drift", false, "Drift left", "Space + \u2190"],
+    ["drift", true, "Drift left", "Drift + \u25C0"],
+    ["steer", false, "Turn left", "Hold \u2190"],
+  ] as const)("says what to press: %s, touch %s", (action, touchUi, title, keys) => {
+    show("race", { touchUi, hud: { ...HUD, corner: { action, turn: -1, metres: 62 } } });
+    expect(sign()).toContain(title);
+    expect(sign()).toContain(keys);
+  });
+
+  it("is gone without a corner, and can be turned off in Settings", () => {
+    show("race");
+    expect(sign()).toBeUndefined();
+    const props = show("settings");
+    button("Corner signs: on")?.click();
+    expect(props.actions.set).toHaveBeenCalledWith({ cornerSigns: false });
+    button("Brake for me at corners: off")?.click();
+    expect(props.actions.set).toHaveBeenCalledWith({ autoBrake: true });
+  });
+
+  it("lights the buttons to press on a phone", () => {
+    show("race", {
+      touchUi: true,
+      hud: { ...HUD, corner: { action: "drift", turn: 1, metres: 0 } },
+    });
+    const layer = host.querySelector(".touch-layer");
+    expect(layer?.matches(".ask-drift.ask-right")).toBe(true);
+    expect(layer?.matches(".ask-left, .ask-brake")).toBe(false);
   });
 });

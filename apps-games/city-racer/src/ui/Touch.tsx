@@ -1,4 +1,5 @@
 import type { TouchButton, TouchInput } from "@city-drive/app/src/input/touch";
+import type { CornerCue } from "@city-racer/core";
 import { useLayoutEffect, useState } from "preact/hooks";
 
 interface Props {
@@ -35,11 +36,25 @@ function Hold({ input, button, label, text }: Props) {
   );
 }
 
-export function Touch({ input, autoGas }: { input: TouchInput; autoGas: boolean }) {
+interface TouchProps {
+  input: TouchInput;
+  autoGas: boolean;
+  /** Lights up the buttons the corner ahead asks for. */
+  corner?: CornerCue | undefined;
+}
+
+/** The class that lights the buttons for a corner. */
+function asked({ action, turn }: CornerCue): string {
+  if (action === "brake") return "ask-brake";
+  if (action === "ready") return "";
+  return `ask-${turn === 1 ? "right" : "left"} ${action === "drift" ? "ask-drift" : ""}`;
+}
+
+export function Touch({ input, autoGas, corner }: TouchProps) {
   // The buttons leave the page on pause, so a finger still down never reports that it lifted.
   useLayoutEffect(() => () => input.releaseAll(), [input]);
   return (
-    <div class="touch-layer">
+    <div class={`touch-layer ${corner ? asked(corner) : ""}`}>
       <div class="pad pad-left">
         <Hold input={input} button="left" label="Steer left" text={"\u25C0"} />
         <Hold input={input} button="right" label="Steer right" text={"\u25B6"} />

@@ -76,6 +76,8 @@ describe("storage", () => {
       difficulty: "hard",
       quality: "low",
       autoGas: false,
+      cornerSigns: false,
+      autoBrake: true,
     };
     const spy = (k: string, v: string) => {
       key = k;
@@ -296,5 +298,42 @@ describe("a race in the session", () => {
       difficulty: "easy",
       races: {},
     });
+  });
+});
+
+describe("sharp corners", () => {
+  async function approach(saved: string) {
+    const store = memory(saved);
+    const t = await session({ store });
+    t.s.drive();
+    t.run(200);
+    t.hold({ throttle: 1 });
+    const seen: { action: string; braking: boolean }[] = [];
+    for (let i = 0; i < 1200 && seen.at(-1)?.action !== "drift"; i++) {
+      const pilot = createAutopilot(t.sim.track, RACER)(t.sim.state().car);
+      t.hold({ throttle: 1, steer: pilot.steer });
+      // The step acts on what the one before it said.
+      const before = t.s.hud().corner?.action;
+      t.run(1);
+      if (before) seen.push({ action: before, braking: t.s.braking });
+    }
+    return seen;
+  }
+
+  it("says what to do, and leaves the brakes to the driver", async () => {
+    const seen = await approach('{"mode":"trial"}');
+    expect(seen.some((s) => s.action === "brake")).toBe(true);
+    expect(seen.some((s) => s.braking)).toBe(false);
+  });
+
+  it("brakes by itself when asked to in Settings", async () => {
+    const seen = await approach('{"mode":"trial","autoBrake":true}');
+    const asked = seen.filter((s) => s.action === "brake");
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((s) => s.braking)).toBe(true);
+  });
+
+  it("says nothing with the signs off", async () => {
+    expect(await approach('{"mode":"trial","cornerSigns":false}')).toEqual([]);
   });
 });

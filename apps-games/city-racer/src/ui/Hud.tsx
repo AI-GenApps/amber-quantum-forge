@@ -1,6 +1,7 @@
 import { ordinal, RACERS } from "../game/racers";
 import type { RaceHud } from "../game/raceView";
 import type { HudView } from "../game/session";
+import { CornerSign } from "./CornerSign";
 import { formatDelta, formatGap, formatTime } from "./format";
 import { type MapShape, Minimap } from "./Minimap";
 
@@ -42,7 +43,13 @@ function TrialTop({ hud }: { hud: HudView }) {
   );
 }
 
-export function Hud({ hud, shape }: { hud: HudView; shape: MapShape }) {
+interface Props {
+  hud: HudView;
+  shape: MapShape;
+  touchUi: boolean;
+}
+
+export function Hud({ hud, shape, touchUi }: Props) {
   const { race } = hud;
   return (
     <div class="hud">
@@ -69,6 +76,7 @@ export function Hud({ hud, shape }: { hud: HudView; shape: MapShape }) {
           </div>
         )}
       </div>
+      {hud.corner && <CornerSign corner={hud.corner} touchUi={touchUi} />}
       {race?.behind && (
         <div
           class="hud-behind"

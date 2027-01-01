@@ -1,7 +1,7 @@
 import type { Material } from "@babylonjs/core/Materials/material.js";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh.js";
 import type { Scene } from "@babylonjs/core/scene.js";
-import { rightOf, type Track } from "@city-racer/core";
+import { rightOf, type Track, tightCorners } from "@city-racer/core";
 import { type CityMap, CM, EDGE } from "@city-racer/core/map";
 import { type Cells, cellBuilder, cellMeshes } from "./cells";
 import { Builder, type P3 } from "./geometry";
@@ -87,29 +87,6 @@ export function buildBarriers(track: Track, cells: Cells): void {
       }
     }
   }
-}
-
-/** A corner sharper than this gets chevron boards. */
-const TIGHT_RADIUS = 24;
-
-/** The sample at the middle of each tight corner, and which way it turns (1 right, -1 left). */
-export function tightCorners(track: Track): { index: number; turn: 1 | -1 }[] {
-  const curve = Array.from({ length: track.count }, (_, i) => {
-    const a = track.direction(i - 2);
-    const c = track.direction(i + 2);
-    const span = (track.alongAt(i + 2) - track.alongAt(i - 2) + track.length) % track.length;
-    return (a.x * c.z - a.z * c.x) / (span || 1);
-  });
-  const corners: { index: number; turn: 1 | -1 }[] = [];
-  const tight = (i: number) => Math.abs(curve[track.wrapIndex(i)] as number) > 1 / TIGHT_RADIUS;
-  for (let i = 0; i < track.count; i++) {
-    if (!tight(i) || tight(i - 1)) continue;
-    let end = i;
-    while (tight(end + 1) && end < i + track.count) end++;
-    const index = track.wrapIndex((i + end) >> 1);
-    corners.push({ index, turn: (curve[index] as number) > 0 ? 1 : -1 });
-  }
-  return corners;
 }
 
 /** Board widths tried where buildings stand close, as half widths, widest first. */

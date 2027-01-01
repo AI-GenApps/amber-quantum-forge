@@ -3,7 +3,7 @@ import { GAME_TITLE } from "../brand";
 import { ordinal } from "../game/racers";
 import type { Results } from "../game/raceView";
 import type { Screen } from "../game/session";
-import type { RaceBest, Saved } from "../game/storage";
+import type { RaceBest, Saved, Setting } from "../game/storage";
 import { Credits, MapCredit } from "./Credits";
 import { formatTime } from "./format";
 import { Panel } from "./Panel";
@@ -17,13 +17,13 @@ export interface Actions {
   skipIntro(): void;
   togglePause(): void;
   open(screen: "settings" | "credits"): void;
-  set(change: Partial<Pick<Saved, "quality" | "autoGas">>): void;
+  set(change: Partial<Pick<Saved, Setting>>): void;
   choose(change: { mode?: RaceMode; difficulty?: Difficulty }): void;
   rematch(difficulty?: Difficulty): void;
   quit(toLevels?: boolean): void;
 }
 
-export type Menu = Pick<Saved, "quality" | "autoGas" | "mode" | "difficulty">;
+export type Menu = Pick<Saved, Setting | "mode" | "difficulty">;
 
 interface Props {
   screen: Screen;
@@ -108,6 +108,7 @@ export function Screens(props: Props) {
         </button>
         {more}
         <p class="keys">Arrows or WASD drive, Space drifts, R resets, Esc pauses.</p>
+        <p class="tip">Sharp corner: brake first, then hold Drift and steer into it.</p>
         <MapCredit />
       </Panel>
     );
@@ -151,6 +152,20 @@ export function Screens(props: Props) {
           onClick={() => actions.set({ autoGas: !saved.autoGas })}
         >
           Automatic gas on touch: {saved.autoGas ? "on" : "off"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={saved.cornerSigns}
+          onClick={() => actions.set({ cornerSigns: !saved.cornerSigns })}
+        >
+          Corner signs: {saved.cornerSigns ? "on" : "off"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={saved.autoBrake}
+          onClick={() => actions.set({ autoBrake: !saved.autoBrake })}
+        >
+          Brake for me at corners: {saved.autoBrake ? "on" : "off"}
         </button>
         <button type="button" class="primary" onClick={actions.back}>
           Back

@@ -168,6 +168,8 @@ async function start(): Promise<void> {
         saved: {
           quality: session.saved.quality,
           autoGas: session.saved.autoGas,
+          cornerSigns: session.saved.cornerSigns,
+          autoBrake: session.saved.autoBrake,
           mode: session.saved.mode,
           difficulty: session.saved.difficulty,
         },

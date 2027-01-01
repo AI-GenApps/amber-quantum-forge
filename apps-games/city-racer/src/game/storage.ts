@@ -19,7 +19,14 @@ export interface Saved {
   difficulty: Difficulty;
   quality: QualitySetting;
   autoGas: boolean;
+  /** Say when to brake and turn for the sharp corners. */
+  cornerSigns: boolean;
+  /** Brake for them without being asked. */
+  autoBrake: boolean;
 }
+
+/** What the Settings screen changes. */
+export type Setting = "quality" | "autoGas" | "cornerSigns" | "autoBrake";
 
 export type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -32,6 +39,8 @@ export const defaults = (): Saved => ({
   difficulty: "easy",
   quality: "auto",
   autoGas: true,
+  cornerSigns: true,
+  autoBrake: false,
 });
 
 const isLap = (value: unknown): value is LapResult => {
@@ -60,6 +69,8 @@ export function load(store: Store | undefined): Saved {
     if (raw?.mode === "race" || raw?.mode === "trial") saved.mode = raw.mode;
     if (raw?.difficulty && DIFFICULTIES.includes(raw.difficulty)) saved.difficulty = raw.difficulty;
     if (typeof raw?.autoGas === "boolean") saved.autoGas = raw.autoGas;
+    if (typeof raw?.cornerSigns === "boolean") saved.cornerSigns = raw.cornerSigns;
+    if (typeof raw?.autoBrake === "boolean") saved.autoBrake = raw.autoBrake;
     for (const [id, lap] of Object.entries(raw?.best ?? {})) if (isLap(lap)) saved.best[id] = lap;
     for (const [id, levels] of Object.entries(raw?.races ?? {}))
       for (const difficulty of DIFFICULTIES) {

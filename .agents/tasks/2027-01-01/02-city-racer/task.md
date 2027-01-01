@@ -41,3 +41,5 @@ Steps 1 and 2 are the first workflow. The owner drives it on real devices before
 - Stage 2 done 2027-01-01 (`design-2-look-and-vehicles.md`): new look with three quality levels, Race (3 laps, three rivals, traffic, three difficulty levels) and Time Trial. Waiting for the owner's verdict on speed on a real phone, difficulty and looks.
 - After that: more routes and sound. Online play later.
 - Licences checked 2027-01-01. OpenStreetMap's attribution guidelines accept a game's menu or credits page, and the map file we serve is offered under the ODbL. The NYC Open Data FAQ and the city's open data law (Administrative Code 23-504) say public data sets carry no restrictions on use. The credits name both.
+- The owner's second test, 2027-01-01: smooth, traffic right, looks good; played one difficulty only. Did not know how to take the sharp corners, so corner signs, lit phone buttons and an optional braking aid were added.
+- Found while measuring: drifting into a sharp corner flat out and sliding along the wall is still quicker than driving it cleanly (about 50 s a lap against 54 to 61 s). Walls may need to cost more speed.

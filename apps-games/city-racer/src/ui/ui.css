@@ -69,6 +69,7 @@ h1 {
   margin: 0;
 }
 .keys,
+.tip,
 .map-credit,
 .credits {
   font-size: 13px;
@@ -185,6 +186,62 @@ fieldset button {
   padding: 4px 14px;
   background: rgb(31 37 71 / 0.85);
   border-radius: 10px;
+}
+/* Above the car, clear of the messages. */
+.hud-corner {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px 6px 12px;
+  white-space: nowrap;
+  background: rgb(31 37 71 / 0.8);
+  border-radius: 12px;
+}
+/* With room above the road, the sign keeps off it and the messages go below. */
+@media (min-height: 600px) {
+  .hud-corner {
+    top: 29%;
+  }
+  .hud-centre {
+    top: 36%;
+  }
+}
+.hud-corner svg {
+  width: clamp(34px, 9vh, 56px);
+  fill: var(--cream);
+}
+.hud-corner svg.left {
+  transform: scaleX(-1);
+}
+.hud-corner div {
+  display: flex;
+  flex-direction: column;
+}
+.hud-corner strong {
+  font-size: clamp(20px, 5vh, 32px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.hud-corner.brake {
+  background: var(--accent);
+  color: var(--ink);
+  text-shadow: none;
+}
+.hud-corner.drift,
+.hud-corner.steer {
+  background: var(--good);
+  color: var(--ink);
+  text-shadow: none;
+}
+.hud-corner.brake svg,
+.hud-corner.drift svg,
+.hud-corner.steer svg {
+  fill: var(--ink);
 }
 .hud-banner {
   display: flex;
@@ -407,6 +464,16 @@ fieldset button {
 .touch.down {
   background: var(--accent);
   color: var(--ink);
+}
+.ask-brake .touch-brake,
+.ask-drift .touch-handbrake,
+.ask-left .touch-left,
+.ask-right .touch-right {
+  border: 5px solid var(--cream);
+  box-shadow: 0 0 0 6px var(--good);
+}
+.ask-brake .touch-brake {
+  box-shadow: 0 0 0 6px var(--accent);
 }
 .touch-handbrake {
   min-width: 100px;
