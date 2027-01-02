@@ -89,6 +89,7 @@ export default {
   dominoes: "Combine as pontas e esvazie a mão.",
   "tint-twist": "Combine cor ou número. Vire a vez.",
   gomoku: "Vence quem alinhar cinco pedras.",
+  truco: "Vença duas de três vazas. Blefe por mais.",
   "fleet-hunt": "Esconda sua frota e cace a rival.",
   "animal-quiz": "Faça perguntas e descubra o animal escondido.",
   "car-clash": "Dirija, salte e gire para acertar a cabeça do rival.",

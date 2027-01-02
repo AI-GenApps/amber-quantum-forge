@@ -113,6 +113,7 @@ export const shapes = {
   "snakes-ladders": "G",
   dominoes: "F",
   "tint-twist": "F",
+  truco: "F",
   gomoku: "G",
 } satisfies Record<StageGame, "G" | "P" | "A" | "C" | "D" | "F">;
 const bounds: Partial<Record<StageGame, string>> = {

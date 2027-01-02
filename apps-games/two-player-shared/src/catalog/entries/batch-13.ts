@@ -32,4 +32,14 @@ export const BATCH_13: readonly GameEntry[] = [
     batch: 13,
     load: () => import("../../games/124-gomoku"),
   },
+  {
+    id: 127,
+    slug: "truco",
+    name: "Truco",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 13,
+    load: () => import("../../games/127-truco"),
+  },
 ];

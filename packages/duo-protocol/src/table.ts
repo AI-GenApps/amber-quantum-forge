@@ -140,6 +140,53 @@ export const tintTwist = z.strictObject({
     .nullable(),
   winner: z.union([seat, z.literal("draw"), no]),
 });
+const card40 = n.max(39),
+  cards40 = z.array(card40).max(3),
+  points = n.max(15),
+  envidoWord = z.enum(["envido", "real", "falta"]),
+  word = z.enum(["envido", "real", "falta", "truco"]);
+export const truco = z.strictObject({
+  rules: z.enum(["ar", "br"]),
+  you: seat,
+  turn: seat.nullable(),
+  winner: seat.nullable(),
+  phase: z.enum(["play", "summary", "over"]),
+  step: z.enum(["eleven", "play", "envido", "truco"]),
+  // Long matches of one-point hands stay well under this.
+  deal: n.min(1).max(60),
+  starter: seat,
+  target: points,
+  hand: cards40,
+  sizes: both(n.max(3)),
+  table: both(cards40),
+  tricks: z.array(z.enum(["p1", "p2", "tie"])).max(3),
+  vira: card40.nullable(),
+  value: n.min(1).max(12),
+  raise: z.strictObject({ by: seat, to: n.max(12) }).nullable(),
+  chain: z.array(envidoWord).max(4),
+  asker: seat.nullable(),
+  can: z.array(word).max(4),
+  mine: n.max(33).nullable(),
+  envido: z
+    .strictObject({
+      kind: z.enum(["won", "refused"]),
+      winner: seat,
+      points,
+      said: both(n.max(33).nullable()),
+      cards: z.array(card40).max(2),
+    })
+    .nullable(),
+  scores: both(points),
+  last: z
+    .strictObject({
+      seat,
+      kind: z.enum(["throw", "say", "yes", "no", "leave"]),
+      word: word.nullable(),
+      to: n.max(12).nullable(),
+    })
+    .nullable(),
+  result: z.strictObject({ winner: seat.nullable(), points: n.max(12) }).nullable(),
+});
 const card = z.union([
   z.strictObject({ kind: z.enum(["back", "swap", "launch"]) }),
   z.strictObject({ kind: z.literal("step"), steps: n }),
@@ -191,7 +238,18 @@ export const tableView = z.strictObject({
   seq: n,
   turn: player.nullable(),
   winner: player.nullable(),
-  view: z.union([contest, poker, flip, deduction, fleet, chase, dominoes, tintTwist, ...boards]),
+  view: z.union([
+    contest,
+    poker,
+    flip,
+    deduction,
+    fleet,
+    chase,
+    dominoes,
+    tintTwist,
+    truco,
+    ...boards,
+  ]),
 });
 export const move = z.strictObject({
   type: z.literal("move"),
@@ -214,6 +272,10 @@ export const move = z.strictObject({
     z.strictObject({ type: z.literal("next") }),
     z.strictObject({ type: z.literal("lay"), tile, end: z.enum(["left", "right"]) }),
     z.strictObject({ type: z.literal("lay"), card: tint, color: color.optional() }),
+    z.strictObject({ type: z.literal("throw"), card: card40 }),
+    z.strictObject({ type: z.literal("say"), word }),
+    z.strictObject({ type: z.literal("reply"), yes: bool }),
+    z.strictObject({ type: z.literal("leave") }),
     z.strictObject({ type: z.literal("move"), pawn: n }),
     z.strictObject({ type: z.literal("swap"), pawn: n, rival: n }),
   ]),

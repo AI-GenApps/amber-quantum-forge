@@ -1,5 +1,5 @@
 import { type ContestGame, isContest, isTurnless, type TableGame } from "@repo/duo-protocol/games";
-import type { ContentLanguage } from "@repo/duo-protocol/saved-party";
+import type { ContentLanguage, TrucoRules } from "@repo/duo-protocol/saved-party";
 import { contestAction, type Move, tableView } from "@repo/duo-protocol/table";
 import { createRng } from "@web-games/kit/rng";
 import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
@@ -19,6 +19,7 @@ import { deal, limits, play, street, type Table } from "@web-games/two-player-co
 import { core as dominoes } from "@web-games/two-player-core/games/122-dominoes";
 import { core as tintTwist } from "@web-games/two-player-core/games/123-tint-twist";
 import { core as gomoku } from "@web-games/two-player-core/games/124-gomoku";
+import { core as truco } from "@web-games/two-player-core/games/127-truco";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
   actCharades,
@@ -61,6 +62,7 @@ export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknow
   dominoes,
   "tint-twist": tintTwist,
   gomoku,
+  truco,
 };
 function random(max: number) {
   const bound = 2 ** 32 - (2 ** 32 % max);
@@ -99,6 +101,7 @@ export function start(
   saved = false,
   used: string[] = [],
   content: ContentLanguage = "en",
+  truco: TrucoRules = "ar",
 ): Round {
   const rng = generator();
   const first = (generation - 1) % seats.length;
@@ -133,7 +136,7 @@ export function start(
     seed: random(2 ** 32),
     mode: "friend",
     level: null,
-    options: {},
+    options: game === "truco" ? { rules: truco } : {},
     firstSeat: first ? "p2" : "p1",
   });
   return { ...base, game, state };

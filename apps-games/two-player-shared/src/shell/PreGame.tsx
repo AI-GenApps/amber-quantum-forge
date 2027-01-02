@@ -4,6 +4,7 @@ import { BOT_LEVELS, type BotLevel, type MatchMode } from "@web-games/two-player
 import { useState } from "preact/hooks";
 import { findGame, kindText } from "../catalog";
 import { instructions } from "../catalog/loadInstructions";
+import { defaultRules } from "../games/127-truco/rules";
 import { fill } from "../i18n";
 import { plural } from "../i18n/format";
 import { newMatchSeed } from "../loop";
@@ -26,7 +27,10 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
   const [mode, setMode] = useState<MatchMode>("friend");
   const [level, setLevel] = useState<BotLevel>(2);
 
+  const [rules, setRules] = useState(defaultRules);
+
   const poker = slug === "poker";
+  const truco = slug === "truco";
   const [seats, setSeats] = useState(4);
   const [tournament, setTournament] = useState(false);
   const count = mode === "bot" && seats === 2 ? 4 : seats;
@@ -53,6 +57,7 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
       mode,
       level: mode === "bot" ? level : null,
       ...(poker ? { options: { seats: count, difficulty: level, tournament } } : {}),
+      ...(truco ? { options: { rules } } : {}),
       seed: seed ?? newMatchSeed(),
     });
 
@@ -155,6 +160,23 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
               </button>
             </fieldset>
             {entry.hasBot ? null : <p class="pregame__note">{pregameText.noBot}</p>}
+            {truco && (
+              <fieldset class="segmented" data-testid="truco-rules">
+                <legend>{pregameText.ruleSet}</legend>
+                {(["ar", "br"] as const).map((value) => (
+                  <button
+                    type="button"
+                    class="segmented__option"
+                    key={value}
+                    data-testid={`rules-${value}`}
+                    aria-pressed={rules === value}
+                    onClick={() => setRules(value)}
+                  >
+                    {value === "ar" ? pregameText.argentine : pregameText.brazilian}
+                  </button>
+                ))}
+              </fieldset>
+            )}
             {poker && (
               <>
                 <fieldset class="segmented">

@@ -89,6 +89,7 @@ export default {
   dominoes: "Une los extremos y vacía tu mano.",
   "tint-twist": "Une color o número. Cambia el turno.",
   gomoku: "Gana quien alinee cinco piedras.",
+  truco: "Gana dos de tres bazas. Miente por más.",
   "fleet-hunt": "Esconde tu flota y busca la rival.",
   "animal-quiz": "Haz preguntas para descubrir el animal oculto.",
   "car-clash": "Conduce, salta y gira para golpear la cabeza rival.",

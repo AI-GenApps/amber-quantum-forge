@@ -55,8 +55,8 @@ export default defineConfig(({ mode }) => {
       ].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 113 : 106) ||
-    new Set(games).size !== (origin ? 113 : 106) ||
+    games.length !== (origin ? 114 : 107) ||
+    new Set(games).size !== (origin ? 114 : 107) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )

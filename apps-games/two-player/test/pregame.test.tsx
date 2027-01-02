@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "../../two-player-shared/src/i18n";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
 let app: Harness | null = null;
@@ -89,5 +90,45 @@ describe("pre-game card", () => {
     app.services.router.push("card", { slug: "ghost" });
     await settle();
     expect(app.host.querySelector("[data-testid='pregame-missing']")).not.toBeNull();
+  });
+});
+
+describe("truco rules choice", () => {
+  const card = async (slug: string) => {
+    app = await mountApp({ games: [game(127, "CD", { slug, name: slug })] });
+    click(app.host.querySelector(`[data-game='${slug}'] button`));
+    await settle();
+    return app;
+  };
+
+  it("appears only for Truco", async () => {
+    const { host } = await card("tic-tac-toe");
+    expect(host.querySelector("[data-testid='truco-rules']")).toBeNull();
+  });
+
+  it("starts Argentine and reaches the match", async () => {
+    const { host, services } = await card("truco");
+    expect(pressed(host, "rules-ar")).toBe("true");
+    const push = vi.spyOn(services.router, "push");
+    click(host.querySelector("[data-testid='rules-br']"));
+    await settle();
+    expect(pressed(host, "rules-br")).toBe("true");
+    click(host.querySelector("[data-testid='start']"));
+    await settle();
+    expect(push).toHaveBeenCalledWith(
+      "play",
+      expect.objectContaining({ slug: "truco", options: { rules: "br" } }),
+    );
+  });
+
+  it("starts Brazilian on a Portuguese phone", async () => {
+    await setLanguage("pt-BR");
+    try {
+      const { host } = await card("truco");
+      expect(pressed(host, "rules-br")).toBe("true");
+      expect(host.querySelector("[data-testid='truco-rules']")?.textContent).toContain("Paulista");
+    } finally {
+      await setLanguage("en");
+    }
   });
 });

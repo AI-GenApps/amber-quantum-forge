@@ -29,6 +29,9 @@ import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import { useWaiting } from "./useWaiting";
 
+const TrucoRules = lazy(() =>
+  import("./lobby/TrucoRules").then((m) => ({ default: m.TrucoRules })),
+);
 const WordLanguage = lazy(() =>
   import("./lobby/WordLanguage").then((m) => ({ default: m.WordLanguage })),
 );
@@ -192,6 +195,11 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
               {(r.selected === "impostor" || r.selected === "charades") && s.savedRoom && (
                 <Suspense fallback={null}>
                   <WordLanguage session={s} />
+                </Suspense>
+              )}
+              {r.selected === "truco" && s.savedRoom && (
+                <Suspense fallback={null}>
+                  <TrucoRules session={s} />
                 </Suspense>
               )}
               {l?.peer.diagnostics && (

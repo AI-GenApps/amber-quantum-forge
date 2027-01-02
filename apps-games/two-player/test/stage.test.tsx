@@ -9,7 +9,7 @@ import { stageInfo } from "../../two-player-shared/src/online/stage";
 
 it("matches the actor in both seat views for the locally playable room catalog", async () => {
   const slugs = [...pairGames, ...tables, manifest.game];
-  expect(new Set(slugs).size).toBe(107);
+  expect(new Set(slugs).size).toBe(108);
   let scored = 0;
   for (const slug of slugs) {
     const entry = CATALOG.find((g) => g.slug === slug);
@@ -34,7 +34,7 @@ it("matches the actor in both seat views for the locally playable room catalog",
       if (info.scores) scored++;
     }
   }
-  expect(scored).toBe(37 * 2);
+  expect(scored).toBe(38 * 2);
 });
 it("orders seat-relative points and ignores generic wins and embedded totals", () => {
   expect(stageInfo("brick-rally", { you: "p2", points: { own: 1, rival: 3 } }).scores).toEqual({

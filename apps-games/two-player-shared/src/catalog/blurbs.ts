@@ -89,6 +89,7 @@ export const blurbText = messages("catalog/blurbs", {
   dominoes: "Match the ends and empty your hand.",
   "tint-twist": "Match colour or number. Twist the turn.",
   gomoku: "Five stones in a row wins.",
+  truco: "Win two of three tricks. Bluff for more.",
   "fleet-hunt": "Hide your fleet, hunt theirs.",
   "animal-quiz": "Ask questions to find the hidden animal.",
   "car-clash": "Drive, jump and flip to hit the other car's head.",

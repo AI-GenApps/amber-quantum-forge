@@ -2,6 +2,7 @@ import { isTurnless } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type SavedRoster } from "@repo/duo-protocol/party";
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { defaultRules } from "../../games/127-truco/rules";
 import { language } from "../../i18n";
 import { observe } from "../metrics";
 import { inviteLink } from "../origin";
@@ -274,6 +275,8 @@ export class Session extends RoomSocket {
       ...this.stamp(),
       // The room's secret words start in the language of the host who picks the first word game.
       ...(game === "impostor" || game === "charades" ? { content: language } : {}),
+      // Only saved rooms keep the rules; the older ones refuse the field.
+      ...(game === "truco" && this.savedRoom ? { truco: defaultRules() } : {}),
     });
   }
   act(type: string, id?: string) {

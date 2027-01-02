@@ -1,4 +1,4 @@
-import { contentLanguage, roomStyle } from "./room-settings";
+import { contentLanguage, roomStyle, trucoRules } from "./room-settings";
 import { publicBoard } from "./tv";
 
 export {
@@ -7,6 +7,8 @@ export {
   type RoomStyle,
   roomName,
   roomStyle,
+  type TrucoRules,
+  trucoRules,
 } from "./room-settings";
 
 import { z } from "zod";
@@ -205,6 +207,7 @@ export const savedCommand = z.discriminatedUnion("type", [
     type: z.enum(["select", "suggest"]),
     game: choice,
     content: contentLanguage.optional(),
+    truco: trucoRules.optional(),
     ...rev,
   }),
   z.strictObject({ type: z.enum(["approve", "deny", "remove"]), id }),

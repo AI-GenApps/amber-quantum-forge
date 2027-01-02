@@ -15,6 +15,7 @@ import { strategy } from "./strategy";
 import { studio } from "./studio";
 import { table } from "./table";
 import { tint } from "./tint";
+import { truco } from "./truco";
 
 for (const theme of themes) {
   const kit = studio(theme);
@@ -65,6 +66,7 @@ for (const theme of themes) {
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));
   const bones = dominoes(kit);
   const twist = tint(kit);
+  const cards = truco(kit);
   for (const [game, source] of [
     ...arcade(kit),
     ["74-chess", chess],
@@ -82,6 +84,7 @@ for (const theme of themes) {
     ["10-dice-sheet", dice],
     ["122-dominoes", bones.cover],
     ["123-tint-twist", twist.cover],
+    ["127-truco", cards.cover],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
@@ -97,6 +100,10 @@ for (const theme of themes) {
   writeFileSync(
     "../two-player-shared/src/games/123-tint-twist/artwork/" + theme + "/back.svg",
     twist.back.replace(/<svg ([^>]+)>/, "<svg $1><title>tint twist " + theme + " back</title>"),
+  );
+  writeFileSync(
+    "../two-player-shared/src/games/127-truco/artwork/" + theme + "/back.svg",
+    cards.back.replace(/<svg ([^>]+)>/, "<svg $1><title>truco " + theme + " back</title>"),
   );
 }
 copyFileSync(

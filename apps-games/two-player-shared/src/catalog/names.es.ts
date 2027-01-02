@@ -106,6 +106,7 @@ export default {
   dominoes: "Dominó",
   "tint-twist": "Giro de color",
   gomoku: "Cinco en línea",
+  truco: "Truco",
   ludo: "Ludo",
   housie: "Bingo",
   "crazy-eights": "Ocho loco",

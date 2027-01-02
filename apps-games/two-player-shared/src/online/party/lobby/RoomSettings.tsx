@@ -16,6 +16,7 @@ import { RoomSheet } from "./RoomSheet";
 import type { SettingsProps } from "./Settings";
 import "./settings.css";
 
+const TrucoRules = lazy(() => import("./TrucoRules").then((m) => ({ default: m.TrucoRules })));
 const WordLanguage = lazy(() =>
   import("./WordLanguage").then((m) => ({ default: m.WordLanguage })),
 );
@@ -147,6 +148,11 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
         {(r.selected === "impostor" || r.selected === "charades") && (
           <Suspense fallback={null}>
             <WordLanguage session={s} />
+          </Suspense>
+        )}
+        {r.selected === "truco" && (
+          <Suspense fallback={null}>
+            <TrucoRules session={s} />
           </Suspense>
         )}
         <ShowTv session={s} />

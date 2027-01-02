@@ -161,3 +161,7 @@ When content exists in more languages, as for Impostor and Charades, one languag
 - A game played on one device uses the language of the app, with its own choice on the start screen.
 
 Keep `Language` (interface) and the content language as separate types, because their lists will differ.
+
+### The Truco rules choice
+
+Truco follows the same path for a choice that is not a language. The room stores `truco: "ar" | "br"` (`trucoRules`) in its style settings. The first time the host selects Truco, the host's phone suggests Brazilian in Portuguese and Argentine otherwise (`defaultRules()` in `games/127-truco/rules.ts`); the host can change it with `editRoom`, and it is read when a match starts. On one phone the same default is chosen on the card before the match. Only saved rooms keep the choice; older rooms play Argentine.

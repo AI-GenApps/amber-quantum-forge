@@ -76,6 +76,7 @@ test("only reviewed audience games may project", () => {
     "topping-memory",
     "dominoes",
     "tint-twist",
+    "truco",
   ])
     expect(streams(game)).toBe(false);
 });
@@ -109,6 +110,7 @@ test("choices never enter the picture until reveal", () => {
     "topping-memory",
     "dominoes",
     "tint-twist",
+    "truco",
   ])
     expect(decode({ ...locked, game })).toBeUndefined();
   for (const own of ["rock", "paper", "scissors"]) {

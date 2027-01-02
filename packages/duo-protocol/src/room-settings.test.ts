@@ -45,3 +45,14 @@ it("takes one of three word languages, in the room style and with a selection", 
   }
   expect(roomStyle.safeParse({ content: "fr" }).success).toBe(false);
 });
+it("takes one of two Truco rule sets, in the room style and with a selection", () => {
+  const rev = { revision: 1, generation: 0 };
+  const select = (truco: string) =>
+    savedCommand.safeParse({ type: "select", game: "truco", truco, ...rev }).success;
+  for (const truco of ["ar", "br"]) {
+    expect(roomStyle.safeParse({ truco }).success).toBe(true);
+    expect(select(truco)).toBe(true);
+  }
+  expect(roomStyle.safeParse({ truco: "uy" }).success).toBe(false);
+  expect(select("uy")).toBe(false);
+});

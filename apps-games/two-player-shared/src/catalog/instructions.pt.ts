@@ -437,6 +437,11 @@ export default {
     "Toque um ponto, ajuste com as setas e aperte Colocar.",
     "Valem linhas, colunas e diagonais. Tabuleiro cheio é empate.",
   ],
+  truco: [
+    "Vença duas de três vazas para ganhar a mão.",
+    "Peça truco para aumentar a aposta. O rival aceita, corre ou aumenta. Blefar faz parte do jogo.",
+    "O paulista vai até 12 e o vira define as manilhas. O argentino vai até 15 e tem envido, uma aposta com duas cartas do mesmo naipe.",
+  ],
   "fleet-hunt": [
     "Afunde primeiro os quatro navios escondidos.",
     "Posicione sua frota, depois mire e aperte Fogo.",

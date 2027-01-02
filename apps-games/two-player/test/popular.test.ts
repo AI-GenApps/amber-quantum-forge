@@ -75,6 +75,8 @@ it.each([
   ["5 en línea", "gomoku"],
   ["5 en linea", "gomoku"],
   ["5 em linha", "gomoku"],
+  ["envido", "truco"],
+  ["truco paulista", "truco"],
   ["poker", "poker"],
   ["parchís", "ludo"],
   ["ajedrez", "chess"],

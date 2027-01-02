@@ -437,6 +437,11 @@ export default {
     "Toca un punto, ajústalo con las flechas y pulsa Colocar.",
     "Valen filas, columnas y diagonales. Tablero lleno es empate.",
   ],
+  truco: [
+    "Gana dos de tres bazas para llevarte la mano.",
+    "Canta truco para subir la apuesta. El rival quiere, no quiere o sube. Mentir es parte del juego.",
+    "El argentino va a 15 y tiene envido, una apuesta con dos cartas de un palo. El brasileño va a 12 y una carta vuelta marca las más altas.",
+  ],
   "fleet-hunt": [
     "Hunde antes los cuatro barcos ocultos.",
     "Coloca tu flota, apunta y pulsa Fuego.",

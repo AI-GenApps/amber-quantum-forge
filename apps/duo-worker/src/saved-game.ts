@@ -38,7 +38,10 @@ function begin(s: Saved, now: number, pair: boolean) {
       const words = s.words[game];
       const content = s.style?.content ?? "en";
       s.table = start(game, seats, ++words.games, true, words.used, content);
-    } else if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
+    } else if (isTable(game)) {
+      const { content, truco } = s.style ?? {};
+      s.table = start(game, seats, s.generation, true, s.quizUsed, content, truco);
+    }
     const seatToId = new Map(players.map((m) => [m.seat, m.id]));
     s.active = {
       game,
@@ -217,6 +220,7 @@ export function gameCommand(
       // The first word game takes the host's language; the room then remembers it.
       if (c.game === "impostor" || c.game === "charades")
         s.style = { ...s.style, content: s.style?.content ?? c.content ?? "en" };
+      if (c.game === "truco") s.style = { ...s.style, truco: s.style?.truco ?? c.truco ?? "ar" };
       reset(s);
       if (c.game !== manifest.game) defer(s);
     } else return false;

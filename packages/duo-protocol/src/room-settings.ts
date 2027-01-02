@@ -17,7 +17,10 @@ export const roomName = z
 /** The language of a room's secret words. Each phone keeps its own interface language. */
 export const contentLanguage = z.enum(["en", "es", "pt-BR"]);
 export type ContentLanguage = z.infer<typeof contentLanguage>;
+/** Which Truco a room plays: Argentine or Brazilian. The host's choice. */
+export const trucoRules = z.enum(["ar", "br"]);
+export type TrucoRules = z.infer<typeof trucoRules>;
 export const roomStyle = z
-  .strictObject({ name: roomName, avatar, color, content: contentLanguage })
+  .strictObject({ name: roomName, avatar, color, content: contentLanguage, truco: trucoRules })
   .partial();
 export type RoomStyle = z.infer<typeof roomStyle>;

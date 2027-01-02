@@ -9,6 +9,7 @@ import {
   type TintState,
 } from "@web-games/two-player-core/games/123-tint-twist";
 import { CELLS, type GomokuState } from "@web-games/two-player-core/games/124-gomoku";
+import { SETS, type TrucoState } from "@web-games/two-player-core/games/127-truco";
 import {
   ludoMoves,
   validCharades,
@@ -273,6 +274,39 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
         !Number.isInteger(s.deal) ||
         s.deal < 1 ||
         s.deal > TINT_DEALS
+      )
+        return false;
+    }
+    if (t.game === "truco") {
+      const s = t.state as TrucoState;
+      const set = Object.hasOwn(SETS, s.rules) ? SETS[s.rules] : undefined;
+      const dealt = [...(s.dealt?.p1 ?? []), ...(s.dealt?.p2 ?? [])];
+      // The six cards dealt and, in a set that turns one up, the turned card.
+      const drawn = s.vira === null ? dealt : [...dealt, s.vira];
+      if (
+        !set ||
+        dealt.length !== 6 ||
+        (s.vira !== null) !== set.turns ||
+        new Set(drawn).size !== drawn.length ||
+        !drawn.every((n) => Number.isInteger(n) && n >= 0 && n < 40) ||
+        !(["p1", "p2"] as const).every(
+          (seat) =>
+            [...(s.hands?.[seat] ?? []), ...(s.table?.[seat] ?? [])]
+              .sort((a, b) => a - b)
+              .join() === [...s.dealt[seat]].sort((a, b) => a - b).join() &&
+            Number.isInteger(s.scores?.[seat]) &&
+            s.scores[seat] >= 0 &&
+            s.scores[seat] <= set.target,
+        ) ||
+        (s.step === "eleven" && set.eleven === null) ||
+        !set.stakes.includes(s.value) ||
+        !Array.isArray(s.tricks) ||
+        s.tricks.length > 3 ||
+        (s.step === "truco" && !s.raise) ||
+        (s.step === "envido" && !s.chain.length) ||
+        !Number.isInteger(s.deal) ||
+        s.deal < 1 ||
+        s.deal > 60
       )
         return false;
     }

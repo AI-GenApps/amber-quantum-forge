@@ -1,0 +1,91 @@
+/* A green cloth with three places for the three tricks. */
+.tr { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; padding: 4px 8px calc(6px + var(--duo-inset-bottom)); max-width: 520px; margin: 0 auto; color: var(--duo-paper); font-family: var(--wg-font-body); }
+.tr-rival { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 4px; }
+.tr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--wg-font-display); }
+.tr-backs { display: flex; gap: 3px; margin-right: auto; }
+.tr-backs > span { width: 28px; height: 42px; }
+.tr-first { flex: none; padding: 2px 9px; border: 2px solid #2b2438; border-radius: 999px; background: #ffd45a; color: #2b2438; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+.tr-deal { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--duo-ink-raised); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.tr-bubble { position: absolute; z-index: 3; left: 12px; right: 12px; top: 40px; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 8px 16px; border: 2px solid #2b2438; border-radius: 18px; background: #fffdf6; color: #2b2438; font: 800 1rem/1.25 var(--wg-font-display); text-align: center; box-shadow: 0 4px 0 #0004; pointer-events: none; }
+.tr-bubble::before { content: ""; position: absolute; top: -8px; left: 28px; width: 12px; height: 12px; border: solid #2b2438; border-width: 2px 0 0 2px; background: #fffdf6; transform: rotate(45deg); }
+.tr-table { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; justify-items: center; container-type: size; padding: 4px; border-radius: 20px; background: radial-gradient(ellipse at 50% 45%, #2f7a55, #17452f 88%); box-shadow: inset 0 0 0 3px #2b2438, inset 0 0 0 7px #c89a5b; color: #fffdf6; }
+.tr-table[data-vira] { grid-template-columns: 52px repeat(3, minmax(0, 1fr)); }
+.tr-vira { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tr-vira > span { width: 44px; height: 66px; filter: drop-shadow(0 3px 3px #0007); }
+.tr-vira small { font-size: 0.68rem; font-weight: 800; line-height: 1.1; text-align: center; }
+.tr-trick { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+/* As tall as the cloth allows, up to the size of a card in the hand. */
+.tr-slot { --h: clamp(60px, calc((100cqh - 52px) / 2), 108px); box-sizing: border-box; width: calc(var(--h) * 2 / 3); height: var(--h); border: 2px dashed #fffdf655; border-radius: 8px; }
+.tr-slot:has(.d40) { border: 0; filter: drop-shadow(0 3px 3px #0007); }
+.tr-result { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 1rem; font-weight: 900; }
+.tr-result[data-result="won"] { background: #fffdf6; color: #1d6b3d; }
+.tr-result[data-result="lost"] { background: #fffdf6; color: #b3282d; }
+.tr-result[data-result="tie"] { background: #fffdf6; color: #2b2438; }
+.tr-value { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 2px; }
+.tr-value p { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 12px; margin: 0; padding-left: 52px; font-size: 0.9rem; }
+.tr-value strong { font: 800 1.05rem var(--wg-font-display); }
+.tr .tr-order { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 1.2rem; }
+.tr-status { flex: none; display: flex; align-items: center; justify-content: center; height: 44px; margin: 0; overflow: hidden; text-align: center; text-wrap: balance; font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+/* Three lines for an envido result with long names. */
+.tr-status[data-long="true"] { font-size: 0.78rem; line-height: 1.12; }
+.tr-help { flex: none; display: flex; align-items: center; justify-content: center; height: 32px; margin: 0; overflow: hidden; text-align: center; text-wrap: balance; font-size: 0.8rem; line-height: 1.2; }
+.tr-actions { position: relative; flex: none; display: flex; justify-content: center; align-items: center; gap: 8px; height: 52px; }
+.tr .tr-actions .tr-button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 6px; font-size: 0.95rem; line-height: 1.1; }
+.tr .tr-actions .tr-button[aria-pressed="true"] { background: #b3282d; color: #fffdf6; }
+.tr-shade { position: fixed; inset: 0; z-index: 3; padding: 0; border: 0; background: #1d1730aa; }
+.tr-calls { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px solid #2b2438; border-radius: 16px; background: var(--duo-ink-raised); max-height: 70vh; overflow-y: auto; }
+.tr-calls__note { margin: 0; text-align: center; font-size: 0.85rem; font-weight: 700; }
+.tr .tr-calls .tr-say { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; min-height: 60px; padding: 6px 12px; text-align: left; }
+.tr-say strong { font-size: 1.05rem; }
+.tr-say small { font-size: 0.72rem; white-space: nowrap; }
+.tr-say span { grid-column: 1 / -1; font: 500 0.8rem/1.2 var(--wg-font-body); text-transform: none; letter-spacing: 0; }
+.tr .tr-calls .tr-button { flex: none; min-height: 44px; }
+.tr-hand { position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 126px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tr-card { flex: none; width: 76px; height: 114px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; transition: transform 140ms ease; }
+.tr-card[aria-pressed="true"] { transform: translateY(-10px); filter: drop-shadow(0 0 2px var(--duo-butter)) drop-shadow(0 0 1px #2b2438) drop-shadow(0 6px 4px #0006); }
+.tr-count { position: absolute; right: 0; bottom: 38px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; min-width: 48px; padding: 3px 2px; border: 2px solid #2b2438; border-radius: 10px; background: #fffdf6; color: #2b2438; }
+.tr-count small { font-size: 0.62rem; font-weight: 700; }
+.tr-count strong { font: 800 1.25rem var(--wg-font-display); }
+.tr-first--you { position: absolute; left: 0; bottom: 48px; padding-inline: 6px; }
+.tr-sheet { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: calc(8px + var(--duo-inset-top)) 12px calc(8px + var(--duo-inset-bottom)); background: var(--duo-ink-raised); color: var(--duo-paper); }
+.tr-sheet header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tr-sheet h2 { margin: 0; font: 800 1.2rem var(--wg-font-display); }
+.tr-sheet h2 small { display: block; font: 500 0.8rem var(--wg-font-body); }
+.tr-sheet ol { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px 14px; margin: 0; padding: 0 0 0 4px; counter-reset: rank; font-weight: 800; }
+.tr-sheet li { display: flex; align-items: center; gap: 3px; min-height: 0; font-size: 0.85rem; }
+.tr-sheet li { counter-increment: rank; list-style: none; }
+.tr-sheet li::before { content: counter(rank); flex: none; width: 18px; margin-right: 3px; text-align: right; }
+/* The cards of one group overlap, so each can be big enough to read. */
+.tr-sheet li span { flex: none; width: 44px; aspect-ratio: 2 / 3; filter: drop-shadow(-1px 0 2px #0003); }
+.tr-sheet li span + span { margin-left: -17px; }
+/* Brazilian: the four top cards across the sheet, apart so each star shows, then nine ranks. */
+.tr-sheet[data-rules="br"] ol { grid-template-rows: repeat(6, minmax(0, 1fr)); }
+.tr-sheet[data-rules="br"] li span { width: 48px; }
+.tr-sheet[data-rules="br"] li span + span { margin-left: -23px; }
+.tr-sheet[data-rules="br"] li:first-child { grid-column: 1 / -1; justify-content: center; gap: 6px; }
+.tr-sheet[data-rules="br"] li:first-child span { width: 56px; margin: 0; }
+.tr-summary { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.tr-verdict { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; text-align: center; }
+.tr-verdict strong { font: 800 1.35rem var(--wg-font-display); text-wrap: balance; }
+.tr-verdict small { font-size: 0.9rem; font-weight: 700; }
+.tr-shown { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--duo-ink-raised); }
+.tr-shown p { margin: 0; font-size: 0.9rem; font-weight: 700; text-align: center; text-wrap: balance; }
+.tr-shown__cards { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tr-shown__cards > span { width: 40px; height: 60px; }
+.tr-match { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 20px; }
+.tr-match small { width: 100%; text-align: center; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
+.tr-match p { display: flex; align-items: baseline; gap: 8px; margin: 0; font-weight: 700; }
+.tr-match strong { font: 800 1.5rem var(--wg-font-display); }
+/* In a room the bar above already keeps its distance from the edges. */
+.tr--online { padding-bottom: 4px; }
+/* The result panel takes the foot of the screen, and the top bar already has the score. */
+.pt .tr--over .tr-match, .pt .tr--over .tr-deal, .pt .tr--over .tr-value { display: none; }
+.pt .tr--over { padding-bottom: 250px; }
+/* A turned screen is upside down, so its end is the top of the phone. */
+.pt__seat--turned .tr--over { padding: 250px 8px 4px; }
+@media (max-height: 680px) {
+  .tr { gap: 2px; }
+  .tr-rival { height: 42px; }
+  .tr-hand { height: 112px; }
+  .tr-card { width: 68px; height: 102px; }
+}

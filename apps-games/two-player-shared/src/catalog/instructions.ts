@@ -438,6 +438,11 @@ export const stepText = messages("catalog/instructions", {
     "Tap a point, adjust it with the arrows, then press Place.",
     "Rows, columns and diagonals count. A full board is a draw.",
   ],
+  truco: [
+    "Win two of three tricks to score the hand.",
+    "Call truco to raise the stake. The other player accepts, refuses or raises. Bluffing is part of the game.",
+    "Argentine rules go to 15 and add envido, a bet on two cards of one suit. Brazilian rules go to 12 and a turned card sets the top cards.",
+  ],
   "fleet-hunt": [
     "Sink all four hidden ships first.",
     "Place your fleet, then aim and press Fire.",

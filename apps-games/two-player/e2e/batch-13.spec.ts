@@ -1,5 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openAndStart, shot, waitForPlaying, watchConsole } from "./helpers/index";
+import {
+  openAndStart,
+  openGame,
+  type StartOptions,
+  shot,
+  startGame,
+  waitForPlaying,
+  watchConsole,
+} from "./helpers/index";
 
 /**
  * Batch 13 smoke on the narrowest common phone: the hidden-hand games start vs Friend behind the
@@ -37,9 +45,19 @@ async function twist(page: Page) {
   await page.getByTestId("tt-draw").or(page.getByTestId("tt-pass")).click();
 }
 
+/** One turn of Truco: hand over, answer, or throw the first card. */
+async function truco(page: Page) {
+  const button = page.getByTestId("tr-next").or(page.getByTestId("tr-accept"));
+  if (await button.first().isVisible()) return button.first().click();
+  const card = page.locator(".tr-card").first();
+  await card.click();
+  await page.getByTestId("tr-play").click();
+}
+
 const GAMES = {
   dominoes: { prefix: "dom", turn: domino },
   "tint-twist": { prefix: "tt", turn: twist },
+  truco: { prefix: "tr", turn: truco },
 };
 
 /** Takes every turn until the match ends. Between friends each cover must hide the hand. */
@@ -66,26 +84,73 @@ async function playOut(page: Page, slug: keyof typeof GAMES) {
   throw new Error("no result");
 }
 
-for (const slug of ["dominoes", "tint-twist"] as const) {
-  test(`${slug} between friends reaches a result and hides each hand until it changes hands`, async ({
+/** Truco is played once with each rule set, chosen on the card before the match. */
+async function open(page: Page, slug: keyof typeof GAMES, rules: string, options?: StartOptions) {
+  if (!rules) return openAndStart(page, slug, options);
+  await openGame(page, slug);
+  await page.getByTestId(`rules-${rules}`).click();
+  await startGame(page, options);
+}
+
+test("a double tap on Cancel presses nothing that lay under it", async ({ page }) => {
+  await openAndStart(page, "truco");
+  await waitForPlaying(page);
+  const ready = page.getByTestId("pass-device-ready");
+  const twice = async () => {
+    const box = await page.getByTestId("tr-cancel").boundingBox();
+    if (!box) throw new Error("no Cancel");
+    // Near the left end, where Leave hand and Refuse sit.
+    const at = [box.x + 40, box.y + box.height / 2] as const;
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(120);
+    await page.touchscreen.tap(...at);
+    await expect(page.getByTestId("tr-calls")).toHaveCount(0);
+  };
+  await ready.click();
+  const call = page.getByTestId("tr-call");
+  await expect(call).toBeEnabled();
+  await call.click();
+  await twice();
+  await expect(call).toBeEnabled();
+  await expect(page.getByTestId("tr-leave")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".tr-card")).toHaveCount(3);
+  await call.click();
+  await page.getByTestId("tr-say-truco").click();
+  await ready.click();
+  const raise = page.getByTestId("tr-raise");
+  await expect(raise).toBeEnabled();
+  await raise.click();
+  await twice();
+  await expect(raise).toBeEnabled();
+  await expect(page.getByTestId("tr-refuse")).toBeVisible();
+});
+
+for (const [slug, rules] of [
+  ["dominoes", ""],
+  ["tint-twist", ""],
+  ["truco", "ar"],
+  ["truco", "br"],
+] as const) {
+  const name = rules ? `${slug} (${rules})` : slug;
+  test(`${name} between friends reaches a result and hides each hand until it changes hands`, async ({
     page,
   }) => {
     test.setTimeout(240_000);
     const errors = watchConsole(page);
-    await openAndStart(page, slug);
+    await open(page, slug, rules);
     await waitForPlaying(page);
     expect(await playOut(page, slug)).toBeGreaterThan(3);
-    await shot(page, `${slug}-friend.png`);
+    await shot(page, `${slug}${rules}-friend.png`);
     errors.assertClean();
   });
 
-  test(`${slug} against the bot reaches a result`, async ({ page }) => {
+  test(`${name} against the bot reaches a result`, async ({ page }) => {
     test.setTimeout(240_000);
     const errors = watchConsole(page);
-    await openAndStart(page, slug, { mode: "bot", level: 3 });
+    await open(page, slug, rules, { mode: "bot", level: 3 });
     await waitForPlaying(page);
     expect(await playOut(page, slug)).toBe(0);
-    await shot(page, `${slug}-bot.png`);
+    await shot(page, `${slug}${rules}-bot.png`);
     errors.assertClean();
   });
 }
