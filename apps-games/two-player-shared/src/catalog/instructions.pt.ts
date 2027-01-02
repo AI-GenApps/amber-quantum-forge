@@ -442,6 +442,11 @@ export default {
     "Peça truco para aumentar a aposta. O rival aceita, corre ou aumenta. Blefar faz parte do jogo.",
     "O paulista vai até 12 e o vira define as manilhas. O argentino vai até 15 e tem envido, uma aposta com duas cartas do mesmo naipe.",
   ],
+  rummy: [
+    "Cada um começa com 50 pontos. Cartas soltas tiram pontos, e quem ficar sem pontos perde.",
+    "Compre uma carta e descarte outra. Junte três do mesmo número ou uma sequência do mesmo naipe. Não há 8, 9 nem 10: o valete vem depois do 7.",
+    "Bata quando suas cartas soltas valerem 5 ou menos. Sete em sequência vence a partida.",
+  ],
   "fleet-hunt": [
     "Afunde primeiro os quatro navios escondidos.",
     "Posicione sua frota, depois mire e aperte Fogo.",

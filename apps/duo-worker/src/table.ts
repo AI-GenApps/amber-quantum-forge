@@ -20,6 +20,7 @@ import { core as dominoes } from "@web-games/two-player-core/games/122-dominoes"
 import { core as tintTwist } from "@web-games/two-player-core/games/123-tint-twist";
 import { core as gomoku } from "@web-games/two-player-core/games/124-gomoku";
 import { core as truco } from "@web-games/two-player-core/games/127-truco";
+import { core as rummy } from "@web-games/two-player-core/games/128-rummy";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
   actCharades,
@@ -63,6 +64,7 @@ export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknow
   "tint-twist": tintTwist,
   gomoku,
   truco,
+  rummy,
 };
 function random(max: number) {
   const bound = 2 ** 32 - (2 ** 32 % max);

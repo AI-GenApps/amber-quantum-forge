@@ -730,6 +730,31 @@ Cover: four cards in a neat rising row with a fifth sliding in, and a small coun
 
 `CORE/games/128-rummy/groups.ts`, `groups.test.ts`. `SHARED/games/128-rummy/`: `RummySeat.tsx`, `Hand.tsx`, `Summary.tsx`, `rummy.css`, `sort.ts`, `sort.test.ts`.
 
+### 4.10 As built (2027-01-02)
+
+Measured with fixed seeds (`runBotMatches`, both seat orders):
+
+| | Result |
+|---|---|
+| Hard beats easy, of decided matches (400) | 66% |
+| Medium beats easy (400) | 60% |
+| Hard beats medium (400; 800 on other seeds gave 55%) | 52% |
+| First seat wins, easy / medium / hard | 49 / 52 / 50% |
+| Actions and deals between equal bots | about 130 and 5.5 to 6 |
+
+A hard move takes well under the 50 ms limit.
+
+Changes from this document:
+
+- `groups.ts` searches every choice of groups afresh; a hand of eight is small enough that the cache was not needed.
+- The view also sends `turns`, the finished turns of the deal, for the "close from your second turn" line and the hard bot.
+- Hard adds its penalty only for cards near one the rival took from the discards (`known`); it keeps no other record of the discards. It also weighs the points loose now at half beside the average after the next card.
+- Medium counts a pair with a gap of one as half a near pair and takes 1.5 points off for each near pair.
+- A result with seven in one run changes no points.
+- With nothing grouped, the top row says "No sets or runs yet". Sorting by suit shows one row.
+- In a summary the laid-off cards are marked "+" and explained below the hand.
+- Added texts beyond 4.7: "you" forms of the news lines, waiting, and the accessible names.
+
 ---
 
 ## 5. Lantern Words

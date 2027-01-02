@@ -39,7 +39,7 @@ for (const slug of ["snakes-ladders", "tic-tac-toe"]) {
     await check();
     if (race) await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "2");
     await button(host, "Choose another game").click();
-    await expect(guest.getByText("108 games for 2")).toBeVisible();
+    await expect(guest.getByText("109 games for 2")).toBeVisible();
     await guest.close();
   });
 }

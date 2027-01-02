@@ -10,6 +10,7 @@ import { impostor } from "./impostor";
 import { ludo } from "./ludo";
 import { parlour } from "./parlour";
 import { quiz } from "./quiz";
+import { rummy } from "./rummy";
 import { sketch } from "./sketch";
 import { strategy } from "./strategy";
 import { studio } from "./studio";
@@ -67,6 +68,7 @@ for (const theme of themes) {
   const bones = dominoes(kit);
   const twist = tint(kit);
   const cards = truco(kit);
+  const melds = rummy(kit);
   for (const [game, source] of [
     ...arcade(kit),
     ["74-chess", chess],
@@ -85,6 +87,7 @@ for (const theme of themes) {
     ["122-dominoes", bones.cover],
     ["123-tint-twist", twist.cover],
     ["127-truco", cards.cover],
+    ["128-rummy", melds.cover],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
@@ -104,6 +107,10 @@ for (const theme of themes) {
   writeFileSync(
     "../two-player-shared/src/games/127-truco/artwork/" + theme + "/back.svg",
     cards.back.replace(/<svg ([^>]+)>/, "<svg $1><title>truco " + theme + " back</title>"),
+  );
+  writeFileSync(
+    "../two-player-shared/src/games/128-rummy/artwork/" + theme + "/back.svg",
+    melds.back.replace(/<svg ([^>]+)>/, "<svg $1><title>rummy " + theme + " back</title>"),
   );
 }
 copyFileSync(

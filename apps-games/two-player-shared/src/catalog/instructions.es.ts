@@ -442,6 +442,11 @@ export default {
     "Canta truco para subir la apuesta. El rival quiere, no quiere o sube. Mentir es parte del juego.",
     "El argentino va a 15 y tiene envido, una apuesta con dos cartas de un palo. El brasileño va a 12 y una carta vuelta marca las más altas.",
   ],
+  rummy: [
+    "Cada uno empieza con 50 puntos. Las cartas sueltas restan y quien se queda sin puntos pierde.",
+    "Roba una carta y descarta otra. Junta tres del mismo número o una escalera del mismo palo. No hay 8 ni 9: la sota va después del 7.",
+    "Cierra cuando tus cartas sueltas valgan 5 o menos. Una escalera de siete, el chinchón, gana la partida.",
+  ],
   "fleet-hunt": [
     "Hunde antes los cuatro barcos ocultos.",
     "Coloca tu flota, apunta y pulsa Fuego.",

@@ -10,6 +10,7 @@ import {
 } from "@web-games/two-player-core/games/123-tint-twist";
 import { CELLS, type GomokuState } from "@web-games/two-player-core/games/124-gomoku";
 import { SETS, type TrucoState } from "@web-games/two-player-core/games/127-truco";
+import type { RummyState } from "@web-games/two-player-core/games/128-rummy";
 import {
   ludoMoves,
   validCharades,
@@ -307,6 +308,38 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
         !Number.isInteger(s.deal) ||
         s.deal < 1 ||
         s.deal > 60
+      )
+        return false;
+    }
+    if (t.game === "rummy") {
+      const s = t.state as RummyState;
+      const seats = ["p1", "p2"] as const;
+      const cards = [
+        ...(s.hands?.p1 ?? []),
+        ...(s.hands?.p2 ?? []),
+        ...(s.stock ?? []),
+        ...(s.pile ?? []),
+      ];
+      // Eight cards for the seat that has taken and not yet put one down, otherwise seven.
+      const holds = (seat: (typeof seats)[number]) =>
+        s.phase === "play" && s.step === "drop" && s.turn === seat ? 8 : 7;
+      if (
+        cards.length !== 40 ||
+        new Set(cards).size !== 40 ||
+        !cards.every((n) => Number.isInteger(n) && n >= 0 && n < 40) ||
+        !seats.every(
+          (seat) =>
+            s.hands[seat].length === holds(seat) &&
+            Number.isInteger(s.scores?.[seat]) &&
+            s.scores[seat] <= 50 &&
+            (s.known?.[seat] ?? [-1]).every((card) => s.hands[seat].includes(card)),
+        ) ||
+        (s.taken !== null && !(s.turn && s.hands[s.turn].includes(s.taken))) ||
+        !Number.isInteger(s.turns) ||
+        s.turns < 0 ||
+        !Number.isInteger(s.deal) ||
+        s.deal < 1 ||
+        s.deal > 10
       )
         return false;
     }

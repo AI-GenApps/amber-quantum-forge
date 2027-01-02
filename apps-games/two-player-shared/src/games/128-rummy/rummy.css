@@ -1,0 +1,71 @@
+/* A green cloth with the stock and the discards, and the hand laid out below it. */
+.rm { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; padding: 4px 8px calc(6px + var(--duo-inset-bottom)); max-width: 520px; margin: 0 auto; color: var(--duo-paper); font-family: var(--wg-font-body); }
+.rm-rival { flex: none; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; }
+.rm-name { min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--wg-font-display); }
+.rm-backs { display: flex; min-width: 0; }
+.rm-backs > span { width: 28px; height: 42px; margin-left: -16px; }
+.rm-backs > span:first-child { margin-left: 0; }
+.rm-known { display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; }
+.rm-known__cards { display: flex; max-width: 100%; min-width: 0; }
+.rm-known__cards > span { flex: 0 1 26px; min-width: 14px; height: 36px; }
+.rm-known__cards > span > svg { width: 24px; height: 36px; }
+.rm-known__cards > span:last-child { flex-basis: 24px; flex-shrink: 0; }
+.rm-known small { font-size: 0.65rem; font-weight: 800; line-height: 12px; white-space: nowrap; }
+.rm-deal { flex: none; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: var(--duo-ink-raised); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.rm-table { flex: 1; min-height: 130px; display: flex; justify-content: center; align-items: center; gap: 28px; border-radius: 20px; background: radial-gradient(ellipse at 50% 45%, #2f7a55, #17452f 88%); box-shadow: inset 0 0 0 3px #2b2438, inset 0 0 0 7px #c89a5b; }
+.rm-heap { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 96px; padding: 0; border: 0; background: none; color: #fffdf6; font: 800 0.85rem var(--wg-font-body); cursor: pointer; touch-action: manipulation; }
+.rm .rm-heap:disabled { cursor: default; opacity: 1; filter: none; }
+.rm-heap__card { box-sizing: border-box; width: 76px; height: 114px; border-radius: 8px; filter: drop-shadow(0 3px 3px #0007); }
+.rm-heap__card:empty { border: 2px dashed #fffdf655; }
+.rm-heap__card--stock:not(:empty) { filter: drop-shadow(3px 3px 0 #fffdf6) drop-shadow(0 3px 3px #0007); }
+.rm-heap:not(:disabled) .rm-heap__card { outline: 3px solid #ffd45a; outline-offset: 3px; }
+.rm-status { flex: none; display: flex; align-items: center; justify-content: center; height: 40px; margin: 0; overflow: hidden; text-align: center; text-wrap: balance; font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+.rm-info { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.rm-info p { flex: 1; margin: 0; font-size: 0.8rem; line-height: 1.25; }
+.rm .rm-sort { flex: none; min-height: 40px; padding: 0 10px; font-size: 0.8rem; white-space: nowrap; }
+.rm-hand { flex: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rm-row { display: flex; justify-content: center; align-items: flex-start; gap: 6px; height: 104px; min-width: 0; padding-top: 8px; box-sizing: border-box; }
+.rm-row--all { height: 214px; align-items: center; padding: 0; }
+/* Cards overlap when a row is full: each keeps the corner with its number in view. */
+.rm-cards { display: flex; justify-content: center; min-width: 0; }
+.rm-slot { flex: 0 1 56px; min-width: 0; height: 84px; }
+.rm-slot:last-child { flex: 0 0 56px; }
+.rm-card { position: relative; display: block; width: 56px; height: 84px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; touch-action: manipulation; transition: transform 140ms ease; filter: drop-shadow(-1px 1px 2px #0004); }
+.rm-card[data-closes] { box-shadow: 0 0 0 3px #ffd45a, 0 0 0 4.5px #2b2438; }
+.rm-card[aria-pressed="true"] { transform: translateY(-8px); filter: drop-shadow(0 0 2px var(--duo-butter)) drop-shadow(0 0 1px #2b2438) drop-shadow(0 6px 4px #0006); }
+/* The card just taken from the discards cannot go straight back. */
+.rm[data-enabled="true"] .rm-card[data-taken] { filter: brightness(0.6); }
+.rm-new { position: absolute; left: 50%; bottom: 4px; width: 9px; height: 9px; margin-left: -4.5px; border: 2px solid #2b2438; border-radius: 50%; background: #ff5839; }
+.rm-group { display: flex; flex-direction: column; align-items: stretch; flex: 0 1 auto; min-width: 0; margin: 0; padding: 0 3px; border: 0; border-radius: 10px; background: var(--duo-ink-raised); box-shadow: 0 0 0 1.5px var(--wg-color-border); }
+.rm-group small { font-size: 0.7rem; font-weight: 800; line-height: 13px; text-align: center; white-space: nowrap; }
+.rm-empty { align-self: center; margin: 0; font-size: 0.85rem; font-weight: 700; }
+.rm-actions { flex: none; display: flex; justify-content: center; align-items: center; gap: 8px; height: 52px; }
+.rm .rm-actions .rm-button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 6px; font-size: 0.95rem; line-height: 1.1; }
+.rm .rm-actions .rm-button:disabled { opacity: 0.55; }
+.rm-summary { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.rm-verdict { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.rm-verdict strong { font: 800 1.35rem var(--wg-font-display); text-wrap: balance; }
+.rm-verdict small { font-size: 0.9rem; font-weight: 700; }
+.rm-counted { padding: 6px 6px 8px; border-radius: 14px; border: 2px solid var(--wg-color-border); }
+.rm-counted p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 12px; margin: 0; padding: 0 4px; font-size: 0.85rem; font-weight: 700; }
+.rm-counted p > strong { font: 800 1rem var(--wg-font-display); }
+.rm-change { font: 800 1.15rem var(--wg-font-display); }
+.rm-counted .rm-row { height: 84px; padding: 0; margin: 4px 0; gap: 4px; }
+.rm-counted .rm-slot { flex-basis: 42px; height: 63px; }
+.rm-counted .rm-slot:last-child { flex-basis: 42px; }
+.rm-counted .rm-group { padding: 2px 2px 0; }
+.rm-counted .rm-row > .rm-cards { padding-top: 2px; }
+.rm-face { position: relative; display: block; width: 42px; height: 63px; }
+.rm-face b { position: absolute; left: 0; bottom: -3px; width: 17px; height: 17px; border: 2px solid #2b2438; border-radius: 50%; background: #ffd45a; color: #2b2438; font: 900 0.8rem/13px var(--wg-font-body); text-align: center; }
+.rm-counted__note { justify-content: center !important; font-size: 0.72rem !important; }
+/* In a room the bar above already keeps its distance from the edges. */
+.rm--online { padding-bottom: 4px; }
+/* The result panel takes the foot of the screen. */
+.pt .rm--over { padding-bottom: 250px; }
+.pt__seat--turned .rm--over { padding: 250px 8px 4px; }
+.pt .rm--over .rm-summary { gap: 6px; }
+@media (max-height: 760px) {
+  .rm { gap: 2px; }
+  .rm-heap__card { width: 68px; height: 102px; }
+  .rm-table { min-height: 128px; }
+}

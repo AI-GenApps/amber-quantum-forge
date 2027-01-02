@@ -107,6 +107,7 @@ export default {
   "tint-twist": "Giro de color",
   gomoku: "Cinco en línea",
   truco: "Truco",
+  rummy: "Chinchón",
   ludo: "Ludo",
   housie: "Bingo",
   "crazy-eights": "Ocho loco",

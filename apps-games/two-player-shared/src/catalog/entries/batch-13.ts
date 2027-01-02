@@ -42,4 +42,14 @@ export const BATCH_13: readonly GameEntry[] = [
     batch: 13,
     load: () => import("../../games/127-truco"),
   },
+  {
+    id: 128,
+    slug: "rummy",
+    name: "Rummy",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 13,
+    load: () => import("../../games/128-rummy"),
+  },
 ];

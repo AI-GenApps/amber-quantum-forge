@@ -443,6 +443,11 @@ export const stepText = messages("catalog/instructions", {
     "Call truco to raise the stake. The other player accepts, refuses or raises. Bluffing is part of the game.",
     "Argentine rules go to 15 and add envido, a bet on two cards of one suit. Brazilian rules go to 12 and a turned card sets the top cards.",
   ],
+  rummy: [
+    "Each player starts with 50 points. Loose cards cost points, and the first to run out loses.",
+    "Take a card, then discard one. Collect three of a rank, or three in a row of one suit. There is no 8, 9 or 10, so J follows 7.",
+    "Close when your loose cards are worth 5 or less. Seven in a row wins the match.",
+  ],
   "fleet-hunt": [
     "Sink all four hidden ships first.",
     "Place your fleet, then aim and press Fire.",

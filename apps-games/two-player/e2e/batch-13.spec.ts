@@ -54,10 +54,28 @@ async function truco(page: Page) {
   await page.getByTestId("tr-play").click();
 }
 
+/** One turn of Rummy: next deal, close when possible, discard the first free card, or draw. */
+async function rummy(page: Page) {
+  const next = page.getByTestId("rm-next");
+  if (await next.isVisible()) return next.click();
+  const close = page.getByTestId("rm-close");
+  if (!(await close.isVisible())) return page.getByTestId("rm-stock").click();
+  // A ring marks the cards that would close; the buttons may still be in their short pause.
+  if (await page.locator(".rm-card[data-closes]").count()) {
+    await close.click();
+    // The app's choice of card is asked once more.
+    if (await close.isVisible()) await close.click();
+    return;
+  }
+  await page.locator('.rm-card[aria-disabled="false"]').first().click();
+  await page.getByTestId("rm-drop").click();
+}
+
 const GAMES = {
   dominoes: { prefix: "dom", turn: domino },
   "tint-twist": { prefix: "tt", turn: twist },
   truco: { prefix: "tr", turn: truco },
+  rummy: { prefix: "rm", turn: rummy },
 };
 
 /** Takes every turn until the match ends. Between friends each cover must hide the hand. */
@@ -130,6 +148,7 @@ for (const [slug, rules] of [
   ["tint-twist", ""],
   ["truco", "ar"],
   ["truco", "br"],
+  ["rummy", ""],
 ] as const) {
   const name = rules ? `${slug} (${rules})` : slug;
   test(`${name} between friends reaches a result and hides each hand until it changes hands`, async ({

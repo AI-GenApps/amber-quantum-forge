@@ -10,6 +10,7 @@ Pictures of how the two-player games look, kept for later design and store work.
 - [Impostor](impostor/README.md) shows the hold-to-see card, clues, the vote, the guess and the result.
 - [Charades](charades/README.md) shows the actor's card, the clock, the pick, the reveal and the result.
 - [Truco](truco/README.md) shows both rule sets: the Spanish and French cards, the turned card, the calls, the card order, the result and play in a room.
+- [Rummy](rummy/README.md) shows sets and runs, closing, the end of a deal, the result, Spanish cards in Spanish (Chinchón) and play in a room.
 
 Take pictures in the default Pop look: `bun run build:themes`, `bun run build:production` or the live site. `build:pilot` has the plain look that players never see.
 

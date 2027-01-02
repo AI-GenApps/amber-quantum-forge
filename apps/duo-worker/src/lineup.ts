@@ -59,6 +59,7 @@ export function publicScore(t?: Round) {
     case "dominoes":
     case "tint-twist":
     case "truco":
+    case "rummy":
       break;
     default:
       return;

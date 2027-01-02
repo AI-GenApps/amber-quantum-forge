@@ -122,6 +122,7 @@ const targets: Partial<Record<StageGame, string>> = {
   dominoes: ".dom-tile",
   "tint-twist": ".tt-card",
   truco: ".tr-card",
+  rummy: ".rm-card",
 };
 async function drawStage(slug: StageGame, n: number, other = false) {
   render(null, root);

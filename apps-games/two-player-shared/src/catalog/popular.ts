@@ -58,22 +58,25 @@ const ZONES: Record<string, string> = {
 };
 
 const WORLD =
-  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights tic-tac-toe carrom sketch-guess impostor charades backgammon fleet-hunt dice-sheet air-hockey gomoku truco";
+  "chess ludo four-in-a-row pool-8 dominoes checkers tint-twist crazy-eights rummy tic-tac-toe carrom sketch-guess impostor charades backgammon fleet-hunt dice-sheet air-hockey gomoku truco";
 
 /** First choices by country; the worldwide list follows. Based on App Store charts, 2027-01-01. */
 const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
   [
     "US",
-    "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet checkers poker tint-twist impostor charades",
+    "chess four-in-a-row pool-8 fleet-hunt dominoes dice-sheet rummy checkers poker tint-twist impostor charades",
   ],
   [
     "CA AU NZ GB IE",
-    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet dominoes checkers poker tint-twist impostor charades",
+    "chess ludo four-in-a-row pool-8 fleet-hunt dice-sheet rummy dominoes checkers poker tint-twist impostor charades",
   ],
   ["ZA", "ludo chess pool-8 tint-twist crazy-eights"],
-  ["IN", "ludo chess carrom housie snakes-ladders tint-twist crazy-eights table-tennis charades"],
-  ["PK BD LK NP", "ludo chess carrom tint-twist crazy-eights snakes-ladders"],
-  ["ID MY SG", "ludo chess tint-twist crazy-eights dominoes carrom"],
+  [
+    "IN",
+    "ludo chess carrom housie rummy snakes-ladders tint-twist crazy-eights table-tennis charades",
+  ],
+  ["PK BD LK NP", "ludo chess carrom rummy tint-twist crazy-eights snakes-ladders"],
+  ["ID MY SG", "ludo chess tint-twist crazy-eights rummy dominoes carrom"],
   ["PH", "chess crazy-eights tint-twist housie pool-8 charades"],
   ["TH", "chess tint-twist crazy-eights dominoes checkers"],
   ["VN", "chess gomoku pool-8 table-tennis"],
@@ -82,24 +85,24 @@ const FAVOURITES: readonly (readonly [countries: string, slugs: string])[] = [
   ["CN TW HK", "pool-8 gomoku chess table-tennis reversi rock-paper-scissors"],
   [
     "BR PY",
-    "chess truco ludo tint-twist dominoes checkers crazy-eights pool-8 mini-soccer impostor charades",
+    "chess truco ludo tint-twist rummy dominoes checkers crazy-eights pool-8 mini-soccer impostor charades",
   ],
   [
     "AR UY",
-    "truco chess ludo tint-twist crazy-eights mini-soccer dice-sheet dominoes impostor charades",
+    "truco chess ludo rummy tint-twist crazy-eights mini-soccer dice-sheet dominoes impostor charades",
   ],
   [
     "CO VE EC PE BO CL",
-    "ludo chess dominoes tint-twist truco crazy-eights mini-soccer pool-8 impostor charades",
+    "ludo chess dominoes rummy tint-twist truco crazy-eights mini-soccer pool-8 impostor charades",
   ],
-  ["MX", "chess ludo dominoes tint-twist crazy-eights housie mini-soccer impostor charades"],
-  ["ES", "chess ludo dominoes tint-twist crazy-eights mini-soccer impostor charades truco"],
+  ["MX", "chess ludo dominoes rummy tint-twist crazy-eights housie mini-soccer impostor charades"],
+  ["ES", "chess rummy ludo dominoes tint-twist crazy-eights mini-soccer impostor charades truco"],
   ["IT", "chess housie tint-twist crazy-eights poker dominoes mini-soccer impostor"],
   ["FR", "chess tint-twist crazy-eights poker sketch-guess dominoes impostor"],
-  ["DE AT CH", "chess ludo tint-twist crazy-eights dice-sheet impostor"],
-  ["PL", "chess ludo checkers tint-twist crazy-eights"],
+  ["DE AT CH", "chess ludo rummy tint-twist crazy-eights dice-sheet impostor"],
+  ["PL", "chess ludo rummy checkers tint-twist crazy-eights"],
   ["RU UA", "chess checkers fleet-hunt dominoes tint-twist crazy-eights backgammon"],
-  ["TR", "chess backgammon housie tint-twist crazy-eights pool-8"],
+  ["TR", "chess backgammon rummy housie tint-twist crazy-eights pool-8"],
   ["SA AE EG", "ludo chess carrom backgammon dominoes tint-twist crazy-eights"],
   ["NG GH", "ludo chess checkers tint-twist crazy-eights dominoes"],
   ["KE", "ludo chess checkers mancala tint-twist crazy-eights"],

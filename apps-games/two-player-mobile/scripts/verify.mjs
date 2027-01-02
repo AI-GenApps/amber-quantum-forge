@@ -32,10 +32,10 @@ assert.equal(
   readFileSync("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")[25],
   2,
 );
-assert.equal(new Set(meta.games).size, meta.origin ? 114 : 107);
-assert.equal(meta.games.length, meta.origin ? 114 : 107);
+assert.equal(new Set(meta.games).size, meta.origin ? 115 : 108);
+assert.equal(meta.games.length, meta.origin ? 115 : 108);
 assert.equal(meta.quick.length, meta.origin ? 89 : 0);
-assert.equal(meta.group.length, meta.origin ? 114 : 0);
+assert.equal(meta.group.length, meta.origin ? 115 : 0);
 assert(meta.group.every((g) => meta.games.includes(g)));
 assert(meta.quick.every((g) => meta.group.includes(g)));
 assert(!meta.games.includes("poker"));
@@ -49,7 +49,7 @@ assert.equal(meta.games.includes("charades"), !!meta.origin);
 const files = readdirSync("dist", { recursive: true, withFileTypes: true }).filter((f) =>
   f.isFile(),
 );
-assert(files.length > 107);
+assert(files.length > 108);
 let code = "";
 for (const f of files) {
   const source = f.parentPath + "/" + f.name;

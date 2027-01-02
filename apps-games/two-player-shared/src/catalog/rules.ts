@@ -176,6 +176,8 @@ export const RULES: Readonly<Record<string, string>> = {
     "Take turns placing one stone on the 15 by 15 board. Five or more in an unbroken row, column or diagonal wins. A full board is a draw. The first move alternates between matches.",
   truco:
     "Win two of three tricks. Call truco to raise the value of the hand; the other player accepts, refuses or raises. Argentine rules: first to 15, with envido, a bet on the best two cards of one suit before the first card. Brazilian rules: first to 12; the rank after the turned card is strongest.",
+  rummy:
+    "Take a card and discard one. Make sets of one rank and runs of one suit; J follows 7. Close when your loose cards are worth 5 points or less. Both players then lose the value of their loose cards. Each starts with 50 points; the first to run out loses. Seven cards in one run win the match.",
   "fleet-hunt":
     "Each player secretly places four ships. Then take turns aiming at the other grid and pressing Fire. Sink the whole other fleet first to win. Pass the device when asked.",
   "animal-quiz":

@@ -9,7 +9,7 @@ export async function localAssets(...pages: Page[]) {
     );
 }
 export async function capture(page: Page, name: string) {
-  const dir = process.env.TRUCO_CAPTURES;
+  const dir = process.env.TRUCO_CAPTURES ?? process.env.RUMMY_CAPTURES;
   if (!dir) return;
   const size = page.viewportSize()!;
   // Let the buttons come out of their short pause.

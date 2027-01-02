@@ -113,4 +113,5 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 124,gomoku,GT,true,full,shared,false,room,dom+svg+font,15,6,03-01,unassigned,ready+active+pause+result
 125,impostor,CD,false,room,room,true,room,dom+font,0,5,04-05,unassigned,ready+active+pause+result
 126,charades,CD,false,room,room,true,room,dom+font,2,9,04-05,unassigned,ready+active+pause+result
-127,truco,CD,true,full,shared,true,room,dom+font,28,11,04-06,unassigned,ready+active+pause+result
+127,truco,CD,true,full,shared,true,room,dom+font,33,10,04-06,unassigned,ready+active+pause+result
+128,rummy,CD,true,full,shared,true,room,dom+font,20,5,04-06,unassigned,ready+active+pause+result

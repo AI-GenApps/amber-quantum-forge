@@ -233,6 +233,42 @@ export const poker = z.strictObject({
     .max(5),
   bet: z.strictObject({ call: n, canRaise: bool, min: n, max: n }).nullable(),
 });
+export const rummy = z.strictObject({
+  you: seat,
+  turn: seat.nullable(),
+  winner: z.enum(["p1", "p2", "draw"]).nullable(),
+  phase: z.enum(["play", "summary", "over"]),
+  step: z.enum(["take", "drop"]),
+  deal: n.min(1).max(10),
+  starter: seat,
+  hand: z.array(card40).max(8),
+  sizes: both(n.max(8)),
+  stock: n.max(25),
+  pile: z.array(card40).max(40),
+  taken: card40.nullable(),
+  known: z.array(card40).max(8),
+  canClose: z.array(card40).max(8),
+  turns: n,
+  renewed: bool,
+  scores: both(n.max(50)),
+  last: z
+    .strictObject({
+      seat,
+      kind: z.enum(["stock", "pile", "drop", "close"]),
+      card: card40.nullable(),
+    })
+    .nullable(),
+  result: z
+    .strictObject({
+      closer: seat.nullable(),
+      kind: z.enum(["close", "seven", "run", "stock"]),
+      groups: both(z.array(z.array(card40).max(7)).max(2)),
+      laid: z.array(card40).max(7),
+      loose: both(z.array(card40).max(7)),
+      change: both(z.number().int().min(-70).max(10)),
+    })
+    .nullable(),
+});
 export const tableView = z.strictObject({
   game: z.enum([...tables, ...contests]),
   seq: n,
@@ -248,6 +284,7 @@ export const tableView = z.strictObject({
     dominoes,
     tintTwist,
     truco,
+    rummy,
     ...boards,
   ]),
 });
@@ -276,6 +313,9 @@ export const move = z.strictObject({
     z.strictObject({ type: z.literal("say"), word }),
     z.strictObject({ type: z.literal("reply"), yes: bool }),
     z.strictObject({ type: z.literal("leave") }),
+    z.strictObject({ type: z.literal("take"), from: z.enum(["stock", "pile"]) }),
+    z.strictObject({ type: z.literal("drop"), card: card40 }),
+    z.strictObject({ type: z.literal("close"), card: card40 }),
     z.strictObject({ type: z.literal("move"), pawn: n }),
     z.strictObject({ type: z.literal("swap"), pawn: n, rival: n }),
   ]),

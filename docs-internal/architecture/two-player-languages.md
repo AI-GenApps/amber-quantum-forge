@@ -165,3 +165,7 @@ Keep `Language` (interface) and the content language as separate types, because 
 ### The Truco rules choice
 
 Truco follows the same path for a choice that is not a language. The room stores `truco: "ar" | "br"` (`trucoRules`) in its style settings. The first time the host selects Truco, the host's phone suggests Brazilian in Portuguese and Argentine otherwise (`defaultRules()` in `games/127-truco/rules.ts`); the host can change it with `editRoom`, and it is read when a match starts. On one phone the same default is chosen on the card before the match. Only saved rooms keep the choice; older rooms play Argentine.
+
+### Card faces in Rummy
+
+Rummy (`games/128-rummy`) draws the 40-card deck with Spanish faces when the app language is Spanish and French faces otherwise. It is only the picture on that phone: no rule, saved state or message between phones holds a face or a card name, so two phones in one room may show the same card differently.
