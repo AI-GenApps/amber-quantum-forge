@@ -39,6 +39,7 @@ const view: ImpostorView = {
 test("the impostor's screen matches the others until the card is held; watchers only look", async () => {
   const { host, services } = await mountApp({ systemReducedMotion: () => true });
   document.body.append(host);
+  vi.useFakeTimers();
   const send = vi.fn(() => true);
   let key = 0;
   const show = (next: Partial<ImpostorView>, seat = 1, fresh = true) => {
@@ -79,6 +80,9 @@ test("the impostor's screen matches the others until the card is held; watchers 
     }
     // The speaker is told which turn is ending, so a second tap cannot skip the next one.
     show({ phase: "clues", speaker: 1, lap: 2 });
+    // Done takes the place of Ready, so a double tap on Ready does not reach it.
+    expect(host.querySelector<HTMLButtonElement>(".imp-action")!.disabled).toBe(true);
+    act(() => void vi.advanceTimersByTime(700));
     act(() => host.querySelector<HTMLButtonElement>(".imp-action")!.click());
     expect(send).toHaveBeenLastCalledWith({ type: "said", round: 1, step: 3 });
     expect(host.querySelector<HTMLButtonElement>(".imp-action")!.disabled).toBe(true);
@@ -108,5 +112,6 @@ test("the impostor's screen matches the others until the card is held; watchers 
   } finally {
     render(null, host);
     host.remove();
+    vi.useRealTimers();
   }
 });

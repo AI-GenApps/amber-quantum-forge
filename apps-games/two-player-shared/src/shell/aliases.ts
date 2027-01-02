@@ -190,6 +190,16 @@ export const ALIASES: Readonly<Record<string, readonly string[]>> = {
     "espião",
     "who is the spy",
   ],
+  charades: [
+    "mímica",
+    "heads up",
+    "dumb charades",
+    "guess up",
+    "mime",
+    "pantomime",
+    "imagem e ação",
+    "adivina",
+  ],
   "pool-8": [
     "8 ball",
     "eight ball",

@@ -36,6 +36,17 @@ export const impostorCategories = [
   "tools",
 ] as const;
 const secretWord = z.string().max(16);
+export const charadesCategories = [
+  "actions",
+  "animals",
+  "jobs",
+  "sports",
+  "things",
+  "moments",
+  "feelings",
+] as const;
+const number = n.min(1).max(10);
+const actedWord = z.string().max(24);
 export const contestAction = z.union([
   z.strictObject({ type: z.literal("answer"), question: n.min(1).max(10), choice: n.max(3) }),
   z.strictObject({ type: z.literal("draw") }),
@@ -52,6 +63,11 @@ export const contestAction = z.union([
   z.strictObject({ type: z.literal("said"), round, step: n.max(9) }),
   z.strictObject({ type: z.literal("vote"), round, seat }),
   z.strictObject({ type: z.literal("name"), round, option: n.max(5) }),
+  z.strictObject({ type: z.literal("begin"), number }),
+  z.strictObject({ type: z.literal("skip"), number, skips: n.max(1) }),
+  z.strictObject({ type: z.literal("got"), number }),
+  z.strictObject({ type: z.literal("resume"), number }),
+  z.strictObject({ type: z.literal("credit"), number, seat: seat.nullable() }),
 ]);
 const seats = z.array(seat).min(2).max(5);
 const base = {
@@ -161,6 +177,38 @@ export const contest = z
           (v.mine === null || told || v.phase === "vote") &&
           (v.options.length === 0 || (v.phase === "guess" && v.options.length === 6)) &&
           v.rows.every((r) => (shown || !r.gain) && (told || r.vote === null))
+        );
+      }),
+    z
+      .strictObject({
+        ...base,
+        game: z.literal("charades"),
+        turn: z.null(),
+        phase: z.enum(["waiting", "ready", "act", "credit", "reveal", "result"]),
+        number,
+        turns: n.min(8).max(10),
+        actor: seat,
+        next: seat.nullable(),
+        category: z.enum(charadesCategories),
+        skips: n.max(2),
+        duration: n.max(60000),
+        remaining: n.max(60000),
+        outcome: z.enum(["guessed", "missed", "absent"]).nullable(),
+        guesser: seat.nullable(),
+        word: actedWord.nullable(),
+        rows: rows(z.strictObject({ seat, points: n.max(20), gain: n.max(2) })),
+        /** Only the actor's own copy has the word before the reveal. */
+        card: z.strictObject({ word: actedWord }).nullable(),
+      })
+      .refine((v) => {
+        const revealed = v.phase === "reveal";
+        const secret = v.phase === "ready" || v.phase === "act" || v.phase === "credit";
+        return (
+          (v.word !== null) === (revealed && v.outcome !== "absent") &&
+          (v.outcome !== null) === revealed &&
+          (v.guesser !== null) === (v.outcome === "guessed") &&
+          (revealed || (v.next === null && v.rows.every((r) => !r.gain))) &&
+          (secret || v.card === null)
         );
       }),
     z.strictObject({

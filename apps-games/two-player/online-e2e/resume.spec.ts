@@ -186,3 +186,43 @@ test("a later party admission supersedes the older v1 seat", async ({ page: host
   await expect(guest.locator(".room-pair")).toBeVisible();
   await guest.close();
 });
+
+test("a move lost by a dead connection is sent again by itself", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let dropped = 0;
+  for (const p of [host, guest])
+    await p.routeWebSocket(/\/signal/, (socket) => {
+      const server = socket.connectToServer();
+      let dead = false;
+      // The first move vanishes, and after it nothing crosses this connection either way.
+      socket.onMessage((message) => {
+        if (!dropped && String(message).includes('"type":"move"')) {
+          dropped++;
+          dead = true;
+        }
+        if (!dead) server.send(message);
+      });
+      server.onMessage((message) => {
+        if (!dead) socket.send(message);
+      });
+    });
+  await enter(host, guest, await create(host));
+  await tile(host, "tint-twist").click();
+  for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
+  const ready = '[data-testid^="tt-p"][data-enabled="true"]';
+  await expect
+    .poll(async () => (await host.locator(ready).count()) + (await guest.locator(ready).count()))
+    .toBe(1);
+  const active = (await host.locator(ready).count()) ? host : guest;
+  const pile = active.locator(".tt-pile strong");
+  const before = Number(await pile.innerText());
+  await active.getByTestId("tt-draw").click();
+  await expect.poll(() => dropped).toBe(1);
+  // Nobody taps again: the phone reconnects and the card is drawn exactly once.
+  await expect(pile).toHaveText(String(before - 1), { timeout: 20000 });
+  await expect(active.locator(".tt-card")).toHaveCount(8);
+  await guest.close();
+});

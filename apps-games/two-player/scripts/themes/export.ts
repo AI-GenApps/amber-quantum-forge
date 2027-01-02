@@ -1,6 +1,7 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { arcade } from "./arcade";
+import { charades } from "./charades";
 import { dominoes } from "./dominoes";
 import { eights } from "./eights";
 import { grid } from "./grid";
@@ -74,6 +75,7 @@ for (const theme of themes) {
     ["118-housie", housie(kit)],
     ["121-sketch-guess", sketch(kit)],
     ["125-impostor", impostor(kit)],
+    ["126-charades", charades(kit)],
     ["120-quiz-night", quiz(kit)],
     ["119-crazy-eights", eights(kit)],
     ["117-ludo", ludo(kit)],
@@ -121,4 +123,8 @@ copyFileSync(
 copyFileSync(
   "../two-player-shared/src/games/125-impostor/artwork/pop/cover.svg",
   "../two-player-shared/src/assets/thumbs/impostor.svg",
+);
+copyFileSync(
+  "../two-player-shared/src/games/126-charades/artwork/pop/cover.svg",
+  "../two-player-shared/src/assets/thumbs/charades.svg",
 );

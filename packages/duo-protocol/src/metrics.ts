@@ -10,6 +10,7 @@ const game = z.enum([
   "housie",
   "ludo",
   "impostor",
+  "charades",
   "snakes-ladders",
 ]);
 const failure = z.enum([

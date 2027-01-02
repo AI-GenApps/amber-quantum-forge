@@ -189,7 +189,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <div class="ready-panel">
               {game && <Thumbnail game={game} eager />}
               <h1>{game?.name}</h1>
-              {r.selected === "impostor" && s.savedRoom && (
+              {(r.selected === "impostor" || r.selected === "charades") && s.savedRoom && (
                 <Suspense fallback={null}>
                   <WordLanguage session={s} />
                 </Suspense>

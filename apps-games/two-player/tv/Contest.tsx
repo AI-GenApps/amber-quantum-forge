@@ -27,6 +27,7 @@ const Piles = lazy(() =>
 const Sketch = lazy(() => import("./Sketch").then((m) => ({ default: m.Sketch })));
 const Quiz = lazy(() => import("./Quiz").then((m) => ({ default: m.Quiz })));
 const Impostor = lazy(() => import("./Impostor").then((m) => ({ default: m.Impostor })));
+const Charades = lazy(() => import("./Charades").then((m) => ({ default: m.Charades })));
 const Housie = lazy(() => import("./Housie").then((m) => ({ default: m.Housie })));
 type Props = NonNullable<TvFrame["contest"]> & {
   frame: TvFrame;
@@ -41,6 +42,12 @@ export function Contest({ view: v, seq, frame: f, result, children }: Props) {
       <Impostor view={v} name={name} seq={seq} result={result}>
         {children}
       </Impostor>
+    );
+  if (v.game === "charades")
+    return (
+      <Charades view={v} name={name} seq={seq} result={result}>
+        {children}
+      </Charades>
     );
   if (v.game === "sketch-guess")
     return (

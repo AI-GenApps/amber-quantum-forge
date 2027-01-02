@@ -19,6 +19,7 @@ export const hidden = new Set([
   "sketch-guess",
   "quiz-night",
   "impostor",
+  "charades",
   "crazy-eights",
   "poker",
 ]);

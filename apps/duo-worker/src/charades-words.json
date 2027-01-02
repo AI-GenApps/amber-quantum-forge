@@ -1,0 +1,2102 @@
+[
+  {
+    "id": "c-actions-01",
+    "category": "actions",
+    "en": "Brushing your teeth",
+    "es": "Cepillarse los dientes",
+    "pt-BR": "Escovar os dentes"
+  },
+  {
+    "id": "c-actions-02",
+    "category": "actions",
+    "en": "Washing your hands",
+    "es": "Lavarse las manos",
+    "pt-BR": "Lavar as mãos"
+  },
+  {
+    "id": "c-actions-03",
+    "category": "actions",
+    "en": "Taking a shower",
+    "es": "Ducharse",
+    "pt-BR": "Tomar banho"
+  },
+  {
+    "id": "c-actions-04",
+    "category": "actions",
+    "en": "Combing your hair",
+    "es": "Peinarse",
+    "pt-BR": "Pentear o cabelo"
+  },
+  {
+    "id": "c-actions-05",
+    "category": "actions",
+    "en": "Tying your shoes",
+    "es": "Atarse los zapatos",
+    "pt-BR": "Amarrar o sapato"
+  },
+  {
+    "id": "c-actions-06",
+    "category": "actions",
+    "en": "Buttoning a shirt",
+    "es": "Abotonarse la camisa",
+    "pt-BR": "Abotoar a camisa"
+  },
+  {
+    "id": "c-actions-07",
+    "category": "actions",
+    "en": "Putting on socks",
+    "es": "Ponerse los calcetines",
+    "pt-BR": "Calçar as meias"
+  },
+  {
+    "id": "c-actions-08",
+    "category": "actions",
+    "en": "Ironing clothes",
+    "es": "Planchar la ropa",
+    "pt-BR": "Passar roupa"
+  },
+  {
+    "id": "c-actions-09",
+    "category": "actions",
+    "en": "Sweeping the floor",
+    "es": "Barrer el suelo",
+    "pt-BR": "Varrer o chão"
+  },
+  {
+    "id": "c-actions-10",
+    "category": "actions",
+    "en": "Washing the dishes",
+    "es": "Lavar los platos",
+    "pt-BR": "Lavar a louça"
+  },
+  {
+    "id": "c-actions-11",
+    "category": "actions",
+    "en": "Hanging out laundry",
+    "es": "Tender la ropa",
+    "pt-BR": "Estender roupa"
+  },
+  {
+    "id": "c-actions-12",
+    "category": "actions",
+    "en": "Making the bed",
+    "es": "Tender la cama",
+    "pt-BR": "Arrumar a cama"
+  },
+  {
+    "id": "c-actions-13",
+    "category": "actions",
+    "en": "Frying an egg",
+    "es": "Freír un huevo",
+    "pt-BR": "Fritar um ovo"
+  },
+  {
+    "id": "c-actions-14",
+    "category": "actions",
+    "en": "Peeling a banana",
+    "es": "Pelar un plátano",
+    "pt-BR": "Descascar uma banana"
+  },
+  {
+    "id": "c-actions-15",
+    "category": "actions",
+    "en": "Kneading dough",
+    "es": "Amasar pan",
+    "pt-BR": "Sovar a massa"
+  },
+  {
+    "id": "c-actions-16",
+    "category": "actions",
+    "en": "Blowing out candles",
+    "es": "Soplar las velas",
+    "pt-BR": "Apagar as velinhas"
+  },
+  {
+    "id": "c-actions-17",
+    "category": "actions",
+    "en": "Opening a present",
+    "es": "Abrir un regalo",
+    "pt-BR": "Abrir um presente"
+  },
+  {
+    "id": "c-actions-18",
+    "category": "actions",
+    "en": "Blowing up a balloon",
+    "es": "Inflar un globo",
+    "pt-BR": "Encher um balão"
+  },
+  {
+    "id": "c-actions-19",
+    "category": "actions",
+    "en": "Flying a kite",
+    "es": "Volar una cometa",
+    "pt-BR": "Soltar pipa"
+  },
+  {
+    "id": "c-actions-20",
+    "category": "actions",
+    "en": "Watering the plants",
+    "es": "Regar las plantas",
+    "pt-BR": "Regar as plantas"
+  },
+  {
+    "id": "c-actions-21",
+    "category": "actions",
+    "en": "Planting a seed",
+    "es": "Sembrar una semilla",
+    "pt-BR": "Plantar uma semente"
+  },
+  {
+    "id": "c-actions-22",
+    "category": "actions",
+    "en": "Picking flowers",
+    "es": "Recoger flores",
+    "pt-BR": "Colher flores"
+  },
+  {
+    "id": "c-actions-23",
+    "category": "actions",
+    "en": "Painting a wall",
+    "es": "Pintar una pared",
+    "pt-BR": "Pintar uma parede"
+  },
+  {
+    "id": "c-actions-24",
+    "category": "actions",
+    "en": "Hammering a nail",
+    "es": "Clavar un clavo",
+    "pt-BR": "Pregar um prego"
+  },
+  {
+    "id": "c-actions-25",
+    "category": "actions",
+    "en": "Sawing wood",
+    "es": "Serrar madera",
+    "pt-BR": "Serrar madeira"
+  },
+  {
+    "id": "c-actions-26",
+    "category": "actions",
+    "en": "Changing a light bulb",
+    "es": "Cambiar una bombilla",
+    "pt-BR": "Trocar uma lâmpada"
+  },
+  {
+    "id": "c-actions-27",
+    "category": "actions",
+    "en": "Threading a needle",
+    "es": "Enhebrar una aguja",
+    "pt-BR": "Enfiar linha na agulha"
+  },
+  {
+    "id": "c-actions-28",
+    "category": "actions",
+    "en": "Knitting",
+    "es": "Tejer",
+    "pt-BR": "Tricotar"
+  },
+  {
+    "id": "c-actions-29",
+    "category": "actions",
+    "en": "Reading a map",
+    "es": "Leer un mapa",
+    "pt-BR": "Ler um mapa"
+  },
+  {
+    "id": "c-actions-30",
+    "category": "actions",
+    "en": "Writing a letter",
+    "es": "Escribir una carta",
+    "pt-BR": "Escrever uma carta"
+  },
+  {
+    "id": "c-actions-31",
+    "category": "actions",
+    "en": "Typing fast",
+    "es": "Teclear rápido",
+    "pt-BR": "Digitar depressa"
+  },
+  {
+    "id": "c-actions-32",
+    "category": "actions",
+    "en": "Taking a photo",
+    "es": "Sacar una foto",
+    "pt-BR": "Tirar uma foto"
+  },
+  {
+    "id": "c-actions-33",
+    "category": "actions",
+    "en": "Making a phone call",
+    "es": "Llamar por teléfono",
+    "pt-BR": "Fazer uma ligação"
+  },
+  {
+    "id": "c-actions-34",
+    "category": "actions",
+    "en": "Playing the guitar",
+    "es": "Tocar la guitarra",
+    "pt-BR": "Tocar violão"
+  },
+  {
+    "id": "c-actions-35",
+    "category": "actions",
+    "en": "Playing the drums",
+    "es": "Tocar la batería",
+    "pt-BR": "Tocar bateria"
+  },
+  {
+    "id": "c-actions-36",
+    "category": "actions",
+    "en": "Leading an orchestra",
+    "es": "Dirigir una orquesta",
+    "pt-BR": "Reger uma orquestra"
+  },
+  {
+    "id": "c-actions-37",
+    "category": "actions",
+    "en": "Singing",
+    "es": "Cantar",
+    "pt-BR": "Cantar"
+  },
+  {
+    "id": "c-actions-38",
+    "category": "actions",
+    "en": "Dancing",
+    "es": "Bailar",
+    "pt-BR": "Dançar"
+  },
+  {
+    "id": "c-actions-39",
+    "category": "actions",
+    "en": "Juggling",
+    "es": "Hacer malabares",
+    "pt-BR": "Fazer malabarismo"
+  },
+  {
+    "id": "c-actions-40",
+    "category": "actions",
+    "en": "Walking a dog",
+    "es": "Pasear al perro",
+    "pt-BR": "Passear com o cachorro"
+  },
+  {
+    "id": "c-actions-41",
+    "category": "actions",
+    "en": "Milking a cow",
+    "es": "Ordeñar una vaca",
+    "pt-BR": "Ordenhar uma vaca"
+  },
+  {
+    "id": "c-actions-42",
+    "category": "actions",
+    "en": "Driving a car",
+    "es": "Conducir un auto",
+    "pt-BR": "Dirigir um carro"
+  },
+  {
+    "id": "c-actions-43",
+    "category": "actions",
+    "en": "Riding a bike",
+    "es": "Montar en bicicleta",
+    "pt-BR": "Andar de bicicleta"
+  },
+  {
+    "id": "c-actions-44",
+    "category": "actions",
+    "en": "Climbing a ladder",
+    "es": "Subir una escalera",
+    "pt-BR": "Subir uma escada"
+  },
+  {
+    "id": "c-actions-45",
+    "category": "actions",
+    "en": "Opening a jar",
+    "es": "Abrir un frasco",
+    "pt-BR": "Abrir um pote"
+  },
+  {
+    "id": "c-actions-46",
+    "category": "actions",
+    "en": "Squeezing a lemon",
+    "es": "Exprimir un limón",
+    "pt-BR": "Espremer um limão"
+  },
+  {
+    "id": "c-actions-47",
+    "category": "actions",
+    "en": "Chopping an onion",
+    "es": "Picar una cebolla",
+    "pt-BR": "Picar uma cebola"
+  },
+  {
+    "id": "c-actions-48",
+    "category": "actions",
+    "en": "Eating spaghetti",
+    "es": "Comer espaguetis",
+    "pt-BR": "Comer espaguete"
+  },
+  {
+    "id": "c-actions-49",
+    "category": "actions",
+    "en": "Eating an ice cream",
+    "es": "Comer un helado",
+    "pt-BR": "Tomar um sorvete"
+  },
+  {
+    "id": "c-actions-50",
+    "category": "actions",
+    "en": "Yawning",
+    "es": "Bostezar",
+    "pt-BR": "Bocejar"
+  },
+  {
+    "id": "c-actions-51",
+    "category": "actions",
+    "en": "Stretching",
+    "es": "Estirarse",
+    "pt-BR": "Se espreguiçar"
+  },
+  {
+    "id": "c-actions-52",
+    "category": "actions",
+    "en": "Waving goodbye",
+    "es": "Despedirse con la mano",
+    "pt-BR": "Dar tchau"
+  },
+  {
+    "id": "c-actions-53",
+    "category": "actions",
+    "en": "Clapping",
+    "es": "Aplaudir",
+    "pt-BR": "Bater palmas"
+  },
+  {
+    "id": "c-actions-54",
+    "category": "actions",
+    "en": "Building a sandcastle",
+    "es": "Hacer castillos de arena",
+    "pt-BR": "Fazer castelo de areia"
+  },
+  {
+    "id": "c-actions-55",
+    "category": "actions",
+    "en": "Making a snowman",
+    "es": "Hacer un muñeco de nieve",
+    "pt-BR": "Fazer um boneco de neve"
+  },
+  {
+    "id": "c-actions-56",
+    "category": "actions",
+    "en": "Packing a suitcase",
+    "es": "Hacer la maleta",
+    "pt-BR": "Arrumar a mala"
+  },
+  {
+    "id": "c-actions-57",
+    "category": "actions",
+    "en": "Shaving",
+    "es": "Afeitarse",
+    "pt-BR": "Fazer a barba"
+  },
+  {
+    "id": "c-actions-58",
+    "category": "actions",
+    "en": "Putting on sunscreen",
+    "es": "Ponerse protector solar",
+    "pt-BR": "Passar protetor solar"
+  },
+  {
+    "id": "c-actions-59",
+    "category": "actions",
+    "en": "Folding clothes",
+    "es": "Doblar la ropa",
+    "pt-BR": "Dobrar roupa"
+  },
+  {
+    "id": "c-actions-60",
+    "category": "actions",
+    "en": "Shaking hands",
+    "es": "Dar la mano",
+    "pt-BR": "Apertar a mão"
+  },
+  {
+    "id": "c-animals-01",
+    "category": "animals",
+    "en": "Kangaroo",
+    "es": "Canguro",
+    "pt-BR": "Canguru"
+  },
+  {
+    "id": "c-animals-02",
+    "category": "animals",
+    "en": "Elephant",
+    "es": "Elefante",
+    "pt-BR": "Elefante"
+  },
+  {
+    "id": "c-animals-03",
+    "category": "animals",
+    "en": "Monkey",
+    "es": "Mono",
+    "pt-BR": "Macaco"
+  },
+  {
+    "id": "c-animals-04",
+    "category": "animals",
+    "en": "Penguin",
+    "es": "Pingüino",
+    "pt-BR": "Pinguim"
+  },
+  {
+    "id": "c-animals-05",
+    "category": "animals",
+    "en": "Giraffe",
+    "es": "Jirafa",
+    "pt-BR": "Girafa"
+  },
+  {
+    "id": "c-animals-06",
+    "category": "animals",
+    "en": "Lion",
+    "es": "León",
+    "pt-BR": "Leão"
+  },
+  {
+    "id": "c-animals-07",
+    "category": "animals",
+    "en": "Rabbit",
+    "es": "Conejo",
+    "pt-BR": "Coelho"
+  },
+  {
+    "id": "c-animals-08",
+    "category": "animals",
+    "en": "Frog",
+    "es": "Rana",
+    "pt-BR": "Sapo"
+  },
+  {
+    "id": "c-animals-09",
+    "category": "animals",
+    "en": "Duck",
+    "es": "Pato",
+    "pt-BR": "Pato"
+  },
+  {
+    "id": "c-animals-10",
+    "category": "animals",
+    "en": "Hen",
+    "es": "Gallina",
+    "pt-BR": "Galinha"
+  },
+  {
+    "id": "c-animals-11",
+    "category": "animals",
+    "en": "Cat",
+    "es": "Gato",
+    "pt-BR": "Gato"
+  },
+  {
+    "id": "c-animals-12",
+    "category": "animals",
+    "en": "Dog",
+    "es": "Perro",
+    "pt-BR": "Cachorro"
+  },
+  {
+    "id": "c-animals-13",
+    "category": "animals",
+    "en": "Horse",
+    "es": "Caballo",
+    "pt-BR": "Cavalo"
+  },
+  {
+    "id": "c-animals-14",
+    "category": "animals",
+    "en": "Cow",
+    "es": "Vaca",
+    "pt-BR": "Vaca"
+  },
+  {
+    "id": "c-animals-15",
+    "category": "animals",
+    "en": "Pig",
+    "es": "Cerdo",
+    "pt-BR": "Porco"
+  },
+  {
+    "id": "c-animals-16",
+    "category": "animals",
+    "en": "Sheep",
+    "es": "Oveja",
+    "pt-BR": "Ovelha"
+  },
+  {
+    "id": "c-animals-17",
+    "category": "animals",
+    "en": "Gorilla",
+    "es": "Gorila",
+    "pt-BR": "Gorila"
+  },
+  {
+    "id": "c-animals-18",
+    "category": "animals",
+    "en": "Bear",
+    "es": "Oso",
+    "pt-BR": "Urso"
+  },
+  {
+    "id": "c-animals-19",
+    "category": "animals",
+    "en": "Snake",
+    "es": "Serpiente",
+    "pt-BR": "Cobra"
+  },
+  {
+    "id": "c-animals-20",
+    "category": "animals",
+    "en": "Crocodile",
+    "es": "Cocodrilo",
+    "pt-BR": "Crocodilo"
+  },
+  {
+    "id": "c-animals-21",
+    "category": "animals",
+    "en": "Turtle",
+    "es": "Tortuga",
+    "pt-BR": "Tartaruga"
+  },
+  {
+    "id": "c-animals-22",
+    "category": "animals",
+    "en": "Crab",
+    "es": "Cangrejo",
+    "pt-BR": "Caranguejo"
+  },
+  {
+    "id": "c-animals-23",
+    "category": "animals",
+    "en": "Butterfly",
+    "es": "Mariposa",
+    "pt-BR": "Borboleta"
+  },
+  {
+    "id": "c-animals-24",
+    "category": "animals",
+    "en": "Bee",
+    "es": "Abeja",
+    "pt-BR": "Abelha"
+  },
+  {
+    "id": "c-animals-25",
+    "category": "animals",
+    "en": "Owl",
+    "es": "Búho",
+    "pt-BR": "Coruja"
+  },
+  {
+    "id": "c-animals-26",
+    "category": "animals",
+    "en": "Eagle",
+    "es": "Águila",
+    "pt-BR": "Águia"
+  },
+  {
+    "id": "c-animals-27",
+    "category": "animals",
+    "en": "Flamingo",
+    "es": "Flamenco",
+    "pt-BR": "Flamingo"
+  },
+  {
+    "id": "c-animals-28",
+    "category": "animals",
+    "en": "Peacock",
+    "es": "Pavo real",
+    "pt-BR": "Pavão"
+  },
+  {
+    "id": "c-animals-29",
+    "category": "animals",
+    "en": "Swan",
+    "es": "Cisne",
+    "pt-BR": "Cisne"
+  },
+  {
+    "id": "c-animals-30",
+    "category": "animals",
+    "en": "Dolphin",
+    "es": "Delfín",
+    "pt-BR": "Golfinho"
+  },
+  {
+    "id": "c-animals-31",
+    "category": "animals",
+    "en": "Shark",
+    "es": "Tiburón",
+    "pt-BR": "Tubarão"
+  },
+  {
+    "id": "c-animals-32",
+    "category": "animals",
+    "en": "Octopus",
+    "es": "Pulpo",
+    "pt-BR": "Polvo"
+  },
+  {
+    "id": "c-animals-33",
+    "category": "animals",
+    "en": "Fish",
+    "es": "Pez",
+    "pt-BR": "Peixe"
+  },
+  {
+    "id": "c-animals-34",
+    "category": "animals",
+    "en": "Squirrel",
+    "es": "Ardilla",
+    "pt-BR": "Esquilo"
+  },
+  {
+    "id": "c-animals-35",
+    "category": "animals",
+    "en": "Mouse",
+    "es": "Ratón",
+    "pt-BR": "Rato"
+  },
+  {
+    "id": "c-animals-36",
+    "category": "animals",
+    "en": "Bat",
+    "es": "Murciélago",
+    "pt-BR": "Morcego"
+  },
+  {
+    "id": "c-animals-37",
+    "category": "animals",
+    "en": "Camel",
+    "es": "Camello",
+    "pt-BR": "Camelo"
+  },
+  {
+    "id": "c-animals-38",
+    "category": "animals",
+    "en": "Koala",
+    "es": "Koala",
+    "pt-BR": "Coala"
+  },
+  {
+    "id": "c-animals-39",
+    "category": "animals",
+    "en": "Sloth",
+    "es": "Perezoso",
+    "pt-BR": "Preguiça"
+  },
+  {
+    "id": "c-animals-40",
+    "category": "animals",
+    "en": "Ostrich",
+    "es": "Avestruz",
+    "pt-BR": "Avestruz"
+  },
+  {
+    "id": "c-jobs-01",
+    "category": "jobs",
+    "en": "Firefighter",
+    "es": "Bombero",
+    "pt-BR": "Bombeiro"
+  },
+  {
+    "id": "c-jobs-02",
+    "category": "jobs",
+    "en": "Doctor",
+    "es": "Médico",
+    "pt-BR": "Médico"
+  },
+  {
+    "id": "c-jobs-03",
+    "category": "jobs",
+    "en": "Dentist",
+    "es": "Dentista",
+    "pt-BR": "Dentista"
+  },
+  {
+    "id": "c-jobs-04",
+    "category": "jobs",
+    "en": "Teacher",
+    "es": "Maestro",
+    "pt-BR": "Professor"
+  },
+  {
+    "id": "c-jobs-05",
+    "category": "jobs",
+    "en": "Chef",
+    "es": "Cocinero",
+    "pt-BR": "Cozinheiro"
+  },
+  {
+    "id": "c-jobs-06",
+    "category": "jobs",
+    "en": "Waiter",
+    "es": "Camarero",
+    "pt-BR": "Garçom"
+  },
+  {
+    "id": "c-jobs-07",
+    "category": "jobs",
+    "en": "House painter",
+    "es": "Pintor",
+    "pt-BR": "Pintor"
+  },
+  {
+    "id": "c-jobs-08",
+    "category": "jobs",
+    "en": "Photographer",
+    "es": "Fotógrafo",
+    "pt-BR": "Fotógrafo"
+  },
+  {
+    "id": "c-jobs-09",
+    "category": "jobs",
+    "en": "Pilot",
+    "es": "Piloto",
+    "pt-BR": "Piloto"
+  },
+  {
+    "id": "c-jobs-10",
+    "category": "jobs",
+    "en": "Flight attendant",
+    "es": "Auxiliar de vuelo",
+    "pt-BR": "Comissário de bordo"
+  },
+  {
+    "id": "c-jobs-11",
+    "category": "jobs",
+    "en": "Farmer",
+    "es": "Granjero",
+    "pt-BR": "Fazendeiro"
+  },
+  {
+    "id": "c-jobs-12",
+    "category": "jobs",
+    "en": "Gardener",
+    "es": "Jardinero",
+    "pt-BR": "Jardineiro"
+  },
+  {
+    "id": "c-jobs-13",
+    "category": "jobs",
+    "en": "Baker",
+    "es": "Panadero",
+    "pt-BR": "Padeiro"
+  },
+  {
+    "id": "c-jobs-14",
+    "category": "jobs",
+    "en": "Hairdresser",
+    "es": "Peluquero",
+    "pt-BR": "Cabeleireiro"
+  },
+  {
+    "id": "c-jobs-15",
+    "category": "jobs",
+    "en": "Mechanic",
+    "es": "Mecánico",
+    "pt-BR": "Mecânico"
+  },
+  {
+    "id": "c-jobs-16",
+    "category": "jobs",
+    "en": "Carpenter",
+    "es": "Carpintero",
+    "pt-BR": "Carpinteiro"
+  },
+  {
+    "id": "c-jobs-17",
+    "category": "jobs",
+    "en": "Plumber",
+    "es": "Fontanero",
+    "pt-BR": "Encanador"
+  },
+  {
+    "id": "c-jobs-18",
+    "category": "jobs",
+    "en": "Electrician",
+    "es": "Electricista",
+    "pt-BR": "Eletricista"
+  },
+  {
+    "id": "c-jobs-19",
+    "category": "jobs",
+    "en": "Mail carrier",
+    "es": "Cartero",
+    "pt-BR": "Carteiro"
+  },
+  {
+    "id": "c-jobs-20",
+    "category": "jobs",
+    "en": "Police officer",
+    "es": "Policía",
+    "pt-BR": "Policial"
+  },
+  {
+    "id": "c-jobs-21",
+    "category": "jobs",
+    "en": "Lifeguard",
+    "es": "Socorrista",
+    "pt-BR": "Salva-vidas"
+  },
+  {
+    "id": "c-jobs-22",
+    "category": "jobs",
+    "en": "Nurse",
+    "es": "Enfermero",
+    "pt-BR": "Enfermeiro"
+  },
+  {
+    "id": "c-jobs-23",
+    "category": "jobs",
+    "en": "Vet",
+    "es": "Veterinario",
+    "pt-BR": "Veterinário"
+  },
+  {
+    "id": "c-jobs-24",
+    "category": "jobs",
+    "en": "Astronaut",
+    "es": "Astronauta",
+    "pt-BR": "Astronauta"
+  },
+  {
+    "id": "c-jobs-25",
+    "category": "jobs",
+    "en": "Magician",
+    "es": "Mago",
+    "pt-BR": "Mágico"
+  },
+  {
+    "id": "c-jobs-26",
+    "category": "jobs",
+    "en": "Clown",
+    "es": "Payaso",
+    "pt-BR": "Palhaço"
+  },
+  {
+    "id": "c-jobs-27",
+    "category": "jobs",
+    "en": "Bus driver",
+    "es": "Conductor de autobús",
+    "pt-BR": "Motorista de ônibus"
+  },
+  {
+    "id": "c-jobs-28",
+    "category": "jobs",
+    "en": "Librarian",
+    "es": "Bibliotecario",
+    "pt-BR": "Bibliotecário"
+  },
+  {
+    "id": "c-jobs-29",
+    "category": "jobs",
+    "en": "Scientist",
+    "es": "Científico",
+    "pt-BR": "Cientista"
+  },
+  {
+    "id": "c-jobs-30",
+    "category": "jobs",
+    "en": "Cashier",
+    "es": "Cajero",
+    "pt-BR": "Caixa de mercado"
+  },
+  {
+    "id": "c-jobs-31",
+    "category": "jobs",
+    "en": "Tailor",
+    "es": "Sastre",
+    "pt-BR": "Alfaiate"
+  },
+  {
+    "id": "c-jobs-32",
+    "category": "jobs",
+    "en": "Window cleaner",
+    "es": "Limpiador de ventanas",
+    "pt-BR": "Limpador de vidraças"
+  },
+  {
+    "id": "c-jobs-33",
+    "category": "jobs",
+    "en": "Referee",
+    "es": "Árbitro",
+    "pt-BR": "Árbitro"
+  },
+  {
+    "id": "c-jobs-34",
+    "category": "jobs",
+    "en": "Sculptor",
+    "es": "Escultor",
+    "pt-BR": "Escultor"
+  },
+  {
+    "id": "c-jobs-35",
+    "category": "jobs",
+    "en": "DJ",
+    "es": "DJ",
+    "pt-BR": "DJ"
+  },
+  {
+    "id": "c-jobs-36",
+    "category": "jobs",
+    "en": "Florist",
+    "es": "Florista",
+    "pt-BR": "Florista"
+  },
+  {
+    "id": "c-jobs-37",
+    "category": "jobs",
+    "en": "Beekeeper",
+    "es": "Apicultor",
+    "pt-BR": "Apicultor"
+  },
+  {
+    "id": "c-jobs-38",
+    "category": "jobs",
+    "en": "Zookeeper",
+    "es": "Cuidador del zoo",
+    "pt-BR": "Tratador de animais"
+  },
+  {
+    "id": "c-jobs-39",
+    "category": "jobs",
+    "en": "Builder",
+    "es": "Albañil",
+    "pt-BR": "Pedreiro"
+  },
+  {
+    "id": "c-jobs-40",
+    "category": "jobs",
+    "en": "Babysitter",
+    "es": "Niñera",
+    "pt-BR": "Babá"
+  },
+  {
+    "id": "c-sports-01",
+    "category": "sports",
+    "en": "Football",
+    "es": "Fútbol",
+    "pt-BR": "Futebol"
+  },
+  {
+    "id": "c-sports-02",
+    "category": "sports",
+    "en": "Basketball",
+    "es": "Baloncesto",
+    "pt-BR": "Basquete"
+  },
+  {
+    "id": "c-sports-03",
+    "category": "sports",
+    "en": "Volleyball",
+    "es": "Voleibol",
+    "pt-BR": "Vôlei"
+  },
+  {
+    "id": "c-sports-04",
+    "category": "sports",
+    "en": "Tennis",
+    "es": "Tenis",
+    "pt-BR": "Tênis"
+  },
+  {
+    "id": "c-sports-05",
+    "category": "sports",
+    "en": "Table tennis",
+    "es": "Tenis de mesa",
+    "pt-BR": "Tênis de mesa"
+  },
+  {
+    "id": "c-sports-06",
+    "category": "sports",
+    "en": "Badminton",
+    "es": "Bádminton",
+    "pt-BR": "Badminton"
+  },
+  {
+    "id": "c-sports-07",
+    "category": "sports",
+    "en": "Golf",
+    "es": "Golf",
+    "pt-BR": "Golfe"
+  },
+  {
+    "id": "c-sports-08",
+    "category": "sports",
+    "en": "Bowling",
+    "es": "Boliche",
+    "pt-BR": "Boliche"
+  },
+  {
+    "id": "c-sports-09",
+    "category": "sports",
+    "en": "Baseball",
+    "es": "Béisbol",
+    "pt-BR": "Beisebol"
+  },
+  {
+    "id": "c-sports-10",
+    "category": "sports",
+    "en": "Handball",
+    "es": "Balonmano",
+    "pt-BR": "Handebol"
+  },
+  {
+    "id": "c-sports-11",
+    "category": "sports",
+    "en": "Hockey",
+    "es": "Hockey",
+    "pt-BR": "Hóquei"
+  },
+  {
+    "id": "c-sports-12",
+    "category": "sports",
+    "en": "Rugby",
+    "es": "Rugby",
+    "pt-BR": "Rúgbi"
+  },
+  {
+    "id": "c-sports-13",
+    "category": "sports",
+    "en": "Swimming",
+    "es": "Natación",
+    "pt-BR": "Natação"
+  },
+  {
+    "id": "c-sports-14",
+    "category": "sports",
+    "en": "Diving",
+    "es": "Clavados",
+    "pt-BR": "Salto ornamental"
+  },
+  {
+    "id": "c-sports-15",
+    "category": "sports",
+    "en": "Surfing",
+    "es": "Surf",
+    "pt-BR": "Surfe"
+  },
+  {
+    "id": "c-sports-16",
+    "category": "sports",
+    "en": "Skiing",
+    "es": "Esquí",
+    "pt-BR": "Esqui"
+  },
+  {
+    "id": "c-sports-17",
+    "category": "sports",
+    "en": "Ice skating",
+    "es": "Patinaje sobre hielo",
+    "pt-BR": "Patinação no gelo"
+  },
+  {
+    "id": "c-sports-18",
+    "category": "sports",
+    "en": "Skateboarding",
+    "es": "Monopatín",
+    "pt-BR": "Skate"
+  },
+  {
+    "id": "c-sports-19",
+    "category": "sports",
+    "en": "Weightlifting",
+    "es": "Levantamiento de pesas",
+    "pt-BR": "Levantamento de peso"
+  },
+  {
+    "id": "c-sports-20",
+    "category": "sports",
+    "en": "Gymnastics",
+    "es": "Gimnasia",
+    "pt-BR": "Ginástica"
+  },
+  {
+    "id": "c-sports-21",
+    "category": "sports",
+    "en": "Yoga",
+    "es": "Yoga",
+    "pt-BR": "Ioga"
+  },
+  {
+    "id": "c-sports-22",
+    "category": "sports",
+    "en": "Horse riding",
+    "es": "Equitación",
+    "pt-BR": "Hipismo"
+  },
+  {
+    "id": "c-sports-23",
+    "category": "sports",
+    "en": "Rock climbing",
+    "es": "Escalada",
+    "pt-BR": "Escalada"
+  },
+  {
+    "id": "c-sports-24",
+    "category": "sports",
+    "en": "Fishing",
+    "es": "Pesca",
+    "pt-BR": "Pesca"
+  },
+  {
+    "id": "c-sports-25",
+    "category": "sports",
+    "en": "Billiards",
+    "es": "Billar",
+    "pt-BR": "Sinuca"
+  },
+  {
+    "id": "c-sports-26",
+    "category": "sports",
+    "en": "Chess",
+    "es": "Ajedrez",
+    "pt-BR": "Xadrez"
+  },
+  {
+    "id": "c-sports-27",
+    "category": "sports",
+    "en": "Hopscotch",
+    "es": "Rayuela",
+    "pt-BR": "Amarelinha"
+  },
+  {
+    "id": "c-sports-28",
+    "category": "sports",
+    "en": "Jump rope",
+    "es": "Saltar la cuerda",
+    "pt-BR": "Pular corda"
+  },
+  {
+    "id": "c-sports-29",
+    "category": "sports",
+    "en": "Sack race",
+    "es": "Carrera de sacos",
+    "pt-BR": "Corrida de saco"
+  },
+  {
+    "id": "c-sports-30",
+    "category": "sports",
+    "en": "Hide and seek",
+    "es": "Escondite",
+    "pt-BR": "Esconde-esconde"
+  },
+  {
+    "id": "c-sports-31",
+    "category": "sports",
+    "en": "Bocce",
+    "es": "Petanca",
+    "pt-BR": "Bocha"
+  },
+  {
+    "id": "c-sports-32",
+    "category": "sports",
+    "en": "Arm wrestling",
+    "es": "Pulseada",
+    "pt-BR": "Queda de braço"
+  },
+  {
+    "id": "c-sports-33",
+    "category": "sports",
+    "en": "Marbles",
+    "es": "Canicas",
+    "pt-BR": "Bolinha de gude"
+  },
+  {
+    "id": "c-sports-34",
+    "category": "sports",
+    "en": "Jigsaw puzzle",
+    "es": "Rompecabezas",
+    "pt-BR": "Quebra-cabeça"
+  },
+  {
+    "id": "c-sports-35",
+    "category": "sports",
+    "en": "Rock paper scissors",
+    "es": "Piedra, papel o tijera",
+    "pt-BR": "Pedra, papel e tesoura"
+  },
+  {
+    "id": "c-sports-36",
+    "category": "sports",
+    "en": "Sailing",
+    "es": "Vela",
+    "pt-BR": "Vela"
+  },
+  {
+    "id": "c-sports-37",
+    "category": "sports",
+    "en": "Snorkeling",
+    "es": "Esnórquel",
+    "pt-BR": "Mergulho com snorkel"
+  },
+  {
+    "id": "c-sports-38",
+    "category": "sports",
+    "en": "Video games",
+    "es": "Videojuegos",
+    "pt-BR": "Videogame"
+  },
+  {
+    "id": "c-sports-39",
+    "category": "sports",
+    "en": "High jump",
+    "es": "Salto de altura",
+    "pt-BR": "Salto em altura"
+  },
+  {
+    "id": "c-sports-40",
+    "category": "sports",
+    "en": "Rowing",
+    "es": "Remo",
+    "pt-BR": "Remo"
+  },
+  {
+    "id": "c-things-01",
+    "category": "things",
+    "en": "Umbrella",
+    "es": "Paraguas",
+    "pt-BR": "Guarda-chuva"
+  },
+  {
+    "id": "c-things-02",
+    "category": "things",
+    "en": "Scissors",
+    "es": "Tijeras",
+    "pt-BR": "Tesoura"
+  },
+  {
+    "id": "c-things-03",
+    "category": "things",
+    "en": "Camera",
+    "es": "Cámara de fotos",
+    "pt-BR": "Máquina fotográfica"
+  },
+  {
+    "id": "c-things-04",
+    "category": "things",
+    "en": "Telephone",
+    "es": "Teléfono",
+    "pt-BR": "Telefone"
+  },
+  {
+    "id": "c-things-05",
+    "category": "things",
+    "en": "Balloon",
+    "es": "Globo",
+    "pt-BR": "Balão"
+  },
+  {
+    "id": "c-things-06",
+    "category": "things",
+    "en": "Candle",
+    "es": "Vela encendida",
+    "pt-BR": "Vela acesa"
+  },
+  {
+    "id": "c-things-07",
+    "category": "things",
+    "en": "Mirror",
+    "es": "Espejo",
+    "pt-BR": "Espelho"
+  },
+  {
+    "id": "c-things-08",
+    "category": "things",
+    "en": "Broom",
+    "es": "Escoba",
+    "pt-BR": "Vassoura"
+  },
+  {
+    "id": "c-things-09",
+    "category": "things",
+    "en": "Elevator",
+    "es": "Ascensor",
+    "pt-BR": "Elevador"
+  },
+  {
+    "id": "c-things-10",
+    "category": "things",
+    "en": "Escalator",
+    "es": "Escalera mecánica",
+    "pt-BR": "Escada rolante"
+  },
+  {
+    "id": "c-things-11",
+    "category": "things",
+    "en": "Washing machine",
+    "es": "Lavadora",
+    "pt-BR": "Máquina de lavar"
+  },
+  {
+    "id": "c-things-12",
+    "category": "things",
+    "en": "Blender",
+    "es": "Licuadora",
+    "pt-BR": "Liquidificador"
+  },
+  {
+    "id": "c-things-13",
+    "category": "things",
+    "en": "Electric fan",
+    "es": "Ventilador",
+    "pt-BR": "Ventilador"
+  },
+  {
+    "id": "c-things-14",
+    "category": "things",
+    "en": "Alarm clock",
+    "es": "Despertador",
+    "pt-BR": "Despertador"
+  },
+  {
+    "id": "c-things-15",
+    "category": "things",
+    "en": "Robot",
+    "es": "Robot",
+    "pt-BR": "Robô"
+  },
+  {
+    "id": "c-things-16",
+    "category": "things",
+    "en": "Helicopter",
+    "es": "Helicóptero",
+    "pt-BR": "Helicóptero"
+  },
+  {
+    "id": "c-things-17",
+    "category": "things",
+    "en": "Airplane",
+    "es": "Avión",
+    "pt-BR": "Avião"
+  },
+  {
+    "id": "c-things-18",
+    "category": "things",
+    "en": "Train",
+    "es": "Tren",
+    "pt-BR": "Trem"
+  },
+  {
+    "id": "c-things-19",
+    "category": "things",
+    "en": "Rocket",
+    "es": "Cohete",
+    "pt-BR": "Foguete"
+  },
+  {
+    "id": "c-things-20",
+    "category": "things",
+    "en": "Zipper",
+    "es": "Cremallera",
+    "pt-BR": "Zíper"
+  },
+  {
+    "id": "c-things-21",
+    "category": "things",
+    "en": "Stapler",
+    "es": "Grapadora",
+    "pt-BR": "Grampeador"
+  },
+  {
+    "id": "c-things-22",
+    "category": "things",
+    "en": "Key",
+    "es": "Llave",
+    "pt-BR": "Chave"
+  },
+  {
+    "id": "c-things-23",
+    "category": "things",
+    "en": "Door",
+    "es": "Puerta",
+    "pt-BR": "Porta"
+  },
+  {
+    "id": "c-things-24",
+    "category": "things",
+    "en": "Backpack",
+    "es": "Mochila",
+    "pt-BR": "Mochila"
+  },
+  {
+    "id": "c-things-25",
+    "category": "things",
+    "en": "Glasses",
+    "es": "Gafas",
+    "pt-BR": "Óculos"
+  },
+  {
+    "id": "c-things-26",
+    "category": "things",
+    "en": "Gloves",
+    "es": "Guantes",
+    "pt-BR": "Luvas"
+  },
+  {
+    "id": "c-things-27",
+    "category": "things",
+    "en": "Ring",
+    "es": "Anillo",
+    "pt-BR": "Anel"
+  },
+  {
+    "id": "c-things-28",
+    "category": "things",
+    "en": "Wristwatch",
+    "es": "Reloj de pulsera",
+    "pt-BR": "Relógio de pulso"
+  },
+  {
+    "id": "c-things-29",
+    "category": "things",
+    "en": "Toaster",
+    "es": "Tostadora",
+    "pt-BR": "Torradeira"
+  },
+  {
+    "id": "c-things-30",
+    "category": "things",
+    "en": "Vacuum cleaner",
+    "es": "Aspiradora",
+    "pt-BR": "Aspirador de pó"
+  },
+  {
+    "id": "c-things-31",
+    "category": "things",
+    "en": "Television",
+    "es": "Televisión",
+    "pt-BR": "Televisão"
+  },
+  {
+    "id": "c-things-32",
+    "category": "things",
+    "en": "Remote control",
+    "es": "Control remoto",
+    "pt-BR": "Controle remoto"
+  },
+  {
+    "id": "c-things-33",
+    "category": "things",
+    "en": "Headphones",
+    "es": "Audífonos",
+    "pt-BR": "Fone de ouvido"
+  },
+  {
+    "id": "c-things-34",
+    "category": "things",
+    "en": "Microphone",
+    "es": "Micrófono",
+    "pt-BR": "Microfone"
+  },
+  {
+    "id": "c-things-35",
+    "category": "things",
+    "en": "Teapot",
+    "es": "Tetera",
+    "pt-BR": "Bule"
+  },
+  {
+    "id": "c-things-36",
+    "category": "things",
+    "en": "Bucket",
+    "es": "Cubo",
+    "pt-BR": "Balde"
+  },
+  {
+    "id": "c-things-37",
+    "category": "things",
+    "en": "Swing",
+    "es": "Columpio",
+    "pt-BR": "Balanço"
+  },
+  {
+    "id": "c-things-38",
+    "category": "things",
+    "en": "Seesaw",
+    "es": "Subibaja",
+    "pt-BR": "Gangorra"
+  },
+  {
+    "id": "c-things-39",
+    "category": "things",
+    "en": "Trampoline",
+    "es": "Cama elástica",
+    "pt-BR": "Cama elástica"
+  },
+  {
+    "id": "c-things-40",
+    "category": "things",
+    "en": "Slide",
+    "es": "Tobogán",
+    "pt-BR": "Escorregador"
+  },
+  {
+    "id": "c-things-41",
+    "category": "things",
+    "en": "Lawn mower",
+    "es": "Cortacésped",
+    "pt-BR": "Cortador de grama"
+  },
+  {
+    "id": "c-things-42",
+    "category": "things",
+    "en": "Hair dryer",
+    "es": "Secador de pelo",
+    "pt-BR": "Secador de cabelo"
+  },
+  {
+    "id": "c-things-43",
+    "category": "things",
+    "en": "Faucet",
+    "es": "Grifo",
+    "pt-BR": "Torneira"
+  },
+  {
+    "id": "c-things-44",
+    "category": "things",
+    "en": "Piano",
+    "es": "Piano",
+    "pt-BR": "Piano"
+  },
+  {
+    "id": "c-things-45",
+    "category": "things",
+    "en": "Violin",
+    "es": "Violín",
+    "pt-BR": "Violino"
+  },
+  {
+    "id": "c-things-46",
+    "category": "things",
+    "en": "Yo-yo",
+    "es": "Yoyó",
+    "pt-BR": "Ioiô"
+  },
+  {
+    "id": "c-things-47",
+    "category": "things",
+    "en": "Spinning top",
+    "es": "Trompo",
+    "pt-BR": "Pião"
+  },
+  {
+    "id": "c-things-48",
+    "category": "things",
+    "en": "Binoculars",
+    "es": "Prismáticos",
+    "pt-BR": "Binóculo"
+  },
+  {
+    "id": "c-things-49",
+    "category": "things",
+    "en": "Magnifying glass",
+    "es": "Lupa",
+    "pt-BR": "Lupa"
+  },
+  {
+    "id": "c-things-50",
+    "category": "things",
+    "en": "Wheelbarrow",
+    "es": "Carretilla",
+    "pt-BR": "Carrinho de mão"
+  },
+  {
+    "id": "c-moments-01",
+    "category": "moments",
+    "en": "Missing the bus",
+    "es": "Perder el autobús",
+    "pt-BR": "Perder o ônibus"
+  },
+  {
+    "id": "c-moments-02",
+    "category": "moments",
+    "en": "Waking up late",
+    "es": "Despertarse tarde",
+    "pt-BR": "Acordar atrasado"
+  },
+  {
+    "id": "c-moments-03",
+    "category": "moments",
+    "en": "Stubbing your toe",
+    "es": "Golpearse el pie",
+    "pt-BR": "Topar o dedo do pé"
+  },
+  {
+    "id": "c-moments-04",
+    "category": "moments",
+    "en": "Spilling a drink",
+    "es": "Derramar una bebida",
+    "pt-BR": "Derramar a bebida"
+  },
+  {
+    "id": "c-moments-05",
+    "category": "moments",
+    "en": "Dropping your phone",
+    "es": "Dejar caer el teléfono",
+    "pt-BR": "Deixar o celular cair"
+  },
+  {
+    "id": "c-moments-06",
+    "category": "moments",
+    "en": "Getting caught in rain",
+    "es": "Mojarse bajo la lluvia",
+    "pt-BR": "Tomar chuva"
+  },
+  {
+    "id": "c-moments-07",
+    "category": "moments",
+    "en": "Waiting in line",
+    "es": "Hacer fila",
+    "pt-BR": "Esperar na fila"
+  },
+  {
+    "id": "c-moments-08",
+    "category": "moments",
+    "en": "Stuck in an elevator",
+    "es": "Atrapado en el ascensor",
+    "pt-BR": "Ficar preso no elevador"
+  },
+  {
+    "id": "c-moments-09",
+    "category": "moments",
+    "en": "Losing your keys",
+    "es": "Perder las llaves",
+    "pt-BR": "Perder as chaves"
+  },
+  {
+    "id": "c-moments-10",
+    "category": "moments",
+    "en": "Burning your tongue",
+    "es": "Quemarse la lengua",
+    "pt-BR": "Queimar a língua"
+  },
+  {
+    "id": "c-moments-11",
+    "category": "moments",
+    "en": "Taking a selfie",
+    "es": "Hacerse un selfi",
+    "pt-BR": "Tirar uma selfie"
+  },
+  {
+    "id": "c-moments-12",
+    "category": "moments",
+    "en": "A midnight snack",
+    "es": "Picar algo de noche",
+    "pt-BR": "Assaltar a geladeira"
+  },
+  {
+    "id": "c-moments-13",
+    "category": "moments",
+    "en": "Shooing a mosquito",
+    "es": "Espantar un mosquito",
+    "pt-BR": "Espantar um mosquito"
+  },
+  {
+    "id": "c-moments-14",
+    "category": "moments",
+    "en": "Smelling something bad",
+    "es": "Oler algo feo",
+    "pt-BR": "Sentir um cheiro ruim"
+  },
+  {
+    "id": "c-moments-15",
+    "category": "moments",
+    "en": "Hearing a strange noise",
+    "es": "Oír un ruido raro",
+    "pt-BR": "Ouvir um ruído estranho"
+  },
+  {
+    "id": "c-moments-16",
+    "category": "moments",
+    "en": "Forgetting a name",
+    "es": "Olvidar un nombre",
+    "pt-BR": "Esquecer um nome"
+  },
+  {
+    "id": "c-moments-17",
+    "category": "moments",
+    "en": "Tasting something sour",
+    "es": "Probar algo muy ácido",
+    "pt-BR": "Provar algo azedo"
+  },
+  {
+    "id": "c-moments-18",
+    "category": "moments",
+    "en": "Carrying heavy bags",
+    "es": "Cargar bolsas pesadas",
+    "pt-BR": "Carregar sacolas pesadas"
+  },
+  {
+    "id": "c-moments-19",
+    "category": "moments",
+    "en": "A stuck door",
+    "es": "Una puerta atascada",
+    "pt-BR": "Uma porta emperrada"
+  },
+  {
+    "id": "c-moments-20",
+    "category": "moments",
+    "en": "Tangled headphones",
+    "es": "Audífonos enredados",
+    "pt-BR": "Fones embolados"
+  },
+  {
+    "id": "c-moments-21",
+    "category": "moments",
+    "en": "Getting a splinter",
+    "es": "Clavarse una astilla",
+    "pt-BR": "Entrar uma farpa no dedo"
+  },
+  {
+    "id": "c-moments-22",
+    "category": "moments",
+    "en": "Finding money",
+    "es": "Encontrar dinero",
+    "pt-BR": "Achar dinheiro"
+  },
+  {
+    "id": "c-moments-23",
+    "category": "moments",
+    "en": "Winning a prize",
+    "es": "Ganar un premio",
+    "pt-BR": "Ganhar um prêmio"
+  },
+  {
+    "id": "c-moments-24",
+    "category": "moments",
+    "en": "Trying on shoes",
+    "es": "Probarse zapatos",
+    "pt-BR": "Experimentar sapatos"
+  },
+  {
+    "id": "c-moments-25",
+    "category": "moments",
+    "en": "Parking a car",
+    "es": "Estacionar un auto",
+    "pt-BR": "Estacionar o carro"
+  },
+  {
+    "id": "c-moments-26",
+    "category": "moments",
+    "en": "Building furniture",
+    "es": "Armar un mueble",
+    "pt-BR": "Montar um móvel"
+  },
+  {
+    "id": "c-moments-27",
+    "category": "moments",
+    "en": "Singing in the shower",
+    "es": "Cantar en la ducha",
+    "pt-BR": "Cantar no chuveiro"
+  },
+  {
+    "id": "c-moments-28",
+    "category": "moments",
+    "en": "Goodbye at the airport",
+    "es": "Adiós en el aeropuerto",
+    "pt-BR": "Despedida no aeroporto"
+  },
+  {
+    "id": "c-moments-29",
+    "category": "moments",
+    "en": "Looking for your glasses",
+    "es": "Buscar las gafas",
+    "pt-BR": "Procurar os óculos"
+  },
+  {
+    "id": "c-moments-30",
+    "category": "moments",
+    "en": "Sitting on a wet bench",
+    "es": "Sentarse en algo mojado",
+    "pt-BR": "Sentar em banco molhado"
+  },
+  {
+    "id": "c-moments-31",
+    "category": "moments",
+    "en": "Walking into a web",
+    "es": "Chocar con una telaraña",
+    "pt-BR": "Enroscar numa teia"
+  },
+  {
+    "id": "c-moments-32",
+    "category": "moments",
+    "en": "Eating something spicy",
+    "es": "Comer algo picante",
+    "pt-BR": "Comer algo apimentado"
+  },
+  {
+    "id": "c-moments-33",
+    "category": "moments",
+    "en": "Looking for a signal",
+    "es": "Buscar señal",
+    "pt-BR": "Procurar sinal"
+  },
+  {
+    "id": "c-moments-34",
+    "category": "moments",
+    "en": "Taking out the trash",
+    "es": "Sacar la basura",
+    "pt-BR": "Levar o lixo para fora"
+  },
+  {
+    "id": "c-moments-35",
+    "category": "moments",
+    "en": "Dozing off on the bus",
+    "es": "Dormirse en el autobús",
+    "pt-BR": "Cochilar no ônibus"
+  },
+  {
+    "id": "c-moments-36",
+    "category": "moments",
+    "en": "Getting a haircut",
+    "es": "Cortarse el pelo",
+    "pt-BR": "Cortar o cabelo"
+  },
+  {
+    "id": "c-moments-37",
+    "category": "moments",
+    "en": "Trying not to laugh",
+    "es": "Aguantar la risa",
+    "pt-BR": "Segurar o riso"
+  },
+  {
+    "id": "c-moments-38",
+    "category": "moments",
+    "en": "Watching a scary movie",
+    "es": "Ver una peli de miedo",
+    "pt-BR": "Ver um filme de terror"
+  },
+  {
+    "id": "c-moments-39",
+    "category": "moments",
+    "en": "Sneaking in quietly",
+    "es": "Entrar sin hacer ruido",
+    "pt-BR": "Entrar de fininho"
+  },
+  {
+    "id": "c-moments-40",
+    "category": "moments",
+    "en": "A surprise party",
+    "es": "Una fiesta sorpresa",
+    "pt-BR": "Uma festa surpresa"
+  },
+  {
+    "id": "c-feelings-01",
+    "category": "feelings",
+    "en": "Surprised",
+    "es": "Sorprendido",
+    "pt-BR": "Surpreso"
+  },
+  {
+    "id": "c-feelings-02",
+    "category": "feelings",
+    "en": "Happy",
+    "es": "Feliz",
+    "pt-BR": "Feliz"
+  },
+  {
+    "id": "c-feelings-03",
+    "category": "feelings",
+    "en": "Sad",
+    "es": "Triste",
+    "pt-BR": "Triste"
+  },
+  {
+    "id": "c-feelings-04",
+    "category": "feelings",
+    "en": "Angry",
+    "es": "Enfadado",
+    "pt-BR": "Bravo"
+  },
+  {
+    "id": "c-feelings-05",
+    "category": "feelings",
+    "en": "Scared",
+    "es": "Asustado",
+    "pt-BR": "Assustado"
+  },
+  {
+    "id": "c-feelings-06",
+    "category": "feelings",
+    "en": "Bored",
+    "es": "Aburrido",
+    "pt-BR": "Entediado"
+  },
+  {
+    "id": "c-feelings-07",
+    "category": "feelings",
+    "en": "Sleepy",
+    "es": "Con sueño",
+    "pt-BR": "Com sono"
+  },
+  {
+    "id": "c-feelings-08",
+    "category": "feelings",
+    "en": "Hungry",
+    "es": "Con hambre",
+    "pt-BR": "Com fome"
+  },
+  {
+    "id": "c-feelings-09",
+    "category": "feelings",
+    "en": "Thirsty",
+    "es": "Con sed",
+    "pt-BR": "Com sede"
+  },
+  {
+    "id": "c-feelings-10",
+    "category": "feelings",
+    "en": "Cold",
+    "es": "Con frío",
+    "pt-BR": "Com frio"
+  },
+  {
+    "id": "c-feelings-11",
+    "category": "feelings",
+    "en": "Hot",
+    "es": "Con calor",
+    "pt-BR": "Com calor"
+  },
+  {
+    "id": "c-feelings-12",
+    "category": "feelings",
+    "en": "Impatient",
+    "es": "Impaciente",
+    "pt-BR": "Impaciente"
+  },
+  {
+    "id": "c-feelings-13",
+    "category": "feelings",
+    "en": "Confused",
+    "es": "Confundido",
+    "pt-BR": "Confuso"
+  },
+  {
+    "id": "c-feelings-14",
+    "category": "feelings",
+    "en": "Embarrassed",
+    "es": "Avergonzado",
+    "pt-BR": "Envergonhado"
+  },
+  {
+    "id": "c-feelings-15",
+    "category": "feelings",
+    "en": "Proud",
+    "es": "Orgulloso",
+    "pt-BR": "Orgulhoso"
+  },
+  {
+    "id": "c-feelings-16",
+    "category": "feelings",
+    "en": "Jealous",
+    "es": "Celoso",
+    "pt-BR": "Ciumento"
+  },
+  {
+    "id": "c-feelings-17",
+    "category": "feelings",
+    "en": "Curious",
+    "es": "Curioso",
+    "pt-BR": "Curioso"
+  },
+  {
+    "id": "c-feelings-18",
+    "category": "feelings",
+    "en": "Nervous",
+    "es": "Nervioso",
+    "pt-BR": "Nervoso"
+  },
+  {
+    "id": "c-feelings-19",
+    "category": "feelings",
+    "en": "Relieved",
+    "es": "Aliviado",
+    "pt-BR": "Aliviado"
+  },
+  {
+    "id": "c-feelings-20",
+    "category": "feelings",
+    "en": "Disgusted",
+    "es": "Con asco",
+    "pt-BR": "Com nojo"
+  },
+  {
+    "id": "c-feelings-21",
+    "category": "feelings",
+    "en": "In love",
+    "es": "Enamorado",
+    "pt-BR": "Apaixonado"
+  },
+  {
+    "id": "c-feelings-22",
+    "category": "feelings",
+    "en": "Calm",
+    "es": "Tranquilo",
+    "pt-BR": "Tranquilo"
+  },
+  {
+    "id": "c-feelings-23",
+    "category": "feelings",
+    "en": "Too full",
+    "es": "Muy lleno",
+    "pt-BR": "Cheio demais"
+  },
+  {
+    "id": "c-feelings-24",
+    "category": "feelings",
+    "en": "Itchy",
+    "es": "Con picazón",
+    "pt-BR": "Com coceira"
+  },
+  {
+    "id": "c-feelings-25",
+    "category": "feelings",
+    "en": "Suspicious",
+    "es": "Desconfiado",
+    "pt-BR": "Desconfiado"
+  },
+  {
+    "id": "c-feelings-26",
+    "category": "feelings",
+    "en": "Grateful",
+    "es": "Agradecido",
+    "pt-BR": "Agradecido"
+  },
+  {
+    "id": "c-feelings-27",
+    "category": "feelings",
+    "en": "Distracted",
+    "es": "Distraído",
+    "pt-BR": "Distraído"
+  },
+  {
+    "id": "c-feelings-28",
+    "category": "feelings",
+    "en": "Brave",
+    "es": "Valiente",
+    "pt-BR": "Corajoso"
+  },
+  {
+    "id": "c-feelings-29",
+    "category": "feelings",
+    "en": "Stubborn",
+    "es": "Terco",
+    "pt-BR": "Teimoso"
+  },
+  {
+    "id": "c-feelings-30",
+    "category": "feelings",
+    "en": "Guilty",
+    "es": "Culpable",
+    "pt-BR": "Culpado"
+  }
+]

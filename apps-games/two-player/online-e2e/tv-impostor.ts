@@ -1,7 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { button, create, enter, tile } from "./group-helpers";
 import { capture, connect } from "./tv-capture";
-import { inspectLooks, selectLook, tvSizes } from "./tv-layout";
+import { inspectLooks, selectLook, tvSizes, watching } from "./tv-layout";
 
 const game = "impostor";
 type View = {
@@ -297,6 +297,7 @@ test("Impostor needs three; three phones in three languages and a TV keep the se
   await expect(tv.locator(".tv-imp")).toHaveAttribute("data-number", "1", { timeout: 15000 });
   for (const p of phones) await expect(p.locator(".hold-card")).toBeVisible();
   expect(logs[3]!.slice(again[3]).some((f) => f.view?.word)).toBe(false);
+  await watching(browser, host, link, ".imp-watching");
   await Promise.all([spanish, portuguese, tv].map((p) => p.close()));
 });
 

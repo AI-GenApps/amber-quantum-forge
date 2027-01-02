@@ -24,7 +24,7 @@ export function points(row: ContestView["rows"][number]) {
 }
 type TurnView = Exclude<
   ContestView,
-  { game: "sketch-guess" | "housie" | "quiz-night" | "impostor" }
+  { game: "sketch-guess" | "housie" | "quiz-night" | "impostor" | "charades" }
 >;
 export function detail(v: TurnView) {
   if (v.game === "crazy-eights") return screenText.toPlay;

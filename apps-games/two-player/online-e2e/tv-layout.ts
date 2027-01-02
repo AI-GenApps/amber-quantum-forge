@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
 import { button } from "./group-helpers";
 import { capture } from "./tv-capture";
 export async function tvSizes(tv: Page, stage: string) {
@@ -83,4 +83,18 @@ export async function inspectLooks(phones: Page[], game: string) {
       expect(overflow, looks[i] + " at " + size.width).toEqual([]);
     }
   }
+}
+/** Joins during a match: the watcher's banner keeps both of its dashed sides on the screen. */
+export async function watching(browser: Browser, host: Page, link: string, banner: string) {
+  const late = await browser.newPage({ viewport: { width: 360, height: 740 } });
+  await late.goto(link);
+  await button(late, "Ask to join").click();
+  await button(host, "Game menu").click();
+  await button(host, "Let them in").click({ timeout: 15000 });
+  const line = late.locator(banner);
+  await expect(line).toBeVisible({ timeout: 15000 });
+  const box = (await line.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await late.close();
 }

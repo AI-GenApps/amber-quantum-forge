@@ -114,6 +114,7 @@ export const blurbText = messages("catalog/blurbs", {
   "quiz-night": "2–5 players · One phone each",
   "sketch-guess": "3–5 players · One phone each",
   impostor: "3–5 players · One phone each",
+  charades: "3–5 players · One phone each",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : { poker: "Play Texas Hold’em with a friend and up to three computer rivals." }),

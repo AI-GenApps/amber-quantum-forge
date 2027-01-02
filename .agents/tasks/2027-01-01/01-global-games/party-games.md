@@ -153,7 +153,7 @@ words?: Partial<Record<"impostor" | "charades", { used: string[]; games: number 
 - `used` holds word ids. `games` counts matches and decides who opens, as `s.sketch.games` does.
 - All words of a match are marked used when it **starts**, including words that will be skipped or never reached.
 - The store lives as long as the room. Changing game, language or players does not clear it.
-- When too few unused words are left, drop the oldest ids and keep only those of the previous match. Then deal. The store does not record match length, so Impostor keeps the last five ids. A word can therefore return, but never in two matches in a row.
+- When too few unused words are left, drop the oldest ids and keep only those of the previous match. Then deal. The store does not record match length, so Impostor keeps the last five ids and Charades the last thirty. A word can therefore return, but never in two matches in a row.
 - `saved-validation.ts` does not check `s.sketch` or `s.quizUsed` today, so `s.words` needs no check there either. `validRound` checks the deck.
 
 `begin` in `saved-game.ts` passes `used`, `games` and `s.style?.content ?? "en"` to `start`. `start` gets one more parameter, `content: ContentLanguage = "en"`.
@@ -546,6 +546,7 @@ One player acts out a secret word without speaking. The others call out guesses.
 
 - Turn `n` is acted by row position `(n − 1) % players`. The opening seat moves on each match.
 - Every turn is dealt three words: the first and two spares for skips. The three come from three different categories, and the first word's category differs from the previous turn's first.
+- The words are drawn from a crypto shuffle of all unused rows, so a larger category comes up more often.
 - All of them are marked used at the start: 27, 24 or 30 words.
 
 ### 4.3 Phases
@@ -563,7 +564,7 @@ Order: `waiting` → `ready` → `act` → `credit` → `reveal` → next turn o
 
 Details:
 
-- **Actor offline in `ready`.** If the actor is offline when `ready` starts or drops during it, the deadline becomes at most 15 seconds from now, once (fast: 1 s). If they return before it ends, `ready` restarts with its full time. This restart happens once per turn. If they are offline when time runs out, the turn is skipped: `outcome` is `absent`, no points, no word shown, and `reveal` lasts 4 seconds.
+- **Actor offline in `ready`.** If the actor is offline when `ready` starts or drops during it, the deadline becomes at most 15 seconds from now, once (fast: 1 s; the 4 second `absent` reveal is also 1 s). If they return before it ends, `ready` restarts with its full time. This restart happens once per turn. If they are offline when time runs out, the turn is skipped: `outcome` is `absent`, no points, no word shown, and `reveal` lasts 4 seconds.
 - **Actor online but did not tap Start:** acting starts by itself. They can still hold the card.
 - **Actor offline in `act`:** the clock keeps running. If they return they continue. Otherwise time runs out.
 - **Skip.** In `ready` or `act` the actor can change the word, at most twice per turn. It costs no points and the clock keeps running. Everyone sees "New word" and the new category. The skipped word is never shown to anyone else and never returns in this match.
@@ -596,6 +597,7 @@ type State = {
   deck: [Card, Card, Card][]; number: number; skips: 0 | 1 | 2;
   phase: "waiting" | "ready" | "act" | "credit" | "reveal" | "result";
   duration: number; deadline?: number; left: number; // act time left while the clock is stopped
+  resumed: boolean; // Keep going was tapped; the next tick returns to `act`
   away: "no" | "waiting" | "returned";
   guesser: number | null; outcome: "guessed" | "missed" | "absent" | null;
   rows: { seat: number; points: number }[];
@@ -621,7 +623,7 @@ z.strictObject({ type: z.literal("resume"), number }),
 z.strictObject({ type: z.literal("credit"), number, seat: seat.nullable() }),
 ```
 
-- All are accepted only from the actor, in the right phase and turn.
+- All are accepted only from the actor, in the right phase and turn. As in Impostor, an action is recorded and the tick that follows changes the phase. Picking the name already marked is refused.
 - `skip` carries the number of skips so far. A double tap is refused instead of skipping twice.
 - `credit` with a seat works in `credit` and `reveal`. `null` means Nobody and works only in `reveal`.
 - `credit` is refused for the actor's own seat, and after an `absent` turn.
@@ -629,6 +631,8 @@ z.strictObject({ type: z.literal("credit"), number, seat: seat.nullable() }),
 ### 4.6 What each screen receives
 
 Public: `game, seats, turn, winner, attempt, order, phase, number, turns, actor, next, category, skips, duration, remaining, outcome, guesser, word, rows`. Private: `card`.
+
+`rows` are `{ seat, points, gain }`. `gain` is the pending 2 or 1 during `reveal` and 0 otherwise; it joins `points` when `reveal` ends.
 
 | Field | ready | act | credit | reveal | result |
 |---|---|---|---|---|---|
@@ -677,6 +681,8 @@ Each row must pass these checks by reading, in addition to 2.3:
 | feelings | Surprised | Sorprendido | Surpreso |
 
 Impostor and Charades may share an idea, such as Umbrella. Each game has its own used list.
+
+A Charades word or phrase has at most five words in each language.
 
 ### 4.8 Phone screen, 360 x 740
 

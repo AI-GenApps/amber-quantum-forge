@@ -46,6 +46,7 @@ export const choice = z.enum([
   "quiz-night",
   "crazy-eights",
   "impostor",
+  "charades",
   manifest.game,
 ]);
 export type Choice = z.infer<typeof choice>;
@@ -113,6 +114,7 @@ export const command = z.discriminatedUnion("type", [
       "quiz-night",
       "crazy-eights",
       "impostor",
+      "charades",
     ]),
     ...rev,
   }),

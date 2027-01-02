@@ -34,7 +34,7 @@
 .imp-votes bdi{display:inline-block;max-width:calc(50% - .8em);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .imp-votes td:last-child{text-align:right;font:400 18px var(--wg-font-display)}
 .imp-votes tr[data-hit=true] td:first-child{font-weight:900}
-.contest>.imp-watching{margin:0;text-align:center;flex:none;padding:8px;border-radius:12px;border:2px dashed var(--wg-color-border)}
+.contest>.imp-watching{box-sizing:border-box;margin:0;text-align:center;flex:none;padding:8px;border-radius:12px;border:2px dashed var(--wg-color-border)}
 @media(max-height:700px){
 .impostor .imp-main{gap:6px}
 .impostor .imp-main h2{font-size:19px}

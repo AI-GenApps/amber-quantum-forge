@@ -112,5 +112,6 @@ export default {
   "quiz-night": "Noite de Perguntas",
   "sketch-guess": "Desenhe e Adivinhe",
   impostor: "O Impostor",
+  charades: "Mímica",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true" ? {} : { poker: "Midnight Hold’em" }),
 };

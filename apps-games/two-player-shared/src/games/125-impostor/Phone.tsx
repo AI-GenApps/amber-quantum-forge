@@ -4,9 +4,10 @@ import { fill } from "../../i18n";
 import { plural } from "../../i18n/format";
 import { HoldCard } from "../../online/party/HoldCard";
 import { useAwake } from "../../online/party/useAwake";
+import { useLeft } from "../../online/party/useLeft";
+import { useSettled } from "../../online/party/useSettled";
 import { useServices } from "../../shell/services";
 import { text } from "./messages";
-import { useLeft } from "./useLeft";
 import "./impostor.css";
 
 export type ImpostorView = Extract<ContestView, { game: "impostor" }>;
@@ -47,6 +48,8 @@ export function Phone({
   }
   const can = !!me && !!send && !sending;
   const left = useLeft(v);
+  // Done takes the place of Ready, and must not skip a first clue.
+  const settled = useSettled(`${v.phase} ${v.speaker} ${v.lap}`);
   const guesser = v.impostor === seat;
   const title =
     v.phase === "waiting"
@@ -253,7 +256,7 @@ export function Phone({
         <button
           type="button"
           class="duo-button duo-button--primary imp-action"
-          disabled={!can || v.speaker !== seat}
+          disabled={!can || v.speaker !== seat || !settled}
           onClick={() =>
             act({
               type: "said",

@@ -223,6 +223,8 @@ export const RULES: Readonly<Record<string, string>> = {
     "Draw twice each. Pick a word in 10 seconds, then draw for 60. Guess quickly for 500–1,000 points. The artist earns the average including misses. Most points wins. Tied leaders draw.",
   impostor:
     "Everyone gets the same secret word except one person, the impostor. Hold your card to see it. Say one clue aloud when it is your turn, twice around.",
+  charades:
+    "One player holds the card to see a secret word, then acts it out without talking. Everyone else says guesses aloud.",
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

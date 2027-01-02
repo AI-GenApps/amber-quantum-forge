@@ -17,6 +17,9 @@ const Sketch = lazy(() =>
 const Impostor = lazy(() =>
   import("../../../games/125-impostor/Phone").then((m) => ({ default: m.Phone })),
 );
+const Charades = lazy(() =>
+  import("../../../games/126-charades/Phone").then((m) => ({ default: m.Phone })),
+);
 const Quiz = lazy(() =>
   import("../../../games/120-quiz-night/Phone").then((m) => ({ default: m.Phone })),
 );
@@ -41,6 +44,20 @@ export function Screen({ session: s, view: v, seq }: PlayProps & { session: Sess
     return (
       <Impostor
         key={s.roster?.generation + "-" + v.round}
+        view={v}
+        name={name}
+        seat={s.me?.seat}
+        send={
+          !s.watching && !s.retrying && !s.error && s.roster?.phase === "playing"
+            ? (action) => s.move(action)
+            : undefined
+        }
+      />
+    );
+  if (v.game === "charades")
+    return (
+      <Charades
+        key={s.roster?.generation + "-" + v.number}
         view={v}
         name={name}
         seat={s.me?.seat}

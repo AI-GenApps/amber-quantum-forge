@@ -46,7 +46,7 @@ export interface Saved extends State {
   sketch?: { used: string[]; games: number };
   quizUsed?: string[];
   /** Word ids this room has played, oldest first, and matches started. */
-  words?: Partial<Record<"impostor", { used: string[]; games: number }>>;
+  words?: Partial<Record<"impostor" | "charades", { used: string[]; games: number }>>;
   tv?: { hash: string; id: string; by: string };
   finished?: Finished;
   style?: import("@repo/duo-protocol/saved-party").RoomStyle;

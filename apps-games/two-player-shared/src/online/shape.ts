@@ -6,6 +6,7 @@ export const shapes = {
   "crazy-eights": "G",
   ludo: "G",
   impostor: "G",
+  charades: "G",
   "tic-tac-toe": "G",
   "palm-slap": "A",
   "air-hockey": "D",

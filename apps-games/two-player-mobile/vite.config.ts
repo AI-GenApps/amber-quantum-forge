@@ -34,7 +34,8 @@ export default defineConfig(({ mode }) => {
           g !== "crazy-eights" &&
           g !== "housie" &&
           g !== "ludo" &&
-          g !== "impostor") ||
+          g !== "impostor" &&
+          g !== "charades") ||
           !!origin),
     )
     .sort();
@@ -49,12 +50,13 @@ export default defineConfig(({ mode }) => {
         "housie",
         "ludo",
         "impostor",
+        "charades",
         "snakes-ladders",
       ].filter((g) => games.includes(g))
     : [];
   if (
-    games.length !== (origin ? 112 : 106) ||
-    new Set(games).size !== (origin ? 112 : 106) ||
+    games.length !== (origin ? 113 : 106) ||
+    new Set(games).size !== (origin ? 113 : 106) ||
     release.excluded.join() !== "poker" ||
     quick.some((g) => !games.includes(g))
   )
@@ -117,6 +119,7 @@ export default defineConfig(({ mode }) => {
               g !== "housie" &&
               g !== "ludo" &&
               g !== "impostor" &&
+              g !== "charades" &&
               !gameModules.has(g),
           );
           if (

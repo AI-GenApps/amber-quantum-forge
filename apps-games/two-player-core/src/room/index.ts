@@ -1,3 +1,11 @@
+export {
+  actCharades,
+  type CharadesWord,
+  charadesView,
+  newCharades,
+  tickCharades,
+  validCharades,
+} from "./charades";
 export { answerQuiz, newQuiz, quizView, tickQuiz, validQuiz } from "./quiz";
 
 import { type EightsAction, newEights, playEight } from "./eights";
@@ -116,7 +124,8 @@ export type Contest =
   | ReturnType<typeof import("./sketch").newSketch>
   | Mutable<ReturnType<typeof newContest>>
   | ReturnType<typeof newQuiz>
-  | ReturnType<typeof import("./impostor").newImpostor>;
+  | ReturnType<typeof import("./impostor").newImpostor>
+  | ReturnType<typeof import("./charades").newCharades>;
 type Bowling = Extract<Contest, { game: "ten-pin-bowling" }>;
 type Darts = Extract<Contest, { game: "dart-board" }>;
 type Dice = Extract<Contest, { game: "dice-sheet" }>;

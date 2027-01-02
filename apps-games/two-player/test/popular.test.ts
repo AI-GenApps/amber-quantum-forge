@@ -29,6 +29,10 @@ it("finds Impostor by other names, without showing them", () => {
     expect(found(query)[0]).toBe("impostor");
 });
 
+it("finds Charades by other names, without showing them", () => {
+  for (const query of ["heads up", "mime", "mimica"]) expect(found(query)[0]).toBe("charades");
+});
+
 it("puts a country's best known games first and keeps every game once", () => {
   expect(top("IN", 4)).toEqual(["ludo", "chess", "carrom", "housie"]);
   expect(top("US", 2)).toEqual(["chess", "four-in-a-row"]);

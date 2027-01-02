@@ -80,8 +80,8 @@
 [data-duo-theme] .gmk-line { stroke-width: 4; }
 [data-duo-theme] .gmk-aim--p1 > circle { stroke: color-mix(in srgb, var(--duo-red) 72%, var(--trim)); }
 [data-duo-theme] .gmk-aim--p2 > circle { stroke: color-mix(in srgb, var(--duo-blue) 72%, var(--trim)); }
-[data-duo-theme=pop] .impostor{--hold-radius:22px;--hold-paper:#fffdf6}
-[data-duo-theme=rush] .impostor{--hold-radius:4px}
-[data-duo-theme=club] .impostor{--hold-radius:8px}
-[data-duo-theme=puff] .impostor{--hold-radius:30px}
-[data-duo-theme=byte] .impostor{--hold-radius:0px}
+[data-duo-theme=pop] :is(.impostor,.charades){--hold-radius:22px;--hold-paper:#fffdf6}
+[data-duo-theme=rush] :is(.impostor,.charades){--hold-radius:4px}
+[data-duo-theme=club] :is(.impostor,.charades){--hold-radius:8px}
+[data-duo-theme=puff] :is(.impostor,.charades){--hold-radius:30px}
+[data-duo-theme=byte] :is(.impostor,.charades){--hold-radius:0px}

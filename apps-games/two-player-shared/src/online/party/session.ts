@@ -12,6 +12,9 @@ import { Group } from "./group";
 import { partyText } from "./messages/party";
 import { RoomSocket } from "./roomSocket";
 import { SavedRoom } from "./savedRoom";
+
+/** A phone can lose its connection without being told, and a move sent then goes nowhere. */
+const ANSWER_MS = 5000;
 export class Session extends RoomSocket {
   readonly group = new Group(this);
   metrics: ReturnType<typeof observe>;
@@ -207,6 +210,7 @@ export class Session extends RoomSocket {
     const r = this.roster;
     if (!r || this.suspended) return;
     this.recovery.healthy(!!this.connected);
+    this.settleMove();
     this.group.sync(r, this.links, this.room, this.secret);
     if (this.host && !r.ended) this.publish();
     this.countdown(r);
@@ -225,14 +229,41 @@ export class Session extends RoomSocket {
       this.ws?.readyState !== 1
     )
       return false;
+    this.sendMove(t.seq, action);
+    clearTimeout(this.unanswered?.timer);
+    this.unanswered = undefined;
+    // Only a turn always answers with a new `seq`.
+    if (!isTurnless(t.game)) {
+      const ws = this.ws;
+      const timer = window.setTimeout(() => {
+        if (this.ws === ws && !this.retrying && !this.stopped) this.retry();
+      }, ANSWER_MS);
+      this.unanswered = { ws, timer, seq: t.seq, generation: this.roster.generation, action };
+    }
+    return true;
+  }
+  private unanswered:
+    | { ws: WebSocket; timer: number; seq: number; generation: number; action: unknown }
+    | undefined;
+  private sendMove(seq: number, action: unknown) {
     this.send({
       type: "move",
       matchId: this.savedRoom?.roster?.matchId,
       ...this.stamp(),
-      seq: t.seq,
+      seq,
       action,
     });
-    return true;
+  }
+  /** Sends a lost move once more on a new connection. Its `seq` keeps it from counting twice. */
+  private settleMove() {
+    const lost = this.unanswered,
+      r = this.roster;
+    if (!lost) return;
+    const same = r?.table?.seq === lost.seq && r.generation === lost.generation;
+    if (same && (this.ws === lost.ws || r.phase !== "playing")) return;
+    clearTimeout(lost.timer);
+    this.unanswered = undefined;
+    if (same) this.sendMove(lost.seq, lost.action);
   }
   choose(game: Choice) {
     if (this.savedRoom?.defer(() => this.choose(game))) return;
@@ -242,7 +273,7 @@ export class Session extends RoomSocket {
       game,
       ...this.stamp(),
       // The room's secret words start in the language of the host who picks the first word game.
-      ...(game === "impostor" ? { content: language } : {}),
+      ...(game === "impostor" || game === "charades" ? { content: language } : {}),
     });
   }
   act(type: string, id?: string) {
@@ -279,6 +310,7 @@ export class Session extends RoomSocket {
   close() {
     if (this.stopped) return;
     this.stopped = true;
+    clearTimeout(this.unanswered?.timer);
     this.group.stop(true);
     this.metrics?.end();
     this.clear();

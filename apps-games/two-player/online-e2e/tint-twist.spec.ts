@@ -117,6 +117,8 @@ test("two phones play Tint Twist to a result and never see each other's cards", 
       expect(await active.locator(".tt-card").count()).toBe(cards);
     }
     await turn(active);
+    // The Worker cuts off a phone that sends more than 60 messages in 10 seconds.
+    await active.waitForTimeout(170);
   }
   expect(reloaded).toBe(true);
   for (const p of [host, guest])

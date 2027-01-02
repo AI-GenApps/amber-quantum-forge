@@ -57,6 +57,7 @@ it("inventories each loaded game and its current renderer", async () => {
           slug === "sketch-guess" ||
           slug === "quiz-night" ||
           slug === "impostor" ||
+          slug === "charades" ||
           slug === "crazy-eights" ||
           slug === "housie" ||
           slug === "poker",

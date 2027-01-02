@@ -32,10 +32,10 @@ function begin(s: Saved, now: number, pair: boolean) {
     if (game === "sketch-guess") {
       s.sketch ??= { used: [], games: 0 };
       s.table = start(game, seats, ++s.sketch.games, true, s.sketch.used);
-    } else if (game === "impostor") {
+    } else if (game === "impostor" || game === "charades") {
       s.words ??= {};
-      s.words.impostor ??= { used: [], games: 0 };
-      const words = s.words.impostor;
+      s.words[game] ??= { used: [], games: 0 };
+      const words = s.words[game];
       const content = s.style?.content ?? "en";
       s.table = start(game, seats, ++words.games, true, words.used, content);
     } else if (isTable(game)) s.table = start(game, seats, s.generation, true, s.quizUsed);
@@ -164,7 +164,8 @@ export function gameCommand(
       return false;
     played(s, now);
     // Their matches end only in the alarm's tick.
-    if (s.table.game === "quiz-night" || s.table.game === "impostor") return true;
+    if (s.table.game === "quiz-night" || s.table.game === "impostor" || s.table.game === "charades")
+      return true;
     if (
       "contest" in s.table &&
       s.table.state.game === "ludo" &&
@@ -214,7 +215,7 @@ export function gameCommand(
       delete s.finished;
       s.selected = c.game;
       // The first word game takes the host's language; the room then remembers it.
-      if (c.game === "impostor")
+      if (c.game === "impostor" || c.game === "charades")
         s.style = { ...s.style, content: s.style?.content ?? c.content ?? "en" };
       reset(s);
       if (c.game !== manifest.game) defer(s);

@@ -102,6 +102,17 @@ export const ROOM_GAMES: readonly GameEntry[] = buildCatalog([
     roomOnly: true,
     maxPlayers: 5,
   },
+  {
+    id: 126,
+    slug: "charades",
+    name: "Charades",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 12,
+    roomOnly: true,
+    maxPlayers: 5,
+  },
 ]);
 
 /** Translated names by slug. English names stay in the entries, so this is empty in English. */

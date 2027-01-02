@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { ImpostorView } from "./Phone";
 
 /** Seconds left, counted on this device from the moment the view arrived. */
-export function useLeft(v: ImpostorView) {
+export function useLeft(v: { remaining: number }) {
   const until = useMemo(() => performance.now() + v.remaining, [v]);
   const [, refresh] = useState(0);
   useEffect(() => {

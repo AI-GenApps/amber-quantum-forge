@@ -21,13 +21,16 @@ import { core as tintTwist } from "@web-games/two-player-core/games/123-tint-twi
 import { core as gomoku } from "@web-games/two-player-core/games/124-gomoku";
 import type { GameCore } from "@web-games/two-player-core/match";
 import {
+  actCharades,
   actImpostor,
   answerQuiz,
   type Contest,
+  charadesView,
   claim,
   eightsView,
   housieView,
   impostorView,
+  newCharades,
   newContest,
   newImpostor,
   newQuiz,
@@ -36,6 +39,7 @@ import {
   quizView,
   sketchView,
 } from "@web-games/two-player-core/room";
+import charadesWords from "./charades-words.json";
 import impostorWords from "./impostor-words.json";
 import questions from "./questions.generated.json";
 import words from "./sketch-words.generated.json";
@@ -113,7 +117,9 @@ export function start(
             ? newQuiz(order, rng, questions, used)
             : game === "impostor"
               ? newImpostor(order, rng, impostorWords, used, content)
-              : newContest(game, order, rng),
+              : game === "charades"
+                ? newCharades(order, rng, charadesWords, used, content)
+                : newContest(game, order, rng),
       contest: true,
     };
   }
@@ -155,6 +161,22 @@ export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
     t.seq++;
     return true;
   }
+  if ("contest" in t && t.state.game === "charades") {
+    const a = contestAction.safeParse(c.action).data;
+    if (
+      (a?.type !== "begin" &&
+        a?.type !== "skip" &&
+        a?.type !== "got" &&
+        a?.type !== "resume" &&
+        a?.type !== "credit") ||
+      c.seq > t.seq ||
+      !actCharades(t.state, seat, a, arrival)
+    )
+      return false;
+    settle(t);
+    t.seq++;
+    return true;
+  }
   if ("contest" in t && t.state.game === "quiz-night") {
     const a = contestAction.safeParse(c.action).data;
     if (
@@ -189,6 +211,11 @@ export function advance(t: Round, seat: number, c: Move, arrival = Date.now()) {
       action.type === "said" ||
       action.type === "vote" ||
       action.type === "name" ||
+      action.type === "begin" ||
+      action.type === "skip" ||
+      action.type === "got" ||
+      action.type === "resume" ||
+      action.type === "credit" ||
       !playContest(t.state, action, rng)
     )
       return false;
@@ -249,6 +276,7 @@ export function contestView(t: Extract<Round, { contest: true }>, seat?: number)
   if (t.state.game === "quiz-night") return quizView(t.state, t.autoAt, seat);
   if (t.state.game === "crazy-eights") return eightsView(t.state, seat);
   if (t.state.game === "impostor") return impostorView(t.state, seat);
+  if (t.state.game === "charades") return charadesView(t.state, seat);
   return t.state.game === "housie" ? housieView(t.state, seat) : t.state;
 }
 export function project(t: Round, seat?: number) {
@@ -320,7 +348,12 @@ export function promoteSeat(t: Round, prior: number) {
   c.seats = t.seats;
   c.order = c.order.map(replace);
   if (c.game === "housie") c.prizes = c.prizes.map((n) => (n === null ? null : replace(n)));
-  else if (c.game !== "sketch-guess" && c.game !== "quiz-night" && c.game !== "impostor")
+  else if (
+    c.game !== "sketch-guess" &&
+    c.game !== "quiz-night" &&
+    c.game !== "impostor" &&
+    c.game !== "charades"
+  )
     c.turn = t.turn;
   c.winner = t.winner;
   for (const row of c.rows) row.seat = replace(row.seat);

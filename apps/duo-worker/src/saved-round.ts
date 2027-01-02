@@ -11,6 +11,7 @@ import {
 import { CELLS, type GomokuState } from "@web-games/two-player-core/games/124-gomoku";
 import {
   ludoMoves,
+  validCharades,
   validEights,
   validHousie,
   validImpostor,
@@ -88,6 +89,9 @@ export function validRound(t: Round, seats: number[], terminal: boolean) {
       if (!validSketch(t.state, terminal) || !!t.autoAt !== !!t.state.deadline) return false;
     } else if (t.state.game === "impostor") {
       if (t.turn !== null || !validImpostor(t.state, terminal) || t.autoAt !== t.state.deadline)
+        return false;
+    } else if (t.state.game === "charades") {
+      if (t.turn !== null || !validCharades(t.state, terminal) || t.autoAt !== t.state.deadline)
         return false;
     } else if (t.state.game === "quiz-night") {
       if (

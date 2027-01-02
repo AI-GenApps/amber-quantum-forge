@@ -551,6 +551,9 @@ export const stepText = messages("catalog/instructions", {
   impostor: [
     "Everyone gets the same secret word except one person, the impostor. Hold your card to see it. Say one clue aloud when it is your turn, twice around. Then vote for the impostor. A caught impostor can still score by picking the right word. Most points after the last round wins.",
   ],
+  charades: [
+    "One player holds the card to see a secret word, then acts it out without talking. Everyone else says guesses aloud. When someone gets it, the actor stops the clock and picks who it was. The guesser scores 2 points and the actor 1. You can change the word twice per turn. Most points wins.",
+  ],
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

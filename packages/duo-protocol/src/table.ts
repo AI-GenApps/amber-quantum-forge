@@ -1,7 +1,13 @@
 import { contest, contestAction } from "./contest";
 import { contests } from "./games";
 
-export { type ContestView, contest, contestAction, impostorCategories } from "./contest";
+export {
+  type ContestView,
+  charadesCategories,
+  contest,
+  contestAction,
+  impostorCategories,
+} from "./contest";
 
 import { z } from "zod";
 import { boardActions, boards } from "./boards";

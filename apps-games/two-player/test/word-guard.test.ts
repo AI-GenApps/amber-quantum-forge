@@ -21,6 +21,7 @@ it("stops every Worker word list from reaching the web or app bundle", () => {
   });
   for (const file of [
     "impostor-words.json",
+    "charades-words.json",
     "sketch-words.generated.json",
     "questions.generated.json",
   ])

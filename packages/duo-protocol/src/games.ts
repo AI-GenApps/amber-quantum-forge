@@ -160,7 +160,7 @@ export const turnContests = [
   "dice-sheet",
 ] as const;
 /** Room games without a seat whose turn it is. */
-export const turnless = ["sketch-guess", "quiz-night", "housie", "impostor"] as const;
+export const turnless = ["sketch-guess", "quiz-night", "housie", "impostor", "charades"] as const;
 export function isTurnless(game: unknown): game is (typeof turnless)[number] {
   return turnless.some((g) => g === game);
 }
@@ -169,7 +169,7 @@ export function isOpen(game: unknown): boolean {
   return game !== "housie" && isTurnless(game);
 }
 export const minPlayers = (game: string) =>
-  game === "sketch-guess" || game === "impostor" ? 3 : 2;
+  game === "sketch-guess" || game === "impostor" || game === "charades" ? 3 : 2;
 export const contests = [...turnContests, ...turnless] as const;
 export type ContestGame = (typeof contests)[number];
 export function isContest(value: unknown): value is ContestGame {

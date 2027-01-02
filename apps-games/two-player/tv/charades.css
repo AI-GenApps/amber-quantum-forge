@@ -1,0 +1,50 @@
+.tv-contest.tv-cha{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4vh}
+.tv-cha-stage{display:flex;flex-direction:column;gap:1.5vh;min-height:0;min-width:0;text-align:center}
+.tv-cha-head{flex:none}
+.tv .tv-cha-head h2{margin:0;font:400 11vh/1.05 "Lilita One",sans-serif}
+.tv .tv-cha-head h2[data-long=true]{font-size:8vh}
+.tv-cha-head span{font-size:3.4vh;font-weight:800}
+.tv-cha-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;font-size:4vh;font-weight:800}
+.tv-cha-body h3{margin:0;font:400 6.6vh/1.15 "Lilita One",sans-serif;max-width:100%;overflow-wrap:anywhere}
+/* The ring gives up height when the lines below it wrap. */
+.tv-cha-actor{flex:0 1 50vh;min-height:0;display:flex;align-items:center;justify-content:center;gap:5vh;max-width:100%;min-width:0}
+.tv-cha-person{display:flex;flex-direction:column;align-items:center;gap:1.4vh;min-width:0;max-width:52vh}
+.tv-cha-person .tv-avatar,.tv-cha-guesser .tv-avatar{width:20vh;height:20vh;font-size:11vh}
+.tv .tv-cha-person b{font-size:6vh;max-width:100%}
+.tv-cha-ring{position:relative;height:100%;aspect-ratio:1;flex:none;display:grid;place-items:center}
+.tv-cha-ring svg{position:absolute;inset:0;transform:rotate(-90deg);fill:#fffdf5;stroke:#201a3522;stroke-width:9}
+.tv-cha-ring circle+circle{fill:none;stroke:var(--ink);stroke-linecap:round}
+.tv .tv-cha-ring b{position:relative;font-size:20vh;font-variant-numeric:tabular-nums}
+.tv-cha-ring[data-paused=true]{opacity:.55}
+/* The last ten seconds break the ring into teeth, so the change is not only a colour. */
+.tv-cha[data-late=true] .tv-cha-ring circle:nth-child(2){stroke:#e94935;stroke-linecap:butt}
+.tv-cha-ring circle:nth-child(3){stroke:#fffdf5;stroke-dasharray:1.2 3.8;stroke-linecap:butt}
+.tv:has(.tv-cha[data-late=true]) .tv-sky svg{animation-duration:3s!important}
+.tv-cha-new{padding:.6vh 3vh;border:var(--edge);border-radius:6vh;background:#ffcc38}
+.tv-cha-word{display:grid;padding:1.4vh 7vh;max-width:94%}
+.tv .tv-cha-guesser .tv-avatar{width:15vh;height:15vh;font-size:8vh}
+.tv-cha[data-phase=reveal] .tv-cha-body h3{font-size:5.6vh}
+.tv .tv-cha-word b{font-size:15vh;line-height:1.08;overflow-wrap:anywhere}
+.tv .tv-cha-word[data-long=true] b{font-size:9.5vh}
+.tv-cha-podium{display:flex;justify-content:center;align-items:stretch;gap:2vh;width:100%}
+.tv-cha-podium>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;flex:0 1 24vh;min-width:0;padding:3vh 1vh;border:var(--edge);border-radius:3vh;background:#fffdf5}
+.tv-cha-podium>div[data-first=true]{background:#92efbd;padding-block:7vh}
+.tv-cha-podium .tv-cha-person{width:100%;max-width:100%}
+.tv-cha-podium .tv-avatar{width:13vh;height:13vh;font-size:7vh}
+.tv .tv-cha-podium b{font-size:3.6vh}
+.tv-cha-podium strong{font:400 9vh/1 "Lilita One",sans-serif}
+.tv-cha .tv-panel{min-width:0;gap:1.6vh}
+.tv-cha-label{font-size:3vh;font-weight:800;text-align:right;line-height:1}
+.tv-cha .tv-standing{flex:none;justify-content:space-between;gap:1vh}
+.tv-cha .tv-standing>div{min-width:0}
+.tv-cha .tv-standing b{font-size:3.6vh;min-width:0}
+.tv-cha .tv-standing>span{font-size:3.4vh;font-weight:800}
+.tv-cha .tv-standing strong{min-width:2ch;text-align:right}
+.tv-cha [data-actor=true].tv-standing{background:#ffcc38}
+.tv-cha [data-hit=true].tv-standing{background:#92efbd}
+.tv-cha-next{font-size:3.6vh;text-align:right}
+@media(prefers-reduced-motion:no-preference){
+.tv-cha-ring circle:nth-child(2){transition:stroke-dashoffset 1s linear}
+.tv-cha-guesser .tv-avatar{animation:tv-cha-jump .7s ease-out .2s}
+}
+@keyframes tv-cha-jump{40%{transform:translateY(-6vh) scale(1.12)}}

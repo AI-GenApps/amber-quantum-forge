@@ -253,3 +253,54 @@ it.each([
   expect(l.generation).toBe(1);
   l.close();
 });
+
+const board = (seq: number, turn = 1): Partial<Roster> => ({
+  selected: "poker",
+  table: {
+    game: "poker",
+    turn,
+    winner: null,
+    seq,
+    view: {
+      board: [],
+      pot: 0,
+      bet: null,
+      players: [1, 2].map((seat) => ({
+        seat,
+        chips: 100,
+        paid: 0,
+        folded: false,
+        cards: [],
+        won: 0,
+      })),
+    },
+  },
+});
+const moves = (ws: Socket) =>
+  ws.sent.map((raw) => JSON.parse(raw)).filter((m) => m.type === "move");
+
+it("sends a move once more after a silent connection loss", async () => {
+  await s.begin(key, true);
+  last().roster(board(4));
+  expect(s.move("call")).toBe(true);
+  await vi.advanceTimersByTimeAsync(4900);
+  expect(sockets).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(200);
+  expect(sockets).toHaveLength(2);
+  last().roster(board(4));
+  last().roster(board(4));
+  expect(moves(last())).toMatchObject([{ seq: 4, action: "call" }]);
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(sockets).toHaveLength(2);
+});
+it.each(["answered", "lost answer"])("never repeats a move that counted: %s", async (kind) => {
+  await s.begin(key, true);
+  last().roster(board(4));
+  s.move("call");
+  if (kind === "answered") last().roster(board(5, 2));
+  await vi.advanceTimersByTimeAsync(5100);
+  expect(sockets).toHaveLength(kind === "answered" ? 1 : 2);
+  last().roster(board(5, 2));
+  expect(moves(sockets[0] as Socket)).toHaveLength(1);
+  if (sockets[1]) expect(moves(sockets[1])).toHaveLength(0);
+});

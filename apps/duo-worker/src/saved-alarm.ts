@@ -1,6 +1,7 @@
 import {
   callNumber,
   resolveLudo,
+  tickCharades,
   tickImpostor,
   tickQuiz,
   tickSketch,
@@ -39,11 +40,20 @@ export function finishRoll(s: Saved, db: Results, now: number, env?: Env) {
     }
     return true;
   }
-  if (t && "contest" in t && t.state.game === "impostor" && s.phase === "playing") {
+  if (
+    t &&
+    "contest" in t &&
+    (t.state.game === "impostor" || t.state.game === "charades") &&
+    s.phase === "playing"
+  ) {
     const online = playing(s)
       .filter((m) => m.online)
       .map((m) => m.seat);
-    if (!tickImpostor(t.state, online, now, fast)) return false;
+    const changed =
+      t.state.game === "impostor"
+        ? tickImpostor(t.state, online, now, fast)
+        : tickCharades(t.state, online, now, fast);
+    if (!changed) return false;
     settle(t);
     t.seq++;
     played(s, now);

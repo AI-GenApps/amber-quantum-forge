@@ -144,7 +144,7 @@ export function RoomSettings({ session: s, leave, close }: SettingsProps) {
             </button>
           )}
         </div>
-        {r.selected === "impostor" && (
+        {(r.selected === "impostor" || r.selected === "charades") && (
           <Suspense fallback={null}>
             <WordLanguage session={s} />
           </Suspense>

@@ -319,3 +319,19 @@ Artwork: five speech bubbles in a ring, four with the same star and one with a q
 | Held card | Vote | Guess |
 |---|---|---|
 | ![Impostor card](phone/impostor-card.png) | ![Impostor vote on a phone](phone/impostor-vote.png) | ![Impostor guess](phone/impostor-guess.png) |
+
+## Charades
+
+Three to five people, one phone each. One player holds the card to see a secret word and acts it out; everyone else says guesses aloud. When someone gets it, the actor stops the clock and picks who. The guesser gets 2 points and the actor 1. The actor can change the word twice per turn and correct the pick during the reveal. Nine turns with three people, eight with four, ten with five.
+
+Secrecy: only the server knows the words. Before the reveal, only the actor's phone receives the word. The TV gets the category, who is acting and the time, never the word, its length or a hint. A changed word is never sent to anyone else. The words are in one of English, Spanish or Brazilian Portuguese for the whole room. No native speaker has checked the Spanish and Portuguese word lists.
+
+Artwork: two open hands around an empty speech bubble with three motion lines, drawn by `apps-games/two-player/scripts/themes/charades.ts` for all five looks.
+
+| Acting | Reveal | Result |
+|---|---|---|
+| ![Charades acting](tv/charades-acting.png) | ![Charades reveal](tv/charades-reveal.png) | ![Charades result](tv/charades-result.png) |
+
+| Actor | Who got it | Guesser |
+|---|---|---|
+| ![Charades actor](phone/charades-actor.png) | ![Charades pick](phone/charades-credit.png) | ![Charades guesser](phone/charades-guesser.png) |

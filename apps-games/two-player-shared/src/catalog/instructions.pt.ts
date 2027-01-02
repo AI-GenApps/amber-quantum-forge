@@ -550,6 +550,9 @@ export default {
   impostor: [
     "Todos recebem a mesma palavra secreta, menos uma pessoa: o impostor. Segure sua carta para vê-la. Diga uma pista em voz alta na sua vez, em duas voltas. Depois, votem em quem é o impostor. Se for descoberto, ele ainda pode pontuar escolhendo a palavra certa. Vence quem tiver mais pontos após a última rodada.",
   ],
+  charades: [
+    "Uma pessoa segura a carta para ver uma palavra secreta e faz a mímica sem falar. Os outros dizem seus palpites em voz alta. Quando alguém acerta, quem faz a mímica para o relógio e escolhe quem foi. Quem acerta ganha 2 pontos e quem faz a mímica, 1. Você pode trocar a palavra duas vezes por vez. Vence quem tiver mais pontos.",
+  ],
   ...(import.meta.env?.VITE_DUO_MOBILE === "true"
     ? {}
     : {

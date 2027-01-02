@@ -3,8 +3,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { text } from "../../two-player-shared/src/games/125-impostor/messages";
 import type { ImpostorView } from "../../two-player-shared/src/games/125-impostor/Phone";
-import { useLeft } from "../../two-player-shared/src/games/125-impostor/useLeft";
 import { fill } from "../../two-player-shared/src/i18n";
+import { useLeft } from "../../two-player-shared/src/online/party/useLeft";
 import { Avatar } from "./Atmosphere";
 import "./impostor.css";
 
